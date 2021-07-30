@@ -125,13 +125,13 @@ msgid "Allow Amount Discount on Repair Orders"
 msgstr ""
 
 #. module: l10n_br_repair
-#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__amount_estimate_tax
-msgid "Amount Estimate Tax"
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__financial_total
+msgid "Amount Financial"
 msgstr ""
 
 #. module: l10n_br_repair
-#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__financial_total
-msgid "Amount Financial"
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__financial_total_gross
+msgid "Amount Financial Gross"
 msgstr ""
 
 #. module: l10n_br_repair
@@ -142,6 +142,11 @@ msgstr ""
 #. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__amount_tax
 msgid "Amount Tax"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__amount_tax_included
+msgid "Amount Tax Included"
 msgstr ""
 
 #. module: l10n_br_repair
@@ -481,6 +486,11 @@ msgid "Embalagem"
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__estimate_tax
+msgid "Estimate Tax"
+msgstr ""
+
+#. module: l10n_br_repair
 #: selection:l10n_br_repair.fiscal.line.mixin,issqn_eligibility:0
 msgid "Exigibilidade Suspensa por Decisão Judicial"
 msgstr ""
@@ -519,6 +529,11 @@ msgstr ""
 #. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__icmsfcp_base_wh
 msgid "FCP WH Base"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__financial_discount_value
+msgid "Financial Discount Value"
 msgstr ""
 
 #. module: l10n_br_repair
