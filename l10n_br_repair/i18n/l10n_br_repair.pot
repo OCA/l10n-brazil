@@ -163,6 +163,50 @@ msgid "Buyer Presence"
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cbs_percent
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cbs_percent
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cbs_percent
+msgid "CBS %"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cbs_reduction
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cbs_reduction
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cbs_reduction
+msgid "CBS % Reduction"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cbs_base
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cbs_base
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cbs_base
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__amount_cbs_base
+msgid "CBS Base"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cbs_base_type
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cbs_base_type
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cbs_base_type
+msgid "CBS Base Type"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cbs_cst_code
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cbs_cst_code
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cbs_cst_code
+msgid "CBS CST Code"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cbs_value
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cbs_value
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cbs_value
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__amount_cbs_value
+msgid "CBS Value"
+msgstr ""
+
+#. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cest_id
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cest_id
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cest_id
@@ -411,6 +455,13 @@ msgid "CSLL Value"
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cbs_cst_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cbs_cst_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cbs_cst_id
+msgid "CST CBS"
+msgstr ""
+
+#. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cofins_cst_id
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cofins_cst_id
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cofins_cst_id
@@ -422,6 +473,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cofinsst_cst_id
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cofinsst_cst_id
 msgid "CST COFINS ST"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__ibs_cst_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__ibs_cst_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__ibs_cst_id
+msgid "CST IBS"
 msgstr ""
 
 #. module: l10n_br_repair
@@ -513,6 +571,13 @@ msgstr ""
 #. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_res_config_settings__copy_repair_quotation_notes
 msgid "Copy repair quotation notes in Fiscal documents"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cst_code_prefix_like
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cst_code_prefix_like
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cst_code_prefix_like
+msgid "Cst Code Prefix Like"
 msgstr ""
 
 #. module: l10n_br_repair
@@ -738,8 +803,11 @@ msgstr ""
 
 #. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__fiscal_type
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__operation_fiscal_type
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__fiscal_type
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__operation_fiscal_type
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__fiscal_type
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__operation_fiscal_type
 msgid "Fiscal Type"
 msgstr ""
 
@@ -761,6 +829,57 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__price_gross
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__price_gross
 msgid "Gross Amount"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,help:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cst_code_prefix_like
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_fee__cst_code_prefix_like
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_line__cst_code_prefix_like
+msgid "Helper field to filter taxes by CST code prefix (3 chars) using LIKE."
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__ibs_percent
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__ibs_percent
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__ibs_percent
+msgid "IBS %"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__ibs_reduction
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__ibs_reduction
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__ibs_reduction
+msgid "IBS % Reduction"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__ibs_base
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__ibs_base
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__ibs_base
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__amount_ibs_base
+msgid "IBS Base"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__ibs_base_type
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__ibs_base_type
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__ibs_base_type
+msgid "IBS Base Type"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__ibs_cst_code
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__ibs_cst_code
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__ibs_cst_code
+msgid "IBS CST Code"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__ibs_value
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__ibs_value
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__ibs_value
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__amount_ibs_value
+msgid "IBS Value"
 msgstr ""
 
 #. module: l10n_br_repair
@@ -1431,6 +1550,21 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__insurance_endorsement
+msgid "Insurance Endorsement"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__insurance_policy
+msgid "Insurance Policy"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__partner_insurance_id
+msgid "Insurance Provider"
+msgstr ""
+
+#. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__insurance_value
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__insurance_value
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__insurance_value
@@ -1527,6 +1661,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__fiscal_operation_id
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__fiscal_operation_id
 msgid "Operation"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__operation_indicator_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__operation_indicator_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__operation_indicator_id
+msgid "Operation Indicator"
 msgstr ""
 
 #. module: l10n_br_repair
@@ -1739,6 +1880,13 @@ msgid "Partner Order Line (nItemPed)"
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__p_devol
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__p_devol
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__p_devol
+msgid "Percentual de mercadoria devolvida"
+msgstr ""
+
+#. module: l10n_br_repair
 #: code:addons/l10n_br_repair/models/repair_order.py:0
 #, python-format
 msgid "Please define an accounting sales journal for the company {} ({})."
@@ -1780,6 +1928,11 @@ msgid "Quantity"
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__partner_receivering_id
+msgid "Receiver Address"
+msgstr ""
+
+#. module: l10n_br_repair
 #: model_terms:ir.ui.view,arch_db:l10n_br_repair.res_company_form_view
 msgid "Repair"
 msgstr ""
@@ -1800,6 +1953,11 @@ msgid "Repair Order"
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__partner_sendering_id
+msgid "Sender Address"
+msgstr ""
+
+#. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__document_serie
 msgid "Serie Number"
 msgstr ""
@@ -1809,6 +1967,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__service_type_id
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__service_type_id
 msgid "Service Type LC 166"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__partner_shippering_id
+msgid "Shipper Address"
 msgstr ""
 
 #. module: l10n_br_repair
@@ -1840,6 +2003,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__icms_tax_benefit_code
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__icms_tax_benefit_code
 msgid "Tax Benefit Code"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__cbs_tax_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__cbs_tax_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__cbs_tax_id
+msgid "Tax CBS"
 msgstr ""
 
 #. module: l10n_br_repair
@@ -1878,9 +2048,23 @@ msgid "Tax CSLL RET"
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__tax_classification_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__tax_classification_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__tax_classification_id
+msgid "Tax Classification"
+msgstr ""
+
+#. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__tax_framework
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__tax_framework
 msgid "Tax Framework"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__ibs_tax_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__ibs_tax_id
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__ibs_tax_id
+msgid "Tax IBS"
 msgstr ""
 
 #. module: l10n_br_repair
@@ -2018,6 +2202,50 @@ msgid "Taxes"
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_order__insurance_endorsement
+msgid ""
+"The endorsement number associated with the insurance policy, indicating any "
+"modifications or adjustments to the coverage. This field is primarily used "
+"when issuing the CT-e."
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_order__insurance_policy
+msgid ""
+"The insurance policy number covering the transported goods. This field is "
+"primarily used when issuing the CT-e."
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_order__partner_receivering_id
+msgid ""
+"The intermediary partner who receives the goods before they reach the final "
+"recipient, often involved in verification, temporary storage, or further "
+"distribution. This field is primarily used when issuing the CT-e."
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_order__partner_insurance_id
+msgid ""
+"The partner providing insurance coverage for the transported goods. This "
+"field is primarily used when issuing the CT-e."
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_order__partner_shippering_id
+msgid ""
+"The partner responsible for delivering the cargo to the carrier, if not done"
+" directly by the sender. This field is primarily used when issuing the CT-e."
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_order__partner_sendering_id
+msgid ""
+"The partner responsible for sending the goods, typically the issuer of the "
+"document. This field is primarily used when issuing the CT-e."
+msgstr ""
+
+#. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__price_total
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__price_total
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_order__amount_total
@@ -2073,6 +2301,13 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_repair.field_repair_fee__icms_substitute
 #: model:ir.model.fields,help:l10n_br_repair.field_repair_line__icms_substitute
 msgid "Valor do ICMS Próprio do Substituto cobrado em operação anterior"
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__ipi_devol_value
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__ipi_devol_value
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__ipi_devol_value
+msgid "Valor do IPI devolvido"
 msgstr ""
 
 #. module: l10n_br_repair
