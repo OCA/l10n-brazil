@@ -2,18 +2,61 @@
 # Copyright (C) 2014  KMEE - www.kmee.com.br
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+import csv
 import logging
 import os
 import re
+from functools import cache
 from unicodedata import normalize
+from xml.etree import ElementTree
 
 from erpbrasil.base.misc import punctuation_rm
 
 from odoo import SUPERUSER_ID, api, tools
+from odoo.modules.module import get_manifest, get_module_path
 
 from .constants.fiscal import EVENT_ENV_HML, EVENT_ENV_PROD
 
 _logger = logging.getLogger(__name__)
+
+
+@cache
+def declared_xml_ids(module):
+    """xml_ids the data and demo files of ``module`` declare.
+
+    Odoo keeps no record of the data file an xml_id comes from, while the end of
+    a module update deletes the records whose xml_id was not reloaded by a data
+    file (when that xml_id is not in noupdate mode). Reading the declared files
+    is therefore the only way to tell a record the module ships from a record
+    entered by hand, before handing the latter to the update.
+    """
+    manifest = get_manifest(module) or {}
+    module_path = get_module_path(module)
+    names = set()
+    for data_file in manifest.get("data", []) + manifest.get("demo", []):
+        path = os.path.join(module_path, data_file)
+        try:
+            if data_file.endswith(".csv"):
+                with open(path, newline="", encoding="utf-8") as stream:
+                    reader = csv.reader(stream)
+                    header = next(reader, None)
+                    if not header or "id" not in header:
+                        continue
+                    index = header.index("id")
+                    names.update(
+                        row[index].strip()
+                        for row in reader
+                        if len(row) > index and row[index].strip()
+                    )
+            elif data_file.endswith(".xml"):
+                names.update(
+                    element.get("id")
+                    for element in ElementTree.parse(path).iter()
+                    if element.get("id")
+                )
+        except Exception:  # noqa: BLE001 - a file we cannot read declares nothing
+            _logger.warning("could not read the xml_ids declared by %s", path)
+    return frozenset(names)
 
 
 def domain_field_codes(

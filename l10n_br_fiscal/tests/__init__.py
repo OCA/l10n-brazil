@@ -2,6 +2,7 @@
 
 from . import (
     test_cfop,
+    test_data_editable_mixin,
     test_cnae,
     test_fiscal_document_serie,
     test_fiscal_document_generic,
@@ -29,4 +30,5 @@ from . import (
     test_document_line_report,
     test_document_layout,
     test_fiscal_validity,
+    test_tax_definition_mixin,
 )
