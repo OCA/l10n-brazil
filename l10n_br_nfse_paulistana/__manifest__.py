@@ -5,7 +5,7 @@
     "name": "NFS-e (Nota Paulistana)",
     "summary": """
         NFS-e (Nota Paulistana)""",
-    "version": "14.0.1.2.0",
+    "version": "14.0.1.2.1",
     "license": "AGPL-3",
     "author": "KMEE, Odoo Community Association (OCA)",
     "maintainers": ["gabrielcardoso21", "mileo", "luismalta"],
@@ -14,9 +14,9 @@
     "external_dependencies": {
         "python": [
             "erpbrasil.edoc>=2.5.2",
-            "erpbrasil.assinatura>=1.7.0",
+            "erpbrasil.assinatura",
             "erpbrasil.transmissao>=1.1.0",
-            "erpbrasil.base>=2.3.0",
+            "erpbrasil.base",
             "nfselib.paulistana",
             "unidecode",
         ],
