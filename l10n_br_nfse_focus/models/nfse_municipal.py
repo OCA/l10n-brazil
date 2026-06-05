@@ -289,6 +289,9 @@ class FocusnfeNfse(FocusnfeNfseBase):
             "cbs_valor": round(service.get("cbs_valor", 0), 2)
             if service.get("cbs_valor")
             else None,
+            "ibs_uf_percentual_diferimento": 0.0,
+            "ibs_mun_percentual_diferimento": 0.0,
+            "cbs_percentual_diferimento": 0.0,
         }
 
     def _prepare_recipient_data(self, recipient, identification, company):
