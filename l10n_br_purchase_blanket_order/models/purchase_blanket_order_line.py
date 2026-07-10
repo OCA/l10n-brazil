@@ -180,7 +180,6 @@ class PurchaseBlanketOrderLine(models.Model):
         "fiscal_operation_line_id",
         "cfop_id",
         "icms_origin",
-        "icms_cst_id",
         "ind_final",
         "icms_relief_id",
         "order_id.company_id",
