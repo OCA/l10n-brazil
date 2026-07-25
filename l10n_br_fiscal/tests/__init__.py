@@ -32,4 +32,6 @@ from . import (
     test_document_line_report,
     test_fiscal_total_without_rtc,
     test_document_form_view,
+    test_catalog_consignacao,
+    test_regime,
 )
