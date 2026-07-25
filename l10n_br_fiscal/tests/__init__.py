@@ -31,4 +31,5 @@ from . import (
     test_fiscal_validity,
     test_catalog_consignacao,
     test_regime,
+    test_catalog_venda_compras,
 )

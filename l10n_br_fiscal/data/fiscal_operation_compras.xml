@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<!--
+  Compra para utilização na prestação de serviço sujeita ao ICMS e a devolução dela,
+  em operações próprias para não disputar linha com fo_compras e fo_devolucao_compras
+  do core.
+  A matriz de crédito por destinação fica fora, para não sobrescrever o imposto que
+  vem do produto e do regime da empresa.
+-->
+<odoo noupdate="1">
+    <!-- Devolução da compra para prestação de serviço (alvo do return da compra) -->
+    <record id="fo_devolucao_compra_servico_icms" model="l10n_br_fiscal.operation">
+        <field name="code">DV-CP-SERV</field>
+        <field name="name">Devolução de compra para prestação de serviço</field>
+        <field name="fiscal_operation_type">out</field>
+        <field name="fiscal_type">purchase_refund</field>
+        <field name="default_price_unit">cost_price</field>
+        <field name="edoc_purpose">4</field>
+        <field name="state">approved</field>
+    </record>
+    <record
+        id="fo_devolucao_compra_servico_icms_line"
+        model="l10n_br_fiscal.operation.line"
+    >
+        <field name="fiscal_operation_id" ref="fo_devolucao_compra_servico_icms" />
+        <field name="name">Devolução de compra para prestação de serviço</field>
+        <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5210" />
+        <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6210" />
+        <field name="tax_icms_or_issqn">icms</field>
+        <field name="state">approved</field>
+    </record>
+
+    <!-- Compra para prestação de serviço sujeita ao ICMS -->
+    <record id="fo_compra_servico_icms" model="l10n_br_fiscal.operation">
+        <field name="code">CP-SERV</field>
+        <field name="name">Compra para prestação de serviço (ICMS)</field>
+        <field name="fiscal_operation_type">in</field>
+        <field name="fiscal_type">purchase</field>
+        <field name="default_price_unit">cost_price</field>
+        <field
+            name="return_fiscal_operation_id"
+            ref="fo_devolucao_compra_servico_icms"
+        />
+        <field name="state">approved</field>
+    </record>
+    <record id="fo_compra_servico_icms_line" model="l10n_br_fiscal.operation.line">
+        <field name="fiscal_operation_id" ref="fo_compra_servico_icms" />
+        <field name="name">Compra para prestação de serviço (ICMS)</field>
+        <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1126" />
+        <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2126" />
+        <field name="tax_icms_or_issqn">icms</field>
+        <field name="state">approved</field>
+    </record>
+    <record id="fo_compras_servico_iss" model="l10n_br_fiscal.operation.line">
+        <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_compras" />
+        <field name="name">Compra para prestação de serviço (ISS)</field>
+        <field name="ind_ie_dest">1</field>
+        <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1128" />
+        <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2128" />
+        <field name="product_type">09</field>
+        <field name="tax_icms_or_issqn">issqn</field>
+        <field name="state">approved</field>
+    </record>
+</odoo>
