@@ -31,4 +31,5 @@ from . import (
     test_document_layout,
     test_document_line_report,
     test_fiscal_total_without_rtc,
+    test_catalog_entrega_futura_vfe,
 )
