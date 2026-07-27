@@ -30,4 +30,5 @@ from . import (
     test_document_layout,
     test_fiscal_validity,
     test_catalog_importacao,
+    test_catalog_importacao_especiais,
 )
