@@ -25,4 +25,5 @@ from . import (
     test_simplified_tax,
     test_document_import_wizard,
     test_catalog_importacao,
+    test_catalog_importacao_especiais,
 )
