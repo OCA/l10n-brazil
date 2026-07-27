@@ -29,4 +29,5 @@ from . import (
     test_document_line_report,
     test_document_layout,
     test_fiscal_validity,
+    test_catalog_importacao,
 )
