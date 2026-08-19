@@ -274,28 +274,6 @@ class FocusnfeNfse(FocusnfeNfseBase):
             ),
             "ibs_cbs_situacao_tributaria": service.get("ibs_cbs_situacao_tributaria"),
             "codigo_tributacao_nacional_iss": service.get("codigo_tributacao_nacional"),
-            "ibs_cbs_base_calculo": service.get("ibs_cbs_base_calculo"),
-            "ibs_uf_aliquota": round(service.get("ibs_uf_aliquota", 0), 2)
-            if service.get("ibs_uf_aliquota")
-            else None,
-            "ibs_mun_aliquota": 0.0,
-            "cbs_aliquota": round(service.get("cbs_aliquota", 0), 2)
-            if service.get("cbs_aliquota")
-            else None,
-            "ibs_uf_valor": round(service.get("ibs_uf_valor", 0), 2)
-            if service.get("ibs_uf_valor")
-            else None,
-            "ibs_mun_valor": 0.0,
-            "cbs_valor": round(service.get("cbs_valor", 0), 2)
-            if service.get("cbs_valor")
-            else None,
-            "ibs_uf_percentual_diferimento": round(
-                service.get("ibs_uf_percentual_diferimento", 0) or 0, 2
-            ),
-            "ibs_mun_percentual_diferimento": 0.0,
-            "cbs_percentual_diferimento": round(
-                service.get("cbs_percentual_diferimento", 0) or 0, 2
-            ),
         }
 
     def _prepare_recipient_data(self, recipient, identification, company):
