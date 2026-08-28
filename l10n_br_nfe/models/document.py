@@ -134,6 +134,9 @@ def nfelib_issuer_cnpj_cpf(record):
     return re.sub(r"\D", "", record.company_id.vat or "")
 
 
+CFOP_WITHOUT_IMPORT_DECLARATION = ("3201", "3202", "3503", "3553")
+
+
 def filter_processador_edoc_nfe(record):
     if record.processador_edoc == PROCESSADOR_OCA and record.document_type_id.code in [
         MODELO_FISCAL_NFE,
@@ -1281,6 +1284,12 @@ class NFe(spec_models.StackedModel):
         return result
 
     def _document_check(self):
+        documents = self.filtered(
+            lambda doc: filter_processador_edoc_nfe(doc)
+            and doc.issuer == DOCUMENT_ISSUER_COMPANY
+        )
+        for record in documents:
+            record._check_import_declaration()
         result = super()._document_check()
         for record in self.filtered(filter_processador_edoc_nfe):
             record._check_nfe_credit_debit_note()
@@ -1546,6 +1555,27 @@ class NFe(spec_models.StackedModel):
                     " cannot be different from what is configured "
                     f"in the company: {company_nfe_environment}"
                 )
+            )
+
+    def _check_import_declaration(self):
+        self.ensure_one()
+        lines = self.fiscal_line_ids.filtered(
+            lambda line: line.cfop_id.is_import
+            and line.cfop_id.code not in CFOP_WITHOUT_IMPORT_DECLARATION
+            and not line.nfe40_DI
+        )
+        if lines:
+            raise UserError(
+                _(
+                    "The import declaration is missing on the lines %(lines)s. "
+                    "SEFAZ rejects a NF-e whose CFOP starts with 3 and carries "
+                    "no DI group (rejection 525)."
+                )
+                % {
+                    "lines": ", ".join(
+                        line.name or line.product_id.display_name for line in lines
+                    )
+                }
             )
 
     def _document_export(self, pretty_print=True):
