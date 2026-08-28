@@ -22,3 +22,4 @@ from . import test_autxml
 from . import test_nfe_additional_info
 from . import test_nfe_correction
 from . import test_nfe_import_declaration
+from . import test_nfe_export_detail

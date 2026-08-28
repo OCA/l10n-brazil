@@ -7,16 +7,21 @@ import sys
 from enum import Enum
 
 from odoo import _, api, fields
+from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
+    CFOP_DESTINATION_EXPORT,
     CFOP_DESTINATION_EXTERNAL,
     EDOC_PURPOSE_COMPLEMENTAR,
     EDOC_PURPOSE_DEVOLUCAO,
     FINAL_CUSTOMER_NO,
+    FISCAL_OUT,
 )
 from odoo.addons.l10n_br_fiscal.constants.icms import ICMS_CST, ICMS_SN_CST
 from odoo.addons.l10n_br_fiscal.tools import remove_non_ascii_characters
 from odoo.addons.spec_driven_model.models import spec_models
+
+from .document import CFOP_INDIRECT_EXPORT
 
 _logger = logging.getLogger(__name__)
 
@@ -165,6 +170,16 @@ class NFeLine(spec_models.StackedModel):
     nfe40_EXTIPI = fields.Char(related="ncm_id.exception")
 
     nfe40_CFOP = fields.Char(related="cfop_id.code")
+
+    show_export_detail = fields.Boolean(compute="_compute_show_export_detail")
+
+    @api.depends("cfop_id")
+    def _compute_show_export_detail(self):
+        for line in self:
+            cfop = line.cfop_id
+            line.show_export_detail = cfop.destination == CFOP_DESTINATION_EXPORT and (
+                cfop.type_in_out == FISCAL_OUT or cfop.code in CFOP_INDIRECT_EXPORT
+            )
 
     nfe40_uCom = fields.Char(related="uom_id.code")
 
@@ -559,6 +574,19 @@ class NFeLine(spec_models.StackedModel):
         # TODO Not Implemented
         if "nfe40_ICMSST" in xsd_fields:
             xsd_fields.remove("nfe40_ICMSST")
+
+        if not self.nfe40_choice_icms:
+            raise UserError(
+                _(
+                    "The line %(line)s has no ICMS CST, so its ICMS group "
+                    "cannot be built. Review the tax definition of the fiscal "
+                    "operation for the CFOP %(cfop)s."
+                )
+                % {
+                    "line": self.name or self.product_id.display_name,
+                    "cfop": self.cfop_id.code or "",
+                }
+            )
 
         xsd_fields = [self.nfe40_choice_icms]
         icms_tag = (
