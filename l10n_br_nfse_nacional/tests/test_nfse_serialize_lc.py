@@ -113,6 +113,20 @@ class TestNfseExportLC(TestNfseSerialize):
         nfse._prepare_nfse10_service()
         self.assertEqual(nfse.nfse10_xDescServ, "SERVICO")
 
+    def test_service_city_is_the_taker_city(self):
+        """cLocPrestacao follows the taker, not the ISSQN taxable event."""
+        nfse = self.nfse_list[0]["nfse"]
+        line = nfse.fiscal_line_ids
+        elsewhere = self.env["res.city"].search(
+            [("id", "!=", nfse.company_id.city_id.id), ("ibge_code", "!=", False)],
+            limit=1,
+        )
+        line.partner_id.city_id = elsewhere
+        self.assertEqual(line.issqn_service_city_id, elsewhere)
+        self.assertIn(f"<cLocPrestacao>{elsewhere.ibge_code}<", self._xml())
+        line.partner_id.city_id = False
+        self.assertEqual(line.issqn_service_city_id, line.issqn_fg_city_id)
+
     def test_dhemi_matches_local_timezone(self):
         nfse = self.nfse_list[0]["nfse"]
         self.assertEqual(nfse.nfse10_dhEmi, "2023-09-09T09:42:06-03:00")
