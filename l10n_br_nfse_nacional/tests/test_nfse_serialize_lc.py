@@ -100,6 +100,19 @@ class TestNfseExportLC(TestNfseSerialize):
         )
         self.assertIn("<vDescCond>7.50</vDescCond>", self._xml())
 
+    def test_service_description_is_the_line_composed_text(self):
+        nfse = self.nfse_list[0]["nfse"]
+        line = nfse.fiscal_line_ids
+        line.write({"name": "SERVICO", "additional_data": "BOLETIM 057771"})
+        nfse._prepare_nfse10_service()
+        self.assertEqual(nfse.nfse10_xDescServ, "BOLETIM 057771")
+        line.additional_data = "x" * 2500
+        nfse._prepare_nfse10_service()
+        self.assertEqual(len(nfse.nfse10_xDescServ), 2000)
+        line.additional_data = "   "
+        nfse._prepare_nfse10_service()
+        self.assertEqual(nfse.nfse10_xDescServ, "SERVICO")
+
     def test_dhemi_matches_local_timezone(self):
         nfse = self.nfse_list[0]["nfse"]
         self.assertEqual(nfse.nfse10_dhEmi, "2023-09-09T09:42:06-03:00")
