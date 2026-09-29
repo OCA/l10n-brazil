@@ -1,5 +1,6 @@
 # generated from manifests external_dependencies
 email-validator
 erpbrasil-base>=2.4.2
+erpbrasil.assinatura
 num2words
 phonenumbers
