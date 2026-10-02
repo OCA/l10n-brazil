@@ -1,95 +1,44 @@
 # Copyright 2020 KMEE
-# Copyright (C) 2021  Magno Costa - Akretion
+# Copyright (C) 2021-Today - Akretion (<http://www.akretion.com>).
+# @author Magno Costa <magno.costa@akretion.com.br>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import Command
 from odoo.tests import tagged
 
-from odoo.addons.l10n_br_sale.hooks import sale_set_journal_in_fiscal_operation
-from odoo.addons.l10n_br_stock_account.tests.common import TestBrPickingInvoicingCommon
+from odoo.addons.l10n_br_stock_account.tests.tools import (
+    create_br_journal_and_set_fiscal_ops,
+)
+from odoo.addons.stock_picking_invoicing.tests.tools import (
+    create_with_form_inv_onshipping,
+    create_with_form_return_picking,
+)
+
+from .common import TestBRSaleStockPckInvCommon
 
 
 @tagged("post_install", "-at_install")
-class TestSaleStock(TestBrPickingInvoicingCommon):
+class TestSaleStock(TestBRSaleStockPckInvCommon):
     """Test the l10n_br_sale_stock module.
-
-    The parent class (TestBrPickingInvoicingCommon) inherits from
-    AccountTestInvoicingCommon which creates a test company (company_1_data)
-    and sets cls.env.company to it. All l10n_br fiscal demo data (partners,
-    products, fiscal operations, CoA) belongs to main_company.
-
-    We create storable products explicitly in setUpClass to match the
-    core sale_stock test pattern — demo products may not reliably generate
-    pickings in the test company context.
+    The parent classes create the company used by the tests (company_1_data)
+    and all the data they need -- partners, products, fiscal operations and
+    chart of accounts -- so the tests are independent from demo data.
     """
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
 
-        # Set sale invoicing policy to stock_picking for all companies
-        cls.companies = cls.env["res.company"].search(
-            [("sale_invoicing_policy", "=", "sale_order")]
-        )
-        for company in cls.companies:
-            company.sale_invoicing_policy = "stock_picking"
-
-        sale_set_journal_in_fiscal_operation(cls.env)
-
-        # Storable product for delivery-invoiced pickings.
-        # In Odoo 18, demo products like product_delivery_01 have
-        # is_storable=True but may not generate pickings reliably in the
-        # test company context. Creating an explicit storable product
-        # matches the core sale_stock test pattern.
-        cls.storable_product = cls.env["product.product"].create(
-            {
-                "name": "Test Storable Product (l10n_br_sale_stock)",
-                "type": "consu",
-                "is_storable": True,
-                "invoice_policy": "delivery",
-                "lst_price": 100.0,
-                "standard_price": 50.0,
-            }
-        )
-
-        cls.partner = cls.env.ref("l10n_br_base.res_partner_akretion")
-        cls.partner_addr_ak2 = cls.env.ref("l10n_br_base.res_partner_address_ak2")
-        cls.partner_addr_ak3 = cls.env.ref("l10n_br_base.res_partner_address_ak3")
-        cls.fo_venda = cls.env.ref("l10n_br_fiscal.fo_venda")
-
-    def _create_sale_order(self, partner_shipping=None, lines=None):
-        """Helper to create a sale order with fiscal operation and lines."""
-        partner_shipping = partner_shipping or self.partner
-        so_vals = {
-            "partner_id": self.partner.id,
-            "partner_invoice_id": self.partner.id,
-            "partner_shipping_id": partner_shipping.id,
-            "fiscal_operation_id": self.fo_venda.id,
-            "order_line": lines or [],
-        }
-        return self.env["sale.order"].create(so_vals)
-
-    def test_02_sale_stock_return(self):
+    def test_01_sale_stock_invoicing_and_return(self):
+        """Invoice created from the Sale Order Picking and its return.
+        The Invoice is created from the Picking by the Wizard (the Brazilian
+        case needs to generate the Fiscal Document) and the Invoice Lines are
+        linked to the Sale Order Lines. Then the Order return is made
+        (out_refund), which receives the return Fiscal Operation ("Sale
+        Return", see `run_picking_devolution`) and also needs to be created
+        with the Fiscal Document and with a value.
         """
-        Test a SO with a product invoiced on delivery. Deliver and invoice
-        the SO, then do a return of the picking. Check that a refund
-        invoice is well generated.
-        """
-        so = self._create_sale_order(
-            partner_shipping=self.partner_addr_ak2,
-            lines=[
-                Command.create(
-                    {
-                        "name": self.storable_product.name,
-                        "product_id": self.storable_product.id,
-                        "product_uom_qty": 3.0,
-                        "product_uom": self.storable_product.uom_id.id,
-                        "price_unit": self.storable_product.lst_price,
-                        "fiscal_operation_id": self.fo_venda.id,
-                    }
-                )
-            ],
-        )
+        # 1) Order Picking and the Invoice created from it
+        so = self.sale_order_br_1
         so.action_confirm()
         self.assertTrue(
             so.picking_ids,
@@ -98,99 +47,239 @@ class TestSaleStock(TestBrPickingInvoicingCommon):
         )
         self.assertEqual(len(so.picking_ids), 1)
         so.picking_ids.set_to_be_invoiced()
+        picking = so.picking_ids
+        # Only the line of Type Product
+        self.assertEqual(picking.invoice_state, "2binvoiced")
+        self.picking_move_state(picking)
+        invoice = create_with_form_inv_onshipping(self.env, picking)
+        self.assertEqual(picking.invoice_state, "invoiced")
+        self.assertEqual(invoice.move_type, "out_invoice")
+        for line in invoice.invoice_line_ids:
+            self.assertIn(line.sale_line_ids, so.order_line)
+        # The analytic distribution of the Invoice Line comes from the
+        # distribution model created in the common
+        product_lines = invoice.invoice_line_ids.filtered(
+            lambda ln: ln.product_id == self.product_storable_1
+        )
+        self.assertTrue(product_lines)
+        for line in product_lines:
+            self.assertTrue(line.analytic_distribution)
+            self.assertIn(str(self.analytic_account.id), line.analytic_distribution)
+        # The Brazilian case needs to generate the Fiscal Document
+        self.assertTrue(
+            invoice.fiscal_document_id,
+            "Brazilian case should has Fiscal Document.",
+        )
 
-    def test_compatible_with_international_case(self):
+        # 2) Sale Order return (out_refund)
+        # The return Fiscal Operation needs a Journal so the return Invoice
+        # is created (it is a Sale/out_refund document)
+        create_br_journal_and_set_fiscal_ops(
+            self.env,
+            so.company_id,
+            so.fiscal_operation_id.return_fiscal_operation_id,
+        )
+
+        picking_devolution = self.run_picking_devolution(picking)
+        invoice_devolution = create_with_form_inv_onshipping(
+            self.env, picking_devolution
+        )
+        self.assertEqual(invoice_devolution.move_type, "out_refund")
+        self.assertTrue(
+            invoice_devolution.fiscal_document_id,
+            "Brazilian Refund should has Fiscal Document.",
+        )
+        # The quantity returned by the return Wizard is not the same as the
+        # original Invoice (the fixture has partial delivery/return), so what
+        # is checked is that the return was invoiced with a value.
+        self.assertGreater(
+            invoice_devolution.amount_total,
+            0.0,
+            "Brazilian Refund Invoice should have a value.",
+        )
+
+    def test_02_compatible_with_international_case(self):
         """
         Test compatibility with international cases or
         without Fiscal Operation.
-
-        sale.sale_order_3 belongs to main_company, so we run this
-        test entirely in the main_company context.
         """
-        main_company = self.env.ref("base.main_company")
-        # Save current env and switch to main_company for this test only.
-        # sale.sale_order_3 and its pickings belong to main_company, and
-        # the invoice wizard checks pickings are related to "your company".
-        saved_env = self.env
-        self.env = self.env(
-            context=dict(self.env.context, allowed_company_ids=main_company.ids)
+        so_international = self.sale_order_1
+        so_international.action_confirm()
+        picking = so_international.picking_ids
+        self.picking_move_state(picking)
+        # International/Commercial case: without Fiscal Operation
+        picking.fiscal_operation_id = False
+        invoice = create_with_form_inv_onshipping(self.env, picking)
+        invoice.action_post()
+        self.assertFalse(
+            invoice.fiscal_document_id,
+            "International case should not has Fiscal Document.",
         )
-        try:
-            so_international = self.env.ref("sale.sale_order_3")
-            so_international.fiscal_operation_id = False
-            so_international.action_confirm()
-            picking = so_international.picking_ids
-            self.picking_move_state(picking)
-            # International pickings may not have fiscal_operation_id
-            if hasattr(picking, "fiscal_operation_id"):
-                picking.fiscal_operation_id = False
-            invoice = self.create_invoice_wizard(picking)
-            invoice.action_post()
-            self.assertFalse(
-                invoice.fiscal_document_id,
-                "International case should not has Fiscal Document.",
-            )
-            picking_devolution = self.return_picking_wizard(picking)
-            invoice_devolution = self.create_invoice_wizard(picking_devolution)
-            self.assertFalse(
-                invoice_devolution.fiscal_document_id,
-                "International case should not has Fiscal Document.",
-            )
-        finally:
-            self.env = saved_env
+        picking_devolution = create_with_form_return_picking(self.env, picking)
+        invoice_devolution = create_with_form_inv_onshipping(
+            self.env, picking_devolution
+        )
+        self.assertEqual(invoice_devolution.move_type, "out_refund")
+        self.assertTrue(invoice_devolution.invoice_line_ids)
+        self.assertGreater(invoice_devolution.amount_total, 0.0)
+        self.assertFalse(
+            invoice_devolution.fiscal_document_id,
+            "International case should not has Fiscal Document.",
+        )
 
-    def test_synchronize_sale_partner_shipping_in_stock_picking(self):
+    def test_03_synchronize_sale_partner_shipping_in_stock_picking(self):
         """
         Test that when partner_shipping_id is changed after the order is
         confirmed, the related stock.picking records get their partner_id
         updated (write override on sale.order).
         """
-        so = self._create_sale_order(
-            partner_shipping=self.partner,
-            lines=[
-                Command.create(
-                    {
-                        "product_id": self.storable_product.id,
-                        "product_uom_qty": 2,
-                        "name": self.storable_product.name,
-                        "price_unit": 100.0,
-                        "fiscal_operation_id": self.fo_venda.id,
-                    }
-                ),
-            ],
-        )
+        so = self.sale_order_br_2
         so.action_confirm()
         picking = so.picking_ids
         self.assertTrue(picking, "No picking created for storable product")
         # Change shipping partner after confirmation
-        so.partner_shipping_id = self.partner_addr_ak2.id
+        so.partner_shipping_id = self.partner_stock_1_delivery_address
         self.assertEqual(so.partner_shipping_id, picking.partner_id)
 
-    def test_move_keeps_operation_line_of_sale_line(self):
-        """The delivery keeps the operation line chosen on the order line,
-        not the one the partner and the product would give."""
-        so = self._create_sale_order(
-            lines=[
-                Command.create(
-                    {
-                        "product_id": self.storable_product.id,
-                        "product_uom_qty": 1,
-                        "price_unit": 100.0,
-                        "fiscal_operation_id": self.fo_venda.id,
-                    }
-                ),
-            ],
+    def test_04_grouped_sale_orders(self):
+        """
+        Test the grouping of Pickings from different Sale Orders (and one
+        without Sale Order) in the same Invoice, joining the manual additional
+        data of the Sale Orders (see _build_invoice_values_from_pickings).
+        """
+        so_1 = self.sale_order_br_1
+        so_1.action_confirm()
+        picking_1 = so_1.picking_ids
+        self.picking_move_state(picking_1)
+
+        so_2 = self.sale_order_br_2
+        so_2.action_confirm()
+        picking_2 = so_2.picking_ids
+        self.picking_move_state(picking_2)
+
+        so_3 = self.sale_order_br_3
+        so_3.action_confirm()
+        picking_3 = so_3.picking_ids
+        self.picking_move_state(picking_3)
+
+        picking_4 = self.picking_out_1
+        # Moves without `sale_line_id` do not enter the Order fiscal dict:
+        # `_get_new_picking_values` only uses the Order fiscal data when the
+        # move has `sale_line_id`; without it the core values are kept.
+        values = picking_4.move_ids._get_new_picking_values()
+        self.assertFalse(values.get("fiscal_operation_id"))
+        self.assertTrue(values, "Core values should be kept.")
+        picking_4.set_to_be_invoiced()
+        self.picking_move_state(picking_4)
+
+        invoice = create_with_form_inv_onshipping(
+            self.env, picking_1 | picking_2 | picking_3 | picking_4
         )
-        line = so.order_line
-        chosen = self.fo_venda.line_ids.filtered(
+        # The two Orders with the same Partner/Picking Type are grouped in one
+        # Invoice; the Picking with another Partner (Delivery Address) and the
+        # one without Sale Order get their own Invoice
+        self.assertEqual(len(invoice), 3)
+        grouped = invoice.filtered(lambda inv: picking_1 in inv.picking_ids)
+        self.assertEqual(len(grouped), 1)
+        self.assertIn(picking_2, grouped.picking_ids)
+        for picking in picking_3 | picking_4:
+            split = invoice.filtered(lambda inv, p=picking: p in inv.picking_ids)
+            self.assertEqual(len(split), 1, "Each Picking should have its Invoice.")
+            self.assertNotIn(picking, grouped.picking_ids)
+        # With more than one Sale Order the manual additional data is merged
+        # (without duplicates) in the Invoice dictionary
+        invoice_from_sale = invoice.filtered(
+            lambda inv: inv.invoice_line_ids.sale_line_ids
+        )
+        self.assertTrue(invoice_from_sale, "No Invoice created from Sale Orders.")
+        for inv in invoice_from_sale:
+            self.assertEqual(
+                inv.manual_customer_additional_data,
+                "Manual Customer Additional Data",
+            )
+            self.assertEqual(
+                inv.manual_fiscal_additional_data,
+                "Manual Fiscal Additional Data",
+            )
+
+    def test_05_partner_invoice_id(self):
+        """The Invoice created from the Picking uses the Order `partner_invoice_id`.
+        Two cases: Order with an invoicing partner different from the Picking
+        partner (Delivery Address) and Order with a Delivery Address informed
+        in the `partner_invoice_id` -- in both the Invoice follows what is in
+        the Sale Order.
+        """
+        # 1) Invoicing partner different from the Picking partner
+        so = self.sale_order_br_4
+        so.action_confirm()
+        picking = so.picking_ids
+        self.picking_move_state(picking)
+        invoice = create_with_form_inv_onshipping(self.env, picking)
+        # The Invoice partner is the Order partner_invoice_id, even when it
+        # is different from the Picking partner (delivery address)
+        self.assertEqual(invoice.partner_id, so.partner_invoice_id)
+
+        # 2) `partner_invoice_id` is a delivery address
+        so = self.sale_order_br_5
+        so.action_confirm()
+        picking = so.picking_ids
+        self.picking_move_state(picking)
+        invoice = create_with_form_inv_onshipping(self.env, picking)
+        # Case where partner_invoice_id is a delivery address: the Invoice
+        # follows what is in the Order
+        self.assertEqual(invoice.partner_id, so.partner_invoice_id)
+
+    def test_06_default_fiscal_operation_comes_from_sale_order(self):
+        """The Picking default Fiscal Operation comes from the Sale Order.
+        - Order without Fiscal Operation: keeps the super decision;
+        - Order with a Fiscal Operation different from the super one: uses
+          the Order one (see `_get_default_fiscal_operation`);
+        - Order with the SAME Fiscal Operation as the super: keeps it.
+        """
+        # Order without Fiscal Operation (international/commercial case)
+        so_international = self.sale_order_1
+        so_international.action_confirm()
+        picking = so_international.picking_ids
+        picking.fiscal_operation_id = False
+        self.assertFalse(so_international.fiscal_operation_id)
+        self.assertFalse(picking._get_default_fiscal_operation())
+
+        # Order with Fiscal Operation: the Order Fiscal Operation is used
+        so = self.sale_order_br_2
+        so.action_confirm()
+        picking = so.picking_ids
+        self.assertEqual(
+            picking._get_default_fiscal_operation(), so.fiscal_operation_id
+        )
+
+        # When the super decision is already the Order Fiscal Operation
+        picking.picking_type_id.fiscal_operation_id = so.fiscal_operation_id
+        self.assertEqual(
+            picking._get_default_fiscal_operation(), so.fiscal_operation_id
+        )
+
+    def test_07_move_keeps_operation_line_of_sale_line(self):
+        """The delivery keeps the Fiscal Operation Line chosen in the Sale
+        Order line and not the one the Partner/Product would give (see the
+        stock.move `_compute_fiscal_operation_line_id`)."""
+        # Reuses the fixture Order: each test runs in a `setUpClass` savepoint,
+        # so it is back to "draft" at the beginning of this test. Creating an
+        # Order only for this case costs ~0.40 s (measured).
+        so = self.sale_order_br_1
+        line = so.order_line.filtered("product_id")[:1]
+        self.assertTrue(line, "One Product Line expected.")
+        # Another Fiscal Operation Line, with a CFOP different from the one
+        # mapped by the Partner/Product
+        chosen = so.fiscal_operation_id.line_ids.filtered(
             lambda ln: (
-                ln.state == "approved"
-                and ln != line.fiscal_operation_line_id
+                ln != line.fiscal_operation_line_id
                 and ln.cfop_internal_id != line.cfop_id
             )
         )[:1]
+        self.assertTrue(chosen, "No other Operation Line to choose.")
         line.fiscal_operation_line_id = chosen
         so.action_confirm()
-        move = so.picking_ids.move_ids
+        move = so.picking_ids.move_ids.filtered(lambda mv: mv.sale_line_id == line)
+        self.assertEqual(len(move), 1, "One Move per Sale Line expected.")
         self.assertEqual(move.fiscal_operation_line_id, chosen)
         self.assertEqual(move.cfop_id, line.cfop_id)
