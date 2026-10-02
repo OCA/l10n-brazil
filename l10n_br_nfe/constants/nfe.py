@@ -160,3 +160,6 @@ NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS_2026 = (
     "nfe40_COFINS",
     "nfe40_COFINSST",
 )
+
+# cStat 128: event batch processed (the per event answers follow)
+LOTE_EVENTO_PROCESSADO = "128"
