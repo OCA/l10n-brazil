@@ -21,3 +21,4 @@ from . import test_dfe_utilization
 from . import test_search_filters
 from . import test_document_correction_message
 from . import test_import_declaration_wizard
+from . import test_import_declaration_file
