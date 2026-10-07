@@ -4,6 +4,7 @@
 
 from odoo.tests import tagged
 
+from ..constants.fiscal import TAX_DOMAIN_ICMS, TAX_DOMAIN_ISSQN
 from .operation_catalog_common import OperationCatalogCommon
 
 M = "l10n_br_fiscal"
@@ -34,7 +35,16 @@ TAX_DEF_CASES = [
     ("fo_bonificacao_bonificacao", {"PIS": "08", "COFINS": "08"}, [], []),
     ("fo_remessa_comodato_line", {"ICMS": "41", "PIS": "08"}, [], ["ICMS"]),
     ("fo_entrada_comodato_line", {"ICMS": "41"}, [], ["ICMS"]),
+    ("fo_locacao_line", {}, ["ICMS", "PIS", "COFINS"], ["ISSQN"]),
 ]
+
+# operacao: linha do regime normal (a do Simples leva o sufixo _sn)
+COMODATO_OPERATIONS = {
+    "fo_remessa_comodato": "fo_remessa_comodato_line",
+    "fo_entrada_retorno_comodato": "fo_entrada_retorno_comodato_line",
+    "fo_entrada_comodato": "fo_entrada_comodato_line",
+    "fo_devolucao_comodato": "fo_devolucao_comodato_line",
+}
 
 
 OPERATIONS = [
@@ -172,3 +182,98 @@ class TestCatalogBonificacaoComodato(OperationCatalogCommon):
                     ),
                     definition.cst_id,
                 )
+
+    def _line_for(self, operation_xmlid, tax_framework, partner, product):
+        self.company.tax_framework = tax_framework
+        return self.env.ref(f"{M}.{operation_xmlid}").line_definition(
+            company=self.company, partner=partner, product=product
+        )
+
+    def test_comodato_line_definition(self):
+        """A linha casa com locatario nao contribuinte e bem de estoque.
+
+        Construtora (nao contribuinte de ICMS) e o locatario tipico e a frota
+        de uma locadora costuma ser estoque, nao ativo imobilizado.
+        """
+        partner = self.partner_interno
+        partner.ind_ie_dest = "9"
+        product = self.env["product.product"].create(
+            {"name": "Betoneira 400 l", "fiscal_type": "00"}
+        )
+        for operation, line in COMODATO_OPERATIONS.items():
+            with self.subTest(operation=operation, regime="normal"):
+                self.assertEqual(
+                    self._line_for(operation, "3", partner, product),
+                    self.env.ref(f"{M}.{line}"),
+                )
+            with self.subTest(operation=operation, regime="simples"):
+                self.assertEqual(
+                    self._line_for(operation, "1", partner, product),
+                    self.env.ref(f"{M}.{line}_sn"),
+                )
+
+    def test_comodato_tax_classification(self):
+        """IBS/CBS: CST 410, cClassTrib 410029 (so obrigacao acessoria do ICMS)."""
+        for line in COMODATO_OPERATIONS.values():
+            for suffix in ("", "_sn"):
+                with self.subTest(line=line + suffix):
+                    rec = self.env.ref(f"{M}.{line}{suffix}")
+                    self.assertEqual(rec.tax_classification_id.code, "410029")
+                    self.assertEqual(
+                        rec.tax_classification_id.tax_ibs_id.cst_out_id.code, "410"
+                    )
+
+    def test_locacao_line(self):
+        """Fatura do aluguel: NFS-e, cClassTrib 000001, sem ISS."""
+        line = self.env.ref(f"{M}.fo_locacao_line")
+        self.assertEqual(line.document_type_id, self.env.ref(f"{M}.document_SE"))
+        self.assertEqual(line.get_document_type(self.company).code, "SE")
+        self.assertEqual(line.tax_classification_id.code, "000001")
+        self.assertFalse(line.cfop_internal_id)
+
+    def test_locacao_map_fiscal_taxes(self):
+        """The rent is a service (09): ISSQN not taxed and no ICMS. A goods
+        product does not match the rent line."""
+        self.company.write(
+            {
+                "tax_framework": "3",
+                "icms_regulation_id": self.env.ref(f"{M}.tax_icms_regulation").id,
+            }
+        )
+        operation = self.env.ref(f"{M}.fo_locacao")
+        line = self.env.ref(f"{M}.fo_locacao_line")
+        Product = self.env["product.product"]
+        rent = Product.create(
+            {
+                "name": "Aluguel de betoneira",
+                "fiscal_type": "09",
+                "tax_icms_or_issqn": TAX_DOMAIN_ISSQN,
+            }
+        )
+        self.assertEqual(
+            operation.line_definition(self.company, self.partner_interno, rent),
+            line,
+        )
+        taxes = line.map_fiscal_taxes(
+            company=self.company,
+            partner=self.partner_interno,
+            product=rent,
+            nbm=self.env["l10n_br_fiscal.nbm"],
+            nbs=self.env["l10n_br_fiscal.nbs"],
+            cest=self.env["l10n_br_fiscal.cest"],
+            city_taxation_code=self.env["l10n_br_fiscal.city.taxation.code"],
+            national_taxation_code=self.env["l10n_br_fiscal.national.taxation.code"],
+            service_type=self.env["l10n_br_fiscal.service.type"],
+        )["taxes"]
+        self.assertEqual(taxes.get(TAX_DOMAIN_ISSQN), self.env.ref(f"{M}.tax_issqn_nt"))
+        self.assertNotIn(TAX_DOMAIN_ICMS, taxes)
+        goods = Product.create(
+            {
+                "name": "Betoneira",
+                "fiscal_type": "00",
+                "tax_icms_or_issqn": TAX_DOMAIN_ICMS,
+            }
+        )
+        self.assertFalse(
+            operation.line_definition(self.company, self.partner_interno, goods)
+        )
