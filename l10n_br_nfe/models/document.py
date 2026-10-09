@@ -1111,6 +1111,14 @@ class NFe(spec_models.StackedModel):
             field_data.nItem = i
         return relational_data
 
+    def _export_o2m_nfe40_NFref(self, relational_data, class_obj):
+        if self.edoc_purpose == EDOC_PURPOSE_DEVOLUCAO:
+            # Return NF-e reference the original documents per item in
+            # det/DFeReferenciado and NFref is forbidden (NT 2025.002,
+            # VC02-14 and VC02-05). The related documents are kept.
+            return []
+        return relational_data
+
     @api.model
     def _prepare_import_dict(
         self, values, model=None, parent_dict=None, defaults_model=None
@@ -1318,6 +1326,7 @@ class NFe(spec_models.StackedModel):
         result = super()._document_check()
         for record in self.filtered(filter_processador_edoc_nfe):
             record._check_nfe_credit_debit_note()
+            record._check_nfe_item_references()
         return result
 
     def _nfe_note_forbidden_tax_groups(self):
@@ -1477,6 +1486,64 @@ class NFe(spec_models.StackedModel):
                     )
                 )
         return errors
+
+    def _check_nfe_item_references(self):
+        """Check the item references (det/DFeReferenciado) of a return NF-e.
+
+        SEFAZ does not check the item number against the original document,
+        so a wrong reference is authorized: block it before sending.
+        """
+        self.ensure_one()
+        if (
+            self.edoc_purpose != EDOC_PURPOSE_DEVOLUCAO
+            or self.issuer != DOCUMENT_ISSUER_COMPANY
+        ):
+            return
+        errors = []
+        references = set()
+        issuers = set()
+        for line in self.fiscal_line_ids:
+            label = line.name or line.product_id.display_name
+            related = line._get_ref_document_related()
+            if not related:
+                errors.append(_("%(line)s: set the referenced document.", line=label))
+                continue
+            key = related.document_key
+            if not key:
+                errors.append(
+                    _(
+                        "%(line)s: the referenced document has no access key.",
+                        line=label,
+                    )
+                )
+                continue
+            item = line.ref_document_item
+            if not 1 <= item <= 990:
+                errors.append(
+                    _(
+                        "%(line)s: set the referenced item number (1 to 990).",
+                        line=label,
+                    )
+                )
+            elif (key, item) in references:
+                errors.append(
+                    _(
+                        "%(line)s: item %(item)s of document %(key)s is already "
+                        "referenced by another line.",
+                        line=label,
+                        item=item,
+                        key=key,
+                    )
+                )
+            references.add((key, item))
+            # CNPJ/CPF of the issuer (VC02-40)
+            issuers.add(key[6:20])
+        if len(issuers) > 1:
+            errors.append(_("All the referenced documents must have the same issuer."))
+        if errors:
+            raise UserError(
+                _("Return NF-e item references:\n%(errors)s", errors="\n".join(errors))
+            )
 
     def _serialize(self, edocs):
         edocs = super()._serialize(edocs)
