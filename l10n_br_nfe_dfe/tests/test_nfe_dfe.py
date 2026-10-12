@@ -16,6 +16,7 @@ from xsdata.formats.dataclass.transports import DefaultTransport
 from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase
+from odoo.tools import mute_logger
 
 from odoo.addons.l10n_br_fiscal_dfe.constants.dfe import (
     DFE_INTERVAL_ERROR,
@@ -154,7 +155,9 @@ class TestDFe(TransactionCase):
     def test_search_dfe_error_conditions(self):
         """Test various error conditions during DFe search."""
         # 1. Test a 500-level HTTP error
-        with mock.patch.object(
+        # brazil_fiscal_client logs the failed SOAP request at ERROR level;
+        # mute it so the OCA CI log scanner doesn't fail the build.
+        with mute_logger("brazil_fiscal_client.fiscal_client"), mock.patch.object(
             DefaultTransport, "post", side_effect=RequestException("Mocked HTTP 500")
         ) as mock_post_http_error:
             self.company.nfe_dfe_search_documents()
