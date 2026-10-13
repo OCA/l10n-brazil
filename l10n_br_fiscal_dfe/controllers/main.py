@@ -38,9 +38,13 @@ class DfeDocumentBannerController(http.Controller):
         )
         if complete_dfe_docs:
             FiscalDoc = request.env["l10n_br_fiscal.document"]
+            # Restrict to the current company: the same access key can belong to
+            # another company of the database, e.g. the issuer of an intercompany
+            # NF-e, which does not mean it was imported here.
             imported_keys = set(
                 FiscalDoc.search(
                     [
+                        ("company_id", "=", company.id),
                         (
                             "document_key",
                             "in",
