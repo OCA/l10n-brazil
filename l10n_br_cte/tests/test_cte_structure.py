@@ -135,6 +135,7 @@ class CTeStructure(TransactionCase):
             "cte40_semHora",
             "cte40_vPrest",
             "cte40_imp",
+            "cte40_gICMSPrevistoPagtoAntecip",
             "cte40_ICMS",
             "cte40_infCTeNorm",
             "cte40_infCarga",
