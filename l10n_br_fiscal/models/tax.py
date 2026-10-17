@@ -20,6 +20,7 @@ from ..constants.fiscal import (
     TAX_DOMAIN_CBS,
     TAX_DOMAIN_IBS,
     TAX_DOMAIN_ICMS,
+    TAX_DOMAIN_ICMS_FCP,
     TAX_DOMAIN_ICMS_ST,
 )
 from ..constants.icms import (
@@ -524,11 +525,11 @@ class Tax(models.Model):
         tax_dict.update(self._compute_tax(tax, taxes_dict, **kwargs))
         tax_dict.update({"icms_base_type": tax.icms_base_type})
 
-        # DIFAL
-        # TODO
-        # and operation_line.ind_final == FINAL_CUSTOMER_YES):
+        # DIFAL: only for non-taxpayers, a taxpayer recipient pays its own
+        # DIFAL (LC 87/1996, art. 4, par. 2)
         if (
             cfop
+            and company.icms_regulation_id
             and cfop.destination == CFOP_DESTINATION_EXTERNAL
             and partner.ind_ie_dest == NFE_IND_IE_DEST_9
             and tax_dict.get("tax_value")
@@ -551,7 +552,6 @@ class Tax(models.Model):
                 ind_final,
                 kwargs.get("reference_date"),
             )
-            icmsfcp_tax_difal = taxes_dict.get("icmsfcp", {})
 
             # Difal - Origin Percent
             icms_origin_perc = tax_dict.get("percent_amount")
@@ -565,9 +565,9 @@ class Tax(models.Model):
                 icms_dest_perc = icms_tax_difal[0].percent_amount
 
             # Difal - FCP Percent
-            icmsfcp_perc = 0.00
-            if icmsfcp_tax_difal:
-                icmsfcp_perc = icmsfcp_tax_difal.get("percent_amount")
+            # FCP is computed after ICMS, so its rate is read from the tax itself
+            icmsfcp_tax = self.filtered(lambda t: t.tax_domain == TAX_DOMAIN_ICMS_FCP)
+            icmsfcp_perc = icmsfcp_tax[:1].percent_amount
 
             # Difal - Base
             icms_base = tax_dict.get("base")
