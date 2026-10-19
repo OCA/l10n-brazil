@@ -1,3 +1,5 @@
+from unittest import mock
+
 from odoo.tests import tagged
 
 from odoo.addons.l10n_br_account.tests.common import AccountMoveBRCommon
@@ -51,6 +53,58 @@ class TestNFeWithIPI(AccountMoveBRCommon):
         self.assertEqual(self.move_out_venda.nfe40_vIPI, 50.0)
         self.assertEqual(self.move_out_venda.nfe40_vProd, 1000.00)
         self.assertEqual(self.move_out_venda.nfe40_vNF, 1050.00)
+
+    def test_nfe_with_withholding(self):
+        """vNF is the value of the operation: withholdings go in retTrib."""
+        # Withholding of PIS and COFINS on the sale, replacing the regular ones
+        self.pis_tax_definition_empresa_lc.write(
+            {
+                "tax_id": self.env.ref("l10n_br_fiscal.tax_pis_wh_0_65").id,
+                "cst_id": False,
+            }
+        )
+        self.cofins_tax_definition_empresa_lc.write(
+            {
+                "tax_id": self.env.ref("l10n_br_fiscal.tax_cofins_wh_3").id,
+                "cst_id": False,
+            }
+        )
+        move = self.init_invoice(
+            move_type="out_invoice",
+            products=[self.product_b],
+            document_type=self.env.ref("l10n_br_fiscal.document_55"),
+            document_serie_id=self.empresa_lc_document_55_serie_1,
+            fiscal_operation=self.env.ref("l10n_br_fiscal.fo_venda"),
+            fiscal_operation_lines=[self.env.ref("l10n_br_fiscal.fo_venda_venda")],
+            post=False,
+        )
+        move.payment_mode_id = self.payment_mode
+        move.action_post()
+
+        self.assertTrue(move.amount_tax_withholding)
+        self.assertTrue(move.nfe40_vRetPIS)
+        self.assertTrue(move.nfe40_vRetCOFINS)
+        # Products + IPI, with no withholding deducted
+        self.assertEqual(move.nfe40_vNF, move.nfe40_vProd + move.nfe40_vIPI)
+        self.assertEqual(
+            move.nfe40_vNF, move.fiscal_amount_total + move.amount_tax_withholding
+        )
+        # The title to receive is still net of the withholdings
+        self.assertEqual(
+            move.amount_financial_total,
+            move.nfe40_vNF - move.amount_tax_withholding,
+        )
+        # The payments add up to vNF, or SEFAZ rejects the NF-e (865). The tags
+        # are only computed for the OCA processor, which would also sign the
+        # document on posting, so the compute is called directly.
+        document = move.fiscal_document_id
+        with mock.patch.object(
+            type(document), "_need_compute_nfe_tags", return_value=True
+        ):
+            document._compute_nfe40_detpag()
+        self.assertEqual(
+            sum(document.nfe40_detPag.mapped("nfe40_vPag")), document.nfe40_vNF
+        )
 
     def test_nfe_credit_note(self):
         """
