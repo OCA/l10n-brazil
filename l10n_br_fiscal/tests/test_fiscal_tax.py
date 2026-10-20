@@ -396,6 +396,14 @@ class TestFiscalTax(TransactionCase):
 
         self.assertEqual(compute_result["taxes"]["icms"]["cst_id"].code, "10")
 
+    def test_icmsst_base_type_operation_value(self):
+        """modBCST 6 (Valor da Operação) is accepted and uses a percent base."""
+        tax = self.env["l10n_br_fiscal.tax"].search(
+            [("tax_domain", "=", "icmsst")], limit=1
+        )
+        tax.icmsst_base_type = "6"
+        self.assertEqual(tax.tax_base_type, "percent")
+
     def test_compute_taxes_without_cfop(self):
         """A line with no CFOP must not fall back to the generic computation.
 
