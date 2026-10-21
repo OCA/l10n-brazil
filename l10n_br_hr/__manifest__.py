@@ -7,7 +7,7 @@
     "category": "Localization",
     "author": "KMEE, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-brazil",
-    "version": "18.0.1.10.1",
+    "version": "18.0.1.11.0",
     "depends": ["hr", "l10n_br_base", "hr_employee_relative"],
     "data": [
         "data/l10n_br_hr.cbo.csv",
@@ -20,7 +20,6 @@
         "views/l10n_br_hr_cbo_view.xml",
         "views/hr_employee_view.xml",
         "views/hr_job_view.xml",
-        "views/inherited_hr_contract.xml",
     ],
     "demo": [
         "demo/hr_department_demo.xml",
