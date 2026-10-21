@@ -239,3 +239,86 @@ class TestL10nBr(TransactionCase):
         )
         with self.assertRaises(ValidationError):
             emp_no_country.write({"vat": "123.456.789-00"})
+
+    def test_no_phantom_reservist_default_and_no_duplicate_marital(self):
+        emp = self.env["hr.employee"].create({"name": "Test Defaults"})
+        self.assertFalse(emp.cresv_categ)
+        marital_keys = [
+            key
+            for key, _label in self.env["hr.employee"]._get_marital_status_selection()
+        ]
+        self.assertIn("cohabitant", marital_keys)
+        self.assertNotIn("common_law_marriage", marital_keys)
+
+    def _run_pre_migrate(self, *steps):
+        path = file_path("l10n_br_hr/migrations/18.0.1.11.0/pre-migrate.py")
+        spec = importlib.util.spec_from_file_location("pre_migrate_1_11", path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        self.env.flush_all()
+        for step in steps:
+            getattr(migration, step)(self.env)
+        self.env.invalidate_all()
+
+    def test_migration_country_of_birth(self):
+        city = self.env["res.city"].search(
+            [("country_id", "=", self.env.ref("base.br").id)], limit=1
+        )
+        us = self.env.ref("base.us")
+        Employee = self.env["hr.employee"]
+        missing, filled, no_city = Employee.create(
+            [
+                {"name": "A", "birth_city_id": city.id, "country_of_birth": False},
+                {"name": "B", "birth_city_id": city.id, "country_of_birth": us.id},
+                {"name": "C", "country_of_birth": False},
+            ]
+        )
+        self._run_pre_migrate("fill_country_of_birth")
+        self.assertEqual(missing.country_of_birth, city.country_id)
+        self.assertEqual(filled.country_of_birth, us)
+        self.assertFalse(no_city.country_of_birth)
+
+    def test_migration_identity_type(self):
+        types = self.env["hr.identity.type"].create(
+            [{"name": "Type 1", "initials": "T1"}, {"name": "Type 2", "initials": "T2"}]
+        )
+        linked, filled = self.env["hr.employee"].create(
+            [{"name": "A"}, {"name": "B", "identity_type_id": types[1].id}]
+        )
+        self.env.cr.execute(
+            """
+            CREATE TABLE hr_employee_hr_identity_type_rel (
+                hr_identity_type_id integer, hr_employee_id integer
+            )
+            """
+        )
+        self.env.cr.executemany(
+            "INSERT INTO hr_employee_hr_identity_type_rel VALUES (%s, %s)",
+            [
+                (types[1].id, linked.id),
+                (types[0].id, linked.id),
+                (types[0].id, filled.id),
+            ],
+        )
+        self._run_pre_migrate("migrate_identity_type")
+        self.assertEqual(linked.identity_type_id, types[0])
+        self.assertEqual(filled.identity_type_id, types[1])
+        self.env.cr.execute("SELECT to_regclass('hr_employee_hr_identity_type_rel')")
+        self.assertFalse(self.env.cr.fetchone()[0])
+
+    def test_migration_marital_and_reservist(self):
+        phantom, real = self.env["hr.employee"].create(
+            [
+                {"name": "A", "cresv_categ": "3"},
+                {"name": "B", "cresv_categ": "3", "creservist": "123"},
+            ]
+        )
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE hr_employee SET marital = 'common_law_marriage' WHERE id = %s",
+            (phantom.id,),
+        )
+        self._run_pre_migrate("migrate_marital", "clean_reservist_category")
+        self.assertEqual(phantom.marital, "cohabitant")
+        self.assertFalse(phantom.cresv_categ)
+        self.assertEqual(real.cresv_categ, "3")
