@@ -1,7 +1,7 @@
 import importlib.util
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, tagged
 from odoo.tools import file_path
 
 
@@ -10,6 +10,7 @@ class TestL10nBr(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env.company.country_id = cls.env.ref("base.br")
 
         cls.employee = cls.env["hr.employee"]
         cls.employee = cls.employee.create(
@@ -159,3 +160,82 @@ class TestL10nBr(TransactionCase):
         migration.migrate(self.env.cr, "18.0.1.8.1")
         self.env.invalidate_all()
         self.assertEqual(job.cbo_id, successor)
+
+    def test_document_uf_domains(self):
+        """Only Brazilian states can issue the CTPS and the RG, whatever the
+        nationality of the employee."""
+        Employee = self.env["hr.employee"]
+        br_states = self.env["res.country.state"].search(
+            [("country_id", "=", self.env.ref("base.br").id)]
+        )
+        for fname in ("ctps_uf_id", "identity_uf_id"):
+            with self.subTest(field=fname):
+                domain = Employee._fields[fname].get_domain_list(Employee)
+                self.assertTrue(domain)
+                self.assertEqual(
+                    self.env["res.country.state"].search(domain), br_states
+                )
+
+    def test_default_countries_follow_company(self):
+        us = self.env.ref("base.us")
+        us_company = self.env["res.company"].create(
+            {"name": "US company", "country_id": us.id}
+        )
+        Employee = self.env["hr.employee"]
+        for company, country in (
+            (self.env.company, self.env.ref("base.br")),
+            (us_company, us),
+        ):
+            with self.subTest(company=company.name):
+                defaults = Employee.with_company(company).default_get(
+                    ["country_id", "country_of_birth"]
+                )
+                self.assertEqual(defaults["country_id"], country.id)
+                self.assertEqual(defaults["country_of_birth"], country.id)
+
+    def test_form_fields_follow_company_country(self):
+        """The Brazilian documents replace the generic identification number
+        only in the companies established in Brazil."""
+        us_company = self.env["res.company"].create(
+            {"name": "US company", "country_id": self.env.ref("base.us").id}
+        )
+        for company, is_br in ((self.env.company, True), (us_company, False)):
+            employee = (
+                self.env["hr.employee"]
+                .with_company(company)
+                .create({"name": "Form employee", "company_id": company.id})
+            )
+            with self.subTest(company=company.name):
+                form = Form(employee)
+                for fname in ("vat_formatted_cnpj", "ctps", "voter_title"):
+                    self.assertEqual(
+                        bool(form._get_modifier(fname, "invisible")), not is_br, fname
+                    )
+                self.assertEqual(
+                    bool(form._get_modifier("identification_id", "invisible")), is_br
+                )
+
+    def test_form_birth_place_follows_country_of_birth(self):
+        employee = self.env["hr.employee"].create(
+            {
+                "name": "Birth place",
+                "country_of_birth": self.env.ref("base.br").id,
+                "birth_city_id": self.env["res.city"].search([], limit=1).id,
+                "place_of_birth": "Typed by hand",
+            }
+        )
+        form = Form(employee)
+        self.assertFalse(form._get_modifier("birth_city_id", "invisible"))
+        self.assertTrue(form._get_modifier("place_of_birth", "invisible"))
+        form.country_of_birth = self.env.ref("base.us")
+        self.assertTrue(form._get_modifier("birth_city_id", "invisible"))
+        self.assertFalse(form._get_modifier("place_of_birth", "invisible"))
+        self.assertFalse(form.birth_city_id)
+        self.assertEqual(form.place_of_birth, "Typed by hand")
+
+    def test_cpf_validation_without_country(self):
+        emp_no_country = self.env["hr.employee"].create(
+            {"name": "Employee Without Country", "country_id": False}
+        )
+        with self.assertRaises(ValidationError):
+            emp_no_country.write({"vat": "123.456.789-00"})
