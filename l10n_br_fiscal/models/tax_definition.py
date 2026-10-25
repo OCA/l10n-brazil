@@ -329,19 +329,6 @@ class TaxDefinition(models.Model):
                 self.env._("You cannot delete an Tax Definition which is not draft !")
             )
 
-    @api.model
-    def _expire_invalid_definitions(self):
-        """Mark as 'expired' tax definitions outside their date validity
-        window (date_start/date_end)."""
-        today = fields.Datetime.now()
-        candidates = self.search([("state", "!=", "expired")])
-        valid = self.search(
-            [("state", "!=", "expired")] + tools.date_validity_domain(today)
-        )
-        expired = candidates - valid
-        if expired:
-            expired.write({"state": "expired"})
-
     def action_search_ncms(self):
         ncm = self.env["l10n_br_fiscal.ncm"]
         for r in self:
