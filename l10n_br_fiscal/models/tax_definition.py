@@ -429,6 +429,7 @@ class TaxDefinition(models.Model):
         national_taxation_code=None,
         service_type=None,
         cfop=None,
+        reference_date=None,
     ):
         """
         Filter and return tax definitions that match the given criteria.
@@ -468,6 +469,8 @@ class TaxDefinition(models.Model):
         :param cfop: Optional CFOP record (l10n_br_fiscal.cfop) of the
             operation. When given, a definition bound to another CFOP is
             skipped; when omitted, the CFOP is not part of the matching.
+        :param reference_date: Optional datetime checked against date_start
+            and date_end; defaults to now.
         :return: A recordset of matching
             l10n_br_fiscal.tax.definition.
         """
@@ -488,7 +491,7 @@ class TaxDefinition(models.Model):
             ("state", "!=", "expired"),
             ("id", "in", self.ids),
         ]
-        domain += tools.date_validity_domain(fields.Datetime.now())
+        domain += tools.date_validity_domain(reference_date or fields.Datetime.now())
         domain += [
             "|",
             ("state_to_ids", "=", False),
