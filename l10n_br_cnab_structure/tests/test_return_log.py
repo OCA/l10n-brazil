@@ -274,3 +274,20 @@ class TestReturnLog(AccountTestInvoicingCommon):
         )
         event.confirm_event()
         self.assertEqual(payable_line.cnab_state, "not_accepted")
+
+    def test_batch_create_processes_only_events_with_structure(self):
+        """Creating events in a single call handles each one by its own log."""
+        structure = self.env["l10n_br_cnab.structure"].create({"name": "Test"})
+        vals = {"journal_id": self.bank_journal_itau.id, "type": "inbound"}
+        log_with_structure = self.return_log_obj.create(
+            dict(vals, cnab_structure_id=structure.id)
+        )
+        log_without_structure = self.return_log_obj.create(vals)
+        events = self.event_obj.create(
+            [
+                {"cnab_return_log_id": log_with_structure.id},
+                {"cnab_return_log_id": log_without_structure.id},
+            ]
+        )
+        self.assertEqual(events[0].state, "confirmed")
+        self.assertFalse(events[1].state)
