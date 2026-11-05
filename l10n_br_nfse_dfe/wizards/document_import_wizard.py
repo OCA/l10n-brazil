@@ -124,13 +124,7 @@ class DocumentImportWizard(models.TransientModel):
         return self.env["l10n_br_fiscal.operation.line"]
 
     def _nfse_default_operation(self):
-        operation = self.env.ref("l10n_br_fiscal.fo_compras", raise_if_not_found=False)
-        if operation and operation.fiscal_operation_type == "in":
-            return operation
-        return self.env["l10n_br_fiscal.operation"].search(
-            [("fiscal_operation_type", "=", "in"), ("state", "=", "approved")],
-            limit=1,
-        )
+        return self._nfse_issqn_operation_line().fiscal_operation_id
 
     def _create_edoc_from_file(self):
         binding = self._parse_file()
@@ -162,8 +156,11 @@ class DocumentImportWizard(models.TransientModel):
         )
         line_vals = self._nfse_line_vals(binding, classification)
         line.write(line_vals)
-        operation_line = self._nfse_issqn_line_of(self.fiscal_operation_id)
-        if operation_line:
+        operation_line = self._nfse_issqn_operation_line()
+        if (
+            operation_line
+            and self.fiscal_operation_id == operation_line.fiscal_operation_id
+        ):
             line.fiscal_operation_line_id = operation_line
         # The operation line and the product recompute these fields; the
         # national XML already carries them.
