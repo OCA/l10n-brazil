@@ -110,6 +110,10 @@ DF-e**:
   municipal.
 - **Busca automática**: liga o cron que chama
   ``_cron_dfe_search_documents('nfse')``.
+- **Operação padrão de importação**: operação fiscal da NFS-e importada.
+  Vazia por padrão. Preenchida, a importação usa essa operação. Vazia, o
+  sistema usa a única linha de entrada com ISSQN; se não houver uma só,
+  o usuário escolhe no assistente.
 - **Produto padrão de importação**: produto de serviço preenchido no
   assistente quando a NFS-e é importada.
 - **Último NSU**: cursor da próxima consulta. Pode ser ajustado para
