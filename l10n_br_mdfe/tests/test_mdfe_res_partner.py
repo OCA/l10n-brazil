@@ -5,12 +5,15 @@ from erpbrasil.base.misc import format_zipcode
 
 from odoo.tests import TransactionCase, tagged
 
+from .tools import load_mdfe_fixture_files
+
 
 @tagged("post_install", "-at_install")
 class TestMDFeResPartner(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_mdfe_fixture_files(cls.env)
         cls.partner_id = cls.env.ref("l10n_br_base.res_partner_kmee")
 
     def test_compute_fields(self):

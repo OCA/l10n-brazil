@@ -10,6 +10,7 @@ from odoo.tests import TransactionCase, tagged
 from odoo.addons.spec_driven_model.models.spec_models import SpecModel
 
 from ..models.document import MDFe
+from .tools import load_mdfe_fixture_files
 
 
 @tagged("post_install", "-at_install")
@@ -17,6 +18,7 @@ class MDFeStructure(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_mdfe_fixture_files(cls.env)
 
     @classmethod
     def get_stacked_tree(cls, klass):

@@ -17,6 +17,7 @@ nfelib
 # cryptography >= 42. Drop it together with the signxml pin.
 requests-pkcs12==1.22
 # l10n_br_nfe tests compare serialized XML with xmldiff
+# l10n_br_mdfe tests compare serialized XML with xmldiff
 xmldiff
 # l10n_br_nfse_nacional depends on l10n_br_nfse_spec, which has not landed on
 # 19.0 yet: install the module from its migration PR until that PR is merged,
