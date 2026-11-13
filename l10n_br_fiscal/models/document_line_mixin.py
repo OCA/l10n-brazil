@@ -106,6 +106,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         return [
             "_compute_tax_fields",
             "_compute_fiscal_tax_ids",
+            "_compute_tax_classification_id",
             "_compute_product_fiscal_fields",
         ]
 
@@ -327,6 +328,16 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                     )
                 )
 
+    @api.depends("fiscal_operation_line_id")
+    def _compute_tax_classification_id(self):
+        for line in self:
+            if line.fiscal_operation_line_id:
+                line.tax_classification_id = (
+                    line.fiscal_operation_line_id._get_tax_classification(
+                        line.company_id
+                    )
+                )
+
     @api.depends(
         "partner_id",
         "fiscal_operation_line_id",
@@ -339,12 +350,23 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         "national_taxation_code_id",
         "service_type_id",
         "ind_final",
+        "tax_classification_id",
     )
     def _compute_fiscal_tax_ids(self):
         if self.env.context.get("skip_compute_fiscal_tax_ids"):
             return
         for line in self:
             if line.fiscal_operation_line_id:
+                # compute methods may run in any order: fall back to the
+                # operation-line classification when tax_classification_id
+                # has not been computed yet (it derives from the very same
+                # fiscal_operation_line_id).
+                tax_classification = (
+                    line.tax_classification_id
+                    or line.fiscal_operation_line_id._get_tax_classification(
+                        line._get_company()
+                    )
+                )
                 mapping_result = line.fiscal_operation_line_id.map_fiscal_taxes(
                     company=line._get_company(),
                     partner=line._get_fiscal_partner(),
@@ -357,10 +379,10 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                     national_taxation_code=line.national_taxation_code_id,
                     service_type=line.service_type_id,
                     ind_final=line.ind_final,
+                    tax_classification=tax_classification,
                 )
                 line.cfop_id = mapping_result["cfop"]
                 line.ipi_guideline_id = mapping_result["ipi_guideline"]
-                line.tax_classification_id = mapping_result["tax_classification"]
                 line.icms_tax_benefit_id = mapping_result["icms_tax_benefit_id"]
 
                 if line._is_imported():
@@ -2144,7 +2166,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     # CBS/IBS Tax Classification
     tax_classification_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.tax.classification",
-        compute="_compute_fiscal_tax_ids",
+        compute="_compute_tax_classification_id",
         store=True,
         precompute=True,
         readonly=False,
