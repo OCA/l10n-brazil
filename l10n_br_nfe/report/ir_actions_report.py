@@ -7,6 +7,7 @@ from brazilfiscalreport.danfe import Danfe, DanfeEtiqueta
 
 from odoo import _, api, models
 from odoo.exceptions import UserError
+from odoo.tools.pdf import merge_pdf
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import SITUACAO_EDOC_CANCELADA
 
@@ -28,12 +29,16 @@ class IrActionsReport(models.Model):
         if report_name not in ["main_template_danfe", ETIQUETA_REPORT]:
             return super()._render_qweb_pdf(report_ref, res_ids, data=data)
 
-        nfe = self.env["l10n_br_fiscal.document"].search([("id", "in", res_ids)])
+        nfe = self.env["l10n_br_fiscal.document"].browse(res_ids).exists()
         if report_name == ETIQUETA_REPORT:
             return self._render_danfe_etiqueta(nfe)
         return self._render_danfe(nfe)
 
     def _render_danfe(self, nfe):
+        if len(nfe) > 1:
+            pdfs = [self._render_danfe(document)[0] for document in nfe]
+            return merge_pdf(pdfs), "pdf"
+
         if nfe.document_type != "55":
             raise UserError(_("You can only print a DANFE of a NFe(55)."))
 
