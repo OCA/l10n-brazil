@@ -34,7 +34,7 @@ class TestNfseExportedService(TransactionCase):
             ("1", "1"),
         ):
             self.line.issqn_eligibility = eligibility
-            document._prepare_nfse10_trib_mun(self.line)
+            document._prepare_nfse10_service()
             self.assertEqual(document.nfse10_tribISSQN, expected)
 
     def test_a_taker_abroad_carries_its_own_tax_number(self):
