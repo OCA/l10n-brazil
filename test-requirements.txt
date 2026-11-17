@@ -21,3 +21,5 @@ xmldiff
 # l10n_br_nfse_nacional depends on l10n_br_nfse_spec, which has not landed on
 # 19.0 yet: install the module from its migration PR until that PR is merged,
 # then drop this line.
+odoo-addon-l10n_br_stock_account @ git+https://github.com/OCA/l10n-brazil.git@refs/pull/5598/head#subdirectory=l10n_br_stock_account
+odoo-addon-sale_stock_picking_invoicing @ git+https://github.com/OCA/account-invoicing.git@refs/pull/2505/head#subdirectory=sale_stock_picking_invoicing
