@@ -84,13 +84,13 @@ class FocusnfeNfseBase(models.AbstractModel):
             if response.status_code == 422:
                 payload = response.json()
                 raise UserError(
-                    _("Error communicating with %(service)s service: %(error)s")
-                    % {
-                        "service": service_name,
-                        "error": self._format_focus_nfse_message(
+                    _(
+                        "Error communicating with %(service)s service: %(error)s",
+                        service=service_name,
+                        error=self._format_focus_nfse_message(
                             payload.get("mensagem") or ""
                         ),
-                    }
+                    )
                 )
             response.raise_for_status()  # Raises an error for 4xx/5xx responses
             return response
