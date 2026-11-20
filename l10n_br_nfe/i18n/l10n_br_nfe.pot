@@ -6991,3 +6991,66 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_xOrgao
 msgid "Órgão emitente"
 msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfce_qrcode_version__1
+msgid "1.00"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document__nfe_version__1_10
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfe_version__1_10
+msgid "1.10"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document__nfe_version__2_00
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfce_qrcode_version__2
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfe_version__2_00
+msgid "2.00"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document__nfe_version__3_10
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfe_version__3_10
+msgid "3.10"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document__nfe_version__4_00
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfe_version__4_00
+msgid "4.00"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_cest
+msgid "CEST"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_res_city
+msgid "City"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_res_country_state
+msgid "Country state"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_import_wizard_line
+msgid "Fiscal Document Import Wizard Line"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_tax_ipi_guideline
+msgid "IPI Guidelines"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml____last_update
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile____last_update
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event____last_update
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard____last_update
+msgid "Last Modified on"
+msgstr ""
