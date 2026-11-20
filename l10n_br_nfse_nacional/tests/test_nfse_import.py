@@ -33,6 +33,12 @@ class NfseImportTest(TransactionCase):
         self.assertEqual(doc.document_number, "2")
         self.assertEqual(doc.document_serie, "00007")
 
+    def test_import_keeps_the_address_of_the_taker(self):
+        taker = self._import().nfse10_toma
+        self.assertEqual(taker.street_name, "Rua das Acácias")
+        self.assertEqual(taker.street_number, "79")
+        self.assertEqual(taker.district, "Centro")
+
     def test_import_declares_the_service_on_the_document(self):
         """The groups of the DPS land on the document, not on loose records.
 
