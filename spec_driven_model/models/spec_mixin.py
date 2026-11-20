@@ -96,9 +96,7 @@ class SpecMixin(models.AbstractModel):
     def _register_hook(self):
         res = super()._register_hook()
         self._register_remaining_schema_models_hook()
-        if self.env.context.get("spec_schema") and self.env.context.get(
-            "spec_version"
-        ):
+        if self.env.context.get("spec_schema") and self.env.context.get("spec_version"):
             return res
         # _spec_prefix only resolves the first schema of the MRO: hook the others
         schemas = []
@@ -157,8 +155,14 @@ class SpecMixin(models.AbstractModel):
             # information_schema. It is far cheaper than the full reflection
             # done on every call before the hook became read-only, and it is
             # what makes the rolled back reflection heal: do not drop it.
-            if loaded.get("reflect_again") or not set(loaded["tables"]).issubset(
-                existing_tables(self.env.cr, list(loaded["tables"]))
+            if (
+                loaded.get("reflect_again")
+                or not set(loaded["tables"]).issubset(
+                    existing_tables(self.env.cr, list(loaded["tables"]))
+                )
+                or self._spec_models_without_access(
+                    loaded.get("concrete", loaded["built"])
+                )
             ):
                 self._reflect_remaining_schema_models(
                     loaded["built"], loaded["remaining"], loaded["module"]
@@ -204,6 +208,7 @@ class SpecMixin(models.AbstractModel):
                 {
                     "tables": tuple(built[0]),
                     "built": tuple(built[1]),
+                    "concrete": tuple(built[2]),
                     "remaining": tuple(remaining_models),
                     "module": odoo_module,
                 },
@@ -263,6 +268,7 @@ class SpecMixin(models.AbstractModel):
         # reflection is already in place (see _spec_reflection_needed)
         built_model_names = []
         concrete_tables = []
+        concrete_model_names = []
         for name in remaining_models:
             spec_class = StackedModel._odoo_name_to_class(name, spec_module)
             if spec_class is None:
@@ -341,14 +347,28 @@ class SpecMixin(models.AbstractModel):
             # to XML) never do, so they must not force the reflection below
             if built_model._auto and not built_model._abstract:
                 concrete_tables.append(built_model._table)
+                concrete_model_names.append(name)
 
         # Now that the classes exist we know exactly which tables the reflection
         # would create, so we can tell an ordinary (read-only) load from one that
         # must reflect. On the read-only path we skip everything that writes.
-        if self._spec_reflection_needed(concrete_tables):
+        # The access rules are part of the reflection and can be gone on their
+        # own: Registry.check_tables_exist() recreates the tables of a rolled
+        # back reflection (SpecModel.init) without them, so they must be checked
+        # too or the remaining models stay unreachable for every user.
+        if self._spec_reflection_needed(
+            concrete_tables
+        ) or self._spec_models_without_access(concrete_model_names):
             self._reflect_remaining_schema_models(
                 built_model_names, remaining_models, odoo_module
             )
+            still_missing = self._spec_models_without_access(concrete_model_names)
+            if still_missing:
+                _logger.warning(
+                    "%s: no access rule was created for the remaining models %s",
+                    self._name,
+                    ", ".join(sorted(still_missing)),
+                )
 
         # The concrete classes we built above are rebuilt from scratch every
         # time this hook runs, but Odoo's MetaModel registered them in
@@ -363,7 +383,7 @@ class SpecMixin(models.AbstractModel):
         models.MetaModel._module_to_models__[odoo_module] = [
             cls for cls in registered if cls not in concrete_models
         ]
-        return concrete_tables, built_model_names
+        return concrete_tables, built_model_names, concrete_model_names
 
     def _reflect_remaining_schema_models(
         self, built_model_names, remaining_models, odoo_module
@@ -443,6 +463,34 @@ class SpecMixin(models.AbstractModel):
                 return xmlid
             todo += Module.search([("name", "=", name)]).dependencies_id.mapped("name")
         return "base.group_user" if suffix == "user" else "base.group_system"
+
+    def _spec_models_without_access(self, model_names):
+        """The models of ``model_names`` that have no access rule at all.
+
+        The access rules are written by the reflection together with the
+        tables, but they can disappear on their own: when the transaction that
+        reflected the models is rolled back, Registry.check_tables_exist()
+        recreates the tables (SpecModel.init) while the rules stay gone.
+        Checking the tables alone would then declare the reflection done and
+        leave the models unreachable for every user but the superuser, so the
+        hook checks the rules too (the queried models are the concrete ones:
+        only they are browsable).
+        """
+        model_names = tuple(model_names)
+        if not model_names:
+            return set()
+        self.env.cr.execute(
+            """
+            SELECT m.model
+              FROM ir_model m
+         LEFT JOIN ir_model_access a ON a.model_id = m.id
+             WHERE m.model IN %s
+          GROUP BY m.model
+            HAVING count(a.id) = 0
+            """,
+            [model_names],
+        )
+        return {row[0] for row in self.env.cr.fetchall()}
 
     @classmethod
     def _auto_fill_access_data(cls, env, module_name: str, access_data: list):
