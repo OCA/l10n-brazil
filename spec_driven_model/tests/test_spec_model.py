@@ -865,3 +865,34 @@ class TestSpecModel(TransactionCase):
             prefixes.clear()
             order.with_context(spec_schema="poxsd", spec_version="10")._register_hook()
             self.assertEqual(prefixes, ["poxsd10"])
+
+    def test_hook_recreates_the_access_rules_alone(self):
+        """The access rules can be rolled back while the tables come back:
+        Registry.check_tables_exist() recreates the tables of a rolled back
+        reflection (SpecModel.init) without its ir.model.access rows. The hook
+        must restore the rules, or the remaining models stay unreachable for
+        every user but the superuser."""
+        registry = self.env.registry
+        mixin = self.env["spec.mixin.poxsd"]
+        model = self.env["ir.model"]._get("poxsd.10.comment")
+        Access = self.env["ir.model.access"]
+        registry.__dict__.pop("_poxsd_register_hook_loaded", None)
+        try:
+            mixin._register_hook()
+            access = Access.search([("model_id", "=", model.id)])
+            self.assertTrue(access, "sanity: the reflection created access rules")
+            names = sorted(access.mapped("name"))
+            access.unlink()
+
+            # the next module's init_models() recreated the tables and cleared
+            # the reflect_again flag of the guard: only the rules are missing
+            registry._poxsd_register_hook_loaded["reflect_again"] = False
+
+            mixin._register_hook()
+            self.assertEqual(
+                sorted(Access.search([("model_id", "=", model.id)]).mapped("name")),
+                names,
+                "the hook left the remaining models without access rules",
+            )
+        finally:
+            registry.__dict__.pop("_poxsd_register_hook_loaded", None)
