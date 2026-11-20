@@ -24,3 +24,4 @@ from . import test_nfe_simples_activity
 from . import test_nfe_dfereferenciado
 from . import test_product_match
 from . import test_nfe_icms_relief
+from . import test_nfe_import_datetime
