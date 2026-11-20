@@ -404,9 +404,9 @@ foreign trade data (currency and original amount) is filled in.</p>
 <ul class="simple">
 <li>O DANFSe do QWeb (l10n_br_nfse) ainda mostra os valores na moeda da
 fatura (lê doc.amount_* direto).</li>
-<li>A emissão direta pelo ADN (l10n_br_nfse_nacional) não converte os
-valores (nfse10_vServ e tributos leem a linha) nem preenche o grupo
-nfse10_comExt.</li>
+<li>A emissão direta pelo ADN (l10n_br_nfse_nacional) converte só o valor
+do serviço e os descontos: retenções e tributos da DPS ficam na moeda
+da fatura.</li>
 <li>Os campos de comércio exterior da NFS-e municipal do Focus NFe não
 existem na API documentada.</li>
 <li>A movimentação temporária de bens e o MDIC do comExt ficam fixos

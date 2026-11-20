@@ -11,3 +11,4 @@ from . import test_nfse_lifecycle
 from . import test_danfse_report
 from . import test_nfse_exported_service
 from . import test_nfse_replace
+from . import test_nfse_com_ext
