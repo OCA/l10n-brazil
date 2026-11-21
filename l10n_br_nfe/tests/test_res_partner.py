@@ -62,3 +62,18 @@ class TestResPartnerMatchOrCreateM2o(TransactionCase):
         self.assertEqual(
             partner_model.search_count([("cnpj_cpf_stripped", "=", cpf)]), 1
         )
+
+
+class TestResPartnerExport(TransactionCase):
+    def test_child_address_exports_parent_cnpj(self):
+        parent = self.env.ref("l10n_br_base.res_partner_cliente2_sp")
+        child = self.env["res.partner"].create(
+            {
+                "name": "Local de entrega",
+                "type": "delivery",
+                "parent_id": parent.id,
+                "country_id": self.env.ref("base.br").id,
+            }
+        )
+        cnpj = child._export_field("nfe40_CNPJ", self.env["nfe.40.tlocal"], None)
+        self.assertEqual(cnpj, parent.cnpj_cpf_stripped)
