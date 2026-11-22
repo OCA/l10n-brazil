@@ -7,6 +7,7 @@ from collections import defaultdict
 from io import StringIO
 
 from lxml.builder import E
+from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -601,10 +602,10 @@ class SpedMixin(models.AbstractModel):
                 previous_register = register
 
         log_msg = StringIO()
-        log_msg.write(f"<h3>{_('Imported from file:')}</h3>")
+        log_msg.write(f"<h3>{escape(_('Imported from file:'))}</h3>")
         for _code, registers in level_2_registers.items():
             registers[0]._log_chatter_sped_item(log_msg, 2, registers)
-        declaration.message_post(body=log_msg.getvalue())
+        declaration.message_post(body=Markup(log_msg.getvalue()))
 
         return declaration
 
