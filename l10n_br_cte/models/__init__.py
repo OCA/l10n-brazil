@@ -16,6 +16,9 @@ from . import document_supplement
 from . import document_transported_vehicles
 from . import document_comment
 from . import document_type
+from . import spec_import
+from . import document_import
+from . import document_payment
 
 spec_schema = "cte"
 spec_version = "40"
