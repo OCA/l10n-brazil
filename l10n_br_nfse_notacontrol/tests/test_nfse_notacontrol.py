@@ -114,6 +114,12 @@ class TestNfseNotaControl(TransactionCase):
         other = self.env.ref("l10n_br_base.empresa_simples_nacional")
         self.assertFalse(other.nfse_notacontrol)
 
+    def test_notacontrol_flag_reads_company_city(self):
+        """Same city as the DPS: company.city_id, not partner_id.city_id."""
+        company = self.env["res.company"].new({"city_id": self.goiania.id})
+        self.assertFalse(company.partner_id.city_id)
+        self.assertTrue(company.nfse_notacontrol)
+
     def test_dps_number_and_id(self):
         """nDPS comes from the RPS number and the Id follows TSIdDPS."""
         self.assertEqual(self.doc.nfse10_nDPS, "42")
@@ -368,6 +374,9 @@ class TestNfseNotaControl(TransactionCase):
         self.assertIn("SIMULADO", body)
         self.assertIn("<cStat>100</cStat>", body)
         self.assertIn("<nNFSe>42</nNFSe>", body)
+        self.doc.rps_number = "RPS-42"
+        body = session.post("url", b"<Lote/>", {}, 10).content.decode()
+        self.assertIn(f"<nNFSe>{self.doc.id}</nNFSe>", body)
 
     def test_simulated_send_authorizes_without_transmitting(self):
         self.company.nfse_notacontrol_simulated = True

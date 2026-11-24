@@ -29,8 +29,8 @@ class ResCompany(models.Model):
         "simulated. Every document touched is flagged as SIMULATED.",
     )
 
-    @api.depends("partner_id.city_id.ibge_code")
+    @api.depends("city_id")
     def _compute_nfse_notacontrol(self):
         for company in self:
-            ibge = company.partner_id.city_id.ibge_code or ""
+            ibge = company.city_id.ibge_code or ""
             company.nfse_notacontrol = ibge.isdigit() and int(ibge) in MUNICIPIOS
