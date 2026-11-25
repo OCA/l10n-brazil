@@ -46,6 +46,12 @@ msgid "City Taxation Code"
 msgstr "Código de tributação do município"
 
 #. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "Code: %s"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
 #: model:ir.model,name:l10n_br_nfse_focus.model_res_company
 msgid "Companies"
 msgstr "Empresas"
@@ -56,6 +62,12 @@ msgid "Concatenate All Lines in Discriminação (NFSe Nacional)"
 msgstr "Concatenar todas as linhas na discriminação (NFS-e Nacional)"
 
 #. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "Correction: %s"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
 #: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_tax_rate_format__decimal
 msgid "Decimal"
 msgstr "Decimal"
@@ -63,8 +75,26 @@ msgstr "Decimal"
 #. module: l10n_br_nfse_focus
 #. odoo-python
 #: code:addons/l10n_br_nfse_focus/models/base.py:0
+msgid "Error communicating with %(service)s service: %(error)s"
+msgstr "\"Erro na comunicação com o serviço %(service)s: %(error)s\""
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/base.py:0
 msgid "Error communicating with %(service)s service: %(error)s%(detail)s"
 msgstr "Erro na comunicação com o serviço %(service)s: %(error)s%(detail)s"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/base.py:0
+msgid "Error: %s"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/base.py:0
+msgid "Field: %s"
+msgstr ""
 
 #. module: l10n_br_nfse_focus
 #: model:ir.model,name:l10n_br_nfse_focus.model_l10n_br_fiscal_document
@@ -155,6 +185,12 @@ msgid "Include Authorized Documents in Status Check"
 msgstr "Incluir documentos autorizados na consulta da situação"
 
 #. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "Message: %s"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
 #: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_cnae_code_value
 msgid "NFSE CNAE Code Value"
 msgstr "Valor do código CNAE da NFS-e"
@@ -221,9 +257,6 @@ msgstr "Processado com sucesso"
 #: code:addons/l10n_br_nfse_focus/models/document.py:0
 msgid "status"
 msgstr "situação"
-
-#~ msgid "Error communicating with %(service)s service: %(error)s"
-#~ msgstr "\"Erro na comunicação com o serviço %(service)s: %(error)s\""
 
 #, python-format
 #~ msgid "Error communicating with NFSe service: %s"
