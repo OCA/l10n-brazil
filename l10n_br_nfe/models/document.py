@@ -184,7 +184,7 @@ class NFe(spec_models.StackedModel):
     # (+ content of the m2o is stacked in the parent / - standard m2o /
     # ≡ o2m; the mapped Odoo model may follow the tag)
     INFNFE_TREE = """
-+ <infnfe>
+    + <infnfe>
     + <ide>
         ≡ <NFref> l10n_br_fiscal.document.related
         - <gPagAntecipado>
@@ -640,7 +640,18 @@ class NFe(spec_models.StackedModel):
             record.nfe40_vICMSUFDest = sum(lines.mapped("icms_destination_value"))
             record.nfe40_vICMSUFRemet = sum(lines.mapped("icms_origin_value"))
 
-    # <vFCP>0.00</vFCP> TODO
+    nfe40_vFCP = fields.Monetary(compute="_compute_nfe40_vFCP")
+
+    @api.depends(
+        "fiscal_line_ids.icmsfcp_percent",
+        "fiscal_line_ids.icmsfcp_value",
+        "fiscal_line_ids.ind_final",
+        "fiscal_line_ids.cfop_destination",
+    )
+    def _compute_nfe40_vFCP(self):
+        for record in self:
+            lines = record.fiscal_line_ids.filtered(lambda line: line._nfe40_has_vFCP())
+            record.nfe40_vFCP = sum(lines.mapped("icmsfcp_value"))
 
     nfe40_vBCST = fields.Monetary(related="amount_icmsst_base")
 
