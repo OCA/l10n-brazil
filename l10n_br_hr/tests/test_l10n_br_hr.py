@@ -1,5 +1,8 @@
+import importlib.util
+
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase
+from odoo.tools import file_path
 
 
 class TestL10nBr(TransactionCase):
@@ -120,8 +123,8 @@ class TestL10nBr(TransactionCase):
     def test_l10n_br_hr_cbo(self):
         cbo = self.env.ref("l10n_br_hr.1")
         self.assertTrue(
-            cbo.display_name == "010105 - Oficial general da " "aeronáutica",
-            "The CBO name by display_name is not valid, expected " "'code - name'",
+            cbo.display_name == "010105 - Oficial general da aeronáutica",
+            "The CBO name by display_name is not valid, expected 'code - name'",
         )
 
     def test_hr_deficiency(self):
@@ -129,7 +132,7 @@ class TestL10nBr(TransactionCase):
         self.assertEqual(
             deficiency_name,
             "Física",
-            "The deficiency name get is not valid, expected " "'Física'",
+            "The deficiency name get is not valid, expected 'Física'",
         )
 
     def test_hr_ethnicity(self):
@@ -137,5 +140,21 @@ class TestL10nBr(TransactionCase):
         self.assertEqual(
             ethnicity,
             "1 - Branca",
-            "The ethnicity get is not valid, expectded" " '1 - Branca'",
+            "The ethnicity get is not valid, expectded '1 - Branca'",
         )
+
+    def test_l10n_br_hr_cbo_obsolete(self):
+        obsolete = self.env.ref("l10n_br_hr.912")  # 322105
+        successor = self.env.ref("l10n_br_hr.2637")  # 322705
+        self.assertFalse(obsolete.active)
+        self.assertTrue(successor.active)
+        job = self.env["hr.job"].create(
+            {"name": "Acupuncturist", "cbo_id": obsolete.id}
+        )
+        path = file_path("l10n_br_hr/migrations/18.0.1.9.0/post-migration.py")
+        spec = importlib.util.spec_from_file_location("cbo_post_migration", path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        migration.migrate(self.env.cr, "18.0.1.8.1")
+        self.env.invalidate_all()
+        self.assertEqual(job.cbo_id, successor)
