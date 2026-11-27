@@ -86,7 +86,7 @@ class NFeLine(spec_models.StackedModel):
     # (+ content of the m2o is stacked in the parent / - standard m2o /
     # ≡ o2m; the mapped Odoo model may follow the tag)
     DET_TREE = """
-+ <det>
+    + <det>
     + <prod>
         ≡ <gCred>
         ≡ <DI>
@@ -1041,6 +1041,12 @@ class NFeLine(spec_models.StackedModel):
     def _export_tag_nfe_40_gibsmun(self, xsd_fields, class_obj, export_dict):
         export_dict["pIBSMun"] = "0.0000"
         export_dict["vIBSMun"] = "0.00"
+
+    def _export_tag_nfe_40_gibsmun_gred(self, xsd_fields, class_obj, export_dict):
+        """gRed of the gIBSMun group (parent qualified hook)."""
+        if self.ibs_reduction:
+            export_dict["pRedAliq"] = self.ibs_reduction
+            export_dict["pAliqEfet"] = "0.0000"
 
     def _export_tag_nfe_40_gcbs(self, xsd_fields, class_obj, export_dict):
         export_dict["pCBS"] = self.cbs_percent
