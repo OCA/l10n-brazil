@@ -144,6 +144,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
     - <subst>
     - <prest> res.company
     - <toma> res.partner
+    - <dest>
     - <interm> res.partner
     + <serv>
         + <locPrest>
@@ -182,6 +183,11 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
 
     nfse10_prest = fields.Many2one("res.company", related="company_id")
     nfse10_toma = fields.Many2one("res.partner", compute="_compute_nfse10_toma")
+    # NT 009 item 2.11 (restricted production package of 2026-11-24) moved
+    # indDest from the IBSCBS group to infDPS, right after toma, where it is
+    # mandatory in every DPS. "0": the recipient is the tomador itself; "1"
+    # needs the dest group, which is not exported yet.
+    nfse10_indDest = fields.Selection(default="0")
     nfse10_interm = fields.Many2one("res.partner")
 
     nfse_nacional_concat_lines = fields.Boolean(
@@ -553,13 +559,8 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         if not self._nfse_export_ibscbs():
             return
         line = self._nfse_ibscbs_line()
-        # indDest = "0" (the recipient is the tomador identified in the
-        # NFS-e) comes with the dest group, which is not exported yet: it
-        # stays a constant instead of a new document field holding a single
-        # possible value for the documents this module emits.
         export_dict.update(
             cIndOp=line.operation_indicator_id.code,
-            indDest="0",
             valores=TcrtcinfoValoresIbscbs(
                 trib=TcrtcinfoTribIbscbs(
                     CST=line.ibs_cst_id.code or line.cbs_cst_id.code,

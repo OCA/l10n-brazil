@@ -55,7 +55,6 @@ class TestNfseIbscbs(TransactionCase):
         ibscbs = self._export_ibscbs()
         self.assertTrue(ibscbs)
         self.assertEqual(ibscbs.cIndOp, "030101")
-        self.assertEqual(ibscbs.indDest, "0")
         self.assertEqual(ibscbs.valores.trib.CST, "000")
         self.assertEqual(ibscbs.valores.trib.cClassTrib, "000001")
         self.assertIsNone(ibscbs.valores.trib.gIBSCBS)
@@ -105,7 +104,9 @@ class TestNfseIbscbs(TransactionCase):
         self.assertEqual(
             _find(xml, "./nfse:infDPS/nfse:IBSCBS/nfse:cIndOp").text, "030101"
         )
-        self.assertEqual(_find(xml, "./nfse:infDPS/nfse:IBSCBS/nfse:indDest").text, "0")
+        # NT 009 item 2.11: indDest left the group for the infDPS root
+        self.assertIsNone(_find(xml, "./nfse:infDPS/nfse:IBSCBS/nfse:indDest"))
+        self.assertEqual(_find(xml, "./nfse:infDPS/nfse:indDest").text, "0")
         trib = _find(
             xml,
             "./nfse:infDPS/nfse:IBSCBS/nfse:valores/nfse:trib",
@@ -119,6 +120,9 @@ class TestNfseIbscbs(TransactionCase):
         self.line.tax_classification_id = False
         xml = self.nfse._serialize([])[0].to_xml()
         self.assertIsNone(_find(xml, "./nfse:infDPS/nfse:IBSCBS"))
+        # indDest is mandatory in every DPS, with or without the RTC group
+        self.assertEqual(_find(xml, "./nfse:infDPS/nfse:indDest").text, "0")
+        self.assertEqual(Dps.schema_validation(xml), [])
 
     def test_dps_with_ibscbs_validates_against_the_101_schema(self):
         xml = self.nfse._serialize([])[0].to_xml()

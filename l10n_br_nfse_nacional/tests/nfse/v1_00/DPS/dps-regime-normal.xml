@@ -31,6 +31,7 @@
                 <xBairro>Centro</xBairro>
             </end>
         </toma>
+        <indDest>0</indDest>
         <serv>
             <locPrest>
                 <cLocPrestacao>4202404</cLocPrestacao>
