@@ -90,7 +90,37 @@ class Document(models.Model):
     def _edi_import_create(self, parsed, company, role):
         if parsed.reader != "mdfe":
             return super()._edi_import_create(parsed, company, role)
-        return self.import_binding_mdfe(parsed.binding, edoc_type="out")
+        missing = self._mdfe_drop_unknown_unloading_cities(parsed.binding)
+        document = self.import_binding_mdfe(parsed.binding, edoc_type="out")
+        for code, name in missing:
+            document._message_log(
+                body=_(
+                    "The unloading city %(code)s %(name)s is not in the registry: "
+                    "its line was left out of the imported document.",
+                    code=code,
+                    name=name or "",
+                )
+            )
+        return document
+
+    @api.model
+    def _mdfe_drop_unknown_unloading_cities(self, binding):
+        """The import service creates no city, and an unloading line needs one: the
+        lines of a city that the registry lacks are left out. Return what was left
+        out, as (IBGE code, name)."""
+        mdfe = getattr(binding, "MDFe", None) or binding
+        inf_doc = getattr(getattr(mdfe, "infMDFe", None), "infDoc", None)
+        lines = getattr(inf_doc, "infMunDescarga", None) or []
+        known, missing = [], []
+        for line in lines:
+            code = str(line.cMunDescarga or "")
+            if self.env["res.city"].search([("ibge_code", "=", code)], limit=1):
+                known.append(line)
+            else:
+                missing.append((code, line.xMunDescarga))
+        if missing:
+            inf_doc.infMunDescarga = known
+        return missing
 
     def _inverse_mdfe30_uf(self):
         """What the file declares is not written to the registry of the company."""
