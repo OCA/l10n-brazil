@@ -14,7 +14,7 @@ from pydantic import ValidationError as PydanticValidationError
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_round, format_date
+from odoo.tools import float_is_zero, float_round, format_date
 
 from .boleto_instruction import COMMANDS
 from .payment_provider import BRBANK, NOSSO_NUMERO_CONTEXT
@@ -209,6 +209,47 @@ class PaymentTransaction(models.Model):
             email=partner.email or None,
         )
 
+    def _brbank_early_discount(self, due_date):
+        """Early payment discount of the payment term as the `Encargos` fields.
+
+        The library states the discount as a percentage and a number of days
+        before the due date, so the limit date of the term (invoice date plus
+        discount days) becomes `due_date - limit`. The percentage is the real
+        reduction of the installment, which is lower than the one of the term when
+        the term does not reduce the taxes. A limit after the due date cannot be
+        stated, and a limit already past (a reissued boleto) is of no use, so no
+        discount goes to the bank in either case.
+        """
+        self.ensure_one()
+        line = self.move_line_id
+        invoice = line.move_id or self.invoice_ids[:1]
+        term = invoice.invoice_payment_term_id
+        if not term.early_discount:
+            return {}
+        if not line:
+            line = invoice.line_ids.filtered(
+                lambda aml: aml.display_type == "payment_term"
+            )
+        if len(line) != 1 or not line.discount_date or not line.amount_currency:
+            return {}
+        days_before = (due_date - line.discount_date).days
+        discount = line.amount_currency - line.discount_amount_currency
+        if (
+            days_before < 0
+            or line.discount_date < fields.Date.context_today(self)
+            or float_is_zero(discount, precision_digits=2)
+        ):
+            return {}
+        percent = Decimal(str(float_round(discount / line.amount_currency * 100, 4)))
+        return {"desconto_percentual": percent, "desconto_dias_antes": days_before}
+
+    def _boleto_paid_date(self):
+        """The bank day of the payment, when the bank reports it."""
+        self.ensure_one()
+        if self.provider_code == BRBANK and self.brbank_paid_date:
+            return self.brbank_paid_date
+        return super()._boleto_paid_date()
+
     def _brbank_prepare_titulo(self):
         """Build the canonical title (`brbank.Titulo`); money goes as text."""
         self.ensure_one()
@@ -233,6 +274,7 @@ class PaymentTransaction(models.Model):
                 juros_mensal_percentual=_percent(
                     self.boleto_interest or mode.payment_boleto_interest
                 ),
+                **self._brbank_early_discount(due_date),
             )
         try:
             return Titulo(
@@ -478,8 +520,10 @@ class PaymentTransaction(models.Model):
                 self._brbank_fetch_pdf()
         elif target == "done":
             paid = self.brbank_paid_amount
-            if paid and self.currency_id.compare_amounts(paid, self.amount) > 0:
-                # The payment carries what the bank credited; the excess stays open.
+            if paid and self.currency_id.compare_amounts(paid, self.amount) != 0:
+                # The payment carries what the bank credited. The settlement of
+                # l10n_br_payment posts interest or discount when the title explains
+                # the difference; otherwise the difference stays open.
                 self.amount = paid
             tx._set_done()
             tx._post_process()
