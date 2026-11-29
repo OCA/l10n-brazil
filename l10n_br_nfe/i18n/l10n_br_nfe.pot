@@ -402,11 +402,6 @@ msgid "CEP (nfe_CEP)"
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_cest
-msgid "CEST"
-msgstr ""
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_CEST
 msgid "CEST code"
 msgstr ""
@@ -693,11 +688,6 @@ msgid "Ciente da Operação"
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_res_city
-msgid "City"
-msgstr ""
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_nfe_md_event__event_type__ciente
 msgid "Ciência da Operação"
 msgstr ""
@@ -854,11 +844,6 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_veicprod__nfe40_cCor
 msgid "Cor do veículo (código de cada montadora)"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_res_country_state
-msgid "Country state"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2097,11 +2082,6 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_ipi
 msgid "IPI"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_tax_ipi_guideline
-msgid "IPI Guidelines"
 msgstr ""
 
 #. module: l10n_br_nfe
