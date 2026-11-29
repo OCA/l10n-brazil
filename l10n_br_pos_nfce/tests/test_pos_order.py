@@ -191,6 +191,47 @@ class TestNFCePosOrder(TestNFCePosOrderCommon):
                 fiscal_line[f"{tax}_value"], 50.0 * percent / 100, delta=0.01
             )
 
+    def test_nfce_order_with_two_payment_methods(self):
+        self.env = self.env(user=self.env.ref("base.user_admin"))
+        self.env.user.company_ids = [(4, self.company.id)]
+        self.env.user.company_id = self.company
+        pix_pm = self.cash_pm.copy({"name": "Pix"})
+        pix_pm.payment_mode_id = self.cash_pm.payment_mode_id.copy(
+            {"name": "Pix", "fiscal_payment_mode": "17"}
+        )
+        self.config.write(
+            {
+                "payment_method_ids": [(4, pix_pm.id)],
+                "simplified_document_type_id": self.env.ref(
+                    "l10n_br_fiscal.document_65"
+                ).id,
+            }
+        )
+        self.open_new_session()
+        order_data = self.create_ui_order_data(
+            [(self.product1, 5)],
+            payments=[(self.cash_pm, 20), (pix_pm, 30)],
+            customer=self.customer,
+        )
+        order_data.update(
+            {
+                "to_invoice": True,
+                "company_id": self.env.user.company_id.id,
+                "authorization_protocol": "123456789012345",
+            }
+        )
+
+        result = self.env["pos.order"].sync_from_ui([order_data])
+        document = (
+            self.env["pos.order"]
+            .browse(result["pos.order"][0]["id"])
+            .account_move.fiscal_document_id
+        )
+        self.assertEqual(
+            sorted((p.nfe40_tPag, p.nfe40_vPag) for p in document.nfe40_detPag),
+            [("01", 20.0), ("17", 30.0)],
+        )
+
     def test_cancel_nfce_from_ui(self):
         self.env = self.env(user=self.env.ref("base.user_admin"))
         self.env.user.company_ids = [(4, self.company.id)]
