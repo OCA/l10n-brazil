@@ -5,7 +5,7 @@
 import logging
 
 from odoo import fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -112,6 +112,8 @@ class DocumentImportWizard(models.TransientModel):
             attachments[0].res_model = "account.move"
             attachments[0].res_id = move_id
 
+        self._auto_post_imported_move(move_id)
+
         if len(attachments) > 1:
             # process the next files to import:
             return self._get_importer_action(attachments[1:], move_id=move_id)
@@ -144,6 +146,41 @@ class DocumentImportWizard(models.TransientModel):
                     "res_ids": moves.ids,
                     "res_model": "account.move",
                 }
+
+    def _auto_post_imported_move(self, move_id):
+        """Post the bill just imported, when the company asks for it.
+
+        Opt-in (``res.company.import_auto_post``, off by default): an imported
+        document may still need a human look at its fiscal data before it
+        becomes an accounting entry.
+
+        Posting is also where the warehouse automation of
+        ``stock_picking_bill_matching`` runs (matching the referenced receipts,
+        and creating the missing picking when that flag is set), so a company
+        that enables both gets the whole chain from the import: import, post,
+        match.
+
+        The posting is attempted inside a savepoint and never raises out of the
+        import: the bill exists and stays in draft with the reason in its
+        chatter, which is far more useful than losing the import because one
+        fiscal field is missing.
+        """
+        move = self.env["account.move"].browse(move_id)
+        if not move.company_id.import_auto_post or move.state != "draft":
+            return
+        try:
+            with self.env.cr.savepoint():
+                move.action_post()
+        except (UserError, ValidationError) as error:
+            reason = error.args[0] if error.args else str(error)
+            move.message_post(
+                body=_(
+                    "The bill was imported but not posted, although the company "
+                    "asks for it: %(reason)s",
+                    reason=reason,
+                )
+            )
+            _logger.warning("automatic posting of %s failed: %s", move.name, reason)
 
     def _get_imported_order_references(self, fiscal_document):
         """Order references the imported document lines are tied to.

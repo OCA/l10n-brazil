@@ -56,7 +56,7 @@
                     name="match_source_id"
                     string="Match Source"
                     options="{'no_quick_create': True, 'no_create': True}"
-                    domain="[('partner_id', '=', issuer_partner_id), ('company_id', '=', company_id)]"
+                    domain="['&amp;', '&amp;', ('partner_id', '=', issuer_partner_id), ('company_id', '=', company_id), '|', ('source_type', '=', 'po_line'), ('po_line_id', '=', False)]"
                     context="{'line_product_id': product_id, 'line_quantity': quantity_com}"
                     attrs="{'invisible': [('match_source_available', '=', False)]}"
                 />

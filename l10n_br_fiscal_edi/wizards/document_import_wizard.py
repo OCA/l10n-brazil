@@ -272,9 +272,54 @@ class DocumentImportWizard(models.TransientModel):
         # empty for the operator.
         return (
             self._match_line_by_product(lines, product)
+            or self._match_line_by_supplier_code(lines, xml_product)
             or self._match_line_by_code(lines, xml_product)
+            or self._match_line_by_quantity(lines, xml_product)
             or self._match_line_single(lines, product)
         )
+
+    @staticmethod
+    def _match_line_by_supplier_code(lines, xml_product):
+        """The line whose product the supplier's own code designates, if unique.
+
+        The xml cProd is the supplier's catalogue code, and the supplierinfo
+        that maps it to a product is not necessarily attached to the document
+        issuer: a distributor issues the invoice while the codes in it belong to
+        the manufacturer (measured: an NFe from NORGREN whose 5925-03 is only
+        known on the AJC supplierinfo). The lookup therefore ignores the
+        partner and only requires that exactly one line of the order carries the
+        product the code points at.
+        """
+        cprod = str(getattr(xml_product, "cProd", "") or "").strip()
+        if not cprod:
+            return lines.browse()
+        infos = (
+            lines.env["product.supplierinfo"]
+            .sudo()
+            .search([("product_code", "=", cprod)])
+        )
+        if not infos:
+            return lines.browse()
+        products = infos.product_id | infos.product_tmpl_id.product_variant_id
+        matching = lines.filtered(lambda line: line.product_id in products)
+        return matching if len(matching) == 1 else lines.browse()
+
+    @staticmethod
+    def _match_line_by_quantity(lines, xml_product):
+        """The line whose ordered quantity is the one the document prints.
+
+        Last resort before giving up, and only when it is unique: it cannot
+        prove the products are the same, but when the order line the supplier
+        refers to is the only one with that quantity, preselecting it beats
+        making the operator pick among lines nothing else distinguishes.
+        """
+        raw_quantity = getattr(xml_product, "qCom", None)
+        try:
+            quantity = float(raw_quantity)
+        except (TypeError, ValueError):
+            return lines.browse()
+        matching = lines.filtered(lambda line: line.product_qty == quantity)
+        return matching if len(matching) == 1 else lines.browse()
 
     @staticmethod
     def _match_line_by_product(lines, product):
@@ -358,13 +403,24 @@ class DocumentImportWizard(models.TransientModel):
         """
         moves = candidates.filtered(lambda c: c.source_type == "stock_move")
         po_lines = candidates - moves
-        linked_pol_ids = set(moves.mapped("po_line_id"))
-        standalone = po_lines.filtered(lambda c: c.id not in linked_pol_ids)
+        # A PO line and the receipt move(s) it produced are one logical
+        # candidate, and the PO line is the one to keep: it is the line the
+        # operator ordered, the reference written on the bill derives from it,
+        # and offering both only makes the dropdown longer. A move is offered
+        # only when no PO line candidate stands for it — a pending receipt whose
+        # order line is already fully invoiced, or a picking with no order
+        # behind it at all (a "simples remessa").
+        offered_po_line_ids = set(po_lines.mapped("po_line_id"))
+        orphan_moves = moves.filtered(
+            lambda c: not c.po_line_id or c.po_line_id not in offered_po_line_ids
+        )
         move_representatives = {}
-        for move in moves:
+        for move in orphan_moves:
+            # several moves of the same order line (one order received over
+            # several pickings) share the same bill-matching key: any will do
             key = move.po_line_id or ("move", -move.id)
             move_representatives.setdefault(key, move)
-        effective = standalone | self.env[
+        effective = po_lines | self.env[
             "l10n_br_fiscal.document.import.match.candidate"
         ].browse([m.id for m in move_representatives.values()])
         if len(effective) == 1:
