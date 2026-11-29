@@ -9,6 +9,26 @@ from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
 
+# an nItemPed is the position of the item in the order: three digits is already
+# a generous ceiling for a purchase order
+ITEM_POSITION_MAX = 999
+
+
+def is_item_position(value):
+    """True when ``value`` can be the item position of a document line.
+
+    Suppliers do not always put the position in ``nItemPed``: some print their
+    own item id (110349, 111097, 111392...), which designates no line of any
+    order and, worse, made the document "disagree" with the match source the
+    operator had just picked. Both the preselection and the conflict check go
+    through here so they share the same definition of a position.
+    """
+    try:
+        position = int(str(value).strip())
+    except (TypeError, ValueError):
+        return False
+    return 1 <= position <= ITEM_POSITION_MAX
+
 
 class DocumentImportWizardLine(models.TransientModel):
     """Generic match-source fields for the fiscal document import wizard
@@ -100,7 +120,12 @@ class DocumentImportWizardLine(models.TransientModel):
         ):
             return True
         document_line = (self.document_partner_order_line or "").strip()
-        return bool(document_line) and document_line != str(position).strip()
+        if not is_item_position(document_line):
+            # the document prints something that is not a position (the
+            # supplier's own item id, typically): there is nothing to disagree
+            # with, and comparing it would paint a correct pick red
+            return False
+        return int(document_line) != int(str(position).strip())
 
     @api.depends("product_id", "issuer_partner_id", "company_id")
     def _compute_match_source_product_matched(self):
@@ -137,6 +162,32 @@ class DocumentImportWizardLine(models.TransientModel):
                 line.product_id = line.match_source_id.product_id
                 if line.match_source_id.uom_id:
                     line.uom_internal = line.match_source_id.uom_id
+
+    @api.onchange("match_source_id")
+    def _onchange_match_source_already_used(self):
+        """Warn as soon as the operator picks a source another line already has.
+
+        The import itself refuses the duplicate (see the wizard); saying it at
+        selection time saves the operator from filling the whole screen before
+        learning it.
+        """
+        self.ensure_one()
+        if not self.match_source_id:
+            return
+        sibling = self.import_xml_id.imported_products_ids.filtered(
+            lambda line: line != self and line.match_source_id == self.match_source_id
+        )[:1]
+        if sibling:
+            return {
+                "warning": {
+                    "title": _("Match source already used"),
+                    "message": _(
+                        "%(match_source)s is already selected for another line of "
+                        "this document, and the import will refuse it.",
+                        match_source=self.match_source_id.display_name,
+                    ),
+                }
+            }
 
     @api.onchange("product_id")
     def _onchange_product_id_match_source(self):
