@@ -34,14 +34,17 @@ PROTOCOL = (
 )
 
 
-def mdfe_xml(emitter=LUCRO_PRESUMIDO, status=None):
+def mdfe_xml(
+    emitter=LUCRO_PRESUMIDO, status=None, loading="5004700", unloading="1200013"
+):
     """The MDF-e that nfelib ships as a sample, issued by a company of the demo
     data; with ``status`` it comes as the ``mdfeProc`` that the authority returns."""
     with open(MDFE_SAMPLE, encoding="utf-8-sig") as handle:
         xml = handle.read()
     xml = xml.replace(f"<CNPJ>{SAMPLE_CNPJ}</CNPJ>", f"<CNPJ>{emitter}</CNPJ>", 1)
     # a municipality the demo data has, so that the unloading has a state
-    xml = xml.replace("<cMunDescarga>0000000<", "<cMunDescarga>1200013<")
+    xml = xml.replace("<cMunDescarga>0000000<", f"<cMunDescarga>{unloading}<")
+    xml = xml.replace("<cMunCarrega>5004700<", f"<cMunCarrega>{loading}<")
     if status:
         body = xml.split("?>", 1)[1].strip()
         xml = (
@@ -192,6 +195,44 @@ class TestMdfeDocumentImport(EdiImportCase):
         self.assertFalse(errors)
         with Form(documents.with_user(user)) as form:
             self.assertEqual(form.document_number, "1131")
+
+    def test_a_city_the_registry_lacks_is_not_created_and_the_import_goes_on(self):
+        """Provisional rule of the import service: no registry is created from a
+        file. The loading city that the database lacks stays out of the document."""
+        cities = self.env["res.city"].search_count([])
+
+        documents, errors, _warnings = self._import(
+            mdfe_xml(status="100", loading="9999999")
+        )
+
+        self.assertFalse(errors)
+        self.assertTrue(documents)
+        self.assertFalse(documents.mdfe_loading_city_ids)
+        self.assertEqual(self.env["res.city"].search_count([]), cities)
+
+    def test_an_unloading_city_the_registry_lacks_leaves_its_line_out(self):
+        """The line of an unloading city that the registry lacks cannot exist
+        (the city is required) and the import creates no city: the document is
+        imported without the line, and its history says which city was missing."""
+        cities = self.env["res.city"].search_count([])
+
+        documents, errors, _warnings = self._import(
+            mdfe_xml(status="100", unloading="9999999")
+        )
+
+        self.assertFalse(errors)
+        self.assertTrue(documents)
+        self.assertFalse(documents.mdfe30_infMunDescarga)
+        self.assertEqual(self.env["res.city"].search_count([]), cities)
+        self.assertTrue(
+            documents.message_ids.filtered(lambda m: "9999999" in (m.body or ""))
+        )
+
+    def test_an_unloading_city_of_the_registry_keeps_its_line(self):
+        documents, errors, _warnings = self._import(mdfe_xml(status="100"))
+
+        self.assertFalse(errors)
+        self.assertEqual(documents.mdfe30_infMunDescarga.city_id.ibge_code, "1200013")
 
     def test_the_company_is_the_issuer_of_the_mdfe(self):
         parsed = self.Document._edi_import_read("a.xml", mdfe_xml(emitter=LUCRO_REAL))
