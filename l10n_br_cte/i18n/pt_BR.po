@@ -714,11 +714,6 @@ msgid "Chaves de acesso da CT-e"
 msgstr ""
 
 #. module: l10n_br_cte
-#: model:ir.model,name:l10n_br_cte.model_res_city
-msgid "City"
-msgstr "Cidade"
-
-#. module: l10n_br_cte
 #: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_cte_modal_aereo__cte40_CL
 #: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_fiscal_document__cte40_CL
 msgid "Classe"
@@ -830,16 +825,6 @@ msgid ""
 "Cor do veículo\n"
 "Código de cada montadora"
 msgstr ""
-
-#. module: l10n_br_cte
-#: model:ir.model,name:l10n_br_cte.model_res_country
-msgid "Country"
-msgstr "País"
-
-#. module: l10n_br_cte
-#: model:ir.model,name:l10n_br_cte.model_res_country_state
-msgid "Country state"
-msgstr "Estado do país"
 
 #. module: l10n_br_cte
 #: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_cte_autxml__create_uid
@@ -6237,6 +6222,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_cte.field_cte_40_tprotgtve__cte40_versao
 msgid "versao"
 msgstr ""
+
+#~ msgid "City"
+#~ msgstr "Cidade"
+
+#~ msgid "Country"
+#~ msgstr "País"
+
+#~ msgid "Country state"
+#~ msgstr "Estado do país"
 
 #~ msgid "Document Date"
 #~ msgstr "Data do Documento"
