@@ -36,9 +36,42 @@ msgstr ""
 
 #. module: spec_driven_model
 #. odoo-python
+#: code:addons/spec_driven_model/models/spec_import.py:0
+#, python-format
+msgid ""
+"Import policy forbids creating %(model)s records. No existing match found.\n"
+"Searched using: %(search)s\n"
+"XML values received: %(values)s"
+msgstr ""
+
+#. module: spec_driven_model
+#. odoo-python
 #: code:addons/spec_driven_model/models/spec_models.py:0
 #, python-format
 msgid "Open..."
+msgstr ""
+
+#. module: spec_driven_model
+#. odoo-python
+#: code:addons/spec_driven_model/models/spec_import.py:0
+#: code:addons/spec_driven_model/models/spec_import.py:0
+#, python-format
+msgid "extra_domain=%s"
+msgstr ""
+
+#. module: spec_driven_model
+#. odoo-python
+#: code:addons/spec_driven_model/models/spec_import.py:0
+#, python-format
+msgid "key=%s"
+msgstr ""
+
+#. module: spec_driven_model
+#. odoo-python
+#: code:addons/spec_driven_model/models/spec_import.py:0
+#: code:addons/spec_driven_model/models/spec_import.py:0
+#, python-format
+msgid "keys=%s"
 msgstr ""
 
 #. module: spec_driven_model
