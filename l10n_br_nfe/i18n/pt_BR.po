@@ -440,11 +440,6 @@ msgid "CEP (nfe_CEP)"
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_cest
-msgid "CEST"
-msgstr "CEST"
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_CEST
 msgid "CEST code"
 msgstr ""
@@ -735,11 +730,6 @@ msgid "Ciente da Operação"
 msgstr "Ciente da Operação"
 
 #. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_res_city
-msgid "City"
-msgstr "Cidade"
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_nfe_md_event__event_type__ciente
 msgid "Ciência da Operação"
 msgstr ""
@@ -908,11 +898,6 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_veicprod__nfe40_cCor
 msgid "Cor do veículo (código de cada montadora)"
 msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_res_country_state
-msgid "Country state"
-msgstr "Estado do país"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_nfe_danfe_profile__font_type__courier
@@ -2176,11 +2161,6 @@ msgstr ""
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_ipi
 msgid "IPI"
 msgstr "IPI"
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_tax_ipi_guideline
-msgid "IPI Guidelines"
-msgstr "Enquadramentos do IPI"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__ipi_value
@@ -5535,6 +5515,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_xOrgao
 msgid "Órgão emitente"
 msgstr ""
+
+#~ msgid "CEST"
+#~ msgstr "CEST"
+
+#~ msgid "City"
+#~ msgstr "Cidade"
+
+#~ msgid "Country state"
+#~ msgstr "Estado do país"
+
+#~ msgid "IPI Guidelines"
+#~ msgstr "Enquadramentos do IPI"
 
 #~ msgid "The partner that is doing the delivery service."
 #~ msgstr "O parceiro que está executando o serviço de entrega."
