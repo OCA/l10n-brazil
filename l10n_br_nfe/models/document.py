@@ -1873,6 +1873,10 @@ class NFe(spec_models.StackedModel):
         "res.city",
         "uom.uom",
         "l10n_br_fiscal.cest",
+        # the NFe only carries the unmasked code, and creating a reference row
+        # from just that leaves `code` empty: NOT NULL, so the whole import
+        # died on a ValidationError instead of importing the document
+        "l10n_br_fiscal.ncm",
         "l10n_br_fiscal.tax.ipi.guideline",
     ]
 
