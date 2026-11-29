@@ -8,7 +8,7 @@
     "license": "AGPL-3",
     "author": "Akretion, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-brazil",
-    "version": "16.0.18.5.0",
+    "version": "16.0.18.6.0",
     "development_status": "Beta",
     "maintainers": ["renatonlima", "rvalyi"],
     "depends": [
@@ -28,6 +28,7 @@
         "views/fiscal_operation_view.xml",
         "views/fiscal_operation_line_view.xml",
         "views/account_move_view.xml",
+        "views/res_config_settings_view.xml",
         "views/document_line_view.xml",
         "views/document_view.xml",
         # Wizards

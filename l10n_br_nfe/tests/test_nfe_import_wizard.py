@@ -780,6 +780,63 @@ class NFeImportWizardTest(TransactionCase):
         with self.assertRaises(UserError):
             wizard._check_duplicate_match_sources()
 
+    def test_preselection_uses_the_supplier_code_of_another_vendor(self):
+        """The supplierinfo may belong to the distributor, not to the issuer.
+
+        Measured on a real invoice: the manufacturer issues it while the codes
+        in it are only known on the distributor's supplierinfo, so a lookup
+        restricted to the issuer finds nothing and the line kept no source.
+        """
+        if self.env.get("purchase.order") is None:
+            self.skipTest("purchase module not installed")
+        supplier = self._create_xml_issuer_supplier()
+        first, second = self._create_products_with_codes(["PRE-S-9401", "PRE-S-9402"])
+        order = self._create_confirmed_po(supplier, [first, second])
+        other_vendor = self.env["res.partner"].create({"name": "Distributor"})
+        self.env["product.supplierinfo"].create(
+            {
+                "partner_id": other_vendor.id,
+                "product_tmpl_id": second.product_tmpl_id.id,
+                "product_id": second.id,
+                "product_code": "DIST-CODE-77",
+                "price": 10.0,
+            }
+        )
+
+        self._prepare_wizard(self.xml_1)
+        mock = MagicMock()
+        mock.xPed = order.name
+        mock.nItemPed = "110349"
+        mock.cProd = "DIST-CODE-77"
+        mock.cEANTrib = "SEM GTIN"
+        self.assertEqual(self.wizard._match_po_line(mock), order.order_line[1])
+
+    def test_the_candidate_dropdown_keeps_the_po_line_not_its_receipt(self):
+        """A PO line and its receipt are one candidate: keep the PO line.
+
+        Offering both doubles the dropdown for nothing — the reference the
+        import writes derives from the order line either way.
+        """
+        if self.env.get("purchase.order") is None:
+            self.skipTest("purchase module not installed")
+        if self.env.get("stock.picking") is None:
+            self.skipTest("stock not installed")
+        supplier = self._create_xml_issuer_supplier()
+        product = self._create_products_with_codes(["PRE-C-9501"])
+        order = self._create_confirmed_po(supplier, [product])
+        if not order.picking_ids:
+            self.skipTest("purchase_stock not installed")
+        self.env.flush_all()
+
+        candidates = self.env["l10n_br_fiscal.document.import.match.candidate"].search(
+            [("partner_id", "=", supplier.id), ("po_ref", "=", order.name)]
+        )
+        self.assertEqual(len(candidates), 2, "PO line + receipt move expected")
+        self._prepare_wizard(self.xml_1)
+        collapsed = self.wizard._collapse_candidates(candidates)
+        self.assertTrue(collapsed)
+        self.assertEqual(collapsed.source_type, "po_line")
+
     def test_match_source_xped_preselection(self):
         """xPed/nItemPed pin the exact PO line even when the product appears
         on several lines/orders."""

@@ -287,7 +287,13 @@ class NFeImportTest(TransactionCase):
             file_content = file.read()
 
         wizard = env["l10n_br_fiscal.document.import.wizard"].create(
-            {"company_id": other_company.id, "file": base64.b64encode(file_content)}
+            {
+                "company_id": other_company.id,
+                "file": base64.b64encode(file_content),
+                # the fixture declares products the test database does not
+                # necessarily know: same opt-in as the tests above
+                "allow_product_creation": True,
+            }
         )
         wizard._onchange_file()
 
