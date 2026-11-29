@@ -5,7 +5,10 @@ import logging
 import re
 from collections import defaultdict, deque
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+from .document_import_wizard_line import is_item_position
 
 _logger = logging.getLogger(__name__)
 
@@ -68,7 +71,37 @@ class DocumentImportWizard(models.TransientModel):
                 )
             )
 
+    def _check_duplicate_match_sources(self):
+        """Refuse two document lines claiming the same match source.
+
+        The reference stamped on the imported document is (order, position):
+        two lines sharing a source would write the same key on two bill lines,
+        and the bill matching would consume the order line quantity twice. A
+        supplier splitting one ordered line over two invoice lines is handled
+        without the reference, or by splitting the quantity in the bill
+        matching screen after the import.
+        """
+        seen = {}
+        for line in self.imported_products_ids.filtered("match_source_id"):
+            previous = seen.get(line.match_source_id.id)
+            if previous is not None:
+                raise UserError(
+                    _(
+                        "The match source %(match_source)s is selected twice: on the "
+                        "document line %(first)s and on %(second)s. An order "
+                        "line or a receipt move can be matched by one document "
+                        "line only — clear one of them, or import the line "
+                        "without a source and reconcile it in the bill "
+                        "matching screen.",
+                        match_source=line.match_source_id.display_name,
+                        first=previous.product_code or previous.product_name,
+                        second=line.product_code or line.product_name,
+                    )
+                )
+            seen[line.match_source_id.id] = line
+
     def _import_edoc(self):
+        self._check_duplicate_match_sources()
         res = super()._import_edoc()
         # carried into the generic flow so every document importer gets the
         # match-source reference write-back for free
@@ -106,7 +139,7 @@ class DocumentImportWizard(models.TransientModel):
         # right before parsing in the tests) — flush first.
         self.env.flush_all()
 
-        po_line = self._match_po_line(xml_product)
+        po_line = self._match_po_line(xml_product, product_id)
         if po_line:
             candidate = candidate_model.search(
                 [("source_type", "=", "po_line"), ("id", "=", po_line.id)]
@@ -126,8 +159,16 @@ class DocumentImportWizard(models.TransientModel):
 
     @staticmethod
     def _normalize_order_ref(reference):
-        """Digits of a buyer order reference, punctuation and prefix dropped."""
-        return re.sub(r"\D", "", reference or "")
+        """Digits of a buyer order reference, punctuation and prefix dropped.
+
+        Anything that is not a text value counts as "no reference": the field
+        is optional, and a caller (or a test double) may hand over something
+        that is not a string at all. Raising there would turn a missing
+        reference into a crash of the whole import.
+        """
+        if not isinstance(reference, str):
+            return ""
+        return re.sub(r"\D", "", reference)
 
     def _search_orders_by_reference(self, xped):
         """Purchase orders of the issuer the reference ``xped`` designates.
@@ -146,6 +187,9 @@ class DocumentImportWizard(models.TransientModel):
         ambiguous result leaves the match source empty for the operator.
         """
         order_model = self.env["purchase.order"].sudo()
+        if not isinstance(xped, str) or not xped.strip():
+            # nothing to compare: an empty xPed, or a value that is not text
+            return order_model.browse()
         company = self.company_id or self.env.company
         base_domain = [
             ("partner_id", "=", self.issuer_partner_id.id),
@@ -169,7 +213,7 @@ class DocumentImportWizard(models.TransientModel):
             or self._normalize_order_ref(order.partner_ref).endswith(digits)
         )
 
-    def _match_po_line(self, xml_product):
+    def _match_po_line(self, xml_product, product=None):
         """Return the purchase.order.line referenced by the XML hints.
 
         On an inbound document, ``xPed`` holds the buyer's purchase order
@@ -203,7 +247,7 @@ class DocumentImportWizard(models.TransientModel):
             # the XML item and require exactly one, otherwise leave the match
             # source empty for the operator to decide.
             orders = orders.filtered(
-                lambda order: self._order_has_xml_item(order, xml_product)
+                lambda order: self._order_has_xml_item(order, xml_product, product)
             )
             if len(orders) != 1:
                 return pol_model.browse()
@@ -216,44 +260,87 @@ class DocumentImportWizard(models.TransientModel):
         # PO_LINE_POSITION_SQL in document_import_match_candidate).
         lines = order.order_line.filtered(lambda line: not line.display_type)
         nitemped = (getattr(xml_product, "nItemPed", "") or "").strip()
-        if nitemped:
-            try:
-                position = int(nitemped)
-            except ValueError:
-                position = None
-            if position is not None and 1 <= position <= len(lines):
+        if is_item_position(nitemped):
+            position = int(nitemped)
+            if position <= len(lines):
                 return lines[position - 1]
 
-        # heuristic fallback: disambiguate the referenced order's line by the
-        # XML product code / barcode when nItemPed is missing or out of range.
-        if len(lines) == 1:
-            return lines
-        cprod = getattr(xml_product, "cProd", None)
-        ean = getattr(xml_product, "cEANTrib", None)
-        for line in lines:
-            if cprod and line.product_id.default_code == cprod:
-                return line
-            if ean and ean != "SEM GTIN" and line.product_id.barcode == ean:
-                return line
-        return pol_model.browse()
+        # The nItemPed designates no line of this order: either the supplier
+        # printed its own item id (110349, 111097, 111392...) or it is missing
+        # altogether. Fall back on what identifies the line commercially,
+        # always requiring a unique answer — an ambiguous hint keeps the source
+        # empty for the operator.
+        return (
+            self._match_line_by_product(lines, product)
+            or self._match_line_by_code(lines, xml_product)
+            or self._match_line_single(lines, product)
+        )
 
-    def _order_has_xml_item(self, order, xml_product):
+    @staticmethod
+    def _match_line_by_product(lines, product):
+        """The only line of the order carrying ``product``, when it is unique."""
+        if not product:
+            return lines.browse()
+        matching = lines.filtered(lambda line: line.product_id == product)
+        return matching if len(matching) == 1 else lines.browse()
+
+    @staticmethod
+    def _match_line_by_code(lines, xml_product):
+        """The line whose product code the document prints, when it is unique.
+
+        The internal reference and the barcode are compared first. Then comes
+        containment, because suppliers often prefix their own code to ours:
+        ``111.097 - F148.00001.02 - PINO DOBRADICA`` carries the
+        ``F148.00001.02`` the buyer ordered, and an exact comparison misses it
+        (which is how a document with three items ended up with no source).
+        """
+        cprod = str(getattr(xml_product, "cProd", "") or "").strip()
+        ean = str(getattr(xml_product, "cEANTrib", "") or "").strip()
+        if ean == "SEM GTIN":
+            ean = ""
+        exact = lines.browse()
+        for line in lines:
+            code = line.product_id.default_code or ""
+            if cprod and code and code == cprod:
+                exact |= line
+            elif ean and line.product_id.barcode == ean:
+                exact |= line
+        if len(exact) == 1:
+            return exact
+        if exact or not cprod:
+            # ambiguous exact match, or nothing to look for
+            return lines.browse()
+        contained = lines.filtered(
+            lambda line: line.product_id.default_code
+            and len(line.product_id.default_code) >= 4
+            and line.product_id.default_code.lower() in cprod.lower()
+        )
+        return contained if len(contained) == 1 else lines.browse()
+
+    @staticmethod
+    def _match_line_single(lines, product):
+        """The order has one line: it is the one, unless the products differ."""
+        if len(lines) != 1:
+            return lines.browse()
+        if product and lines.product_id != product:
+            return lines.browse()
+        return lines
+
+    def _order_has_xml_item(self, order, xml_product, product=None):
         """True when the order carries a line matching the XML item.
 
         Used to disambiguate a duplicated ``xPed`` (see ``_match_po_line``):
-        the product code (``cProd``) or the barcode (``cEANTrib``) tells which
-        order the XML line actually refers to. No blanket fallback here: when
-        no competing order can be told apart, the caller leaves the match
-        source empty for the operator instead of guessing.
+        the product the wizard matched, the product code (``cProd``) or the
+        barcode (``cEANTrib``) tells which order the XML line actually refers
+        to. No blanket fallback here: when no competing order can be told
+        apart, the caller leaves the match source empty for the operator
+        instead of guessing.
         """
-        cprod = getattr(xml_product, "cProd", None)
-        ean = getattr(xml_product, "cEANTrib", None)
-        for line in order.order_line.filtered(lambda line: not line.display_type):
-            if cprod and line.product_id.default_code == cprod:
-                return True
-            if ean and ean != "SEM GTIN" and line.product_id.barcode == ean:
-                return True
-        return False
+        lines = order.order_line.filtered(lambda line: not line.display_type)
+        return bool(
+            self._match_line_by_product(lines, product)
+            or self._match_line_by_code(lines, xml_product)
+        )
 
     def _collapse_candidates(self, candidates):
         """Collapse to one LOGICAL candidate and return it when unique.

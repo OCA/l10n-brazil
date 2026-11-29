@@ -529,17 +529,11 @@ class NFeImportWizardTest(TransactionCase):
         line = self.wizard.imported_products_ids[0]
         self.assertTrue(line.match_source_id)
         source = line.match_source_id
-        # with purchase_stock the receipt move wins over its own PO line
-        if (
-            "purchase_line_id"
-            in self.env.get("stock.move", self.env["purchase.order.line"])._fields
-        ):
-            self.assertEqual(source.source_type, "stock_move")
-            self.assertEqual(source.po_ref, order.name)
-            self.assertEqual(source.po_line_no, 1)
-        else:
-            self.assertEqual(source.source_type, "po_line")
-            self.assertEqual(source.id, order.order_line.id)
+        # the PO line wins over the receipt move it produced: it is the line
+        # the operator ordered, and the reference written on the bill derives
+        # from it either way
+        self.assertEqual(source.source_type, "po_line")
+        self.assertEqual(source.id, order.order_line.id)
         self.assertEqual(line.product_id, product)
         self.assertEqual(line.uom_internal, product.uom_id)
 
@@ -616,6 +610,140 @@ class NFeImportWizardTest(TransactionCase):
             [("source_type", "=", "po_line"), ("po_ref", "=", order.name)]
         )
         self.assertEqual(sorted(candidates.mapped("po_line_no")), [1, 2])
+
+    def _create_products_with_codes(self, codes):
+        return self.env["product.product"].create(
+            [{"name": f"Preselect {code}", "default_code": code} for code in codes]
+        )
+
+    def test_preselection_ignores_a_foreign_nitemped_and_uses_the_product(self):
+        """Some suppliers put their own item id in nItemPed (110349, 111097).
+
+        That designates no line of any order, so the position branch cannot be
+        used — but the product the wizard matched identifies the line, and with
+        a unique answer the source must be preselected instead of being left to
+        the operator.
+        """
+        if self.env.get("purchase.order") is None:
+            self.skipTest("purchase module not installed")
+        supplier = self._create_xml_issuer_supplier()
+        first, second = self._create_products_with_codes(["PRE-A-9001", "PRE-B-9002"])
+        order = self._create_confirmed_po(supplier, [first, second])
+
+        self._prepare_wizard(self.xml_1)
+        mock = MagicMock()
+        mock.xPed = order.name
+        mock.nItemPed = "110349"
+        mock.cProd = "SUPPLIER-OWN-CODE"
+        mock.cEANTrib = "SEM GTIN"
+        candidate = self.wizard._match_import_candidate(mock, second)
+        self.assertTrue(candidate)
+        self.assertEqual(candidate.id, order.order_line[1].id)
+
+    def test_preselection_matches_the_code_inside_the_supplier_reference(self):
+        """Suppliers prefix their own code to ours: "111.097 - F148.00001.02".
+
+        The exact comparison misses it, so the containment fallback has to find
+        the ordered line: that is the case of a document whose three items got
+        no source at all.
+        """
+        if self.env.get("purchase.order") is None:
+            self.skipTest("purchase module not installed")
+        supplier = self._create_xml_issuer_supplier()
+        products = self._create_products_with_codes(
+            ["F148.00001.02", "F173.00002.02", "F173.00003.02"]
+        )
+        order = self._create_confirmed_po(supplier, products)
+
+        self._prepare_wizard(self.xml_1)
+        mock = MagicMock()
+        mock.xPed = order.name
+        mock.nItemPed = "111097"
+        mock.cProd = "111.097 - F148.00001.02 - PINO DOBRADICA"
+        mock.cEANTrib = "SEM GTIN"
+        self.assertEqual(self.wizard._match_po_line(mock), order.order_line[0])
+
+    def test_preselection_stays_empty_when_the_order_repeats_the_product(self):
+        """Two lines of the same product: the product hint is ambiguous."""
+        if self.env.get("purchase.order") is None:
+            self.skipTest("purchase module not installed")
+        supplier = self._create_xml_issuer_supplier()
+        product = self._create_products_with_codes(["PRE-DUP-9100"])
+        order = self._create_confirmed_po(supplier, [product, product])
+
+        self._prepare_wizard(self.xml_1)
+        mock = MagicMock()
+        mock.xPed = order.name
+        mock.nItemPed = "110349"
+        mock.cProd = "SUPPLIER-OWN-CODE"
+        mock.cEANTrib = "SEM GTIN"
+        self.assertFalse(self.wizard._match_po_line(mock, product))
+
+    def test_a_foreign_nitemped_does_not_flag_a_correct_pick(self):
+        """110349 cannot be a position, so it contradicts nothing.
+
+        Comparing it anyway painted a correct pick red, which is worse than no
+        warning: the operator learns to ignore the colour.
+        """
+        if self.env.get("purchase.order") is None:
+            self.skipTest("purchase module not installed")
+        supplier = self._create_xml_issuer_supplier()
+        products = self._create_products_with_codes(["PRE-R-9201", "PRE-R-9202"])
+        order = self._create_confirmed_po(supplier, products)
+
+        self._prepare_wizard(self.xml_1)
+        line = self.wizard.imported_products_ids[0]
+        candidate = self.env["l10n_br_fiscal.document.import.match.candidate"].search(
+            [("source_type", "=", "po_line"), ("id", "=", order.order_line[0].id)]
+        )
+        self.assertTrue(candidate, "the confirmed PO line must be a candidate")
+        line.write(
+            {
+                "product_id": order.order_line[0].product_id.id,
+                "document_partner_order": order.name,
+                "document_partner_order_line": "110349",
+                "match_source_id": candidate.id,
+            }
+        )
+        self.assertFalse(line.match_source_conflict)
+
+        # a plausible position that disagrees is still a conflict
+        line.write({"document_partner_order_line": "2"})
+        self.assertTrue(line.match_source_conflict)
+
+    def test_the_import_refuses_a_source_selected_twice(self):
+        """Two document lines may not claim the same order line.
+
+        The imported reference is (order, position): both bill lines would carry
+        it and the bill matching would consume that line's quantity twice.
+        """
+        if self.env.get("purchase.order") is None:
+            self.skipTest("purchase module not installed")
+        supplier = self._create_xml_issuer_supplier()
+        products = self._create_products_with_codes(["PRE-D-9301", "PRE-D-9302"])
+        order = self._create_confirmed_po(supplier, products)
+        # the candidate model is a SQL view: flush the PO this test created
+        self.env.flush_all()
+        candidate = self.env["l10n_br_fiscal.document.import.match.candidate"].search(
+            [("source_type", "=", "po_line"), ("id", "=", order.order_line[0].id)]
+        )
+        self.assertTrue(candidate)
+
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
+            {"company_id": self.env.ref("base.main_company").id}
+        )
+        line_model = self.env["l10n_br_fiscal.document.import.wizard.line"]
+        for name in ("first", "second"):
+            line_model.create(
+                {
+                    "import_xml_id": wizard.id,
+                    "product_name": name,
+                    "product_id": order.order_line[0].product_id.id,
+                    "match_source_id": candidate.id,
+                }
+            )
+        with self.assertRaises(UserError):
+            wizard._check_duplicate_match_sources()
 
     def test_match_source_xped_preselection(self):
         """xPed/nItemPed pin the exact PO line even when the product appears
