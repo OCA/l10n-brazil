@@ -247,3 +247,41 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_payment.field_payment_transaction__provider_technical_info
 msgid "Technical information about the payment transaction."
 msgstr ""
+
+#. module: l10n_br_payment
+#: model:ir.model.fields,field_description:l10n_br_payment.field_account_payment_mode__boleto_discount_account_id
+msgid "Discount Granted Account"
+msgstr ""
+
+#. module: l10n_br_payment
+#: model:ir.model.fields,help:l10n_br_payment.field_account_payment_mode__boleto_discount_account_id
+msgid ""
+"Account that receives the discount granted when the boleto is paid "
+"with a smaller amount within the early payment discount of the payment"
+" term. Empty uses the cash discount account of the company."
+msgstr ""
+
+#. module: l10n_br_payment
+#: model:ir.model.fields,field_description:l10n_br_payment.field_account_payment_mode__boleto_interest_account_id
+msgid "Interest Received Account"
+msgstr ""
+
+#. module: l10n_br_payment
+#: model:ir.model.fields,help:l10n_br_payment.field_account_payment_mode__boleto_interest_account_id
+msgid ""
+"Account that receives the interest and penalty the bank charged on top"
+" of the boleto. Without it, the excess of a boleto paid with a larger "
+"amount stays open on the invoice."
+msgstr ""
+
+#. module: l10n_br_payment
+#. odoo-python
+#: code:addons/l10n_br_payment/models/payment_transaction.py:0
+msgid "Interest received: %s"
+msgstr ""
+
+#. module: l10n_br_payment
+#. odoo-python
+#: code:addons/l10n_br_payment/models/payment_transaction.py:0
+msgid "Discount granted: %s"
+msgstr ""

@@ -36,6 +36,30 @@ class AccountPaymentMode(models.Model):
             "This value will be added to the total amount of the invoice."
         ),
     )
+    boleto_interest_account_id = fields.Many2one(
+        comodel_name="account.account",
+        string="Interest Received Account",
+        check_company=True,
+        domain="[('account_type', 'in', ('income', 'income_other'))]",
+        help=(
+            "Account that receives the interest and penalty the bank charged on top "
+            "of the boleto. Without it, the excess of a boleto paid with a larger "
+            "amount stays open on the invoice."
+        ),
+    )
+    boleto_discount_account_id = fields.Many2one(
+        comodel_name="account.account",
+        string="Discount Granted Account",
+        check_company=True,
+        domain=(
+            "[('account_type', 'not in', ('asset_receivable', 'liability_payable'))]"
+        ),
+        help=(
+            "Account that receives the discount granted when the boleto is paid "
+            "with a smaller amount within the early payment discount of the "
+            "payment term. Empty uses the cash discount account of the company."
+        ),
+    )
     payment_boleto_instructions = fields.Text(
         string="Instructions",
         help=(
