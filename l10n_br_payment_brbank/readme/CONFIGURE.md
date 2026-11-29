@@ -89,3 +89,11 @@ Crons:
   production.
 - *Boleto brbank: process bank webhook events*, triggered by every webhook call
   and every 10 minutes as a fallback.
+
+Early payment discount: when the payment term of the invoice has **Early
+Discount**, the title goes to the bank with that discount (the real reduction
+of the installment and the limit date of the term, stated as days before the
+due date). A limit after the due date, or already past, is not sent. A title
+issued without fees (reissue without fees) goes without discount too. A payment
+reported with a smaller amount within the discount is posted as granted
+discount, see the accounts of the payment mode in *l10n_br_payment*.

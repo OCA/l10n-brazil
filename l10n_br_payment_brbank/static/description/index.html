@@ -530,6 +530,14 @@ production.</li>
 <li><em>Boleto brbank: process bank webhook events</em>, triggered by every
 webhook call and every 10 minutes as a fallback.</li>
 </ul>
+<p>Early payment discount: when the payment term of the invoice has <strong>Early
+Discount</strong>, the title goes to the bank with that discount (the real
+reduction of the installment and the limit date of the term, stated as
+days before the due date). A limit after the due date, or already past,
+is not sent. A title issued without fees (reissue without fees) goes
+without discount too. A payment reported with a smaller amount within
+the discount is posted as granted discount, see the accounts of the
+payment mode in <em>l10n_br_payment</em>.</p>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
