@@ -405,3 +405,25 @@ msgstr ""
 #: code:addons/l10n_br_account_payment_order_brbank/models/account_payment_api_batch.py:0
 msgid "guia"
 msgstr ""
+
+#. module: l10n_br_account_payment_order_brbank
+#: model:ir.model.fields,field_description:l10n_br_account_payment_order_brbank.field_account_payment_line__brbank_destination_hash
+msgid "Brbank Destination Hash"
+msgstr ""
+
+#. module: l10n_br_account_payment_order_brbank
+#: model:ir.model.fields,help:l10n_br_account_payment_order_brbank.field_account_payment_line__brbank_destination_hash
+msgid ""
+"Fingerprint of the destination (Pix key, bank account, barcode, document and "
+"amount) when the order was confirmed. The send refuses the line if the "
+"destination changed since."
+msgstr ""
+
+#. module: l10n_br_account_payment_order_brbank
+#. odoo-python
+#: code:addons/l10n_br_account_payment_order_brbank/models/account_payment_api_batch.py:0
+msgid ""
+"The destination of payment line %(line)s changed after the order was "
+"confirmed (Pix key, bank account or document of the partner). Nothing was "
+"sent: set the order back to draft and confirm it again."
+msgstr ""

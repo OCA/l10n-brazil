@@ -1,6 +1,8 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+import hashlib
+import json
 import logging
 import re
 from decimal import Decimal
@@ -52,6 +54,18 @@ NOT_RELEASED = (
     StatusLote.ACEITO_PARCIAL,
     StatusLote.PENDENTE_LIBERACAO,
 )
+# What decides where the money goes: kept from the confirmation to the send.
+DESTINATION_FIELDS = {
+    "tipo",
+    "valor",
+    "codigo_barras",
+    "beneficiario_documento",
+    "nosso_numero",
+    "brcode",
+    "pix",
+    "conta_credito",
+    "favorecido_documento",
+}
 PIX_KEY_TYPES = {
     "cnpj_cpf": TipoChavePix.DOCUMENTO,
     "phone": TipoChavePix.TELEFONE,
@@ -83,6 +97,12 @@ def _barcode(payline):
     if payline.digitable_line:
         return codigo_barras_da_linha(payline.digitable_line)
     return None
+
+
+def _destination_hash(payment):
+    """Fingerprint of the destination of a brbank payment, without the data itself."""
+    data = payment.model_dump(mode="json", include=DESTINATION_FIELDS)
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 
 def _kind(payline):
@@ -124,7 +144,19 @@ class AccountPaymentApiBatch(models.Model):
                     connection=mode.bank_connection_id.name,
                 )
             )
-        self._brbank_payment(payline, kind, "0")
+        payment = self._brbank_payment(payline, kind, "0")
+        # The line points to the partner Pix key and bank account: an edit of
+        # those records after the confirmation would change where the money goes.
+        if _destination_hash(payment) != payline.brbank_destination_hash:
+            raise UserError(
+                _(
+                    "The destination of payment line %(line)s changed after the "
+                    "order was confirmed (Pix key, bank account or document of the "
+                    "partner). Nothing was sent: set the order back to draft and "
+                    "confirm it again.",
+                    line=payline.name,
+                )
+            )
         return kind.value
 
     def _api_brbank_reserve(self):

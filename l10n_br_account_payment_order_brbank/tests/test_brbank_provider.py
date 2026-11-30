@@ -312,9 +312,10 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
     def test_static_qr_with_other_amount_stops_without_payment_data(self):
         self._use_fake()
         code = brcode(key=OTHER_CNPJ, amount="99.00")
-        order = self._order(self._mode("sicoob"), pix_copy_paste=code)
+        # The confirmation builds the payment to keep its destination: the code
+        # stops there, before the order can be sent.
         with self.assertRaises(UserError) as caught:
-            order._api_send_to_bank()
+            self._order(self._mode("sicoob"), pix_copy_paste=code)
         self.assertIn("valor diferente", str(caught.exception))
         self.assertNotIn(code, str(caught.exception))
         self.assertFalse(self.bank.sent)
@@ -328,6 +329,45 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
         self.assertIs(lote.tipo, TipoPagamento.PIX_QRCODE)
         self.assertEqual(lote.pagamentos[0].brcode, code)
         self.assertEqual(order.api_line_ids.state, "awaiting_release")
+
+    def test_destination_edited_after_confirmation_is_not_sent(self):
+        """The line points to the partner records: editing them after the
+        confirmation must not change where the money goes."""
+        self._use_fake()
+        pix_key = self.env["res.partner.pix"].create(
+            {
+                "partner_id": self.supplier.id,
+                "key_type": "email",
+                "key": "a@example.com",
+            }
+        )
+        bank_account = self.supplier_bank.copy({"acc_number": "70707"})
+        for values, record, change in (
+            ({"partner_pix_id": pix_key.id}, pix_key, {"key": "b@example.com"}),
+            (
+                {"partner_bank_id": bank_account.id, "partner_pix_id": False},
+                bank_account,
+                {"bra_number": "9876", "acc_number": "80808"},
+            ),
+        ):
+            order = self._order(self._mode("bb"), **values)
+            self.assertTrue(order.payment_line_ids.brbank_destination_hash)
+            record.write(change)
+            with self.assertRaisesRegex(UserError, "changed after the order"):
+                order._api_send_to_bank()
+            self.assertFalse(order.api_batch_ids)
+            self.assertFalse(self.bank.sent)
+            # Confirmed again, the new destination is the approved one.
+            order.action_cancel()
+            order.cancel2draft()
+            order.draft2open()
+            order._api_send_to_bank()
+            self.assertEqual(len(self.bank.sent), 1)
+            sent = self.bank.sent.pop().pagamentos[0]
+            if sent.pix:
+                self.assertEqual(sent.pix.chave, "b@example.com")
+            else:
+                self.assertEqual(sent.conta_credito.conta, "80808")
 
     def test_ted_carries_the_partner_name(self):
         self._use_fake()
