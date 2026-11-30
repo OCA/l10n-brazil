@@ -515,16 +515,6 @@ msgstr ""
 "específicos por empresa.\"/>"
 
 #. module: l10n_br_fiscal
-#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
-msgid "<span class=\"fw-bolder\">Ações</span>"
-msgstr "<span class=\"fw-bolder\">Ações</span>"
-
-#. module: l10n_br_fiscal
-#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
-msgid "<span>Novo Documento</span>"
-msgstr "<span>Novo documento</span>"
-
-#. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.document_form
 msgid "<strong>Authorized</strong>"
 msgstr "<strong>Autorizada</strong>"
@@ -678,11 +668,6 @@ msgstr ""
 "movimentações fiscais."
 
 #. module: l10n_br_fiscal
-#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
-msgid "A enviar"
-msgstr "A enviar"
-
-#. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__report_withholding_display__grouped
 msgid "A single line"
 msgstr "Uma única linha"
@@ -730,6 +715,11 @@ msgstr "Escritório de contabilidade"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_tax_definition__message_needaction
 msgid "Action Needed"
 msgstr "Requer ação"
+
+#. module: l10n_br_fiscal
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
+msgid "Actions"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_cest__active
@@ -1222,6 +1212,11 @@ msgid "Attachment Count"
 msgstr "Total de anexos"
 
 #. module: l10n_br_fiscal
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
+msgid "Authorized"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_cest__segment__01
 msgid "Autopeças"
 msgstr "Autopeças"
@@ -1230,11 +1225,6 @@ msgstr "Autopeças"
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document_line_report__state_edoc__autorizada
 msgid "Autorizada"
 msgstr "Autorizada"
-
-#. module: l10n_br_fiscal
-#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
-msgid "Autorizados"
-msgstr "Autorizados"
 
 #. module: l10n_br_fiscal
 #: model:uom.uom,name:l10n_br_fiscal.UOM_BALDE
@@ -1285,12 +1275,6 @@ msgstr "Tipo de benefício"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_tax_definition__is_benefit
 msgid "Benefit?"
 msgstr "Benefício?"
-
-#. module: l10n_br_fiscal
-#. odoo-python
-#: code:addons/l10n_br_fiscal/models/operation_dashboard.py:0
-msgid "Bills to pay"
-msgstr "Contas a pagar"
 
 #. module: l10n_br_fiscal
 #: model:ir.module.category,name:l10n_br_fiscal.module_category_l10n_br_fiscal_management
@@ -1989,8 +1973,8 @@ msgstr "Cancelado extemporâneo"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
-msgid "Cancelados"
-msgstr "Cancelados"
+msgid "Cancellations"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__state_edoc__cancelada
@@ -5953,6 +5937,7 @@ msgstr "Entrada"
 #. module: l10n_br_fiscal
 #. odoo-python
 #: code:addons/l10n_br_fiscal/models/report_mixin.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_search
 msgid "Incoming"
 msgstr "Entrada"
 
@@ -6111,12 +6096,6 @@ msgid "Inverse Operation"
 msgstr "Operação inversa"
 
 #. module: l10n_br_fiscal
-#. odoo-python
-#: code:addons/l10n_br_fiscal/models/operation_dashboard.py:0
-msgid "Invoices owed to you"
-msgstr "Faturas devidas a você"
-
-#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_partner_profile__is_company
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.partner_profile_search
 msgid "Is Company?"
@@ -6234,6 +6213,13 @@ msgstr "Chave"
 #: model:uom.uom,name:l10n_br_fiscal.UOM_LATA
 msgid "LATA"
 msgstr "LATA"
+
+#. module: l10n_br_fiscal
+#. odoo-python
+#: code:addons/l10n_br_fiscal/models/operation_dashboard.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_search
+msgid "Last 7 days"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__payroll_amount
@@ -6968,6 +6954,11 @@ msgid "Net amount"
 msgstr "Valor líquido"
 
 #. module: l10n_br_fiscal
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
+msgid "New Document"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document__activity_calendar_event_id
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_icms_regulation__activity_calendar_event_id
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_nbs__activity_calendar_event_id
@@ -7093,6 +7084,11 @@ msgstr "Observação"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.partner_profile_form
 msgid "Notes"
 msgstr "Observações"
+
+#. module: l10n_br_fiscal
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
+msgid "Nothing pending"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_related__document_number
@@ -7526,6 +7522,7 @@ msgstr "Saída"
 #. module: l10n_br_fiscal
 #. odoo-python
 #: code:addons/l10n_br_fiscal/models/report_mixin.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_search
 msgid "Outgoing"
 msgstr "Saída"
 
@@ -7912,6 +7909,11 @@ msgid "Pauta (valor)"
 msgstr "Pauta (valor)"
 
 #. module: l10n_br_fiscal
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
+msgid "Pending"
+msgstr "Pendente"
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_tax__percent_amount
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__contract_line__cbs_base_type__percent
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__contract_line__cofins_base_type__percent
@@ -8100,6 +8102,11 @@ msgstr "Relatórios impressos"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__processador_edoc
 msgid "Processador documentos eletrônicos"
 msgstr "Processador documentos eletrônicos"
+
+#. module: l10n_br_fiscal
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
+msgid "Processing"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model,name:l10n_br_fiscal.model_product_template
@@ -8565,6 +8572,11 @@ msgstr "Tributação regular"
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__state_fiscal__01
 msgid "Regular extemporâneo"
 msgstr "Regular extemporâneo"
+
+#. module: l10n_br_fiscal
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
+msgid "Rejected"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document_line_report__state_edoc__rejeitada
@@ -10041,6 +10053,13 @@ msgid "This is the fiscal dashboard"
 msgstr "Este é o painel fiscal"
 
 #. module: l10n_br_fiscal
+#. odoo-python
+#: code:addons/l10n_br_fiscal/models/operation_dashboard.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_search
+msgid "This month"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_cest__segment__22
 msgid "Tintas e vernizes"
 msgstr "Tintas e vernizes"
@@ -10067,6 +10086,18 @@ msgstr "Tipo de nota de débito"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_tax_definition__state_to_ids
 msgid "To States"
 msgstr "Para os estados"
+
+#. module: l10n_br_fiscal
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
+msgid "To send"
+msgstr ""
+
+#. module: l10n_br_fiscal
+#. odoo-python
+#: code:addons/l10n_br_fiscal/models/operation_dashboard.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_search
+msgid "Today"
+msgstr "Hoje"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.document_related_form
@@ -10356,11 +10387,6 @@ msgid "Venda de mercadorias pelo sistema porta a porta"
 msgstr "Venda de mercadorias pelo sistema porta a porta"
 
 #. module: l10n_br_fiscal
-#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
-msgid "Ver Todos"
-msgstr "Ver todos"
-
-#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_cnae__version
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_tax_estimate__version
 msgid "Version"
@@ -10381,6 +10407,11 @@ msgstr "Veículos de duas e três rodas motorizados"
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_service_type__internal_type__view
 msgid "View"
 msgstr "Visão"
+
+#. module: l10n_br_fiscal
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
+msgid "View All"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_tax_group__partner_id
@@ -10449,6 +10480,12 @@ msgid ""
 "Where the operation is considered to take place according to the legislation"
 msgstr ""
 "Local onde a operação é considerada realizada, de acordo com a legislação"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_operation__dashboard_active
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_search
+msgid "With Activity"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #. odoo-python
@@ -10627,6 +10664,30 @@ msgstr "inicial"
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_tax_group__tax_domain__pis_wh
 msgid "pis_wh"
 msgstr "PIS RET"
+
+#~ msgid "<span class=\"fw-bolder\">Ações</span>"
+#~ msgstr "<span class=\"fw-bolder\">Ações</span>"
+
+#~ msgid "<span>Novo Documento</span>"
+#~ msgstr "<span>Novo documento</span>"
+
+#~ msgid "A enviar"
+#~ msgstr "A enviar"
+
+#~ msgid "Autorizados"
+#~ msgstr "Autorizados"
+
+#~ msgid "Bills to pay"
+#~ msgstr "Contas a pagar"
+
+#~ msgid "Cancelados"
+#~ msgstr "Cancelados"
+
+#~ msgid "Invoices owed to you"
+#~ msgstr "Faturas devidas a você"
+
+#~ msgid "Ver Todos"
+#~ msgstr "Ver todos"
 
 #~ msgid ""
 #~ "Operation indicator code according to Annex VII of NT 004/2025 (e.g., "
@@ -12480,9 +12541,6 @@ msgstr "PIS RET"
 #~ msgid "PDF"
 #~ msgstr "PDF"
 
-#~ msgid "Pending"
-#~ msgstr "Pendente"
-
 #~ msgid "Pesquisar Chave"
 #~ msgstr "Pesquisar Chave"
 
@@ -12546,9 +12604,6 @@ msgstr "PIS RET"
 
 #~ msgid "Time"
 #~ msgstr "Hora"
-
-#~ msgid "Today"
-#~ msgstr "Hoje"
 
 #~ msgid "Type of Measure"
 #~ msgstr "Tipo de Medida"
