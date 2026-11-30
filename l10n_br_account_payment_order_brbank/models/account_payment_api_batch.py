@@ -47,6 +47,11 @@ STATE_MAP = {
     StatusPagamento.CANCELADO: "cancelled",
     StatusPagamento.DEVOLVIDO: "returned",
     StatusPagamento.INDETERMINADO: "unknown",
+    # Accepted, waiting for someone of the company to approve it in the bank
+    # channel (Inter): nothing was paid and the title must stay out of new orders.
+    StatusPagamento.AGUARDANDO_APROVACAO: "awaiting_release",
+    # The approval did not come in time and the bank will not pay: final.
+    StatusPagamento.EXPIRADO: "cancelled",
 }
 # Batch states in which an accepted line still waits for the release at the bank.
 NOT_RELEASED = (
@@ -178,11 +183,17 @@ class AccountPaymentApiBatch(models.Model):
         except Exception as error:  # pylint: disable=broad-except
             # The bank may have it: it is checked later, never sent again.
             raise PaymentApiResultUnknown(_error_text(error)) from error
-        capabilities = self._brbank_capabilities()
-        lines = {}
-        for payment in registered.pagamentos:
-            line_id = int(payment.chave_idempotencia)
-            lines[line_id] = self._brbank_result(payment, capabilities)
+        # The bank has the batch from here on: a failure reading its answer must
+        # never refuse the lines and free their titles for another order.
+        try:
+            capabilities = self._brbank_capabilities()
+            lines = {}
+            for payment in registered.pagamentos:
+                line_id = int(payment.chave_idempotencia)
+                lines[line_id] = self._brbank_result(payment, capabilities)
+        except Exception as error:  # pylint: disable=broad-except
+            _logger.exception("Payment batch %s: unreadable bank answer", self.name)
+            raise PaymentApiResultUnknown(_error_text(error)) from error
         return {"bank_reference": registered.id_banco, "lines": lines}
 
     def _api_brbank_query(self):
@@ -373,6 +384,22 @@ class AccountPaymentApiBatch(models.Model):
     def _brbank_reason(self, payment):
         if payment.status is StatusPagamento.INDETERMINADO and not payment.id_banco:
             return self._brbank_check_text()
+        if payment.status is StatusPagamento.AGUARDANDO_APROVACAO:
+            return _(
+                "Accepted by the bank, waiting for the approval in the bank channel "
+                "(internet banking): nothing was paid yet."
+            )
+        if payment.status is StatusPagamento.EXPIRADO:
+            return _(
+                "The approval in the bank channel expired: nothing was paid. It "
+                "can go in a new payment order."
+            )
+        if payment.status not in STATE_MAP:
+            return _(
+                "Bank state %s not known by Odoo: check the payment at the bank "
+                "before paying this title again.",
+                payment.status,
+            )
         texts = {
             "NAO_ENVIADO": _(
                 "Not sent, because the bank did not answer an earlier payment. "
@@ -386,7 +413,8 @@ class AccountPaymentApiBatch(models.Model):
         return ", ".join(texts.get(code, code) for code in payment.motivos) or False
 
     def _brbank_result(self, payment, capabilities, batch_status=None):
-        state = STATE_MAP[payment.status]
+        # A state this module does not know yet holds the title: checked by hand.
+        state = STATE_MAP.get(payment.status, "unknown")
         # Accepted at a bank with a release step or an approval in its channel.
         if state == "accepted" and capabilities & (
             CapacidadePagamento.LIBERACAO | CapacidadePagamento.LOTE_LOCAL

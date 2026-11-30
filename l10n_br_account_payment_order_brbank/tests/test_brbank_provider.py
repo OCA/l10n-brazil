@@ -459,6 +459,49 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
         self.assertEqual(order.state, "uploaded")
         self.assertEqual(len(self.bank.sent), 1)
 
+    def test_approval_in_the_bank_channel_holds_the_title(self):
+        """Inter: accepted, waiting for the approval in the internet banking. The
+        title stays out of new orders until the bank pays or the approval expires."""
+        self._use_fake()
+        self.bank.line_status = {
+            0: (StatusPagamento.AGUARDANDO_APROVACAO, "I1", ()),
+        }
+        order = self._order(self._mode("inter"), partner_pix_id=self.pix_key.id)
+        order._api_send_to_bank()
+        line = order.api_line_ids
+        self.assertEqual(order.api_batch_ids.state, "sent")
+        self.assertEqual(line.state, "awaiting_release")
+        self.assertIn("internet banking", line.reason)
+        self.assertEqual(line.payment_id.state, "draft")
+
+        self.bank.payment_status = StatusPagamento.AGUARDANDO_APROVACAO
+        order.action_api_check()
+        self.assertEqual(line.state, "awaiting_release")
+        self.bank.payment_status = StatusPagamento.EXPIRADO
+        order.action_api_check()
+        self.assertEqual(line.state, "cancelled")
+        self.assertIn("expired", line.reason)
+        self.assertEqual(line.payment_id.state, "canceled")
+        self.assertEqual(len(self.bank.sent), 1)
+
+    def test_unreadable_answer_after_the_bank_took_the_batch(self):
+        """A failure reading the answer must not refuse the lines: the bank has them."""
+        self._use_fake()
+        order = self._order(self._mode("bb"), partner_pix_id=self.pix_key.id)
+        batch_model = self.env.registry["account.payment.api.batch"]
+        with (
+            patch.object(
+                batch_model, "_brbank_result", side_effect=RuntimeError("answer")
+            ),
+            mute_logger(LOG_BATCH, LOG_BRBANK),
+        ):
+            order._api_send_to_bank()
+        self.assertEqual(len(self.bank.sent), 1)
+        self.assertEqual(order.api_batch_ids.state, "uncertain")
+        line = order.api_line_ids
+        self.assertNotIn(line.state, ("refused", "cancelled"))
+        self.assertEqual(line.payment_id.state, "draft")
+
     def test_local_batch_unknown_without_id_stays_for_manual_check(self):
         self._use_fake()
         self.bank.line_status = {

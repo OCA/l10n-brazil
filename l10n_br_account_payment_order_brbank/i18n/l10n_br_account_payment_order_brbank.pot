@@ -427,3 +427,27 @@ msgid ""
 "confirmed (Pix key, bank account or document of the partner). Nothing was "
 "sent: set the order back to draft and confirm it again."
 msgstr ""
+
+#. module: l10n_br_account_payment_order_brbank
+#. odoo-python
+#: code:addons/l10n_br_account_payment_order_brbank/models/account_payment_api_batch.py:0
+msgid ""
+"Accepted by the bank, waiting for the approval in the bank channel (internet"
+" banking): nothing was paid yet."
+msgstr ""
+
+#. module: l10n_br_account_payment_order_brbank
+#. odoo-python
+#: code:addons/l10n_br_account_payment_order_brbank/models/account_payment_api_batch.py:0
+msgid ""
+"The approval in the bank channel expired: nothing was paid. It can go in a "
+"new payment order."
+msgstr ""
+
+#. module: l10n_br_account_payment_order_brbank
+#. odoo-python
+#: code:addons/l10n_br_account_payment_order_brbank/models/account_payment_api_batch.py:0
+msgid ""
+"Bank state %s not known by Odoo: check the payment at the bank before paying"
+" this title again."
+msgstr ""
