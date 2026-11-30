@@ -1285,7 +1285,6 @@ msgid "Chave de acesso do MDF-e"
 msgstr "Chave de acesso do MDF-e"
 
 #. module: l10n_br_mdfe
-#: model:ir.model,name:l10n_br_mdfe.model_res_city
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_mdfe_municipio_descarga__city_id
 msgid "City"
 msgstr "Cidade"
@@ -1420,11 +1419,6 @@ msgstr "Cooperativa de transporte de cargas - CTC"
 #: model:ir.model.fields.selection,name:l10n_br_mdfe.selection__l10n_br_mdfe_product_lotacao_local__local_type__coord
 msgid "Coordenadas"
 msgstr "Coordenadas"
-
-#. module: l10n_br_mdfe
-#: model:ir.model,name:l10n_br_mdfe.model_res_country_state
-msgid "Country state"
-msgstr "Estado do país"
 
 #. module: l10n_br_mdfe
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_mdfe_autxml__create_uid
@@ -3122,7 +3116,8 @@ msgstr "Informações da localização de carregamento do MDF-e de carga lotaç�
 #. module: l10n_br_mdfe
 #: model:ir.model.fields,help:l10n_br_mdfe.field_l10n_br_mdfe_product_lotacao__mdfe30_infLocalDescarrega
 msgid "Informações da localização de descarregamento do MDF-e de carga lotação"
-msgstr "Informações da localização de descarregamento do MDF-e de carga lotação"
+msgstr ""
+"Informações da localização de descarregamento do MDF-e de carga lotação"
 
 #. module: l10n_br_mdfe
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_mdfe_seguro_carga__mdfe30_infSeg
@@ -7134,8 +7129,8 @@ msgid ""
 "transportada), expressa em toneladas."
 msgstr ""
 "Tonelada útil\n"
-"Unidade de peso referente à carga útil (apenas o peso da carga transportada)"
-", expressa em toneladas."
+"Unidade de peso referente à carga útil (apenas o peso da carga "
+"transportada), expressa em toneladas."
 
 #. module: l10n_br_mdfe
 #: model:ir.model.fields,help:l10n_br_mdfe.field_res_company__damdfe_margin_top
@@ -7635,6 +7630,9 @@ msgstr "É empresa?"
 #: model:ir.model.fields.selection,name:l10n_br_mdfe.selection__l10n_br_mdfe_modal_aquaviario_descarregamento__unloading_harbor__brobi
 msgid "ÓBIDOS"
 msgstr "ÓBIDOS"
+
+#~ msgid "Country state"
+#~ msgstr "Estado do país"
 
 #~ msgid "02"
 #~ msgstr "02"
