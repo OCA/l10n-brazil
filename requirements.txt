@@ -15,7 +15,7 @@ erpbrasil.transmissao
 erpbrasil.transmissao>=1.1.0
 nfelib>=3.3.0
 nfelib[soap]>=3.2.0
-nfselib.paulistana
+nfselib.paulistana>=0.4.2
 num2words
 openupgradelib
 phonenumbers
