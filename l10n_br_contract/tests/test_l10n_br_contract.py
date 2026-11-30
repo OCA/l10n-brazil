@@ -186,6 +186,7 @@ class TestL10nBrContract(TransactionCase):
             "_compute_fiscal_quantity",
             "_compute_fiscal_price",
             "_compute_fiscal_tax_ids",
+            "_compute_tax_classification_id",
             "_compute_tax_fields",
             "_compute_fiscal_operation_line_id",
             "_compute_comment_ids",
@@ -467,8 +468,7 @@ class TestL10nBrContract(TransactionCase):
                 self.assertEqual(
                     document_type_id.id,
                     document_id.document_type_id.id,
-                    "The Fiscal Document Type is not Nota Fiscal "
-                    "de Serviço Eletrônica",
+                    "The Fiscal Document Type is not Nota Fiscal de Serviço Eletrônica",
                 )
 
                 self.assertEqual(
@@ -496,7 +496,7 @@ class TestL10nBrContract(TransactionCase):
                 self.assertEqual(
                     document_type_id.id,
                     document_id.document_type_id.id,
-                    "The Fiscal Document Type is not Nota Fiscal " "Eletrônica",
+                    "The Fiscal Document Type is not Nota Fiscal Eletrônica",
                 )
 
                 self.assertEqual(

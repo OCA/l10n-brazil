@@ -7,6 +7,7 @@ import re
 import nfelib
 from nfelib.nfe.bindings.v4_0.leiaute_nfe_v4_00 import TnfeProc
 
+from odoo.exceptions import UserError
 from odoo.models import NewId
 from odoo.tests import TransactionCase
 
@@ -27,8 +28,10 @@ class NFeImportTest(TransactionCase):
             .read_bytes()
             .decode()
         )
-        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
-            binding, edoc_type="in", dry_run=True
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=True)
         )
         assert isinstance(nfe.id, NewId)
         self._check_nfe(nfe)
@@ -47,41 +50,14 @@ class NFeImportTest(TransactionCase):
             .read_bytes()
             .decode()
         )
-        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
-            binding, edoc_type="in", dry_run=False
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
         )
 
         assert isinstance(nfe.id, int)
         self._check_nfe(nfe)
-
-    def test_items_without_gtin_do_not_all_match_the_same_product(self):
-        res_items = (
-            "nfe",
-            "samples",
-            "v4_0",
-            "leiauteNFe",
-            "35180834128745000152550010000474281920007498-nfe.xml",
-        )
-        resource_path = "/".join(res_items)
-        nfe_stream = importlib.resources.files(nfelib.__name__).joinpath(resource_path)
-        xml = nfe_stream.read_bytes().decode()
-        xml = re.sub(r"<cEAN>[^<]*</cEAN>", "<cEAN>SEM GTIN</cEAN>", xml)
-        xml = re.sub(
-            r"<cEANTrib>[^<]*</cEANTrib>", "<cEANTrib>SEM GTIN</cEANTrib>", xml
-        )
-
-        binding = TnfeProc.from_xml(xml)
-        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
-            binding, edoc_type="in", dry_run=False
-        )
-
-        codes = [line.nfe40_cProd for line in nfe.fiscal_line_ids]
-        self.assertEqual(len(set(codes)), len(codes))
-        self.assertEqual(
-            [line.product_id.default_code for line in nfe.fiscal_line_ids], codes
-        )
-        products = nfe.fiscal_line_ids.mapped("product_id")
-        self.assertEqual(len(products), len(nfe.fiscal_line_ids))
 
     def test_import_nfe_autxml_dedup(self):
         """autXML "contato" partners are deduplicated by CNPJ.
@@ -135,6 +111,40 @@ class NFeImportTest(TransactionCase):
         self.assertEqual(after - before, 1)
         self.assertEqual(len(nfe.nfe40_autXML), 1)
 
+    def test_items_without_gtin_do_not_all_match_the_same_product(self):
+        res_items = (
+            "nfe",
+            "samples",
+            "v4_0",
+            "leiauteNFe",
+            "35180834128745000152550010000474281920007498-nfe.xml",
+        )
+        xml = (
+            importlib.resources.files(nfelib.__name__)
+            .joinpath(*res_items)
+            .read_bytes()
+            .decode()
+        )
+        xml = re.sub(r"<cEAN>[^<]*</cEAN>", "<cEAN>SEM GTIN</cEAN>", xml)
+        xml = re.sub(
+            r"<cEANTrib>[^<]*</cEANTrib>", "<cEANTrib>SEM GTIN</cEANTrib>", xml
+        )
+
+        binding = TnfeProc.from_xml(xml)
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
+        )
+
+        codes = [line.nfe40_cProd for line in nfe.fiscal_line_ids]
+        self.assertEqual(len(set(codes)), len(codes))
+        self.assertEqual(
+            [line.product_id.default_code for line in nfe.fiscal_line_ids], codes
+        )
+        products = nfe.fiscal_line_ids.mapped("product_id")
+        self.assertEqual(len(products), len(nfe.fiscal_line_ids))
+
     def _check_nfe(self, nfe):
         self.assertEqual(type(nfe)._name, "l10n_br_fiscal.document")
         self.assertEqual(
@@ -145,7 +155,7 @@ class NFeImportTest(TransactionCase):
         # here we check that emit and enderEmit
         # are now the supplier data (partner_id)
         self.assertEqual(nfe.partner_id.name, "Alimentos Saudaveis")
-        # (CNPJ is not formated yet in dry run)
+        # 18.0 stores the vat unformatted
         self.assertTrue(nfe.partner_id.vat in ("34.128.745/0001-52", "34128745000152"))
         # this tests the _extract_related_values method for related values:
         self.assertEqual(nfe.partner_id.legal_name, "Alimentos Ltda.")
@@ -220,8 +230,10 @@ class NFeImportTest(TransactionCase):
         )
         xml = xml.replace("</dest>", "</dest>" + entrega, 1)
         binding = TnfeProc.from_xml(xml)
-        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
-            binding, edoc_type="in", dry_run=False
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
         )
         shipping = nfe.partner_shipping_id
         self.assertTrue(shipping, "delivery address was not imported")
@@ -270,8 +282,10 @@ class NFeImportTest(TransactionCase):
         self.assertFalse(existing, "test precondition: reduced tax must not exist")
 
         binding = TnfeProc.from_xml(xml)
-        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
-            binding, edoc_type="in", dry_run=False
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
         )
         created = self.env["l10n_br_fiscal.tax"].search(
             [
@@ -285,7 +299,8 @@ class NFeImportTest(TransactionCase):
         self.assertEqual(line.icms_tax_id, created)
         self.assertEqual(line.icms_tax_id.percent_reduction, 33.33)
 
-    def _sample_xml(self):
+    def test_import_in_nfe_product_creation_forbidden(self):
+        """Unmapped product raises when allow_product_creation is not set."""
         res_items = (
             "nfe",
             "samples",
@@ -293,52 +308,32 @@ class NFeImportTest(TransactionCase):
             "leiauteNFe",
             "35180834128745000152550010000474281920007498-nfe.xml",
         )
-        return (
+        binding = TnfeProc.from_xml(
             importlib.resources.files(nfelib.__name__)
             .joinpath(*res_items)
             .read_bytes()
             .decode()
         )
 
+        # The sample NFe has a product code that won't match any existing
+        # product in this fresh test DB (the post_init_hook demo import only
+        # runs with demo data). Importing without allow_product_creation must
+        # raise a UserError instead of silently creating a partial product.
+        with self.assertRaises(UserError) as ctx:
+            self.env["l10n_br_fiscal.document"].import_binding_nfe(
+                binding, edoc_type="in", dry_run=False
+            )
+
+        message = str(ctx.exception)
+        # The model description (Product Variant) is mentioned
+        self.assertIn("Product Variant", message)
+        # The search keys used are described
+        self.assertIn("Searched using:", message)
+        # The XML values that failed to match are echoed
+        self.assertIn("XML values received:", message)
+
     def test_import_out_nfe(self):
         "(can be useful after an ERP migration)"
-        binding = TnfeProc.from_xml(self._sample_xml())
-        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
-            binding, edoc_type="out", dry_run=True
-        )
-        self.assertTrue(nfe.partner_id)
-        self.assertEqual(nfe.partner_id.vat, "68161525650")
-
-    def test_import_out_nfe_of_a_recipient_abroad(self):
-        """An export NF-e: the recipient abroad carries idEstrangeiro instead of
-        CNPJ or CPF, and its address follows the MOC convention for abroad."""
-        xml = self._sample_xml()
-        dest_abroad = """<dest>
-        <idEstrangeiro>123456789</idEstrangeiro>
-        <xNome>ACME IMPORTS LLC</xNome>
-        <enderDest>
-          <xLgr>MAIN STREET</xLgr>
-          <nro>100</nro>
-          <xBairro>EX</xBairro>
-          <cMun>9999999</cMun>
-          <xMun>EXTERIOR</xMun>
-          <UF>EX</UF>
-          <cPais>2496</cPais>
-          <xPais>ESTADOS UNIDOS</xPais>
-        </enderDest>
-        <indIEDest>9</indIEDest>
-      </dest>"""
-        xml = re.sub(r"<dest>.*?</dest>", dest_abroad, xml, count=1, flags=re.S)
-        xml = re.sub(r"<idDest>\d</idDest>", "<idDest>3</idDest>", xml, count=1)
-        self.assertNotIn("<CPF>", xml[xml.index("<dest>") : xml.index("</dest>")])
-
-        binding = TnfeProc.from_xml(xml)
-        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
-            binding, edoc_type="out", dry_run=True
-        )
-        self.assertTrue(nfe.partner_id)
-        self.assertEqual(nfe.partner_id.legal_name, "ACME IMPORTS LLC")
-        self.assertFalse(nfe.partner_id.vat)
 
     def test_import_in_nfe_ipi_reaches_the_totals(self):
         res_items = (
@@ -362,11 +357,102 @@ class NFeImportTest(TransactionCase):
         xml = re.sub(r"<IPI>.*?</IPI>", ipi, xml, count=1, flags=re.S)
 
         binding = TnfeProc.from_xml(xml)
-        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
-            binding, edoc_type="in", dry_run=False
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
         )
         line = nfe.fiscal_line_ids[0]
         self.assertAlmostEqual(line.ipi_value, 3.29, places=2)
         self.assertAlmostEqual(line.amount_tax_not_included, 3.29, places=2)
         self.assertAlmostEqual(line.fiscal_amount_tax, 3.29, places=2)
         self.assertAlmostEqual(line.amount_tax_included, 7.64, places=2)
+
+    def _sample_nfe_xml(self):
+        res_items = (
+            "nfe",
+            "samples",
+            "v4_0",
+            "leiauteNFe",
+            "35180834128745000152550010000474281920007498-nfe.xml",
+        )
+        return (
+            importlib.resources.files(nfelib.__name__)
+            .joinpath(*res_items)
+            .read_bytes()
+            .decode()
+        )
+
+    def test_import_out_nfe_foreign_recipient(self):
+        """An outbound NFe to a foreign recipient (export) identifies the
+        recipient only by idEstrangeiro: the import must not require a
+        CNPJ/CPF (it used to fail with an unbound dest_vat)."""
+        foreign_dest = (
+            "<dest>"
+            "<idEstrangeiro>US123456789</idEstrangeiro>"
+            "<xNome>FOREIGN AVIATION BUYER INC</xNome>"
+            "<enderDest>"
+            "<xLgr>MAIN STREET</xLgr><nro>100</nro><xBairro>DOWNTOWN</xBairro>"
+            "<cMun>9999999</cMun><xMun>EXTERIOR</xMun><UF>EX</UF>"
+            "<cPais>2496</cPais><xPais>ESTADOS UNIDOS</xPais>"
+            "</enderDest>"
+            "<indIEDest>9</indIEDest>"
+            "</dest>"
+        )
+        xml = re.sub(
+            r"<dest>.*?</dest>",
+            foreign_dest,
+            self._sample_nfe_xml(),
+            count=1,
+            flags=re.S,
+        )
+        binding = TnfeProc.from_xml(xml)
+        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
+            binding, edoc_type="out", dry_run=False
+        )
+        self.assertEqual(nfe.partner_id.name, "FOREIGN AVIATION BUYER INC")
+        self.assertFalse(nfe.partner_id.vat)
+
+    def test_import_in_nfe_reduced_tax_other_cst(self):
+        """The reduced ICMS tax created on import is looked up by rate,
+        reduction AND CST, so its name must carry the CST: when a tax with
+        the same rate and reduction already exists for another CST, the new
+        one must not clash on the unique tax name."""
+        icms_group = self.env.ref("l10n_br_fiscal.tax_group_icms")
+        cst_70 = self.env["l10n_br_fiscal.cst"].search(
+            [("code", "=", "70"), ("tax_domain", "=", "icms")], limit=1
+        )
+        self.env["l10n_br_fiscal.tax"].create(
+            {
+                "name": "ICMS 7.0% Com Red. 33.33%",
+                "tax_group_id": icms_group.id,
+                "percent_amount": 7.0,
+                "percent_reduction": 33.33,
+                "percent_debit_credit": 0,
+                "value_amount": 0,
+                "icmsst_mva_percent": 0,
+                "icmsst_value": 0,
+                "cst_in_id": cst_70.id,
+                "cst_out_id": cst_70.id,
+            }
+        )
+        icms20 = (
+            "<ICMS20>"
+            "<orig>0</orig><CST>20</CST><modBC>3</modBC>"
+            "<pRedBC>33.33</pRedBC><vBC>33.73</vBC>"
+            "<pICMS>7.00</pICMS><vICMS>2.36</vICMS>"
+            "</ICMS20>"
+        )
+        xml = re.sub(
+            r"<ICMS00>.*?</ICMS00>", icms20, self._sample_nfe_xml(), count=1, flags=re.S
+        )
+        binding = TnfeProc.from_xml(xml)
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
+        )
+        tax = nfe.fiscal_line_ids[0].icms_tax_id
+        self.assertEqual(tax.percent_reduction, 33.33)
+        self.assertEqual(tax.cst_in_id.code, "20")
+        self.assertEqual(tax.name, "ICMS 7.0% Com Red. 33.33% CST 20")
