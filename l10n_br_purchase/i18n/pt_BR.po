@@ -157,9 +157,9 @@ msgid ""
 "reflects the company's own operation after the de-para."
 msgstr ""
 "CFOP conforme declarado pela contraparte no documento importado. É "
-"preservado como está para a escrituração fiscal e o SPED (por exemplo, C197)"
-", enquanto o CFOP do documento reflete a operação da própria empresa depois "
-"do de-para."
+"preservado como está para a escrituração fiscal e o SPED (por exemplo, "
+"C197), enquanto o CFOP do documento reflete a operação da própria empresa "
+"depois do de-para."
 
 #. module: l10n_br_purchase
 #: model:ir.model.fields,field_description:l10n_br_purchase.field_purchase_order_line__cnae_id
@@ -1773,6 +1773,11 @@ msgstr ""
 "documento. Este campo é usado principalmente ao emitir o CT-e."
 
 #. module: l10n_br_purchase
+#: model_terms:ir.ui.view,arch_db:l10n_br_purchase.l10n_br_purchase_order_form
+msgid "Total"
+msgstr "Total"
+
+#. module: l10n_br_purchase
 #: model:ir.model.fields,field_description:l10n_br_purchase.field_purchase_order__total_weight
 msgid "Total Weight"
 msgstr "Peso total"
@@ -1878,9 +1883,6 @@ msgstr ""
 
 #~ msgid "State Tax Number/RG"
 #~ msgstr "Número da Inscrição Estadual/RG"
-
-#~ msgid "Total"
-#~ msgstr "Total"
 
 #~ msgid "Untaxed Amount"
 #~ msgstr "Valor Sem Impostos"
