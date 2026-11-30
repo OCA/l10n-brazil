@@ -28,10 +28,13 @@
                          and the single column template replaces the default
                          label | value grid of an inner group, so the legend
                          sits above the table instead of beside it. -->
-                    <group colspan="4" id="imported_products"
+                    <group
+                        colspan="4"
+                        id="imported_products"
                         col="1"
                         style="grid-template-columns: minmax(0, 1fr);"
-                        invisible="not file">
+                        invisible="not file"
+                    >
                         <div
                             class="text-muted small"
                         >Colours: green = match source confirmed; blue = a match source is available, select it; orange = no open order or receipt for this product; red = the selected source refers to another order than the XML.</div>
@@ -46,7 +49,8 @@
         <field name="name">l10n_br_fiscal.document.import.wizard.line.tree</field>
         <field name="model">l10n_br_fiscal.document.import.wizard.line</field>
         <field name="arch" type="xml">
-            <list editable="top"
+            <list
+                editable="top"
                 decoration-warning="match_source_available and not match_source_product_matched"
                 decoration-info="match_source_available and not match_source_id and match_source_product_matched"
                 decoration-success="match_source_id and not match_source_conflict"
@@ -69,7 +73,7 @@
                     options="{'no_quick_create': True, 'no_create': True}"
                     domain="['&amp;', '&amp;', ('partner_id', '=', issuer_partner_id), ('company_id', '=', company_id), '|', ('source_type', '=', 'po_line'), ('po_line_id', '=', False)]"
                     context="{'line_product_id': product_id, 'line_quantity': quantity_com}"
-                    attrs="{'invisible': [('match_source_available', '=', False)]}"
+                    invisible="not match_source_available"
                 />
                 <field
                     name="product_id"
@@ -84,12 +88,6 @@
                 <field name="ncm_internal" readonly="1" />
                 <field name="cfop_xml" readonly="1" optional="hide" />
                 <field name="new_cfop_id" optional="hide" />
-                <field
-                    name="cfop_warning"
-                    readonly="1"
-                    decoration-warning="cfop_warning != False"
-                    optional="hide"
-                />
                 <field name="icms_percent" readonly="1" optional="hide" />
                 <field name="icms_value" readonly="1" optional="hide" />
                 <field name="ipi_percent" readonly="1" optional="hide" />

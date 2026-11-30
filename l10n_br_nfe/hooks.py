@@ -70,7 +70,7 @@ def _create_import_match_demo(env):
         supplier = env["res.partner"].create(
             {
                 "name": "NFe Match Demo Supplier",
-                "cnpj_cpf": "34.128.745/0001-52",
+                "vat": "34.128.745/0001-52",
             }
         )
     company = env.company
@@ -87,7 +87,8 @@ def _create_import_match_demo(env):
                     "name": name,
                     "default_code": code,
                     "purchase_ok": True,
-                    "type": "product" if env.get("stock.move") else "consu",
+                    "type": "consu",
+                    "is_storable": bool(env.get("stock.move")),
                 }
             )
         products[code] = product

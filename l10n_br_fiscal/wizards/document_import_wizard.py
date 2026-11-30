@@ -164,7 +164,7 @@ class DocumentImportWizard(models.TransientModel):
             self.env["res.company"]
             .sudo()
             .search([])
-            .filtered(lambda company: punctuation_rm(company.cnpj_cpf or "") == cnpj)
+            .filtered(lambda company: punctuation_rm(company.vat or "") == cnpj)
         )
         return (companies & self.env.companies)[:1]
 

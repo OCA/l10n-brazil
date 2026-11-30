@@ -451,7 +451,6 @@ class NFeImportWizardTest(TransactionCase):
         self.assertEqual(taxes["pIPI"], 5)
         self.assertEqual(taxes["vIPI"], 100)
         self.assertEqual(self.wizard.amount_total, 14.00)
-    
 
     def _create_xml_issuer_supplier(self):
         """Partner matching the xml_1 issuer CNPJ so the wizard links it
@@ -462,7 +461,7 @@ class NFeImportWizardTest(TransactionCase):
         )
         if not supplier:
             supplier = self.env["res.partner"].create(
-                {"name": "XML Issuer Supplier", "cnpj_cpf": "81.583.054/0001-29"}
+                {"name": "XML Issuer Supplier", "vat": "81.583.054/0001-29"}
             )
         return supplier
 
@@ -866,7 +865,7 @@ class NFeImportWizardTest(TransactionCase):
         self.assertLess(candidate.id, 0)
         self.assertEqual(candidate.ref_name, picking.name)
         self.assertFalse(candidate.po_ref)
-        label = candidate.name_get()[0][1]
+        label = candidate.display_name
         self.assertIn(picking.name, label)
         self.assertIn("E-COM11", label)
 
@@ -1104,7 +1103,12 @@ class NFeImportWizardTest(TransactionCase):
 
     def test_match_source_candidate_requires_open_quantity(self):
         """A receipt line with nothing left to receive is not proposed as a
-        match source (open quantity = product_uom_qty - quantity_done)."""
+        match source.
+
+        Since 17.0 the move ``quantity`` is the quantity TO DO (what is
+        reserved or done), so a confirming order reserves its receipt and the
+        move stays a candidate; what removes it is the receipt being
+        validated."""
         if self.env.get("stock.picking") is None:
             self.skipTest("stock module not installed")
         supplier = self._create_xml_issuer_supplier()
@@ -1146,9 +1150,10 @@ class NFeImportWizardTest(TransactionCase):
         )
         self.assertEqual(len(candidates), 1, "the open move is proposed")
 
-        # the warehouse already prepared the full quantity: nothing left to
-        # receive, so the move is no longer an open source
-        picking.move_ids.quantity_done = 4.0
+        # the warehouse received the full quantity: nothing left to receive,
+        # so the move is no longer an open source
+        picking.move_ids.picked = True
+        picking.with_context(skip_backorder=True).button_validate()
         self.env.flush_all()
         candidates = self.env["l10n_br_fiscal.document.import.match.candidate"].search(
             [
