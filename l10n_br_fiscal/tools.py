@@ -5,15 +5,56 @@
 import logging
 import os
 import re
+from datetime import datetime
 from unicodedata import normalize
 
+import pytz
 from erpbrasil.base.misc import punctuation_rm
 
-from odoo import SUPERUSER_ID, api, tools
+from odoo import SUPERUSER_ID, api, fields, tools
 
 from .constants.fiscal import EVENT_ENV_HML, EVENT_ENV_PROD
 
 _logger = logging.getLogger(__name__)
+
+
+def fiscal_reference_date(company, reference_date=None):
+    """Return the civil (calendar) date, in the company's timezone, that
+    ``reference_date`` falls on.
+
+    Tax validity windows (``date_start``/``date_end``) are defined by the
+    legislation as calendar dates (e.g. "from January 1st, 2027"), not as
+    exact instants. Comparing a UTC ``datetime`` directly against those
+    boundaries is off by the company's UTC offset (3h for Brazil), which
+    would incorrectly flip the applicable tax rule for documents issued
+    close to midnight local time. Converting to the company's local date
+    first avoids that ambiguity.
+
+    :param company: res.company used to resolve the timezone (falls back
+        to America/Sao_Paulo when the company/partner has none set).
+    :param reference_date: Optional date/datetime (naive datetimes are
+        assumed to be in UTC, as stored by Odoo); defaults to now().
+    :return: A ``date`` in the company's local timezone.
+    """
+    if not reference_date:
+        reference_date = fields.Datetime.now()
+
+    if not isinstance(reference_date, datetime):
+        # Already a plain date: there is no time-of-day/timezone ambiguity
+        # left to resolve.
+        return reference_date
+
+    # `company` is usually a res.company, but a couple of callers pass a
+    # res.partner instead (e.g. Simples Nacional "no credit" domains): res
+    # .company only carries a timezone through its partner_id, while res
+    # .partner carries it directly, so fall back to the record itself when
+    # there is no partner_id to look at.
+    partner = getattr(company, "partner_id", company) if company else None
+    tz_name = (partner and partner.tz) or "America/Sao_Paulo"
+    utc_dt = reference_date
+    if utc_dt.tzinfo is None:
+        utc_dt = pytz.utc.localize(utc_dt)
+    return utc_dt.astimezone(pytz.timezone(tz_name)).date()
 
 
 def domain_field_codes(
