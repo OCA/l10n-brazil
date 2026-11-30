@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 import base64
+import dataclasses
 import io
 import json
 import logging
@@ -67,6 +68,11 @@ def _percent(value):
     if not value:
         return None
     return Decimal(str(float_round(value * 100, precision_digits=4)))
+
+
+def _pdf_shows_rebate(boleto_pdf_class):
+    """brbank draws the rebate on the slip since the `abatimento` field."""
+    return "abatimento" in {f.name for f in dataclasses.fields(boleto_pdf_class)}
 
 
 class PaymentTransaction(models.Model):
@@ -431,8 +437,17 @@ class PaymentTransaction(models.Model):
         settings = provider.brbank_connection_id._l10n_br_bank_load_json("extra_config")
         company = self.company_id
         try:
+            titulo = self._brbank_prepare_titulo()
+            slip_values = {}
+            rebate = self._brbank_accepted_rebate()
+            if rebate and _pdf_shows_rebate(BoletoPdf):
+                # The amount of the transaction is already net of the rebate: the
+                # slip shows the document value, the rebate and the net amount.
+                original = self.currency_id.round(self.amount + rebate)
+                titulo = titulo.model_copy(update={"valor": Decimal(f"{original:.2f}")})
+                slip_values["abatimento"] = Decimal(f"{rebate:.2f}")
             boleto = BoletoPdf(
-                titulo=self._brbank_prepare_titulo(),
+                titulo=titulo,
                 registrado=TituloRegistrado(
                     banco=provider.brbank_adapter,
                     id_banco=self.provider_reference or self.reference,
@@ -449,6 +464,7 @@ class PaymentTransaction(models.Model):
                     especie_documento=settings.get("especie") or "DM",
                 ),
                 beneficiario=self._brbank_person(company.partner_id),
+                **slip_values,
             )
             logo = io.BytesIO(base64.b64decode(company.logo)) if company.logo else None
             pdf = gerar_boleto_pdf([boleto], ConfigBoleto(logo=logo))
@@ -468,6 +484,17 @@ class PaymentTransaction(models.Model):
             return False
         self.boleto_pdf = base64.b64encode(pdf)
         return True
+
+    def _brbank_accepted_rebate(self):
+        """Total of the rebates the bank accepted on this title."""
+        self.ensure_one()
+        return self.currency_id.round(
+            sum(
+                self.brbank_instruction_ids.filtered(
+                    lambda i: i.command == "abatimento" and i.state == "done"
+                ).mapped("amount")
+            )
+        )
 
     def _brbank_sync_from_bank(self):
         """Read the title back from the bank and apply its status."""
