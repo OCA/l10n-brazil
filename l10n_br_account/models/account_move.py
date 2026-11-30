@@ -1311,5 +1311,10 @@ class AccountMove(models.Model):
             )
             for candidate in candidates:
                 if candidate.analytic_distribution:
-                    line.analytic_distribution = candidate.analytic_distribution
+                    # an analytic-only write: the bill is still being
+                    # assembled here and its taxes may not be balanced yet,
+                    # so the move validity check must not run on it
+                    line.with_context(
+                        check_move_validity=False
+                    ).analytic_distribution = candidate.analytic_distribution
                     break

@@ -23,6 +23,5 @@ def migrate(cr, version):
     row = cr.fetchone()
     if row and row[0] and row[0] < 32:
         cr.execute(
-            "ALTER TABLE account_move_line "
-            "ALTER COLUMN partner_order TYPE varchar(32)"
+            "ALTER TABLE account_move_line ALTER COLUMN partner_order TYPE varchar(32)"
         )

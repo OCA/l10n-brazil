@@ -6,39 +6,24 @@
         <field name="priority" eval="41" />
         <field name="inherit_id" ref="base.res_config_settings_view_form" />
         <field name="arch" type="xml">
-            <xpath expr="//div[hasclass('settings')]" position="inside">
-                <div
-                    id="l10n_br_account"
-                    class="app_settings_block"
+            <xpath expr="//form" position="inside">
+                <app
                     data-string="Brazilian Accounting"
                     string="Brazilian Accounting"
-                    data-key="l10n_br_account"
+                    name="l10n_br_account"
                     groups="l10n_br_fiscal.group_manager"
                 >
-                    <h2>Vendor bill import</h2>
-                    <div class="row mt16 o_settings_container">
-                        <div
-                            class="col-12 col-lg-6 o_setting_box"
+                    <block title="Vendor bill import" name="import_auto_post_block">
+                        <setting
                             id="import_auto_post_setting"
+                            string="Post the imported vendor bill"
+                            company_dependent="True"
+                            help="Post the vendor bill created by the fiscal document import, and let the bill matching run on post when it is configured."
                         >
-                            <div class="o_setting_left_pane">
-                                <field name="import_auto_post" />
-                            </div>
-                            <div class="o_setting_right_pane">
-                                <label for="import_auto_post" />
-                                <span
-                                    class="fa fa-lg fa-building-o"
-                                    title="Values set here are company-specific."
-                                />
-                                <div class="text-muted">
-                                    Post the vendor bill created by the fiscal document
-                                    import, and let the bill matching run on post when
-                                    it is configured.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                            <field name="import_auto_post" />
+                        </setting>
+                    </block>
+                </app>
             </xpath>
         </field>
     </record>
