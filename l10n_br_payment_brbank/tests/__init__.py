@@ -8,3 +8,4 @@ from . import test_nosso_numero
 from . import test_boleto_action
 from . import test_connection_provider
 from . import test_early_discount
+from . import test_pdf_after_instruction
