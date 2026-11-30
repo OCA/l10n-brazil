@@ -187,6 +187,17 @@ class ImportMatchCandidate(models.Model):
         """
 
     def _select_stock_move(self):
+        """Pending receipt lines of the document issuer.
+
+        The open quantity is the demand of the move: since 17.0 ``quantity``
+        is the quantity TO DO (what is reserved or done), not the quantity
+        already done, and an incoming move is fully reserved the moment its
+        picking is confirmed. Subtracting it from the demand would drop every
+        receipt from the candidates as soon as the warehouse reserves it, so
+        the filter is on the move state instead: a move still open has
+        nothing validated, Odoo splitting what is left to receive into a
+        backorder move when a receipt is partial.
+        """
         has_pol_link = self._stock_move_has_purchase_line()
         if has_pol_link:
             po_ref_sql = """(
@@ -220,7 +231,7 @@ class ImportMatchCandidate(models.Model):
                 'stock_move' AS source_type,
                 sm.product_id AS product_id,
                 sm.product_uom AS uom_id,
-                sm.product_uom_qty - COALESCE(sm.quantity_done, 0) AS qty,
+                sm.product_uom_qty AS qty,
                 {price_sql} AS price_unit,
                 sp.scheduled_date::date AS date_ref,
                 sp.partner_id AS partner_id,
@@ -245,7 +256,7 @@ class ImportMatchCandidate(models.Model):
             WHERE spt.code = 'incoming'
               AND sm.state NOT IN ('done', 'cancel')
               AND sm.product_id IS NOT NULL
-              AND sm.product_uom_qty - COALESCE(sm.quantity_done, 0) > 0
+              AND sm.product_uom_qty > 0
               AND ptmpl.type IN ('product', 'consu')
         """
 
@@ -282,7 +293,19 @@ class ImportMatchCandidate(models.Model):
             WHERE false
         """
 
-    def name_get(self):
+    @api.depends(
+        "source_type",
+        "ref_name",
+        "line_no",
+        "product_id",
+        "qty",
+        "uom_id",
+        "price_unit",
+        "date_ref",
+        "po_ref",
+        "po_line_no",
+    )
+    def _compute_display_name(self):
         """Label carrying everything the choice is made on.
 
         The operator picks a source in a dropdown, so the row itself has to say
@@ -292,7 +315,6 @@ class ImportMatchCandidate(models.Model):
         the order of the list, which is how a bill ends up reconciled against
         the wrong receipt.
         """
-        result = []
         for rec in self:
             product = rec.product_id
             code = f"[{product.default_code}] " if product.default_code else ""
@@ -308,8 +330,7 @@ class ImportMatchCandidate(models.Model):
                 parts.append(rec.date_ref.strftime("%Y-%m-%d"))
             if rec.source_type == "stock_move" and rec.po_ref:
                 parts.append(f"({_('PO')} {rec.po_ref} #{rec.po_line_no})")
-            result.append((rec.id, " - ".join(parts)))
-        return result
+            rec.display_name = " - ".join(parts)
 
     @api.model
     def _candidate_strength(self, product_id, quantity=None):
@@ -347,7 +368,7 @@ class ImportMatchCandidate(models.Model):
         keep the view order. The search is not restricted: any other candidate
         stays selectable, so an operator can always fix a wrong product
         mapping. The marks live only in the suggestion list —
-        ``name_get``/``display_name`` are untouched.
+        ``display_name`` itself is untouched.
         """
         args = list(args or [])
         if name:
@@ -362,9 +383,9 @@ class ImportMatchCandidate(models.Model):
         records = self.search(args, limit=limit)
         line_product_id = self.env.context.get("line_product_id")
         if not line_product_id:
-            return records.name_get()
+            return [(rec.id, rec.display_name) for rec in records]
         line_quantity = self.env.context.get("line_quantity")
-        labels = dict(records.name_get())
+        labels = {rec.id: rec.display_name for rec in records}
         position = {rec_id: index for index, rec_id in enumerate(records.ids)}
         graded = [
             (rec._candidate_strength(line_product_id, line_quantity), rec.id)

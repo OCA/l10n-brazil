@@ -198,9 +198,14 @@ class DocumentImportWizardLine(models.TransientModel):
             ):
                 line.match_source_id = False
 
-    @api.constrains("match_source_id", "product_id", "company_id")
+    @api.constrains("match_source_id", "product_id")
     def _check_match_source_id(self):
         """Server-side guard on the selected match source.
+
+        Only the writeable inputs are constrained: ``company_id`` and
+        ``issuer_partner_id`` are non stored related fields, so they cannot
+        change without the wizard changing and Odoo refuses to constrain on
+        them.
 
         The m2o domain only filters the dropdown: a source written through
         RPC, an import or a crafted call must still belong to the wizard's
@@ -245,7 +250,7 @@ class DocumentImportWizardLine(models.TransientModel):
                 # explicit pick authoritative. The flag is what stops it from
                 # being silent - the wizard tree paints the line red and shows
                 # the reference the document itself carries.
-                _logger.warning(
+                _logger.info(
                     "match source %s disagrees with the reference printed on "
                     "the document (%s item %s)",
                     source.display_name,

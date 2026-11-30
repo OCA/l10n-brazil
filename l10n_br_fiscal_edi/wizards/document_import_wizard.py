@@ -502,7 +502,7 @@ class DocumentImportWizard(models.TransientModel):
                 # picked another order line: the pick wins (it is the explicit
                 # decision, and the wizard flags the contradiction on the line
                 # as match_source_conflict), but it must not happen in silence.
-                _logger.warning(
+                _logger.info(
                     "bill matching reference of %s overwritten by the operator: "
                     "the document says %s item %s, the match source says %s item %s",
                     edoc.document_key or edoc.document_number,
