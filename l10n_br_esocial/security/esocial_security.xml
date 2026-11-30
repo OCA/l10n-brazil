@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="group_esocial_user" model="res.groups">
+        <field name="name">eSocial / Operador</field>
+        <field name="category_id" ref="base.module_category_human_resources" />
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]" />
+    </record>
+    <record id="group_esocial_manager" model="res.groups">
+        <field name="name">eSocial / Gestor</field>
+        <field name="category_id" ref="base.module_category_human_resources" />
+        <field name="implied_ids" eval="[(4, ref('group_esocial_user'))]" />
+    </record>
+</odoo>
