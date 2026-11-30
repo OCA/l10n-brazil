@@ -61,7 +61,7 @@ class SpecMixin(models.AbstractModel):
             spec_schema = self._context.get("spec_schema")
             spec_version = self._context.get("spec_version")
             if spec_schema and spec_version:
-                spec_version = spec_version.replace(".", "")[:2]
+                spec_version = spec_version.replace(".", "")
                 if split:
                     return spec_schema, spec_version
                 return f"{spec_schema}{spec_version}"
@@ -69,13 +69,22 @@ class SpecMixin(models.AbstractModel):
         for ancestor in type(self).mro():
             if not ancestor.__module__.startswith("odoo.addons."):
                 continue
-            mod = import_module(".".join(ancestor.__module__.split(".")[:-1]))
-            if hasattr(mod, "spec_schema"):
-                spec_schema = mod.spec_schema
-                spec_version = mod.spec_version.replace(".", "")[:2]
-                if split:
-                    return spec_schema, spec_version
-                return f"{spec_schema}{spec_version}"
+            # The declaration may sit in the module of the class itself (one
+            # file per event, e.g. models/s1070.py) or in the package that
+            # holds it (the older models/s1070/event.py layout, and the
+            # nfe/cte modules that declare it in models/__init__.py).
+            candidates = (
+                ancestor.__module__,
+                ".".join(ancestor.__module__.split(".")[:-1]),
+            )
+            for candidate in candidates:
+                mod = import_module(candidate)
+                if hasattr(mod, "spec_schema"):
+                    spec_schema = mod.spec_schema
+                    spec_version = mod.spec_version.replace(".", "")
+                    if split:
+                        return spec_schema, spec_version
+                    return f"{spec_schema}{spec_version}"
 
         return (None, None) if split else None
 
@@ -83,7 +92,17 @@ class SpecMixin(models.AbstractModel):
         """
         Used to access schema wise and version wise automatic mappings properties
         """
-        return getattr(self, f"_{self._spec_prefix()}_{spec_property}", fallback)
+        value = getattr(self, f"_{self._spec_prefix()}_{spec_property}", None)
+        if value is None:
+            # Nested abstract schema models do not carry the mapping properties
+            # (they are declared on the concrete model, e.g. _nfe40_binding_module
+            # on the spec mixin, or _esocial1200_binding_module on the event).
+            # _build_binding() puts them in the context, which every record it
+            # recurses into inherits -- without this, exporting a document whose
+            # nested groups are populated failed with
+            # "NoneType has no attribute 'startswith'" (import_module(None)).
+            value = self.env.context.get(f"spec_{spec_property}")
+        return value if value is not None else fallback
 
     def _get_stacking_points(self):
         return self._get_spec_property("stacking_points", {})
@@ -115,7 +134,11 @@ class SpecMixin(models.AbstractModel):
             )
             return
 
-        load_key = f"_{spec_schema}_register_hook_loaded"
+        # Keyed by schema AND version: one schema can carry many spec
+        # "versions" (eSocial: one per event), and a schema-only key made the
+        # hook run for the first event only, leaving every other event's nested
+        # groups abstract -> "object has no attribute 'id'" in the web client.
+        load_key = f"_{spec_schema}{spec_version}_register_hook_loaded"
         if hasattr(self.env.registry, load_key):  # hook already called for registry
             return
         setattr(self.env.registry, load_key, True)
@@ -288,10 +311,32 @@ class SpecMixin(models.AbstractModel):
                 self.env[name]._auto_fill_access_data(
                     self.env, odoo_module, access_data
                 )
+                # Concrete schema models get a default list/form view, generated
+                # from their own fields (see spec_view.py).
+                if hasattr(self.env[name], "_create_default_spec_views"):
+                    self.env[name]._create_default_spec_views(self.env, odoo_module)
             self.env["ir.model.access"].load(access_fields, access_data)
             self.env.registry.init_models(
                 self.env.cr, remaining_models, {"module": odoo_module}
             )
+
+            # The remaining models are nested schema groups (eSocial stacks
+            # ~190 of them per event family). Without their own ACL rows they
+            # are accessible to the superuser only, which makes every inline
+            # form raise AccessError for a real user.
+            remaining_access_data = []
+            for name in remaining_models:
+                if not self.env["ir.model"]._get(name):
+                    continue
+                self.env[name]._auto_fill_access_data(
+                    self.env, odoo_module, remaining_access_data
+                )
+            if remaining_access_data:
+                messages = self.env["ir.model.access"].load(
+                    access_fields, remaining_access_data
+                )
+                for message in messages or []:
+                    _logger.warning("spec_driven_model: ACL %s", message)
 
             # init_models just created ir.model.data records for the "MAGIC FIELDS"
             # of the remaining_models. If we let these fields, next Odoo update
@@ -342,7 +387,23 @@ class SpecMixin(models.AbstractModel):
         existing = set(existing_tables(self.env.cr, list(concrete_tables)))
         return not set(concrete_tables).issubset(existing)
 
-    @classmethod
+    @api.model
+    def _access_group_xmlid(self, module_name: str, manager: bool = False) -> str:
+        """Group of the generated ACL rows, falling back to Odoo's own groups.
+
+        The rows used to point at ``<spec_module>.group_user`` unconditionally,
+        which only exists in modules that ship those groups (nfe/cte do).
+        eSocial does not, so every row was dropped by ``ir.model.access.load()``
+        (it only reports the unresolvable xmlids in its return value, which was
+        discarded) and the ~190 nested models of every event were readable by
+        the superuser alone — an AccessError on the first inline form.
+        """
+        xml_id = f"{module_name}.group{'manager' if manager else 'user'}"
+        if self.env.ref(xml_id, raise_if_not_found=False):
+            return xml_id
+        return "base.group_system" if manager else "base.group_user"
+
+    @api.model
     def _auto_fill_access_data(cls, env, module_name: str, access_data: list):
         """
         Fill access_data with a default user and a default manager access.
@@ -366,7 +427,7 @@ class SpecMixin(models.AbstractModel):
                     user_access_name,
                     user_access_name,
                     model_id,
-                    f"{module_name}.group_user",
+                    cls._access_group_xmlid(module_name, manager=False),
                     "1",
                     "0",
                     "0",
@@ -385,7 +446,7 @@ class SpecMixin(models.AbstractModel):
                     manager_access_name,
                     manager_access_name,
                     model_id,
-                    f"{module_name}.group_manager",
+                    cls._access_group_xmlid(module_name, manager=True),
                     "1",
                     "1",
                     "1",
