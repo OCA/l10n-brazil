@@ -15,6 +15,11 @@ class TestSaleReportTaxes(TransactionCase):
         super().setUpClass()
         load_sale_fixture_files(cls.env)
         cls.order = cls.env.ref("l10n_br_sale.lc_so_only_products")
+        # The test invoices the Sale Order. When sale_stock_picking_invoicing
+        # is installed in the same database (e.g. by l10n_br_sale_stock), its
+        # default policy without demo data only invoices from the Picking.
+        if "sale_invoicing_policy" in cls.order.company_id._fields:
+            cls.order.company_id.sale_invoicing_policy = "sale_order"
         # Deductible taxes come in pairs that cancel each other in tax_totals
         operation = cls.order.fiscal_operation_id.with_company(cls.order.company_id)
         operation.deductible_taxes = True
