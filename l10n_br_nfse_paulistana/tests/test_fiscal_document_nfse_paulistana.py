@@ -173,6 +173,11 @@ class TestFiscalDocumentNFSePaulistana(TestFiscalDocumentNFSeCommon):
             "tpOper só deve ser informado para os subitens da LC116/2003 sobre "
             "bens imóveis (25.05, 15.09, 17.12, 10.05).",
         )
+        self.assertIsNone(
+            rps.IBSCBS.valores.trib.gIBSCBS.gEstornoCred,
+            "gEstornoCred só deve ser informado quando a classificação tributária "
+            "da linha indicar estorno de crédito (credit_reversal=True).",
+        )
 
         self.assertEqual(rps.ExigibilidadeSuspensa, 0)
         self.assertEqual(rps.PagamentoParceladoAntecipado, 0)
@@ -187,6 +192,20 @@ class TestFiscalDocumentNFSePaulistana(TestFiscalDocumentNFSeCommon):
         )
         self.assertIsNone(rps.cPaisPrestacao)
         self.assertEqual(rps.NBS, self.nbs_id.code_unmasked)
+
+    def test_serialize_gestornocred_credit_reversal(self):
+        """gEstornoCred: classificação tributária indicando estorno de crédito."""
+        line = self.nfse_same_state.fiscal_line_ids[:1]
+        line.tax_classification_id.credit_reversal = True
+        self._confirm_nfse_same_state()
+
+        serialized = self.nfse_same_state.serialize_nfse_paulistana()
+        rps = serialized.RPS[0]
+
+        gEstornoCred = rps.IBSCBS.valores.trib.gIBSCBS.gEstornoCred
+        self.assertIsNotNone(gEstornoCred)
+        self.assertEqual(gEstornoCred.vIBSEstCred, line.ibs_value)
+        self.assertEqual(gEstornoCred.vCBSEstCred, line.cbs_value)
 
     def test_assinatura_rps_bytes(self):
         """Assinatura v03: retorna bytes ASCII e inscrição com 12 dígitos."""
