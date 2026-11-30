@@ -4,6 +4,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .. import tools
 from ..constants.fiscal import (
     CFOP_DESTINATION_EXPORT,
     FISCAL_COMMENT_LINE,
@@ -264,14 +265,26 @@ class OperationLine(models.Model):
             tax_definition.filtered(lambda t: t.tax_domain == TAX_DOMAIN_IPI),
         )
 
-    def _build_mapping_result_piscofins(self, mapping_result, company, ncm):
+    def _build_mapping_result_piscofins(
+        self, mapping_result, company, ncm, reference_date=None
+    ):
+        # Only consider PIS/COFINS setups (the "CT" - código de tributação)
+        # that are valid on reference_date, e.g. the sunset of PIS/COFINS by
+        # LC 214/2025 is modeled as a date_end on the applicable
+        # l10n_br_fiscal.tax.pis.cofins record(s), not as code.
+        doc_date = tools.fiscal_reference_date(company, reference_date)
+        valid_piscofins_ids = ncm.piscofins_ids.filtered(
+            lambda p: (not p.date_start or p.date_start <= doc_date)
+            and (not p.date_end or p.date_end >= doc_date)
+        )
+
         # NCMs with several PIS/COFINS rates need explicit configuration,
         # so the company regime is only a fallback for NCMs without any.
-        if len(ncm.piscofins_ids) == 1:
-            piscofins = ncm.piscofins_ids
+        if len(valid_piscofins_ids) == 1:
+            piscofins = valid_piscofins_ids
             for tax in piscofins.tax_pis_id | piscofins.tax_cofins_id:
                 mapping_result["taxes"][tax.tax_domain] = tax
-        elif not ncm.piscofins_ids:
+        elif not valid_piscofins_ids:
             piscofins = company.piscofins_id
             for tax in piscofins.tax_pis_id | piscofins.tax_cofins_id:
                 mapping_result["taxes"].setdefault(tax.tax_domain, tax)
@@ -404,7 +417,9 @@ class OperationLine(models.Model):
             tax_ii = ncm.tax_ii_id
             mapping_result["taxes"][TAX_DOMAIN_IPI] = tax_ipi
 
-            self._build_mapping_result_piscofins(mapping_result, company, ncm)
+            self._build_mapping_result_piscofins(
+                mapping_result, company, ncm, reference_date=reference_date
+            )
 
             if (
                 mapping_result["cfop"].destination == CFOP_DESTINATION_EXPORT
