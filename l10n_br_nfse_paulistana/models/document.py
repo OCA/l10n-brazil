@@ -125,6 +125,14 @@ class Document(models.Model):
             return "1"
         return None
 
+    def _nfse_paulistana_loc_pais_prestacao(self):
+        """cLocPrestacao XOR cPaisPrestacao (xs:choice): tomador no Brasil usa o
+        codigo IBGE do municipio; tomador no exterior usa o codigo ISO do pais."""
+        country_code = self.partner_id.country_id.code
+        if country_code and country_code != "BR":
+            return None, country_code
+        return self.partner_id.city_id.ibge_code, None
+
     def serialize_nfse_paulistana(self):
         dados_lote_rps = self._prepare_lote_rps()
         dados_servico = self._prepare_dados_servico()
@@ -182,6 +190,7 @@ class Document(models.Model):
 
     def _serialize_lote_rps(self, dados_lote_rps, dados_servico):
         dados_tomador = self._prepare_dados_tomador()
+        loc_prestacao, pais_prestacao = self._nfse_paulistana_loc_pais_prestacao()
         gIBSCBS = tpGIBSCBS(
             cClassTrib=self._convert_type_nfselib_paulistana(
                 tpGIBSCBS,
@@ -277,10 +286,16 @@ class Document(models.Model):
                 tpRPS, "NBS", dados_servico["codigo_nbs_unmasked"]
             ),
             # Schema v02 (reforma) define cLocPrestacao XOR cPaisPrestacao (xs:choice):
-            # servico prestado no Brasil usa cLocPrestacao (codigo IBGE do municipio).
+            # servico prestado no Brasil usa cLocPrestacao (codigo IBGE do municipio);
+            # tomador no exterior usa cPaisPrestacao (codigo ISO do pais).
             cLocPrestacao=self._convert_type_nfselib_paulistana(
-                tpRPS, "cLocPrestacao", self.partner_id.city_id.ibge_code
+                tpRPS, "cLocPrestacao", loc_prestacao
             ),
+            cPaisPrestacao=self._convert_type_nfselib_paulistana(
+                tpRPS, "cPaisPrestacao", pais_prestacao
+            )
+            if pais_prestacao
+            else None,
             ValorIPI=self._convert_type_nfselib_paulistana(tpRPS, "ValorIPI", 0),
             AliquotaServicos=self._convert_type_nfselib_paulistana(
                 tpRPS, "AliquotaServicos", dados_servico["aliquota"]
