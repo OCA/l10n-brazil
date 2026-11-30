@@ -120,8 +120,8 @@ class TestL10nBr(TransactionCase):
     def test_l10n_br_hr_cbo(self):
         cbo = self.env.ref("l10n_br_hr.1")
         self.assertTrue(
-            cbo.display_name == "010105 - Oficial general da " "aeronáutica",
-            "The CBO name by display_name is not valid, expected " "'code - name'",
+            cbo.display_name == "010105 - Oficial general da aeronáutica",
+            "The CBO name by display_name is not valid, expected 'code - name'",
         )
 
     def test_hr_deficiency(self):
@@ -129,7 +129,7 @@ class TestL10nBr(TransactionCase):
         self.assertEqual(
             deficiency_name,
             "Física",
-            "The deficiency name get is not valid, expected " "'Física'",
+            "The deficiency name get is not valid, expected 'Física'",
         )
 
     def test_hr_ethnicity(self):
@@ -137,5 +137,15 @@ class TestL10nBr(TransactionCase):
         self.assertEqual(
             ethnicity,
             "1 - Branca",
-            "The ethnicity get is not valid, expectded" " '1 - Branca'",
+            "The ethnicity get is not valid, expectded '1 - Branca'",
         )
+
+    def test_hr_education_level(self):
+        levels = self.env["hr.education.level"].search([])
+        self.assertEqual(len(levels), 12)
+        self.assertEqual(
+            self.env.ref("l10n_br_hr.education_level_07").display_name,
+            "07 - Ensino médio completo",
+        )
+        employee = self.env.ref("l10n_br_hr.demo_employee_joao")
+        self.assertEqual(employee.education_level_id.code, "09")

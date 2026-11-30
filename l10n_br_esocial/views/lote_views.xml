@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_l10n_br_esocial_lote_list" model="ir.ui.view">
+        <field name="name">l10n_br_esocial.lote.list</field>
+        <field name="model">l10n_br_esocial.lote</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="grupo" />
+                <field name="state" widget="badge" />
+                <field name="protocolo" />
+                <field name="line_count" />
+                <field name="sent_at" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </list>
+        </field>
+    </record>
+    <record id="view_l10n_br_esocial_lote_form" model="ir.ui.view">
+        <field name="name">l10n_br_esocial.lote.form</field>
+        <field name="model">l10n_br_esocial.lote</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_add_events"
+                        string="Adicionar eventos assinados"
+                        type="object"
+                        invisible="state != 'draft'"
+                    />
+                    <button
+                        name="action_transmit"
+                        string="Transmitir"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'draft' or not line_ids"
+                        confirm="Transmitir o lote para o eSocial?"
+                    />
+                    <button
+                        name="action_consult"
+                        string="Consultar resultado"
+                        type="object"
+                        invisible="state not in ('sent', 'processing')"
+                    />
+                    <button
+                        name="action_reset_draft"
+                        string="Voltar para rascunho"
+                        type="object"
+                        invisible="state != 'error'"
+                    />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="grupo" />
+                            <field name="protocolo" />
+                        </group>
+                        <group>
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                            <field name="sent_at" />
+                            <field name="return_at" />
+                            <field name="line_count" />
+                        </group>
+                    </group>
+                    <field name="last_error" invisible="not last_error" />
+                    <field name="line_ids">
+                        <list>
+                            <field name="event_code" />
+                            <field name="state" widget="badge" />
+                            <field name="recibo" />
+                            <field name="description" />
+                        </list>
+                    </field>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="action_l10n_br_esocial_lote" model="ir.actions.act_window">
+        <field name="name">Lotes</field>
+        <field name="res_model">l10n_br_esocial.lote</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem
+        id="menu_l10n_br_esocial_lote"
+        name="Lotes"
+        parent="menu_l10n_br_esocial_transmissao"
+        action="action_l10n_br_esocial_lote"
+        sequence="10"
+    />
+</odoo>
