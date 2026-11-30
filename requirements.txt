@@ -18,7 +18,7 @@ nfelib
 nfelib>=3.2.0
 nfelib>=3.3.0
 nfelib[soap]>=3.2.0
-nfselib.paulistana
+nfselib.paulistana>=0.4.2
 num2words
 phonenumbers
 pyyaml
