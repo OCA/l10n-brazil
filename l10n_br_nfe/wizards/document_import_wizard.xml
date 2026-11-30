@@ -26,11 +26,21 @@
                     attrs="{ 'invisible': [ '|', ('file', '=', False), ('document_id', '!=', False), ] }"
                 >
                     <separator string="NFe XML Products" colspan="4" />
+                    <!-- The preview is the only content of this group and must
+                         span the whole dialog: col="1" sizes the cell to 100%
+                         and the single column template replaces the default
+                         label | value grid of an inner group, so the legend
+                         sits above the table instead of beside it. -->
                     <group
                         colspan="4"
                         id="imported_products"
+                        col="1"
+                        style="grid-template-columns: minmax(0, 1fr);"
                         attrs="{'invisible': [('file', '=', False)]}"
                     >
+                        <div
+                            class="text-muted small"
+                        >Colours: green = match source confirmed; blue = a match source is available, select it; orange = no open order or receipt for this product; red = the selected source refers to another order than the XML.</div>
                         <field name="imported_products_ids" nolabel="1" />
                     </group>
                 </group>
@@ -99,11 +109,14 @@
         </field>
     </record>
 
+    <!-- The import wizard preview carries a wide tree, so open it as xl
+         (Odoo 16 ActionDialog maps the context key dialog_size, extra-large
+         -> xl) instead of the default lg. -->
     <record id="l10n_br_nfe_import_xml_action" model="ir.actions.act_window">
         <field name="name">Importar NF-e XML</field>
         <field name="res_model">l10n_br_fiscal.document.import.wizard</field>
         <field name="view_mode">form</field>
-        <field name="context">{}</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
         <field name="target">new</field>
     </record>
 </odoo>
