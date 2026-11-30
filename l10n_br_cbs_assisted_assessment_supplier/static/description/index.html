@@ -398,10 +398,13 @@ Only for development or testing purpose, do not use in production.
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-1">Usage</a></h1>
-<p>No período CBS, o botão estatístico <em>Suppliers</em> abre a lista daquele
-mês. O menu <em>Assisted Assessment / CBS Suppliers</em> monta a lista de todos
-os períodos CBS visíveis. As duas aberturas reconstroem as linhas a
-partir dos arquivos já gravados.</p>
+<p>No período CBS, o botão estatístico <em>Suppliers</em> abre aquele mês. O menu
+<em>Assisted Assessment / CBS Suppliers</em> abre o painel de todos os períodos
+CBS visíveis, em tabela dinâmica: fornecedor nas linhas, período nas
+colunas, CBS de entrada e RAD pago por nós como medidas. O gráfico
+empilha o RAD pago por período e fornecedor. A lista continua disponível
+para o detalhe. As duas aberturas reconstroem as linhas a partir dos
+arquivos já gravados.</p>
 <p>Cada fornecedor mostra o CBS das entradas autorizadas, o crédito
 apropriado, o que a Receita marcou como não apropriável ou prescrito, o
 crédito suspenso, o crédito lançado que a conciliação apontou como não
@@ -412,6 +415,13 @@ pergunta do crédito. <em>We Pay as Acquirer</em> aparece quando houve
 recolhimento RAD daquele fornecedor. <em>Supplier Collects</em> aparece quando
 há CBS de entrada e nenhum RAD nosso.</p>
 <p>Um CNPJ que só aparece no recolhimento fica na lista mesmo sem parceiro.</p>
+<p><em>RAD After Usual Collection</em> compara os arquivos já gravados dos meses
+anteriores, da mesma empresa e do mesmo fornecedor. Aparece quando pelo
+menos dois desses meses tiveram recolhimento pelo fornecedor, em maior
+número do que os meses em que pagamos o RAD, e neste mês houve RAD
+nosso. Não usa o regime do parceiro e não prevê o mês seguinte. Na ficha
+do fornecedor, <em>Other Periods</em> lista os demais meses já gravados da
+mesma empresa e do mesmo CNPJ.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h1><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h1>

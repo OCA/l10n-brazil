@@ -25,6 +25,7 @@
                 <field name="rad_paid" />
                 <field name="credit_status" widget="badge" />
                 <field name="collection_status" widget="badge" />
+                <field name="rad_after_collecting" />
                 <field name="company_id" groups="base.group_multi_company" />
                 <field name="currency_id" column_invisible="1" />
             </list>
@@ -57,6 +58,7 @@
                         <group>
                             <field name="credit_status" readonly="1" />
                             <field name="collection_status" readonly="1" />
+                            <field name="rad_after_collecting" readonly="1" />
                         </group>
                     </group>
                     <group>
@@ -72,8 +74,43 @@
                             <field name="currency_id" invisible="1" />
                         </group>
                     </group>
+                    <separator string="Other Periods" />
+                    <field name="history_ids" readonly="1">
+                        <list create="false" edit="false" delete="false">
+                            <field name="period_id" />
+                            <field name="inbound_cbs" />
+                            <field name="rad_paid" />
+                            <field name="credit_status" widget="badge" />
+                            <field name="collection_status" widget="badge" />
+                            <field name="rad_after_collecting" />
+                            <field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
                 </sheet>
             </form>
+        </field>
+    </record>
+    <record id="view_cbs_supplier_pivot" model="ir.ui.view">
+        <field name="name">l10n_br_cbs_assisted_assessment.supplier.pivot</field>
+        <field name="model">l10n_br_cbs_assisted_assessment.supplier</field>
+        <field name="arch" type="xml">
+            <pivot string="CBS Suppliers">
+                <field name="partner_id" type="row" />
+                <field name="period_id" type="col" />
+                <field name="inbound_cbs" type="measure" />
+                <field name="rad_paid" type="measure" />
+            </pivot>
+        </field>
+    </record>
+    <record id="view_cbs_supplier_graph" model="ir.ui.view">
+        <field name="name">l10n_br_cbs_assisted_assessment.supplier.graph</field>
+        <field name="model">l10n_br_cbs_assisted_assessment.supplier</field>
+        <field name="arch" type="xml">
+            <graph string="CBS Suppliers" type="bar" stacked="1">
+                <field name="period_name" />
+                <field name="partner_id" />
+                <field name="rad_paid" type="measure" />
+            </graph>
         </field>
     </record>
     <record id="view_cbs_supplier_search" model="ir.ui.view">
@@ -104,7 +141,17 @@
                     string="Supplier Collects"
                     domain="[('collection_status', '=', 'collects')]"
                 />
+                <filter
+                    name="rad_after_collecting"
+                    string="RAD After Usual Collection"
+                    domain="[('rad_after_collecting', '=', True)]"
+                />
                 <group expand="0" string="Group By">
+                    <filter
+                        name="group_partner"
+                        string="Supplier"
+                        context="{'group_by': 'partner_id'}"
+                    />
                     <filter
                         name="group_period"
                         string="Period"
@@ -119,6 +166,11 @@
                         name="group_collection"
                         string="Collection"
                         context="{'group_by': 'collection_status'}"
+                    />
+                    <filter
+                        name="group_rad_after_collecting"
+                        string="RAD After Usual Collection"
+                        context="{'group_by': 'rad_after_collecting'}"
                     />
                 </group>
             </search>

@@ -33,6 +33,9 @@ COLLECTION_STATUSES = [
     (COLLECTION_SUPPLIER, "Supplier Collects"),
     (COLLECTION_UNKNOWN, "No Collection Position"),
 ]
+# One earlier file is not a habit. Two months in which the supplier collected,
+# and more of those than months in which we paid the RAD, are the history.
+USUAL_COLLECTION_PERIODS = 2
 
 AMOUNT_FIELDS = (
     "inbound_cbs",
@@ -55,6 +58,12 @@ class CbsAssessmentSupplier(models.Model):
         required=True,
         ondelete="cascade",
         index=True,
+    )
+    period_name = fields.Char(
+        related="period_id.name",
+        string="Assessment Period",
+        help="Period label used by the graph, so the months run from the "
+        "earliest to the latest.",
     )
     company_id = fields.Many2one(
         related="period_id.company_id",
@@ -118,6 +127,18 @@ class CbsAssessmentSupplier(models.Model):
         string="Collection",
         required=True,
     )
+    rad_after_collecting = fields.Boolean(
+        string="RAD After Usual Collection",
+        help="Earlier CBS files for this supplier show the supplier collecting "
+        "in at least two periods, and more often than an acquirer RAD, while "
+        "this period has an acquirer RAD. It only reads those files. It does "
+        "not forecast the partner's tax regime.",
+    )
+    history_ids = fields.Many2many(
+        comodel_name="l10n_br_cbs_assisted_assessment.supplier",
+        compute="_compute_history_ids",
+        string="Other Periods",
+    )
 
     _sql_constraints = [
         (
@@ -126,6 +147,21 @@ class CbsAssessmentSupplier(models.Model):
             "This supplier was already computed for the assessment period.",
         ),
     ]
+
+    @api.depends("company_id", "supplier_key")
+    def _compute_history_ids(self):
+        """Other months of this supplier, from the files already stored."""
+        for supplier in self:
+            if not supplier.supplier_key or not supplier.company_id:
+                supplier.history_ids = self.browse()
+                continue
+            supplier.history_ids = self.search(
+                [
+                    ("id", "!=", supplier.id),
+                    ("company_id", "=", supplier.company_id.id),
+                    ("supplier_key", "=", supplier.supplier_key),
+                ]
+            )
 
     @api.depends("partner_id.display_name", "tax_id", "supplier_key")
     def _compute_display_name(self):
@@ -158,7 +194,7 @@ class CbsAssessmentSupplier(models.Model):
             )
 
     def action_open(self):
-        """Rebuild every visible CBS period and open the supplier list."""
+        """Rebuild every visible CBS period and open the supplier board."""
         periods = self.env["l10n_br_assisted_assessment.period"].search(
             [("tribute", "=", TRIBUTE_CBS)]
         )
@@ -166,17 +202,38 @@ class CbsAssessmentSupplier(models.Model):
         return self._window_action(
             [("period_id", "in", periods.ids)],
             _("CBS Suppliers"),
+            view_mode="pivot,graph,list,form",
         )
 
-    def _window_action(self, domain, name):
+    def _window_action(self, domain, name, view_mode="list,form"):
         return {
             "type": "ir.actions.act_window",
             "name": name,
             "res_model": self._name,
-            "view_mode": "list,form",
+            "view_mode": view_mode,
             "domain": domain,
             "context": {"create": False, "edit": False, "delete": False},
         }
+
+    def _read_group_orderby(self, order, groupby_terms, query):
+        """Group periods from the earliest month to the latest.
+
+        The period model is ordered newest first, and grouping by that
+        many2one follows it. The reverse direction restores the calendar,
+        so September comes before November in the pivot.
+        """
+        if order:
+            terms = []
+            for term in order.split(","):
+                stripped = term.strip()
+                head, _, tail = stripped.partition(" ")
+                direction = tail.split()[0].upper() if tail else "ASC"
+                if head == "period_id" and direction != "DESC":
+                    terms.append("period_id DESC")
+                else:
+                    terms.append(stripped)
+            order = ", ".join(terms)
+        return super()._read_group_orderby(order, groupby_terms, query)
 
     def _refresh(self, periods):
         """Replace the stored rows of ``periods`` with a fresh reading."""
@@ -186,10 +243,94 @@ class CbsAssessmentSupplier(models.Model):
         rows = []
         for period in periods:
             rows.extend(self._rows_for_period(period))
-        self.sudo().search([("period_id", "in", periods.ids)]).unlink()
+        previous = self.sudo().search([("period_id", "in", periods.ids)])
+        self._mark_rad_after_collecting(rows, periods, previous)
+        previous.unlink()
         if not rows:
             return self.browse()
         return self.sudo().create(rows)
+
+    def _mark_rad_after_collecting(self, rows, periods, previous):
+        """Flag a RAD that follows a supplier who usually collected.
+
+        The months being rebuilt and the rows already stored for the other
+        months of the same supplier are read together. A later month keeps
+        its flag when an earlier month is rebuilt on its own.
+        """
+        period_by_id = {period.id: period for period in periods}
+        keys = set()
+        for row in rows:
+            period = period_by_id[row["period_id"]]
+            keys.add((period.company_id.id, row["supplier_key"]))
+        for supplier in previous:
+            keys.add((supplier.company_id.id, supplier.supplier_key))
+        if not keys:
+            return
+        stored = (
+            self.sudo()
+            .search(
+                [
+                    ("period_id", "not in", periods.ids),
+                    ("company_id", "in", periods.company_id.ids),
+                    ("supplier_key", "in", [key for _company, key in keys]),
+                ]
+            )
+            .filtered(
+                lambda supplier: (supplier.company_id.id, supplier.supplier_key) in keys
+            )
+        )
+        grouped = {}
+        for row in rows:
+            period = period_by_id[row["period_id"]]
+            identity = (period.company_id.id, row["supplier_key"])
+            grouped.setdefault(identity, []).append(
+                (period.per_apur, row["collection_status"], row, self.browse())
+            )
+        for supplier in stored:
+            identity = (supplier.company_id.id, supplier.supplier_key)
+            grouped.setdefault(identity, []).append(
+                (
+                    supplier.period_id.per_apur,
+                    supplier.collection_status,
+                    None,
+                    supplier,
+                )
+            )
+        enable = self.browse()
+        disable = self.browse()
+        for items in grouped.values():
+            for per_apur, status, row, supplier in items:
+                earlier = [
+                    earlier_status
+                    for earlier_apur, earlier_status, _row, _supplier in items
+                    if earlier_apur < per_apur
+                    and earlier_status in (COLLECTION_SUPPLIER, COLLECTION_WE_PAY)
+                ]
+                flag = self._rad_after_collecting(status, earlier)
+                if row is not None:
+                    row["rad_after_collecting"] = flag
+                elif supplier.rad_after_collecting != flag:
+                    if flag:
+                        enable |= supplier
+                    else:
+                        disable |= supplier
+        if enable:
+            enable.sudo().write({"rad_after_collecting": True})
+        if disable:
+            disable.sudo().write({"rad_after_collecting": False})
+
+    @staticmethod
+    def _rad_after_collecting(status, earlier_statuses):
+        """Return whether this period's RAD breaks a collecting habit.
+
+        ``earlier_statuses`` holds only months that already answered the
+        collection question. The partner's tax regime is not an answer.
+        """
+        if status != COLLECTION_WE_PAY:
+            return False
+        collects = earlier_statuses.count(COLLECTION_SUPPLIER)
+        we_pay = earlier_statuses.count(COLLECTION_WE_PAY)
+        return collects >= USUAL_COLLECTION_PERIODS and collects > we_pay
 
     def _rows_for_period(self, period):
         buckets = {}

@@ -39,4 +39,5 @@ class AssistedAssessment(models.Model):
         return suppliers._window_action(
             [("period_id", "=", self.id)],
             _("CBS Suppliers"),
+            view_mode="list,pivot,graph,form",
         )
