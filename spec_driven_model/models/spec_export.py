@@ -447,6 +447,12 @@ class SpecMixinExport(models.AbstractModel):
         if spec_schema and spec_version:
             self = self.with_context(spec_schema=spec_schema, spec_version=spec_version)
             self.env[f"spec.mixin.{spec_schema}"]._register_hook()
+        # the mapping properties of THIS model travel with the recursion: the
+        # nested abstract models that _export_many2one() walks into do not
+        # declare them (see SpecMixin._get_spec_property)
+        binding_module = self._get_spec_property("binding_module")
+        if binding_module:
+            self = self.with_context(spec_binding_module=binding_module)
         if not class_name:
             class_name = self._get_spec_property("stacking_mixin", self._name)
 
