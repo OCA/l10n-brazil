@@ -56,10 +56,10 @@ class TestStockMoveBillMatchingReferenceSQL(TransactionCase):
         PO line as '<PO name>-<1-based position>', matching what the NFe
         import wizard synthesizes on the vendor bill side."""
         product = self.env["product.product"].create(
-            {"name": "Match Ref Product A", "type": "product"}
+            {"name": "Match Ref Product A", "type": "consu", "is_storable": True}
         )
         other = self.env["product.product"].create(
-            {"name": "Match Ref Product B", "type": "product"}
+            {"name": "Match Ref Product B", "type": "consu", "is_storable": True}
         )
         order = self._create_confirmed_po([product, other])
         moves = order.picking_ids.move_ids
@@ -75,10 +75,18 @@ class TestStockMoveBillMatchingReferenceSQL(TransactionCase):
         worse, quietly agrees with a bill numbered the same wrong way (both
         sides used to count every purchase.order.line)."""
         product = self.env["product.product"].create(
-            {"name": "Match Ref Product Sectioned", "type": "product"}
+            {
+                "name": "Match Ref Product Sectioned",
+                "type": "consu",
+                "is_storable": True,
+            }
         )
         other = self.env["product.product"].create(
-            {"name": "Match Ref Product Sectioned 2", "type": "product"}
+            {
+                "name": "Match Ref Product Sectioned 2",
+                "type": "consu",
+                "is_storable": True,
+            }
         )
         order = self._create_confirmed_po([product, other])
         # a section ahead of the items, as users do in the interface
@@ -100,7 +108,7 @@ class TestStockMoveBillMatchingReferenceSQL(TransactionCase):
 
     def test_explicit_reference_wins_and_normalizes(self):
         product = self.env["product.product"].create(
-            {"name": "Match Ref Product C", "type": "product"}
+            {"name": "Match Ref Product C", "type": "consu", "is_storable": True}
         )
         order = self._create_confirmed_po([product])
         move = order.picking_ids.move_ids[0]
@@ -110,7 +118,7 @@ class TestStockMoveBillMatchingReferenceSQL(TransactionCase):
 
     def test_no_reference_no_po_is_null(self):
         product = self.env["product.product"].create(
-            {"name": "Match Ref Product D", "type": "product"}
+            {"name": "Match Ref Product D", "type": "consu", "is_storable": True}
         )
         location_src = self.env.ref("stock.stock_location_suppliers")
         dest = self.env.ref("stock.stock_location_stock")

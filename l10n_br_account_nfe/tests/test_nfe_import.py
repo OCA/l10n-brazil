@@ -271,7 +271,7 @@ class NFeImportTest(TransactionCase):
         other_company = self.env.ref("base.main_company")
         self.assertNotEqual(other_company, self.company)
         # the CNPJ the document is addressed to is the one of self.company
-        self.assertEqual(punctuation_rm(self.company.cnpj_cpf or ""), "81583054000129")
+        self.assertEqual(punctuation_rm(self.company.vat or ""), "81583054000129")
         env = self.env(
             context=dict(
                 self.env.context,
@@ -295,7 +295,9 @@ class NFeImportTest(TransactionCase):
         wizard._onchange_file()
 
         # the wizard switched to the company the document is addressed to
-        self.assertEqual(wizard.destination_cnpj, self.company.cnpj_cpf)
+        self.assertEqual(
+            punctuation_rm(wizard.destination_cnpj), self.company.cnpj_cpf_stripped
+        )
         self.assertEqual(wizard.company_id, self.company)
         self.assertEqual(wizard.fiscal_operation_type, "in")
 
@@ -362,7 +364,7 @@ class NFeImportTest(TransactionCase):
             supplier = self.env["res.partner"].create(
                 {
                     "name": "FORNECEDOR NFE DEMO LTDA",
-                    "cnpj_cpf": "04.712.500/0001-07",
+                    "vat": "04.712.500/0001-07",
                 }
             )
         product = self.env["product.product"].create(
@@ -478,7 +480,7 @@ class NFeImportTest(TransactionCase):
             supplier = self.env["res.partner"].create(
                 {
                     "name": "FORNECEDOR NFE DEMO LTDA",
-                    "cnpj_cpf": "04.712.500/0001-07",
+                    "vat": "04.712.500/0001-07",
                 }
             )
         product = self.env["product.product"].create(
