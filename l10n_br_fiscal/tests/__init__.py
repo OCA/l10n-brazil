@@ -22,6 +22,7 @@ from . import (
     test_operation,
     test_tax_framework,
     test_tax_pis_cofins,
+    test_pis_cofins_validity,
     test_icmssn,
     test_simplified_tax,
     test_document_import_wizard,
