@@ -227,14 +227,19 @@ class TaxDefinition(models.Model):
         string="Final Consumption Operation",
     )
 
-    date_start = fields.Datetime(
+    date_start = fields.Date(
         string="Start Date",
         readonly=True,
+        help="Calendar date (company timezone) from which this definition "
+        "is valid, inclusive. Tax legislation validity windows are "
+        "defined as civil dates, not exact instants.",
     )
 
-    date_end = fields.Datetime(
+    date_end = fields.Date(
         string="End Date",
         readonly=True,
+        help="Calendar date (company timezone) until which this "
+        "definition is valid, inclusive.",
     )
 
     state = fields.Selection(
@@ -429,6 +434,7 @@ class TaxDefinition(models.Model):
         national_taxation_code=None,
         service_type=None,
         cfop=None,
+        reference_date=None,
     ):
         """
         Filter and return tax definitions that match the given criteria.
@@ -440,6 +446,7 @@ class TaxDefinition(models.Model):
 
         The matching is based on:
         - Current record state (not 'expired').
+        - Date validity (date_start, date_end) against reference_date.
         - Originating state (state_from_id).
         - Destination states (state_to_ids), allowing for no specific destination.
         - NCM, NBM, CEST codes, allowing for no specific code.
@@ -468,12 +475,19 @@ class TaxDefinition(models.Model):
         :param cfop: Optional CFOP record (l10n_br_fiscal.cfop) of the
             operation. When given, a definition bound to another CFOP is
             skipped; when omitted, the CFOP is not part of the matching.
+        :param reference_date: Optional date/datetime used to check
+            date_start/date_end validity; defaults to now() when not
+            provided. A naive datetime is converted to the company's
+            local calendar date before comparison (see
+            :func:`l10n_br_fiscal.tools.fiscal_reference_date`).
         :return: A recordset of matching
             l10n_br_fiscal.tax.definition.
         """
 
         if not self:
             return self
+
+        reference_date = tools.fiscal_reference_date(company, reference_date)
 
         if not ncm:
             ncm = product.ncm_id
@@ -487,6 +501,12 @@ class TaxDefinition(models.Model):
         domain = [
             ("state", "!=", "expired"),
             ("id", "in", self.ids),
+            "|",
+            ("date_start", "=", False),
+            ("date_start", "<=", reference_date),
+            "|",
+            ("date_end", "=", False),
+            ("date_end", ">=", reference_date),
             "|",
             ("state_to_ids", "=", False),
             ("state_to_ids", "=", partner.state_id.id),
