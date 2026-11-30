@@ -3,6 +3,16 @@
 
 from odoo import api, fields, models
 
+# Position of a purchase.order.line inside its order (the nItemPed semantic:
+# 1-based position, NOT the sequence field which defaults to 10 for every
+# interface-created line). Twin of the expression used by the NFe import
+# match candidate view in l10n_br_nfe -- keep them aligned.
+_PO_LINE_POSITION_SQL = """(
+    SELECT COUNT(*) FROM purchase_order_line pol_pos
+    WHERE pol_pos.order_id = {pol_alias}.order_id
+      AND (pol_pos.sequence, pol_pos.id) <= ({pol_alias}.sequence, {pol_alias}.id)
+)::int"""
+
 USER_TYPE_MAP = {
     ("outgoing", "customer"): ["sale"],
     ("outgoing", "supplier"): ["purchase"],
@@ -382,3 +392,46 @@ class StockMove(models.Model):
             )
 
         return partner
+
+    @api.model
+    def _get_bill_matching_reference_sql(self, alias):
+        """Duck-typing hook picked up dynamically by `stock_picking_bill_matching`.
+
+        The `alias` argument (e.g. 'aml' or 'sm') is passed by the SQL view
+        builder. The explicit (partner_order, partner_order_line) reference
+        (xPed / nItemPed semantics) is used when present, normalized like the
+        account.move.line side in l10n_br_account. When absent -- the common
+        case, as xPed is optional in the NF-e layout -- the reference falls
+        back to the canonical key derived from the linked purchase order line:
+        (PO name, 1-based line position), which is exactly the key the NF-e
+        import wizard synthesizes on the bill side when the operator matches a
+        source reference. Both sides then reconcile without any supplier
+        cooperation. Truncated to the fiscal field sizes (Char(32)/Char(6)) to
+        match what the ORM stores on the bill side.
+
+        The PO derivation needs ``purchase_line_id``, i.e. the core
+        ``purchase_stock`` bridge: without it only the explicit reference is
+        returned.
+        """
+        item = (
+            f"COALESCE(NULLIF(REGEXP_REPLACE("
+            f"BTRIM(LEFT(COALESCE({alias}.partner_order_line, ''), 6)), "
+            f"'[^0-9]', '', 'g'), '')::int::varchar, "
+            f"NULLIF(BTRIM(LEFT(COALESCE({alias}.partner_order_line, ''), 6)), ''), "
+            f"'')"
+        )
+        explicit_ref = (
+            f"NULLIF(BTRIM(LEFT(COALESCE({alias}.partner_order, ''), 32)) "
+            f"|| '-' || {item}, '-')"
+        )
+        if "purchase_line_id" not in self._fields:
+            return explicit_ref
+        po_derived_ref = (
+            "(SELECT LEFT(po_ref.name, 32) || '-' || "
+            + _PO_LINE_POSITION_SQL.format(pol_alias="pol_ref")
+            + "::varchar"
+            " FROM purchase_order_line pol_ref"
+            " JOIN purchase_order po_ref ON po_ref.id = pol_ref.order_id"
+            f" WHERE pol_ref.id = {alias}.purchase_line_id)"
+        )
+        return f"COALESCE({explicit_ref}, {po_derived_ref})"
