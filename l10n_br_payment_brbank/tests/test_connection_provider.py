@@ -65,6 +65,23 @@ class TestConnectionProvider(BrbankTransactionCase):
             provider.payment_method_ids, self.env.ref("payment.payment_method_pix")
         )
 
+    def test_new_company_unlinks_the_provider_of_the_old_one(self):
+        connection = self._connection("safra")
+        old = self._providers(connection)
+        company = self.env["res.company"].create({"name": "Outra empresa"})
+        self.env.user.company_ids |= company
+        connection.company_id = company
+        self.assertFalse(old.brbank_connection_id)
+        new = self._providers(connection)
+        self.assertEqual(new.company_id, company)
+
+    def test_new_pix_profile_unlinks_the_provider_of_the_old_one(self):
+        connection = self._connection("pix_bacen", pix_profile="inter")
+        old = self._providers(connection)
+        connection.pix_profile = "sicoob"
+        self.assertFalse(old.brbank_connection_id)
+        self.assertEqual(self._providers(connection).brbank_pix_perfil, "sicoob")
+
     def test_existing_link_is_kept(self):
         connection = self._connection("safra")
         provider = self._providers(connection)

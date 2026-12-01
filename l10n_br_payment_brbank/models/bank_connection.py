@@ -58,6 +58,13 @@ class BankConnection(models.Model):
         """
         Provider = self.env["payment.provider"].sudo()
         for connection in self.filtered("adapter"):
+            Provider.with_context(active_test=False).search(
+                [("brbank_connection_id", "=", connection.id)]
+            ).filtered(
+                lambda p, c=connection: p.company_id != c.company_id
+                or p.brbank_adapter != c.adapter
+                or (c.adapter == "pix_bacen" and p.brbank_pix_perfil != c.pix_profile)
+            ).brbank_connection_id = False
             if connection.adapter == "pix_bacen" and not connection.pix_profile:
                 continue
             domain = [
