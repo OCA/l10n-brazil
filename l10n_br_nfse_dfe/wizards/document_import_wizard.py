@@ -61,6 +61,7 @@ class DocumentImportWizard(models.TransientModel):
         if not self.product_id and self.company_id.nfse_import_product_id:
             self.product_id = self.company_id.nfse_import_product_id
         self.issuer_type_in_out = FISCAL_OUT
+        self.amount_total = binding.service_value
         self.rps_number = binding.rps_number
         company_digits = re.sub(r"\D", "", self.company_id.vat or "")
         self.destination_cnpj = (
