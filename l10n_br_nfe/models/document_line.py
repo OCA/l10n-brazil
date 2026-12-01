@@ -6,7 +6,7 @@ import logging
 import sys
 from enum import Enum
 
-from odoo import _, api, fields
+from odoo import api, fields
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     CFOP_DESTINATION_EXTERNAL,
@@ -1560,10 +1560,11 @@ class NFeLine(spec_models.StackedModel):
         import (idempotent via the earlier search on percent_reduction).
         """
         cst_field = "cst_{}_id".format(self.env.context.get("edoc_type", "in"))
-        name = _("ICMS %(percent)s%% Com Red. %(red)s%%") % {
-            "percent": percent,
-            "red": percent_reduction,
-        }
+        name = self.env._(
+            "ICMS %(percent)s%% Com Red. %(red)s%%",
+            percent=percent,
+            red=percent_reduction,
+        )
         # the CST is part of the lookup, so it is part of the unique name too
         cst_code = self.env["l10n_br_fiscal.cst"].browse(cst_id).code
         vals = {
