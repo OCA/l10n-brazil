@@ -32,10 +32,28 @@ msgstr ""
 
 #. module: l10n_br_payment_brbank
 #. odoo-python
+#: code:addons/l10n_br_payment_brbank/models/payment_transaction.py:0
+msgid ""
+"%(reason)s Odoo tried to register the boleto %(ref)s %(count)s times and "
+"stopped. Check the credentials of the bank connection (client id, secret, "
+"certificate, consent), then issue the boleto again from the Boleto actions "
+"of the installment."
+msgstr ""
+
+#. module: l10n_br_payment_brbank
+#. odoo-python
 #: code:addons/l10n_br_payment_brbank/models/boleto_instruction.py:0
 msgid ""
 "%(reason)s The instruction stays queued and Odoo sends it again by itself "
 "(attempt %(count)s of %(limit)s)."
+msgstr ""
+
+#. module: l10n_br_payment_brbank
+#. odoo-python
+#: code:addons/l10n_br_payment_brbank/models/payment_transaction.py:0
+msgid ""
+"%(reason)s The registration will be retried (attempt %(count)s of "
+"%(limit)s)."
 msgstr ""
 
 #. module: l10n_br_payment_brbank
@@ -110,6 +128,7 @@ msgstr ""
 #. module: l10n_br_payment_brbank
 #. odoo-python
 #: code:addons/l10n_br_payment_brbank/models/boleto_instruction.py:0
+#: code:addons/l10n_br_payment_brbank/models/payment_transaction.py:0
 msgid "Bank connection credentials refused"
 msgstr ""
 
@@ -864,6 +883,7 @@ msgstr ""
 
 #. module: l10n_br_payment_brbank
 #: model:ir.model.fields,field_description:l10n_br_payment_brbank.field_l10n_br_boleto_instruction__credential_refusals
+#: model:ir.model.fields,field_description:l10n_br_payment_brbank.field_payment_transaction__brbank_credential_refusals
 msgid "Refused Credentials"
 msgstr ""
 
@@ -1213,6 +1233,14 @@ msgstr ""
 #. module: l10n_br_payment_brbank
 #. odoo-python
 #: code:addons/l10n_br_payment_brbank/models/payment_transaction.py:0
+msgid ""
+"The boleto of the transaction %(ref)s was not registered. %(reason)s Check "
+"the credentials of the bank connection."
+msgstr ""
+
+#. module: l10n_br_payment_brbank
+#. odoo-python
+#: code:addons/l10n_br_payment_brbank/models/payment_transaction.py:0
 msgid "The boleto PDF is not available yet."
 msgstr ""
 
@@ -1353,6 +1381,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_payment_brbank/models/payment_provider.py:0
 msgid "This provider is not a brbank provider."
+msgstr ""
+
+#. module: l10n_br_payment_brbank
+#: model:ir.model.fields,help:l10n_br_payment_brbank.field_payment_transaction__brbank_credential_refusals
+msgid ""
+"Times the bank refused the credentials of the connection while registering "
+"this boleto. The registration is retried until the limit, then stops in "
+"Error and a person is asked to check the connection."
 msgstr ""
 
 #. module: l10n_br_payment_brbank

@@ -18,7 +18,7 @@ from odoo.exceptions import UserError
 from odoo.tools import float_is_zero, float_round, format_date
 
 from .boleto_instruction import COMMANDS
-from .payment_provider import BRBANK, NOSSO_NUMERO_CONTEXT
+from .payment_provider import BRBANK, CREDENTIAL_ERRORS, NOSSO_NUMERO_CONTEXT
 
 _logger = logging.getLogger(__name__)
 
@@ -109,6 +109,14 @@ class PaymentTransaction(models.Model):
     )
     brbank_review_message = fields.Char(
         string="Review Needed", readonly=True, copy=False
+    )
+    brbank_credential_refusals = fields.Integer(
+        string="Refused Credentials",
+        readonly=True,
+        copy=False,
+        help="Times the bank refused the credentials of the connection while "
+        "registering this boleto. The registration is retried until the limit, "
+        "then stops in Error and a person is asked to check the connection.",
     )
     brbank_waive_fees = fields.Boolean(
         string="Fees Waived",
@@ -346,6 +354,9 @@ class PaymentTransaction(models.Model):
                 registered = provider._brbank_run(
                     lambda adapter: adapter.consultar_titulo(bank_id)
                 )
+        except CREDENTIAL_ERRORS as error:
+            # Before ErroBrbank: a refused token says nothing about the boleto.
+            return self._brbank_postpone_registration(error, raise_on_error)
         except Indisponivel as error:
             _logger.info(
                 "brbank: bank unavailable registering %s, will retry", self.reference
@@ -367,6 +378,66 @@ class PaymentTransaction(models.Model):
             return False
         self._brbank_apply_registered(registered)
         return True
+
+    def _brbank_postpone_registration(self, error, raise_on_error):
+        """The bank refused the credentials of the connection, not the boleto.
+
+        A person asking for it gets the reason at once. Otherwise the title stays
+        a draft the reconciliation cron registers again, with the same keys; after
+        the limit it stops in Error and a person is asked to check the connection.
+        """
+        self.ensure_one()
+        provider = self.provider_id.sudo()
+        reason = provider._brbank_credential_refusal_reason(error)
+        if raise_on_error:
+            raise UserError(
+                _(
+                    "The boleto of the transaction %(ref)s was not registered. "
+                    "%(reason)s Check the credentials of the bank connection.",
+                    ref=self.reference,
+                    reason=reason,
+                )
+            ) from None
+        refusals = self.brbank_credential_refusals + 1
+        limit = provider._brbank_credential_refusal_limit()
+        self.brbank_credential_refusals = refusals
+        _logger.info(
+            "brbank: credentials refused registering %s (%s of %s)",
+            self.reference,
+            refusals,
+            limit,
+        )
+        if refusals < limit:
+            self.state_message = _(
+                "%(reason)s The registration will be retried (attempt %(count)s "
+                "of %(limit)s).",
+                reason=reason,
+                count=refusals,
+                limit=limit,
+            )
+            return False
+        message = _(
+            "%(reason)s Odoo tried to register the boleto %(ref)s %(count)s times "
+            "and stopped. Check the credentials of the bank connection (client "
+            "id, secret, certificate, consent), then issue the boleto again from "
+            "the Boleto actions of the installment.",
+            reason=reason,
+            ref=self.reference,
+            count=refusals,
+        )
+        self._set_error(message)
+        try:
+            with self.env.cr.savepoint():
+                self._brbank_ask_a_person(
+                    message, _("Bank connection credentials refused")
+                )
+        except Exception as report_error:
+            _logger.warning(
+                "brbank: refused registration of %s not reported: %s",
+                self.reference,
+                report_error,
+            )
+        return False
 
     def _brbank_check_due_date(self):
         """Banks refuse a title already past due (the BB answers HTTP 500), and

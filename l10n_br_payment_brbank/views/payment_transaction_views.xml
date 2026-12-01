@@ -66,6 +66,10 @@
                     class="text-warning"
                     invisible="not brbank_review_message"
                 />
+                <field
+                    name="brbank_credential_refusals"
+                    invisible="not brbank_credential_refusals"
+                />
                 <field name="brbank_paid_amount" invisible="not brbank_paid_amount" />
                 <field name="brbank_paid_date" invisible="not brbank_paid_date" />
                 <field name="brbank_last_check" invisible="provider_code != 'brbank'" />
