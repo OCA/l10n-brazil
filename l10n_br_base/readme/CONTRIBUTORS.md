@@ -6,3 +6,4 @@
   - Michell Stuttgart \<<michell.stuttgart@kmee.com.br>\>
 - [Engenere](https://engenere.one):
   - Antônio S. Pereira Neto \<<neto@engenere.one>\>
+- Edison Krause dos Santos \<<edison@falker.com.br>\>
