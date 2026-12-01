@@ -32,3 +32,20 @@ class ResCompany(models.Model):
         help="Events must be accepted in the restricted (homologation) "
         "environment before production.",
     )
+
+    esocial_declarante_ids = fields.One2many(
+        "l10n_br_esocial.declarante",
+        "company_id",
+        string="Quem declara",
+        help="Uma família sem linha aqui é declarada pelo próprio Odoo.",
+    )
+
+    def _esocial_declarant(self, familia, on_date=None):
+        """The third party declaring this family on that date, if any."""
+        self.ensure_one()
+        on_date = on_date or fields.Date.context_today(self)
+        return self.esocial_declarante_ids.filtered(
+            lambda record: record.familia == familia
+            and record.date_start <= on_date
+            and (not record.date_end or record.date_end >= on_date)
+        )[:1]

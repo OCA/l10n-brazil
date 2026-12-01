@@ -21,6 +21,7 @@
         "views/rubrica_views.xml",
         "views/lote_views.xml",
         "views/remuneracao_views.xml",
+        "views/declarante_views.xml",
         "views/tarefas_views.xml",
     ],
     "external_dependencies": {"python": ["esociallib"]},

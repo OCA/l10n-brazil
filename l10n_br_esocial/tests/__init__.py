@@ -1,4 +1,5 @@
 from . import test_audit_import
+from . import test_declarante
 from . import test_event_3000
 from . import test_event_xml
 from . import test_lote

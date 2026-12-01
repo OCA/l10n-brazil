@@ -181,6 +181,34 @@ class EsocialLote(models.Model):
         code = "S-" + model.rsplit(".", 1)[-1]
         return lote_group(code)
 
+    def _check_declarants(self, lines):
+        """Refuse a family a third party declares for this company.
+
+        The employer stays legally responsible, but two systems sending the same
+        event key is how a company ends up with a duplicate rejection and a
+        movement nobody can close.
+        """
+        own = {line[2]["model"]: line[2]["res_id"] for line in lines}
+        delegated = {}
+        for model, res_id in own.items():
+            event = self.env[model].browse(res_id)
+            declarant = event._esocial_declarant()
+            if declarant and declarant.tipo == "externo":
+                delegated.setdefault(event._esocial_family(), declarant)
+        if delegated:
+            details = ", ".join(
+                f"{family} ({declarant.partner_id.name or _('terceiro')})"
+                for family, declarant in delegated.items()
+            )
+            raise UserError(
+                _(
+                    "Estas famílias são declaradas por terceiro e não podem sair "
+                    "por este lote: %s. Envie os eventos a quem declara, ou "
+                    "encerre a delegação em Configuração > Quem declara.",
+                    details,
+                )
+            )
+
     def action_add_events(self):
         """Add every signed event of the company that is not in a lote yet."""
         for lote in self:
@@ -221,6 +249,7 @@ class EsocialLote(models.Model):
                     )
             if not lines:
                 raise UserError(_("No signed event to add."))
+            self._check_declarants(lines)
             if len(groups) > 1 or None in groups:
                 raise UserError(
                     _(
