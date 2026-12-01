@@ -15,6 +15,7 @@ document transmittable later (see ``esociallib.comunicacao`` for the lote).
 
 import base64
 import re
+from datetime import date
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import pkcs12
@@ -264,6 +265,89 @@ class EsocialEventMixin(models.AbstractModel):
                     )
                 )
         return super().write(vals)
+
+    # Which family of declaration an event belongs to. The ownership matrix is
+    # read per family, never per event: a bureau that declares the payroll
+    # declares S-1200 and S-1299 together, they cannot be split.
+    _ESOCIAL_FAMILIES: dict[str, tuple[str, ...]] = {
+        "tabelas": ("1000", "1005", "1010", "1020", "1070"),
+        "vinculos": (
+            "2190",
+            "2200",
+            "2205",
+            "2206",
+            "2230",
+            "2231",
+            "2298",
+            "2299",
+            "8200",
+            "8299",
+        ),
+        "periodicos": (
+            "1200",
+            "1202",
+            "1207",
+            "1210",
+            "1260",
+            "1270",
+            "1280",
+            "1298",
+            "1299",
+        ),
+        "sst": ("2210", "2220", "2221", "2240"),
+        "tsv": ("2300", "2306", "2399"),
+        "processos": ("2500", "2501", "2555", "3500"),
+        "beneficiarios": ("2400", "2405", "2410", "2416", "2418", "2420"),
+        "retorno": (
+            "5001",
+            "5002",
+            "5003",
+            "5011",
+            "5012",
+            "5013",
+            "5501",
+            "5503",
+        ),
+    }
+
+    def _esocial_code(self):
+        """The four digit code of the event, from its model name."""
+        return self._name.rsplit(".", 1)[-1]
+
+    def _esocial_family(self):
+        """The declaration family of this event, for the ownership matrix."""
+        self.ensure_one()
+        code = self._esocial_code()
+        if code == "3000":
+            # an exclusion follows the event it excludes, otherwise the matrix
+            # would let a company exclude what a third party declared
+            excluded = f"esocial{code}_tpEvento"
+            if excluded in self._fields and self[excluded]:
+                code = str(self[excluded])
+        for family, codes in self._ESOCIAL_FAMILIES.items():
+            if code in codes:
+                return family
+        return "outros"
+
+    def _esocial_reference_date(self):
+        """The date the ownership matrix has to be read at.
+
+        A periodic event is declared for its competência, so November's payroll
+        obeys November's declarant even when it is transmitted in December.
+        """
+        self.ensure_one()
+        per_apur_field = f"esocial{self._esocial_code()}_perApur"
+        per_apur = self[per_apur_field] if per_apur_field in self._fields else False
+        if per_apur and len(per_apur) >= 7 and per_apur[4] == "-":
+            return date(int(per_apur[:4]), int(per_apur[5:7]), 1)
+        return fields.Date.context_today(self)
+
+    def _esocial_declarant(self):
+        """The third party declaring this event's family, if any."""
+        self.ensure_one()
+        return self.company_id._esocial_declarant(
+            self._esocial_family(), self._esocial_reference_date()
+        )
 
     def _esocial_filename(self):
         self.ensure_one()

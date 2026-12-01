@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_l10n_br_esocial_declarante_tree" model="ir.ui.view">
+        <field name="name">l10n_br_esocial.declarante.tree</field>
+        <field name="model">l10n_br_esocial.declarante</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="familia" />
+                <field name="tipo" />
+                <field name="partner_id" />
+                <field name="procuracao" />
+                <field name="date_start" />
+                <field name="date_end" />
+                <field name="note" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_l10n_br_esocial_declarante_form" model="ir.ui.view">
+        <field name="name">l10n_br_esocial.declarante.form</field>
+        <field name="model">l10n_br_esocial.declarante</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                            <field name="familia" />
+                            <field name="tipo" />
+                        </group>
+                        <group>
+                            <field
+                                name="partner_id"
+                                invisible="tipo != 'externo'"
+                                required="tipo == 'externo'"
+                            />
+                            <field name="procuracao" invisible="tipo != 'externo'" />
+                            <field name="date_start" />
+                            <field name="date_end" />
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_br_esocial_declarante" model="ir.actions.act_window">
+        <field name="name">Quem declara</field>
+        <field name="res_model">l10n_br_esocial.declarante</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Quem transmite cada família de eventos
+            </p>
+            <p>
+                Uma família sem linha aqui é declarada pelo próprio Odoo. Registre
+                a contabilidade, o BPO de folha ou o fornecedor de SST que
+                transmite em nome da empresa para que o Odoo não dispute a mesma
+                chave de evento.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_l10n_br_esocial_declarante"
+        name="Quem declara"
+        parent="menu_l10n_br_esocial_configuracao"
+        action="action_l10n_br_esocial_declarante"
+        sequence="30"
+    />
+</odoo>

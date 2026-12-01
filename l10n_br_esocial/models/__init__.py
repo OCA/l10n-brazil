@@ -1,4 +1,5 @@
 # hand-written business models (kept across regenerations)
+from . import esocial_declarante
 from . import event_mixin
 from . import lote
 from . import res_company
