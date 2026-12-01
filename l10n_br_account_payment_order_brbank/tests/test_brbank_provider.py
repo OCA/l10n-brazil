@@ -369,6 +369,18 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
             else:
                 self.assertEqual(sent.conta_credito.conta, "80808")
 
+    def test_pix_key_carries_the_receiver_document(self):
+        """Sicredi requires the receiver document with the key; Bradesco checks the
+        key belongs to it."""
+        self._use_fake()
+        order = self._order(self._mode("bb"), partner_pix_id=self.pix_key.id)
+        order._api_send_to_bank()
+        (lote,) = self.bank.sent
+        destino = lote.pagamentos[0].pix
+        self.assertEqual(destino.chave, "pix@example.com")
+        self.assertEqual(destino.documento, "98016373000155")
+        self.assertEqual(destino.nome, "Fornecedor Teste")
+
     def test_ted_carries_the_partner_name(self):
         self._use_fake()
         order = self._order(
