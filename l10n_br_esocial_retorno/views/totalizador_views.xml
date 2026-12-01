@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_l10n_br_esocial_totalizador_tree" model="ir.ui.view">
+        <field name="name">l10n_br_esocial.totalizador.tree</field>
+        <field name="model">l10n_br_esocial.totalizador</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="tipo" />
+                <field name="per_apur" />
+                <field name="nr_insc" optional="show" />
+                <field name="total" />
+                <field name="nr_recibo" optional="hide" />
+                <field name="lote_id" optional="hide" />
+                <field name="return_at" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_l10n_br_esocial_totalizador_form" model="ir.ui.view">
+        <field name="name">l10n_br_esocial.totalizador.form</field>
+        <field name="model">l10n_br_esocial.totalizador</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tipo" />
+                            <field name="per_apur" />
+                            <field name="total" />
+                        </group>
+                        <group>
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                            <field name="nr_recibo" />
+                            <field name="lote_id" />
+                            <field name="return_at" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Fragmento recebido" name="payload">
+                            <field name="payload" readonly="1" />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_br_esocial_totalizador" model="ir.actions.act_window">
+        <field name="name">Totalizadores devolvidos</field>
+        <field name="res_model">l10n_br_esocial.totalizador</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                O que o eSocial apurou a partir das suas declarações
+            </p>
+            <p>
+                Os totalizadores S-5001 a S-5503 chegam dentro do retorno do
+                evento que os gerou. Consulte o lote em Transmissão e retorno:
+                os fragmentos recebidos aparecem aqui para conferência.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_l10n_br_esocial_totalizador"
+        name="Totalizadores devolvidos"
+        parent="l10n_br_esocial.menu_l10n_br_esocial_transmissao"
+        action="action_l10n_br_esocial_totalizador"
+        sequence="20"
+        groups="l10n_br_esocial.group_esocial_user"
+    />
+</odoo>
