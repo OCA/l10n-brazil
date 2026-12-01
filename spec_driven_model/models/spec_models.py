@@ -84,8 +84,17 @@ class SpecModel(models.Model):
             if hasattr(cls, "_spec_schema"):  # when called via _register_hook
                 schema = cls._spec_schema
             else:
-                mod = import_module(".".join(cls.__module__.split(".")[:-1]))
-                schema = mod.spec_schema
+                schema = None
+                # The declaration may live in the module of the class itself
+                # (one file per event) or in the package holding it.
+                for candidate in (
+                    cls.__module__,
+                    ".".join(cls.__module__.split(".")[:-1]),
+                ):
+                    mod = import_module(candidate)
+                    if hasattr(mod, "spec_schema"):
+                        schema = mod.spec_schema
+                        break
 
             if schema and "spec.mixin" not in [
                 c._name for c in pool[f"spec.mixin.{schema}"].__bases__
@@ -242,11 +251,27 @@ class StackedModel(SpecModel):
         with mute_logger("odoo.tests.common"):
             if hasattr(cls, "_spec_schema"):  # when called via _register_hook
                 schema = cls._spec_schema
-                version = cls._spec_version.replace(".", "")[:2]
+                version = cls._spec_version.replace(".", "")
             else:
-                mod = import_module(".".join(cls.__module__.split(".")[:-1]))
-                schema = mod.spec_schema
-                version = mod.spec_version.replace(".", "")[:2]
+                # The declaration may live in the module of the class itself
+                # (one file per event, e.g. models/s1070.py) or in the package
+                # holding it (models/s1070/event.py, or models/__init__.py for
+                # nfe/cte).
+                schema = version = None
+                for candidate in (
+                    cls.__module__,
+                    ".".join(cls.__module__.split(".")[:-1]),
+                ):
+                    mod = import_module(candidate)
+                    if hasattr(mod, "spec_schema"):
+                        schema = mod.spec_schema
+                        version = mod.spec_version.replace(".", "")
+                        break
+                if schema is None:
+                    raise AttributeError(
+                        f"{cls._name}: no spec_schema in {cls.__module__} "
+                        "nor in the package holding it"
+                    )
             spec_prefix = f"{schema}{version}"
             setattr(cls, f"_{spec_prefix}_stacking_points", {})
         stacking_settings = {

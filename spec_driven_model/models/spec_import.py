@@ -101,6 +101,25 @@ class SpecMixinImport(models.AbstractModel):
             # SimpleType
             if isinstance(value, Enum):
                 value = value.value
+            # xsdata models xs:date/xs:time as XmlDate/XmlTime, thin tuple
+            # subclasses (isinstance(v, tuple) is True, v == date(...) is False).
+            # Handing the tuple to the ORM raises
+            # "strptime() argument 1 must be str, not tuple": any event carrying
+            # an xs:date (eSocial: dadosIsencao, S-1200, the totalizers) could
+            # not be imported at all.
+            # XmlDate/XmlTime/XmlDateTime have no isoformat() but __str__ is
+            # already the ISO 8601 form the ORM parses.
+            if isinstance(value, tuple) and type(value).__name__.startswith("Xml"):
+                value = str(value)
+            # An xs:integer-based restriction parses to an int while the
+            # generated Odoo field is a Selection keyed by strings
+            # ("Wrong value for ...: 1").
+            if (
+                fields.get(key)
+                and fields[key].type == "selection"
+                and value is not None
+            ):
+                value = str(value)
             if fields.get(key) and fields[key].type == "datetime":
                 if "T" in value:
                     if tz_datetime.match(value):
@@ -169,7 +188,7 @@ class SpecMixinImport(models.AbstractModel):
         def _comodel_from_model_suffix(model_suffix):
             comodel_name = "{}.{}.{}".format(
                 self._context["spec_schema"],
-                self._context["spec_version"].replace(".", "")[0:2],
+                self._context["spec_version"].replace(".", ""),
                 model_suffix,
             )
             return self._get_concrete_model(comodel_name)
