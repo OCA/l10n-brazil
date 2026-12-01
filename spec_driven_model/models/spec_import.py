@@ -9,7 +9,7 @@ import re
 from datetime import datetime
 from enum import Enum
 
-from odoo import Command, _, api, models
+from odoo import Command, api, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -419,17 +419,15 @@ class SpecMixinImport(models.AbstractModel):
             # user knows which record to create/map manually.
             search_info = self._spec_import_search_info(model, rec_dict)
             raise UserError(
-                _(
+                self.env._(
                     "Import policy forbids creating %(model)s records."
                     " No existing match found.\n"
                     "Searched using: %(search)s\n"
-                    "XML values received: %(values)s"
+                    "XML values received: %(values)s",
+                    model=model._description or model._name,
+                    search=search_info,
+                    values=str(rec_dict),
                 )
-                % {
-                    "model": model._description or model._name,
-                    "search": search_info,
-                    "values": rec_dict,
-                }
             )
         return False
 
@@ -445,22 +443,28 @@ class SpecMixinImport(models.AbstractModel):
             declared = getattr(spec_mixin, m2o_search_keys_attr, {}).get(model._name)
             if declared:
                 parts.append(
-                    _("keys=%s") % (list(declared) + [model._rec_name or "name"])
+                    self.env._(
+                        "keys=%s", str(list(declared) + [model._rec_name or "name"])
+                    )
                 )
             elif hasattr(model, search_keys_attr):
                 keys = getattr(model, search_keys_attr)
-                parts.append(_("keys=%s") % (list(keys) + [model._rec_name or "name"]))
+                parts.append(
+                    self.env._("keys=%s", str(list(keys) + [model._rec_name or "name"]))
+                )
         extra_domain_attr = f"_{spec_schema}_extra_domain"
         m2o_extra_domain_attr = f"_{spec_schema}_m2o_extra_domain"
         declared_domain = getattr(spec_mixin, m2o_extra_domain_attr, {}).get(
             model._name
         )
         if declared_domain is not None:
-            parts.append(_("extra_domain=%s") % declared_domain)
+            parts.append(self.env._("extra_domain=%s", str(declared_domain)))
         elif hasattr(model, extra_domain_attr):
-            parts.append(_("extra_domain=%s") % getattr(model, extra_domain_attr))
+            parts.append(
+                self.env._("extra_domain=%s", str(getattr(model, extra_domain_attr)))
+            )
         if not parts:
-            parts.append(_("key=%s") % (model._rec_name or "name"))
+            parts.append(self.env._("key=%s", model._rec_name or "name"))
         return ", ".join(parts)
 
     @api.model

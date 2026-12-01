@@ -311,9 +311,13 @@ class TestSpecModel(TransactionCase):
 
         # dry_run=True so the fake.purchase.order isn't persisted
         # (partner_id is required but we intentionally leave it unset)
-        imported_po = self.env["fake.purchase.order"].with_context(
-            spec_create_forbidden_models=["res.partner"],
-        ).build_from_binding("poxsd", "10", binding, dry_run=True)
+        imported_po = (
+            self.env["fake.purchase.order"]
+            .with_context(
+                spec_create_forbidden_models=["res.partner"],
+            )
+            .build_from_binding("poxsd", "10", binding, dry_run=True)
+        )
 
         # partner was NOT created
         partner_after = self.env["res.partner"].search_count(
@@ -331,9 +335,13 @@ class TestSpecModel(TransactionCase):
 
         binding = self._make_binding_with_new_partner("Existing Match Partner")
 
-        imported_po = self.env["fake.purchase.order"].with_context(
-            spec_create_forbidden_models=["res.partner"],
-        ).build_from_binding("poxsd", "10", binding)
+        imported_po = (
+            self.env["fake.purchase.order"]
+            .with_context(
+                spec_create_forbidden_models=["res.partner"],
+            )
+            .build_from_binding("poxsd", "10", binding)
+        )
 
         # the existing partner was matched, not created
         self.assertEqual(imported_po.partner_id, existing)
@@ -343,9 +351,13 @@ class TestSpecModel(TransactionCase):
         binding = self._make_binding_with_new_partner("Whitelist Test Partner")
 
         # dry_run=True so the PO isn't persisted without its required partner
-        imported_po = self.env["fake.purchase.order"].with_context(
-            spec_create_allowed_models=["fake.purchase.order.line"],
-        ).build_from_binding("poxsd", "10", binding, dry_run=True)
+        imported_po = (
+            self.env["fake.purchase.order"]
+            .with_context(
+                spec_create_allowed_models=["fake.purchase.order.line"],
+            )
+            .build_from_binding("poxsd", "10", binding, dry_run=True)
+        )
 
         # res.partner is NOT in the whitelist -> creation forbidden
         self.assertFalse(imported_po.partner_id)
