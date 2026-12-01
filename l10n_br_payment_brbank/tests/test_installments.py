@@ -1,6 +1,7 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+from datetime import timedelta
 from decimal import Decimal
 
 from brbank import StatusCanonico
@@ -85,6 +86,16 @@ class TestBrbankInstallments(BrbankTransactionCase):
         self.assertAlmostEqual(first.payment_id.amount, 310.50)
         self.assertTrue(first.move_line_id.reconciled)
         self.assertAlmostEqual(invoice.amount_residual, 700.0)
+
+    def test_waived_fees_take_no_interest(self):
+        """A boleto issued without fine and interest takes none, even paid late."""
+        tx = self._brbank_txs(self._create_invoice())[0]
+        late = tx.due_date + timedelta(days=40)
+        self.assertGreater(tx._boleto_max_interest(tx.move_line_id, late), 0.0)
+        tx.write(
+            {"boleto_penalty": 0.0, "boleto_interest": 0.0, "brbank_waive_fees": True}
+        )
+        self.assertEqual(tx._boleto_max_interest(tx.move_line_id, late), 0.0)
 
     def test_bank_unavailable_keeps_the_draft(self):
         self.bank["register_error"] = Indisponivel("banco respondeu HTTP 503")
