@@ -14,6 +14,7 @@ from datetime import timedelta
 import httpx
 import psycopg2
 from brbank import Capacidade, registro
+from brbank import erros as brbank_errors
 from brbank.erros import AdapterNaoEncontrado, ErroBrbank, Indisponivel
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -38,6 +39,9 @@ SECRET_GROUP = "l10n_br_bank_connection.group_bank_connection_admin"
 OAUTH_VALIDITY = timedelta(minutes=10)
 # Lock timeout (ms) of a write made apart: the caller waits for it.
 APART_LOCK_TIMEOUT_MS = 5000
+# Final refusal of the credentials by the token endpoint (newer brbank versions);
+# older versions raise a plain Validacao whose text mentions the token.
+CredenciaisRecusadas = getattr(brbank_errors, "CredenciaisRecusadas", None)
 # Key of `cr.cache` with the refresh tokens renewed in the current transaction.
 RENEWED_TOKENS = "l10n_br_bank_renewed_refresh_tokens"
 # The configuration requires a refresh token before the consent is done.
@@ -729,7 +733,12 @@ class BankConnection(models.Model):
         """Remember a failed call: the error text, never its body."""
         self.ensure_one()
         values = {"last_error": f"{type(error).__name__}: {error}"[:500]}
-        if "token" in str(error).lower() and not isinstance(error, Indisponivel):
+        refused = CredenciaisRecusadas is not None and isinstance(
+            error, CredenciaisRecusadas
+        )
+        if refused or (
+            "token" in str(error).lower() and not isinstance(error, Indisponivel)
+        ):
             values["state"] = "needs_reconsent" if self.oauth_supported else "error"
         if all(self[name] == value for name, value in values.items()):
             return
