@@ -13,7 +13,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import mute_logger
 
-from .payment_provider import BRBANK
+from .payment_provider import BRBANK, CREDENTIAL_ERRORS
 
 _logger = logging.getLogger(__name__)
 
@@ -150,7 +150,8 @@ class BrbankEvent(models.Model):
         try:
             with self.env.cr.savepoint():
                 transaction._brbank_sync_from_bank()
-        except Indisponivel as error:
+        except (Indisponivel, *CREDENTIAL_ERRORS) as error:
+            # Refused credentials are a matter of the connection: retried too.
             attempts = self.attempts + 1
             self.write(
                 {

@@ -3,8 +3,10 @@
 
 from unittest.mock import AsyncMock, patch
 
+from brbank import StatusCanonico
 from brbank.erros import Indisponivel, Validacao
 
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from ..models import boleto_instruction
@@ -123,7 +125,7 @@ class TestCredentialRefusal(BrbankTransactionCase):
         invoice, txs, queued = self._queued_write_off()
         instruction = queued[0]
         instruction.write({"state": "error", "result_message": "other"})
-        with self.assertRaisesRegex(Exception, "refused credentials"):
+        with self.assertRaisesRegex(UserError, "refused credentials"):
             instruction.action_send_again()
 
     def test_unavailable_bank_is_not_counted(self):
@@ -177,6 +179,67 @@ class TestCredentialRefusal(BrbankTransactionCase):
         self._queued()._send_queued()
         self.assertEqual(instruction.state, "done")
         self.assertEqual(tx.due_date, in_days(90))
+
+    # === REGISTRATION === #
+
+    def test_refused_registration_on_post_tells_why(self):
+        self.bank["register_error"] = refusal()
+        invoice = self._create_invoice(post=False)
+        with self.assertRaisesRegex(UserError, "invalid_client"):
+            invoice.action_post()
+
+    def test_refused_registration_stays_a_draft_until_the_limit(self):
+        # Bank down on the post: drafts the cron registers later.
+        self.bank["register_error"] = Indisponivel("fake: down")
+        invoice = self._create_invoice()
+        txs = self._brbank_txs(invoice)
+        self.assertEqual(set(txs.mapped("state")), {"draft"})
+        keys = txs.mapped("brbank_idempotency_key")
+        self.bank["register_error"] = refusal()
+        Transaction = self.env["payment.transaction"]
+        Transaction._cron_brbank_reconcile()
+        self.assertEqual(set(txs.mapped("state")), {"draft"})
+        self.assertEqual(txs.mapped("brbank_credential_refusals"), [1] * 3)
+        self.assertIn("invalid_client", txs[0].state_message)
+        self.assertFalse(self._activities(invoice))
+        Transaction._cron_brbank_reconcile()
+        Transaction._cron_brbank_reconcile()
+        self.assertEqual(set(txs.mapped("state")), {"error"})
+        self.assertEqual(len(self._activities(invoice)), 3)
+        self.assertIn("issue the boleto again", self._messages(invoice))
+        self.assertEqual(txs.mapped("brbank_idempotency_key"), keys)
+
+    def test_refused_registration_fixed_in_time(self):
+        self.bank["register_error"] = Indisponivel("fake: down")
+        invoice = self._create_invoice()
+        txs = self._brbank_txs(invoice)
+        self.bank["register_error"] = refusal()
+        self.env["payment.transaction"]._cron_brbank_reconcile()
+        self.bank["register_error"] = None
+        self.env["payment.transaction"]._cron_brbank_reconcile()
+        self.assertEqual(set(txs.mapped("state")), {"authorized"})
+
+    # === WEBHOOK EVENTS === #
+
+    def test_refused_credentials_keep_the_event_new(self):
+        invoice = self._create_invoice()
+        tx = self._brbank_txs(invoice)[0]
+        event = self.env["l10n_br.brbank.event"].create(
+            {
+                "connection_id": self.provider.brbank_connection_id.id,
+                "bank": "fake",
+                "reference": tx.provider_reference,
+                "event_type": StatusCanonico.LIQUIDADO.value,
+            }
+        )
+        with patch.object(
+            FakeAdapter, "consultar_titulo", new=AsyncMock(side_effect=refusal())
+        ):
+            event._brbank_process()
+        self.assertEqual(event.state, "new")
+        self.assertEqual(event.attempts, 1)
+        event._brbank_process()
+        self.assertEqual(event.state, "done")
 
 
 @tagged("post_install", "-at_install")
