@@ -835,6 +835,12 @@ class PaymentTransaction(models.Model):
             self.action_brbank_write_off()
         return res
 
+    def _boleto_max_interest(self, installment, paid_date):
+        """No interest on a boleto issued without fine and interest."""
+        if self.brbank_waive_fees:
+            return 0.0
+        return super()._boleto_max_interest(installment, paid_date)
+
     # === ACTIONS === #
 
     def _brbank_raise_user_error(self, error):
