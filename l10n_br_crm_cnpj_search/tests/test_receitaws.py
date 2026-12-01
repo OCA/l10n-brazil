@@ -3,9 +3,10 @@
 
 from unittest import mock
 
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.l10n_br_cnpj_search.tests.common import (
+    MOCK_REQUESTS_GET,
     TestCnpjCommon,
 )
 
@@ -88,3 +89,25 @@ class TestCRMReceitaws(TestCnpjCommon):
         cnae_secondary_codes = sorted(cnae_secondary_codes)
         for i in range(0, len(cnae_secondary_codes)):
             self.assertEqual(cnaes[i], cnae_secondary_codes[i])
+
+    def test_cnpj_search_unsaved_lead(self):
+        with (
+            mock.patch(
+                MOCK_REQUESTS_GET,
+                return_value=mock.Mock(status_code=200),
+            ),
+            mock.patch(
+                "odoo.addons.l10n_br_cnpj_search.models.cnpj_webservice.CNPJWebservice.validate",
+                return_value=self.mocked_response_ws_1,
+            ),
+        ):
+            lead_form = Form(self.crm_lead_model)
+            lead_form.name = "Jamanta"
+            lead_form.country_id = self.env.ref("base.br")
+            lead_form.vat_formatted_cnpj = "44.356.113/0001-08"
+            lead_form.cnpj_search_trigger = True
+
+        self.assertEqual(lead_form.name, "Jamanta")
+        self.assertEqual(lead_form.partner_name, "Kilian Macedo Melcher 08777131460")
+        self.assertEqual(lead_form.email_from, "kilian.melcher@gmail.com")
+        self.assertEqual(lead_form.state_id.code, "PB")
