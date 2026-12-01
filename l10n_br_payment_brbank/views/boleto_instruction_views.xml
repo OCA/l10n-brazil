@@ -16,6 +16,14 @@
                         class="oe_highlight"
                         invisible="state != 'draft'"
                     />
+                    <button
+                        name="action_send_again"
+                        type="object"
+                        string="Send again"
+                        class="oe_highlight"
+                        invisible="state != 'error' or not credential_refusals"
+                        confirm="Send it only after the credentials of the bank connection were fixed."
+                    />
                     <field name="state" widget="statusbar" />
                 </header>
                 <sheet>
@@ -33,6 +41,10 @@
                         <group>
                             <field name="provider_id" />
                             <field name="result_message" />
+                            <field
+                                name="credential_refusals"
+                                invisible="not credential_refusals"
+                            />
                             <field name="idempotency_key" groups="base.group_no_one" />
                             <field name="bank_response" />
                         </group>
