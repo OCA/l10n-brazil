@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_l10n_br_esocial_remuneracao_list" model="ir.ui.view">
+        <field name="name">l10n_br_esocial.remuneracao.list</field>
+        <field name="model">l10n_br_esocial.remuneracao</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="per_apur" />
+                <field name="employee_id" />
+                <field name="contract_id" />
+                <field name="state" widget="badge" />
+                <field name="source" />
+                <field name="total_amount" sum="Total" />
+                <field name="event_id" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </list>
+        </field>
+    </record>
+    <record id="view_l10n_br_esocial_remuneracao_form" model="ir.ui.view">
+        <field name="name">l10n_br_esocial.remuneracao.form</field>
+        <field name="model">l10n_br_esocial.remuneracao</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_build_s1200"
+                        string="Gerar evento S-1200"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'draft' or event_id"
+                    />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id" />
+                            <field name="contract_id" />
+                            <field name="matricula" />
+                            <field name="cpf" />
+                        </group>
+                        <group>
+                            <field name="date_from" />
+                            <field name="date_to" />
+                            <field name="per_apur" />
+                            <field name="cod_categ" />
+                        </group>
+                    </group>
+                    <group string="Estabelecimento">
+                        <group>
+                            <field name="tp_insc" />
+                            <field name="nr_insc" />
+                        </group>
+                        <group>
+                            <field name="cod_lotacao" />
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle" />
+                            <field name="rubrica_id" />
+                            <field name="code" />
+                            <field name="ide_tab_rubr" />
+                            <field name="quantity" />
+                            <field name="rate" />
+                            <field name="amount" sum="Total" />
+                        </list>
+                    </field>
+                    <group>
+                        <group>
+                            <field name="source" />
+                            <field name="source_ref" />
+                        </group>
+                        <group>
+                            <field name="event_id" />
+                            <field name="total_amount" />
+                        </group>
+                    </group>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="action_l10n_br_esocial_remuneracao" model="ir.actions.act_window">
+        <field name="name">Remuneração</field>
+        <field name="res_model">l10n_br_esocial.remuneracao</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem
+        id="menu_l10n_br_esocial_remuneracao"
+        name="Remuneração"
+        parent="menu_l10n_br_esocial_folha"
+        action="action_l10n_br_esocial_remuneracao"
+        sequence="10"
+    />
+</odoo>
