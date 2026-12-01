@@ -518,11 +518,15 @@ class AccountPaymentApiBatch(models.Model):
     def _brbank_pix_destination(self, payline):
         key = payline.partner_pix_id
         if key:
+            # The receiver document goes with the key: some banks require it
+            # (Sicredi) and others check the key belongs to it (Bradesco).
             return self._brbank_model(
                 payline.name,
                 DestinoPix,
                 tipo_chave=PIX_KEY_TYPES[key.key_type],
                 chave=key.key,
+                documento=_document(payline.partner_id) or None,
+                nome=(payline.partner_id.name or "")[:140] or None,
             )
         if not payline.partner_bank_id:
             raise UserError(
