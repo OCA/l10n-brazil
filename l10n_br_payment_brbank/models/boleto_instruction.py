@@ -13,7 +13,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools import format_date
 from odoo.tools.misc import format_amount
 
-from .payment_provider import BRBANK, TXID_CONTEXT
+from .payment_provider import BRBANK, CREDENTIAL_ERRORS, TXID_CONTEXT
 
 _logger = logging.getLogger(__name__)
 
@@ -62,6 +62,14 @@ class BoletoInstruction(models.Model):
     )
     idempotency_key = fields.Char(readonly=True, copy=False, index=True)
     result_message = fields.Char(string="Result", readonly=True, copy=False)
+    credential_refusals = fields.Integer(
+        string="Refused Credentials",
+        readonly=True,
+        copy=False,
+        help="Times the bank refused the credentials of the connection while "
+        "sending this instruction. The instruction stays queued until the limit, "
+        "then stops in Error and a person is asked to check the connection.",
+    )
     bank_response = fields.Text(
         readonly=True,
         copy=False,
@@ -185,6 +193,9 @@ class BoletoInstruction(models.Model):
                     "result_message": _("The bank had already applied it."),
                 }
             )
+        except CREDENTIAL_ERRORS as error:
+            # Before Validacao: a refused token says nothing about the boleto.
+            return self._postpone_for_credentials(error)
         except Indisponivel as error:
             self.result_message = _(
                 "Bank unavailable, Odoo sends it again by itself: %s", error
@@ -202,6 +213,95 @@ class BoletoInstruction(models.Model):
                 registered.resposta_bruta, default=str, sort_keys=True
             )
         return self._apply_acceptance(registered)
+
+    def _postpone_for_credentials(self, error):
+        """The bank refused the credentials of the connection, not the instruction:
+        keep it queued (the reconciliation cron sends it again) and, after the
+        limit, stop in Error and ask a person to check the connection."""
+        self.ensure_one()
+        transaction = self.transaction_id
+        provider = transaction.provider_id.sudo()
+        reason = provider._brbank_credential_refusal_reason(error)
+        refusals = self.credential_refusals + 1
+        limit = provider._brbank_credential_refusal_limit()
+        _logger.info(
+            "brbank: instruction %s: credentials refused (%s of %s)",
+            self.id,
+            refusals,
+            limit,
+        )
+        self.sudo().bank_response = json.dumps(
+            getattr(error, "resposta_bruta", None), default=str
+        )
+        if refusals < limit:
+            self.write(
+                {
+                    "credential_refusals": refusals,
+                    "result_message": _(
+                        "%(reason)s The instruction stays queued and Odoo sends it "
+                        "again by itself (attempt %(count)s of %(limit)s).",
+                        reason=reason,
+                        count=refusals,
+                        limit=limit,
+                    ),
+                }
+            )
+            return self._notify(self.result_message, "warning")
+        message = _(
+            "%(reason)s Odoo tried the instruction %(name)s %(count)s times and "
+            "stopped. Check the credentials of the bank connection (client id, "
+            "secret, certificate, consent), then send the instruction again from "
+            "its form.",
+            reason=reason,
+            name=self.name,
+            count=refusals,
+        )
+        if self.command == "baixa":
+            message += " " + _(
+                "Until then the boleto %s stays open at the bank and can still be "
+                "paid.",
+                transaction.reference,
+            )
+        self.write(
+            {
+                "state": "error",
+                "credential_refusals": refusals,
+                "result_message": message,
+            }
+        )
+        try:
+            with self.env.cr.savepoint():
+                transaction._brbank_ask_a_person(
+                    message, _("Bank connection credentials refused")
+                )
+        except Exception as report_error:
+            _logger.warning(
+                "brbank: instruction %s not reported on the invoice: %s",
+                self.id,
+                report_error,
+            )
+        return self._notify(message, "danger")
+
+    def _stopped_for_credentials(self):
+        """Stopped after the refused credentials: a person was already asked."""
+        self.ensure_one()
+        return self.state == "error" and self.credential_refusals >= (
+            self.transaction_id.provider_id.sudo()._brbank_credential_refusal_limit()
+        )
+
+    def action_send_again(self):
+        """Send again an instruction stopped by refused credentials, once a person
+        fixed the bank connection: same idempotency key, so never applied twice."""
+        self.ensure_one()
+        if self.state != "error" or not self.credential_refusals:
+            raise UserError(
+                _(
+                    "Only an instruction stopped by refused credentials can be "
+                    "sent again."
+                )
+            )
+        self.write({"state": "draft", "credential_refusals": 0})
+        return self.action_send()
 
     def _apply_acceptance(self, registered):
         """The bank already did it: a local failure is reported, never raised."""
@@ -414,9 +514,10 @@ class BoletoInstruction(models.Model):
                     type(error).__name__,
                 )
                 instruction._record_failure("error", error)
-            if instruction.command == "baixa" and instruction.state in (
-                "rejected",
-                "error",
+            if (
+                instruction.command == "baixa"
+                and instruction.state in ("rejected", "error")
+                and not instruction._stopped_for_credentials()
             ):
                 transaction._brbank_ask_a_person(
                     _(

@@ -4,6 +4,7 @@
 import logging
 
 from brbank import Capacidade, registro
+from brbank import erros as brbank_errors
 from brbank.erros import AdapterNaoEncontrado, Validacao
 
 from odoo import _, api, fields, models
@@ -25,6 +26,15 @@ WEBHOOK_ROUTE = "/payment/brbank/webhook"
 NOSSO_NUMERO_CONTEXT = "brbank_nosso_numeros"
 # Context key: txid of a title by its id at the bank (Bradesco hybrid boleto).
 TXID_CONTEXT = "brbank_txids"
+# The token endpoint refused the credentials for good (newer brbank versions; the
+# older ones raise a plain Validacao, and `except CREDENTIAL_ERRORS` catches
+# nothing). A matter of the connection, not of the title: never a final answer.
+CredenciaisRecusadas = getattr(brbank_errors, "CredenciaisRecusadas", None)
+CREDENTIAL_ERRORS = (CredenciaisRecusadas,) if CredenciaisRecusadas else ()
+# Refusals of the credentials a queued call takes before Odoo stops retrying it
+# and asks a person; the system parameter overrides the default.
+CREDENTIAL_REFUSAL_LIMIT = 5
+CREDENTIAL_REFUSAL_LIMIT_PARAM = "l10n_br_payment_brbank.credential_refusal_limit"
 
 
 class PaymentProvider(models.Model):
@@ -271,6 +281,31 @@ class PaymentProvider(models.Model):
             raise UserError(_("The payment provider %s is disabled.", self.name))
         return self._brbank_connection()._l10n_br_bank_run(
             operation, callbacks=self._brbank_callbacks(), record=record
+        )
+
+    def _brbank_credential_refusal_limit(self):
+        """How many refused credentials a queued call takes before it stops."""
+        value = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param(CREDENTIAL_REFUSAL_LIMIT_PARAM)
+        )
+        try:
+            limit = int(value) if value else CREDENTIAL_REFUSAL_LIMIT
+        except ValueError:
+            limit = CREDENTIAL_REFUSAL_LIMIT
+        return max(limit, 1)
+
+    def _brbank_credential_refusal_reason(self, error):
+        """The refusal told to a person: the connection, the HTTP status and the
+        OAuth error code, never the body nor a secret."""
+        self.ensure_one()
+        return _(
+            "The bank connection %(connection)s had its credentials refused by "
+            "the bank (HTTP %(status)s, OAuth error: %(oauth)s).",
+            connection=self.sudo().brbank_connection_id.display_name,
+            status=getattr(error, "status_http", None) or "-",
+            oauth=getattr(error, "erro_oauth", None) or "-",
         )
 
     # === BUSINESS METHODS: NOSSO NUMERO === #
