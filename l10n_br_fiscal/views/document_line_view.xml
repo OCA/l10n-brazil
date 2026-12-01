@@ -97,7 +97,7 @@
                     <page
                         name="import_declaration"
                         string="Import Declaration"
-                        invisible="cfop_destination in ('1', '2') or fiscal_operation_type in ('out', 'all')"
+                        invisible="cfop_destination in ('1', '2') or fiscal_operation_type in ('out', 'all') or fiscal_type == '09'"
                     />
                     <page name="amounts" string="Amounts">
                         <group>
