@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        id="menu_l10n_br_esocial_tsv"
+        name="Sem vínculo de emprego"
+        parent="l10n_br_esocial.menu_l10n_br_esocial_root"
+        sequence="15"
+        groups="l10n_br_esocial.group_esocial_user"
+    />
+    <record id="action_l10n_br_esocial_event_2300" model="ir.actions.act_window">
+        <field
+            name="name"
+        >Trabalhador Sem Vínculo de Emprego/Estatutário - Início</field>
+        <field name="res_model">l10n_br_esocial.event.2300</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem
+        id="menu_l10n_br_esocial_event_2300"
+        name="Início (S-2300)"
+        parent="menu_l10n_br_esocial_tsv"
+        action="action_l10n_br_esocial_event_2300"
+        sequence="1"
+        groups="l10n_br_esocial.group_esocial_user"
+    />
+    <record id="action_l10n_br_esocial_event_2306" model="ir.actions.act_window">
+        <field
+            name="name"
+        >Trabalhador Sem Vínculo de Emprego/Estatutário - Alteração Contratual</field>
+        <field name="res_model">l10n_br_esocial.event.2306</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem
+        id="menu_l10n_br_esocial_event_2306"
+        name="Alteração (S-2306)"
+        parent="menu_l10n_br_esocial_tsv"
+        action="action_l10n_br_esocial_event_2306"
+        sequence="2"
+        groups="l10n_br_esocial.group_esocial_user"
+    />
+    <record id="action_l10n_br_esocial_event_2399" model="ir.actions.act_window">
+        <field
+            name="name"
+        >Trabalhador Sem Vínculo de Emprego/Estatutário - Término</field>
+        <field name="res_model">l10n_br_esocial.event.2399</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem
+        id="menu_l10n_br_esocial_event_2399"
+        name="Término (S-2399)"
+        parent="menu_l10n_br_esocial_tsv"
+        action="action_l10n_br_esocial_event_2399"
+        sequence="3"
+        groups="l10n_br_esocial.group_esocial_user"
+    />
+    <record id="action_esocial_generate_2306" model="ir.actions.server">
+        <field name="name">Gerar XML assinado</field>
+        <field name="model_id" ref="model_l10n_br_esocial_event_2306" />
+        <field name="binding_model_id" ref="model_l10n_br_esocial_event_2306" />
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_esocial_generate()</field>
+    </record>
+    <record id="action_esocial_download_2306" model="ir.actions.server">
+        <field name="name">Baixar XML assinado</field>
+        <field name="model_id" ref="model_l10n_br_esocial_event_2306" />
+        <field name="binding_model_id" ref="model_l10n_br_esocial_event_2306" />
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_esocial_download()</field>
+    </record>
+    <record id="action_esocial_generate_2300" model="ir.actions.server">
+        <field name="name">Gerar XML assinado</field>
+        <field name="model_id" ref="model_l10n_br_esocial_event_2300" />
+        <field name="binding_model_id" ref="model_l10n_br_esocial_event_2300" />
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_esocial_generate()</field>
+    </record>
+    <record id="action_esocial_download_2300" model="ir.actions.server">
+        <field name="name">Baixar XML assinado</field>
+        <field name="model_id" ref="model_l10n_br_esocial_event_2300" />
+        <field name="binding_model_id" ref="model_l10n_br_esocial_event_2300" />
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_esocial_download()</field>
+    </record>
+    <record id="action_esocial_generate_2399" model="ir.actions.server">
+        <field name="name">Gerar XML assinado</field>
+        <field name="model_id" ref="model_l10n_br_esocial_event_2399" />
+        <field name="binding_model_id" ref="model_l10n_br_esocial_event_2399" />
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_esocial_generate()</field>
+    </record>
+    <record id="action_esocial_download_2399" model="ir.actions.server">
+        <field name="name">Baixar XML assinado</field>
+        <field name="model_id" ref="model_l10n_br_esocial_event_2399" />
+        <field name="binding_model_id" ref="model_l10n_br_esocial_event_2399" />
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_esocial_download()</field>
+    </record>
+</odoo>
