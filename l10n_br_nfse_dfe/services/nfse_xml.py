@@ -69,6 +69,11 @@ class NfseNacionalBinding:
         self.cofins_withheld = bool(values.get("cofins_withheld"))
         self.irpj_wh_value = values.get("irpj_wh_value") or 0.0
         self.csll_wh_value = values.get("csll_wh_value") or 0.0
+        self.taker = values.get("taker") or {}
+        self.environment = values.get("environment")
+        self.operation_indicator_code = values.get("operation_indicator_code")
+        self.final_consumer = values.get("final_consumer")
+        self.construction_code = values.get("construction_code")
 
 
 def decode_arquivo_xml(value):
@@ -353,7 +358,11 @@ def _provider_party(inf_nfse, inf_dps):
     ``tpEmit`` can be the taker, so ``infNFSe/emit`` is used only when its
     CNPJ is the same as the provider.
     """
-    provider = _party(_node(inf_dps, "prest"))
+    prest = _node(inf_dps, "prest")
+    provider = _party(prest)
+    simples_option = _node_text(prest, "regTrib", "opSimpNac")
+    if simples_option:
+        provider["simples_option"] = simples_option
     emitter = _party(_node(inf_nfse, "emit"))
     same_company = (
         emitter.get("cnpj") and emitter.get("cnpj") == provider.get("cnpj")
@@ -430,6 +439,11 @@ def parse_nfse_xml(xml_bytes):
         "service_nbs_code": _digits(_node_text(service, "cNBS")),
         "issqn_city_ibge": _digits(_node_text(inf_nfse, "cLocIncid")),
         "rps_number": _node_text(inf_dps, "nDPS"),
+        "taker": _party(_node(inf_dps, "toma")),
+        "environment": _node_text(inf_dps, "tpAmb"),
+        "operation_indicator_code": _digits(_node_text(inf_dps, "IBSCBS", "cIndOp")),
+        "final_consumer": _node_text(inf_dps, "IBSCBS", "indFinal"),
+        "construction_code": _node_text(inf_dps, "serv", "obra", "cObra"),
         **_ibs_cbs_values(inf_nfse, inf_dps, xml_bytes),
         **_federal_tax_values(inf_dps),
     }

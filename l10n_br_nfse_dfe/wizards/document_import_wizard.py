@@ -12,13 +12,16 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_PARTNER,
     FISCAL_IN,
     FISCAL_OUT,
+    NFE_IND_IE_DEST_9,
     PRODUCT_FISCAL_TYPE_SERVICE,
     TAX_BASE_TYPE_PERCENT,
     TAX_DOMAIN_ISSQN,
 )
-from odoo.addons.l10n_br_fiscal_dfe.tools import utils
 
-from ..constants.nfse_dfe import NFSE_ACCESS_KEY_SIZE
+from ..constants.nfse_dfe import (
+    NFSE_ACCESS_KEY_SIZE,
+    NFSE_SIMPLES_OPTION_TAX_FRAMEWORK,
+)
 from ..services.nfse_xml import parse_nfse_file
 
 
@@ -63,13 +66,19 @@ class DocumentImportWizard(models.TransientModel):
             self.product_id = self.company_id.nfse_import_product_id
         self.issuer_type_in_out = FISCAL_OUT
         self.rps_number = binding.rps_number
-        company_digits = re.sub(r"\D", "", self.company_id.vat or "")
-        self.destination_cnpj = (
-            utils.mask_cnpj(company_digits) if company_digits else False
-        )
-        self.destination_partner_id = self.company_id.partner_id
         self.destination_type_in_out = FISCAL_IN
         self.fiscal_operation_id = self._nfse_default_operation()
+
+    def _destination_partner_from_binding(self, binding):
+        if not getattr(binding, "is_national_nfse", False):
+            return super()._destination_partner_from_binding(binding)
+        taker = binding.taker or {}
+        taker_digits = taker.get("cnpj") or taker.get("cpf")
+        self.destination_cnpj = formata(taker_digits) if taker_digits else False
+        self.destination_name = taker.get("legal_name")
+        self.destination_partner_id = (
+            self._search_partner(cnpj=taker_digits) if taker_digits else False
+        )
 
     def _nfse_issqn_operation_line(self):
         """Return the only approved inbound operation line marked as ISSQN.
@@ -134,7 +143,8 @@ class DocumentImportWizard(models.TransientModel):
         document = self.env["l10n_br_fiscal.document"].create(
             self._nfse_document_vals(binding, partner)
         )
-        product = self._nfse_resolve_product(binding)
+        classification = self._nfse_classification(binding)
+        product = self._nfse_resolve_product(binding, classification)
         line = self.env["l10n_br_fiscal.document.line"].create(
             {
                 "document_id": document.id,
@@ -143,16 +153,26 @@ class DocumentImportWizard(models.TransientModel):
                 "fiscal_operation_id": self.fiscal_operation_id.id,
             }
         )
-        line_vals = self._nfse_line_vals(binding)
+        line_vals = self._nfse_line_vals(binding, classification)
         line.write(line_vals)
         operation_line = self._nfse_issqn_line_of(self.fiscal_operation_id)
         if operation_line:
-            # Assigning the operation line recomputes the tax classification
-            # from the operation. The national XML already carries it.
             line.fiscal_operation_line_id = operation_line
-            if line_vals.get("tax_classification_id"):
-                line.tax_classification_id = line_vals["tax_classification_id"]
-        self.env["ir.attachment"].create(
+        # The operation line and the product recompute these fields; the
+        # national XML already carries them.
+        line.write(
+            {
+                key: line_vals[key]
+                for key in (
+                    "name",
+                    "tax_classification_id",
+                    "national_taxation_code_id",
+                    "operation_indicator_id",
+                )
+                if line_vals.get(key)
+            }
+        )
+        document.original_xml_file_id = self.env["ir.attachment"].create(
             {
                 "name": f"NFSe-{binding.access_key}.xml",
                 "datas": self.file,
@@ -165,7 +185,24 @@ class DocumentImportWizard(models.TransientModel):
         self.document_id = document
         return binding, document
 
-    def _nfse_resolve_product(self, binding):
+    def _nfse_classification(self, binding):
+        """Service classification records of the XML codes found in Odoo.
+
+        Only searches: a code without a matching record stays empty and never
+        creates master data.
+        """
+        return {
+            "service_type_id": self._nfse_find_service_type(binding.service_lc116_code),
+            "nbs_id": self._nfse_find_nbs(binding.service_nbs_code),
+            "national_taxation_code_id": self._nfse_find_national_taxation_code(
+                binding.service_lc116_code
+            ),
+            "operation_indicator_id": self._nfse_find_operation_indicator(
+                binding.operation_indicator_code
+            ),
+        }
+
+    def _nfse_resolve_product(self, binding, classification):
         """Pick the mapped product, or create a new one from the XML.
 
         NF-e honors allow_product_creation through the XML-driven spec
@@ -178,10 +215,6 @@ class DocumentImportWizard(models.TransientModel):
         self.ensure_one()
         if self.product_id:
             return self.product_id
-        taxation_code = self._nfse_find_national_taxation_code(
-            binding.service_lc116_code
-        )
-        nbs = self._nfse_find_nbs(binding.service_nbs_code)
         if not self.allow_product_creation:
             return self.env["product.product"].browse()
         vals = {
@@ -189,13 +222,9 @@ class DocumentImportWizard(models.TransientModel):
             "type": "service",
             "fiscal_type": PRODUCT_FISCAL_TYPE_SERVICE,
         }
-        service_type = self._nfse_find_service_type(binding.service_lc116_code)
-        if service_type:
-            vals["service_type_id"] = service_type.id
-        if nbs:
-            vals["nbs_id"] = nbs.id
-        if taxation_code:
-            vals["national_taxation_code_id"] = taxation_code.id
+        vals.update(
+            {field: record.id for field, record in classification.items() if record}
+        )
         return self.env["product.product"].create(vals)
 
     def _nfse_create_provider_partner(self, binding):
@@ -241,11 +270,43 @@ class DocumentImportWizard(models.TransientModel):
         if city:
             vals["city_id"] = city.id
             vals["state_id"] = city.state_id.id
-        return self.env["res.partner"].create(vals)
+        tax_framework = NFSE_SIMPLES_OPTION_TAX_FRAMEWORK.get(
+            provider.get("simples_option")
+        )
+        # The field default picks the person profile, and the profile's
+        # inverse would overwrite tax_framework.
+        profile = self._nfse_partner_profile(vals["is_company"], tax_framework)
+        if profile:
+            vals["fiscal_profile_id"] = profile.id
+        partner = self.env["res.partner"].create(vals)
+        if tax_framework and partner.tax_framework != tax_framework:
+            partner.tax_framework = tax_framework
+        return partner
+
+    def _nfse_partner_profile(self, is_company, tax_framework):
+        """Profile of the regime, preferring a non contributor of ICMS.
+
+        The NFS-e carries no state registration, and a contributor profile
+        without one would be rejected on an NF-e issued to the partner.
+        """
+        profile_model = self.env["l10n_br_fiscal.partner.profile"]
+        base = [("is_company", "=", is_company)]
+        non_contributor = [("ind_ie_dest", "=", NFE_IND_IE_DEST_9)]
+        regime = [("tax_framework", "=", tax_framework)] if tax_framework else []
+        for domain in (
+            base + regime + non_contributor,
+            base + regime,
+            base + non_contributor,
+            base + [("default", "=", True)],
+        ):
+            profile = profile_model.search(domain, order="default desc, id", limit=1)
+            if profile:
+                return profile
+        return profile_model
 
     def _nfse_document_vals(self, binding, partner):
         number = (binding.number or "").lstrip("0") or binding.number
-        return {
+        vals = {
             "company_id": self.company_id.id,
             "partner_id": partner.id if partner else False,
             "issuer": DOCUMENT_ISSUER_PARTNER,
@@ -258,16 +319,23 @@ class DocumentImportWizard(models.TransientModel):
             "document_date": binding.emission_date or fields.Datetime.now(),
             "rps_number": binding.rps_number,
         }
+        if binding.environment in ("1", "2"):
+            vals["nfse_environment"] = binding.environment
+        if binding.final_consumer in ("0", "1"):
+            vals["ind_final"] = binding.final_consumer
+        if binding.construction_code:
+            vals["civil_construction_code"] = binding.construction_code
+        return vals
 
-    def _nfse_line_vals(self, binding):
-        service_type = self._nfse_find_service_type(binding.service_lc116_code)
-        nbs = self._nfse_find_nbs(binding.service_nbs_code)
+    def _nfse_line_vals(self, binding, classification):
+        taxation_code = classification["national_taxation_code_id"]
+        indicator = classification["operation_indicator_id"]
         vals = {
             "name": binding.description or _("Service"),
             "price_unit": binding.service_value,
             "tax_icms_or_issqn": TAX_DOMAIN_ISSQN,
-            "service_type_id": service_type.id if service_type else False,
-            "nbs_id": nbs.id if nbs else False,
+            "service_type_id": classification["service_type_id"].id,
+            "nbs_id": classification["nbs_id"].id,
             "issqn_base": binding.issqn_base or binding.service_value,
             "issqn_percent": binding.issqn_percent,
             "issqn_value": binding.issqn_value,
@@ -275,6 +343,11 @@ class DocumentImportWizard(models.TransientModel):
             "issqn_wh_value": binding.issqn_wh_value,
             "issqn_fg_city_id": self._nfse_incidence_city(binding.issqn_city_ibge).id,
         }
+        # Only codes registered in Odoo; otherwise keep the product's value.
+        if taxation_code:
+            vals["national_taxation_code_id"] = taxation_code.id
+        if indicator:
+            vals["operation_indicator_id"] = indicator.id
         vals.update(self._nfse_tax_vals(binding))
         return vals
 
@@ -546,6 +619,14 @@ class DocumentImportWizard(models.TransientModel):
             if found:
                 return found
         return service_model.browse()
+
+    def _nfse_find_operation_indicator(self, code):
+        digits = re.sub(r"\D", "", code or "")
+        if not digits:
+            return self.env["l10n_br_fiscal.operation.indicator"].browse()
+        return self.env["l10n_br_fiscal.operation.indicator"].search(
+            [("code", "=", digits)], limit=1
+        )
 
     def _nfse_find_national_taxation_code(self, code):
         digits = re.sub(r"\D", "", code or "")
