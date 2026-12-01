@@ -177,8 +177,6 @@ Contributors
 
   - Antônio S. Pereira Neto <neto@engenere.one>
 
-- Edison Krause dos Santos <edison@falker.com.br>
-
 Maintainers
 -----------
 
