@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtInfoEmpregador/v_S_01_03_00">
+    <evtInfoEmpregador Id="ID1000000000000002017102608080800001">
+        <ideEvento>
+            <tpAmb>1</tpAmb>
+            <procEmi>1</procEmi>
+            <verProc>str1234</verProc>
+        </ideEvento>
+        <ideEmpregador>
+            <tpInsc>1</tpInsc>
+            <nrInsc>00000000000000</nrInsc>
+        </ideEmpregador>
+        <infoEmpregador>
+            <inclusao>
+                <idePeriodo>
+                    <iniValid>2017-10</iniValid>
+                    <fimValid>2017-10</fimValid>
+                </idePeriodo>
+                <infoCadastro>
+                    <classTrib>01</classTrib>
+                    <indCoop>1</indCoop>
+                    <indConstr>1</indConstr>
+                    <indDesFolha>1</indDesFolha>
+                    <indOptRegEletron>1</indOptRegEletron>
+                    <dadosIsencao>
+                        <ideMinLei>str1234</ideMinLei>
+                        <nrCertif>str1234</nrCertif>
+                        <dtEmisCertif>2200-12-13</dtEmisCertif>
+                        <dtVencCertif>2012-12-13</dtVencCertif>
+                        <nrProtRenov>str1234</nrProtRenov>
+                        <dtProtRenov>2012-12-13</dtProtRenov>
+                        <dtDou>2012-12-13</dtDou>
+                        <pagDou>745</pagDou>
+                    </dadosIsencao>
+                    <infoOrgInternacional>
+                        <indAcordoIsenMulta>1</indAcordoIsenMulta>
+                    </infoOrgInternacional>
+                </infoCadastro>
+            </inclusao>
+        </infoEmpregador>
+    </evtInfoEmpregador>
+</eSocial>
