@@ -12,6 +12,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_PARTNER,
     FISCAL_IN,
     FISCAL_OUT,
+    PRODUCT_FISCAL_TYPE_SERVICE,
     TAX_BASE_TYPE_PERCENT,
     TAX_DOMAIN_ISSQN,
 )
@@ -98,10 +99,11 @@ class DocumentImportWizard(models.TransientModel):
         document = self.env["l10n_br_fiscal.document"].create(
             self._nfse_document_vals(binding, partner)
         )
+        product = self._nfse_resolve_product(binding)
         line = self.env["l10n_br_fiscal.document.line"].create(
             {
                 "document_id": document.id,
-                "product_id": self.product_id.id if self.product_id else False,
+                "product_id": product.id if product else False,
                 "quantity": 1.0,
                 "fiscal_operation_id": self.fiscal_operation_id.id,
             }
@@ -119,6 +121,39 @@ class DocumentImportWizard(models.TransientModel):
             self.partner_id = document.partner_id
         self.document_id = document
         return binding, document
+
+    def _nfse_resolve_product(self, binding):
+        """Pick the mapped product, or create a new one from the XML.
+
+        NF-e honors allow_product_creation through the XML-driven spec
+        framework; NFS-e has no per-item product data to drive that, so a
+        generic service product is created here instead. The company's
+        nfse_import_product_id default (used by _extract_binding_data to
+        pre-fill self.product_id) is never overwritten by this method - it
+        stays a manually configured fallback, not an auto-created cache.
+        """
+        self.ensure_one()
+        if self.product_id:
+            return self.product_id
+        taxation_code = self._nfse_find_national_taxation_code(
+            binding.service_lc116_code
+        )
+        nbs = self._nfse_find_nbs(binding.service_nbs_code)
+        if not self.allow_product_creation:
+            return self.env["product.product"].browse()
+        vals = {
+            "name": binding.description or _("NFS-e Imported Service"),
+            "type": "service",
+            "fiscal_type": PRODUCT_FISCAL_TYPE_SERVICE,
+        }
+        service_type = self._nfse_find_service_type(binding.service_lc116_code)
+        if service_type:
+            vals["service_type_id"] = service_type.id
+        if nbs:
+            vals["nbs_id"] = nbs.id
+        if taxation_code:
+            vals["national_taxation_code_id"] = taxation_code.id
+        return self.env["product.product"].create(vals)
 
     def _nfse_create_provider_partner(self, binding):
         """Create the provider partner. Never called from the onchange."""
@@ -468,6 +503,15 @@ class DocumentImportWizard(models.TransientModel):
             if found:
                 return found
         return service_model.browse()
+
+    def _nfse_find_national_taxation_code(self, code):
+        digits = re.sub(r"\D", "", code or "")
+        if not digits:
+            return self.env["l10n_br_fiscal.national.taxation.code"].browse()
+        return self.env["l10n_br_fiscal.national.taxation.code"].search(
+            ["|", ("code_unmasked", "=", digits), ("code", "=", digits)],
+            limit=1,
+        )
 
     def _nfse_find_nbs(self, code):
         digits = re.sub(r"\D", "", code or "")
