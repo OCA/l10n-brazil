@@ -23,10 +23,13 @@
   `cIndOp` do indicador de operação da própria linha (herdado do produto e
   editável na linha): quem tem a classificação mas não informou o indicador nem
   o CST recebe a DPS sem o grupo, com o motivo registrado no log.
-- No grupo `IBSCBS`, `CST` e `cClassTrib` saem direto em `valores/trib` e o
-  `indDest` sai como `"0"`: o leiaute 1.04.01 (NT 009) tirou o `finNFSe` do
-  grupo (ele agora vai em `infDPS`, obrigatório e sempre `"0"`) e o
-  `indDest = "1"` depende do grupo `dest`, ainda não exportado.
+- No grupo `IBSCBS`, `CST` e `cClassTrib` saem direto em `valores/trib`. O
+  `finNFSe` vai em `infDPS`, obrigatório e sempre `"0"`.
+- O destinatário é o próprio tomador (`indDest = "0"`). Com a `nfelib 3.3.0`,
+  o indicador sai dentro de `IBSCBS`; a partir da `3.3.1`, sai diretamente em
+  `infDPS`, inclusive quando não há IBS/CBS. O esquema instalado deve ser
+  compatível com o aceito pelo serviço utilizado. O `indDest = "1"` depende
+  do grupo `dest`, ainda não exportado.
 - CNAB e cobrança bancária não se aplicam a este módulo.
 - Não existe inutilização de numeração para a NFS-e Nacional (a numeração da DPS
   é livre).

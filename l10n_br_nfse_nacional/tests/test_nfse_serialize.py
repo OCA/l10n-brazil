@@ -4,6 +4,7 @@
 
 import os
 
+from lxml import etree
 from nfelib.nfse.bindings.v1_0.tipos_complexos_v1_01 import TcinfDps
 from xmldiff import main
 from xsdata.formats.dataclass.serializers import XmlSerializer
@@ -60,4 +61,14 @@ class TestNfseSerialize(TransactionCase):
             nfse_data["xml_file"],
         )
         with open(expected_path, "rb") as expected:
-            return main.diff_texts(xml_output.encode(), expected.read())
+            expected_xml = etree.fromstring(expected.read())
+        # The fixtures use the nfelib 3.3.0 layout. In 3.3.1, indDest is
+        # required before serv even in a DPS without the IBSCBS group.
+        if "indDest" in TcinfDps.__dataclass_fields__:
+            namespace = "{http://www.sped.fazenda.gov.br/nfse}"
+            indicator = etree.Element(f"{namespace}indDest")
+            indicator.text = "0"
+            expected_xml.find(f"{namespace}infDPS/{namespace}serv").addprevious(
+                indicator
+            )
+        return main.diff_texts(xml_output.encode(), etree.tostring(expected_xml))

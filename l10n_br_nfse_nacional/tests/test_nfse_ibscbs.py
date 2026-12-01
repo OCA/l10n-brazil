@@ -3,6 +3,7 @@
 
 from lxml import etree
 from nfelib.nfse.bindings.v1_0.dps_v1_01 import Dps
+from nfelib.nfse.bindings.v1_0.tipos_complexos_v1_01 import TcinfDps
 
 from odoo.tests.common import TransactionCase, tagged
 
@@ -54,10 +55,24 @@ class TestNfseIbscbs(TransactionCase):
         ibscbs = self._export_ibscbs()
         self.assertTrue(ibscbs)
         self.assertEqual(ibscbs.cIndOp, "030101")
-        self.assertEqual(ibscbs.indDest, "0")
         self.assertEqual(ibscbs.valores.trib.CST, "000")
         self.assertEqual(ibscbs.valores.trib.cClassTrib, "000001")
         self.assertIsNone(ibscbs.valores.trib.gIBSCBS)
+
+    def _assert_ind_dest(self, xml, with_ibscbs):
+        root = etree.fromstring(xml.encode())
+        indicators = root.findall(".//nfse:indDest", namespaces={"nfse": NAMESPACE})
+        if "indDest" in TcinfDps.__dataclass_fields__:
+            path = "./nfse:infDPS/nfse:indDest"
+        elif with_ibscbs:
+            path = "./nfse:infDPS/nfse:IBSCBS/nfse:indDest"
+        else:
+            self.assertFalse(indicators)
+            return
+        indicator = _find(root, path)
+        self.assertIsNotNone(indicator)
+        self.assertEqual(indicators, [indicator])
+        self.assertEqual(indicator.text, "0")
 
     def test_export_ibscbs_cbs_cst_fallback(self):
         """A CBS only line still exports the single CST of the DPS group."""
@@ -102,7 +117,7 @@ class TestNfseIbscbs(TransactionCase):
         self.assertEqual(
             _find(xml, "./nfse:infDPS/nfse:IBSCBS/nfse:cIndOp").text, "030101"
         )
-        self.assertEqual(_find(xml, "./nfse:infDPS/nfse:IBSCBS/nfse:indDest").text, "0")
+        self._assert_ind_dest(xml, with_ibscbs=True)
         trib = _find(
             xml,
             "./nfse:infDPS/nfse:IBSCBS/nfse:valores/nfse:trib",
@@ -112,12 +127,21 @@ class TestNfseIbscbs(TransactionCase):
         self.assertIsNone(_find(trib, "./nfse:gIBSCBS"))
 
     def test_dps_without_rtc_data_has_no_ibscbs(self):
-        """A DPS with no RTC data keeps the legacy 1.00 shape."""
+        """indDest is required in infDPS even without the optional RTC group."""
         self.line.tax_classification_id = False
-        xml = self.nfse._serialize([])[0].to_xml()
-        self.assertIsNone(_find(xml, "./nfse:infDPS/nfse:IBSCBS"))
+        for environment in ("1", "2"):
+            with self.subTest(environment=environment):
+                self.nfse.nfse_environment = environment
+                xml = self.nfse._serialize([])[0].to_xml()
+                self.assertIsNone(_find(xml, "./nfse:infDPS/nfse:IBSCBS"))
+                self._assert_ind_dest(xml, with_ibscbs=False)
+                self.assertEqual(Dps.schema_validation(xml), [])
 
     def test_dps_with_ibscbs_validates_against_the_101_schema(self):
-        xml = self.nfse._serialize([])[0].to_xml()
         self.assertTrue(Dps._get_schema_path().endswith("DPS_v1.01.xsd"))
-        self.assertEqual(Dps.schema_validation(xml), [])
+        for environment in ("1", "2"):
+            with self.subTest(environment=environment):
+                self.nfse.nfse_environment = environment
+                xml = self.nfse._serialize([])[0].to_xml()
+                self._assert_ind_dest(xml, with_ibscbs=True)
+                self.assertEqual(Dps.schema_validation(xml), [])

@@ -533,10 +533,14 @@ linha, com o <tt class="docutils literal">cIndOp</tt> do indicador de operação
 não informou o indicador nem o CST recebe a DPS sem o grupo, com o
 motivo registrado no log.</li>
 <li>No grupo <tt class="docutils literal">IBSCBS</tt>, <tt class="docutils literal">CST</tt> e <tt class="docutils literal">cClassTrib</tt> saem direto em
-<tt class="docutils literal">valores/trib</tt> e o <tt class="docutils literal">indDest</tt> sai como <tt class="docutils literal">&quot;0&quot;</tt>: o leiaute 1.04.01
-(NT 009) tirou o <tt class="docutils literal">finNFSe</tt> do grupo (ele agora vai em <tt class="docutils literal">infDPS</tt>,
-obrigatório e sempre <tt class="docutils literal">&quot;0&quot;</tt>) e o <tt class="docutils literal">indDest = &quot;1&quot;</tt> depende do grupo
-<tt class="docutils literal">dest</tt>, ainda não exportado.</li>
+<tt class="docutils literal">valores/trib</tt>. O <tt class="docutils literal">finNFSe</tt> vai em <tt class="docutils literal">infDPS</tt>, obrigatório e
+sempre <tt class="docutils literal">&quot;0&quot;</tt>.</li>
+<li>O destinatário é o próprio tomador (<tt class="docutils literal">indDest = &quot;0&quot;</tt>). Com a
+<tt class="docutils literal">nfelib 3.3.0</tt>, o indicador sai dentro de <tt class="docutils literal">IBSCBS</tt>; a partir da
+<tt class="docutils literal">3.3.1</tt>, sai diretamente em <tt class="docutils literal">infDPS</tt>, inclusive quando não há
+IBS/CBS. O esquema instalado deve ser compatível com o aceito pelo
+serviço utilizado. O <tt class="docutils literal">indDest = &quot;1&quot;</tt> depende do grupo <tt class="docutils literal">dest</tt>,
+ainda não exportado.</li>
 <li>CNAB e cobrança bancária não se aplicam a este módulo.</li>
 <li>Não existe inutilização de numeração para a NFS-e Nacional (a
 numeração da DPS é livre).</li>

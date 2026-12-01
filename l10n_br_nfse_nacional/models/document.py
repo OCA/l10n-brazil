@@ -14,6 +14,8 @@ from nfelib import CommonMixin
 from nfelib.nfse.bindings.v1_0.dps_v1_01 import Dps
 from nfelib.nfse.bindings.v1_0.ped_reg_evento_v1_01 import PedRegEvento
 from nfelib.nfse.bindings.v1_0.tipos_complexos_v1_01 import (
+    TcinfDps,
+    TcrtcinfoIbscbs,
     TcrtcinfoTribIbscbs,
     TcrtcinfoValoresIbscbs,
 )
@@ -158,6 +160,17 @@ class L10nBrFiscalDocument(spec_models.SpecModel):
             )
         return super()._export_many2one(field_name, xsd_required, class_obj)
 
+    def _export_fields_l10n_br_fiscal_document(
+        self, xsd_fields, class_obj, export_dict
+    ):
+        # nfelib 3.3.1 moved indDest from IBSCBS to infDPS, where it is
+        # required even without IBS/CBS. The recipient remains the tomador.
+        if (
+            self._get_binding_class(class_obj) is TcinfDps
+            and "indDest" in TcinfDps.__dataclass_fields__
+        ):
+            export_dict["indDest"] = "0"
+
     ##########################
     # NFS-e tag: IBSCBS
     # Inverse Methods
@@ -192,7 +205,7 @@ class L10nBrFiscalDocument(spec_models.SpecModel):
         self.ensure_one()
         line = self._nfse_ibscbs_line()
         if not line.tax_classification_id:
-            # No RTC data: the document keeps the legacy 1.00 shape.
+            # No RTC data: omit the optional IBSCBS group.
             return False
         missing = [
             label
@@ -236,13 +249,12 @@ class L10nBrFiscalDocument(spec_models.SpecModel):
         if not self._nfse_export_ibscbs():
             return
         line = self._nfse_ibscbs_line()
-        # indDest = "0" (the recipient is the tomador identified in the
-        # NFS-e) comes with the dest group, which is not exported yet: it
-        # stays a constant instead of a new document field holding a single
-        # possible value for the documents this module emits.
+        # Before nfelib 3.3.1, indDest belongs to IBSCBS rather than infDPS.
+        # Only the tomador as recipient is supported (no distinct dest group).
+        if "indDest" in TcrtcinfoIbscbs.__dataclass_fields__:
+            export_dict["indDest"] = "0"
         export_dict.update(
             cIndOp=line.operation_indicator_id.code,
-            indDest="0",
             valores=TcrtcinfoValoresIbscbs(
                 trib=TcrtcinfoTribIbscbs(
                     CST=line.ibs_cst_id.code or line.cbs_cst_id.code,
