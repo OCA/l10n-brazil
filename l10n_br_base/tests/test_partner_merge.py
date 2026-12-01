@@ -27,7 +27,8 @@ class PartnerMergeTest(TransactionCase):
         cls.cpf = "123.456.789-09"
         cls.other_cpf = "111.444.777-35"
         cls.cnpj = "11.222.333/0001-81"
-        cls.other_cnpj = "12.345.678/0001-95"
+        # Keep this distinct from the l10n_br_nfse_nacional demo partner.
+        cls.other_cnpj = "45.678.901/0001-75"
         cls.ie = "123456785016"
         cls.base_vals = {
             "country_id": cls.env.ref("base.br").id,
