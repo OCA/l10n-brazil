@@ -354,7 +354,7 @@ class TestSpecModel(TransactionCase, FakeModelLoader):
         ready = registry.ready
         saved_module_classes = list(module_to_models["spec_driven_model"])
         try:
-            registry.__dict__.pop("_poxsd_register_hook_loaded", None)
+            self._clear_poxsd_hook_guard()
             self.loader.update_registry((PoXsdMixin, Comment))
             registry.ready = True
             with mock.patch.object(Registry, "init_models", failing_init_models):
@@ -370,7 +370,7 @@ class TestSpecModel(TransactionCase, FakeModelLoader):
         finally:
             module_to_models["spec_driven_model"] = saved_module_classes
             registry.ready = ready
-            registry.__dict__.pop("_poxsd_register_hook_loaded", None)
+            self._clear_poxsd_hook_guard()
 
     def test_registry_reload_with_extended_remaining_model(self):
         """Regression test for issue #4668.
@@ -417,7 +417,7 @@ class TestSpecModel(TransactionCase, FakeModelLoader):
 
         def clear_hook_guard():
             # a fresh Registry.new() has no per-schema guard, so the hook runs
-            registry.__dict__.pop("_poxsd_register_hook_loaded", None)
+            self._clear_poxsd_hook_guard()
 
         ready = registry.ready
         saved_module_classes = list(module_to_models["spec_driven_model"])
@@ -477,9 +477,15 @@ class TestSpecModel(TransactionCase, FakeModelLoader):
         )
 
     def _clear_poxsd_hook_guard(self):
-        # a fresh Registry.new() has no per-schema guard, so the hook runs;
-        # here we clear it to run the hook again inside a single test process
-        self.env.registry.__dict__.pop("_poxsd_register_hook_loaded", None)
+        # a fresh Registry.new() has no guard, so the hook runs; here we clear
+        # it to run the hook again inside a single test process. The guard is
+        # keyed by schema AND version (_poxsd<version>_register_hook_loaded),
+        # because one schema can carry many spec versions.
+        registry = self.env.registry.__dict__
+        for key in [k for k in registry if k.startswith("_poxsd") and k.endswith(
+            "_register_hook_loaded"
+        )]:
+            registry.pop(key, None)
 
     def test_hook_read_only_on_ordinary_registry_load(self):
         """hook v2: an ordinary registry load performs zero reflection writes.
@@ -623,7 +629,9 @@ class TestSpecModel(TransactionCase, FakeModelLoader):
             registry.updated_modules = saved_updated_modules
 
     def test_the_access_guard_matches_a_declared_access(self):
-        mixin = type(self.env["spec.mixin"])
+        # @api.model: the env is passed explicitly, so the call goes through the
+        # recordset (on the class the first argument would not be injected).
+        mixin = self.env["spec.mixin"]
 
         access_data = []
         mixin._auto_fill_access_data(self.env, "spec_driven_model", access_data)
