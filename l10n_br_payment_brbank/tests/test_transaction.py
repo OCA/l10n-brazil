@@ -306,3 +306,11 @@ class TestBrbankTransaction(BrbankTransactionCase):
         )
         self.assertEqual(found, tx)
         self.assertEqual(tx.state, "done")
+
+    def test_unknown_status_keeps_the_state(self):
+        """A status a newer brbank may add is logged, not raised."""
+        tx = self._brbank_txs(self._create_invoice())[0]
+        logger = "odoo.addons.l10n_br_payment_brbank.models.payment_transaction"
+        with self.assertLogs(logger, level="WARNING"):
+            self.assertFalse(tx._brbank_apply_status("PROTESTADO"))
+        self.assertEqual(tx.state, "authorized")

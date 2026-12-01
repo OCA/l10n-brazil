@@ -536,7 +536,15 @@ class PaymentTransaction(models.Model):
     def _brbank_apply_status(self, status):
         """Move the transaction to the state of a status read from the bank."""
         self.ensure_one()
-        target = STATUS_TO_STATE[StatusCanonico(status)]
+        target = STATUS_TO_STATE.get(status)
+        if not target:
+            _logger.warning(
+                "brbank: status %s of %s has no transaction state; kept %s",
+                status,
+                self.reference,
+                self.state,
+            )
+            return False
         if self.state == target or self.state not in ALLOWED_SOURCES[target]:
             return False
         if target == "cancel" and self._brbank_write_off_needs_review():
