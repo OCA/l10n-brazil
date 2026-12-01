@@ -317,6 +317,23 @@ class TestBoletoAction(BrbankTransactionCase):
             len(invoice.transaction_ids.filtered(lambda t: t._brbank_is_live())), 3
         )
 
+    def test_draft_invoice_writes_off_a_boleto_still_registering(self):
+        invoice = self._create_invoice()
+        tx = self._brbank_txs(invoice)[0]
+        tx.state = "pending"
+        self._set_bank_status(tx, StatusCanonico.PENDENTE_REGISTRO)
+        invoice.button_draft()
+        queued = self._queued().filtered(lambda i: i.transaction_id == tx)
+        self.assertTrue(queued)
+        # Still registering: the write-off waits in the queue.
+        queued._send_queued()
+        self.assertEqual(queued.state, "draft")
+        self.assertNotIn(("baixar", tx.provider_reference), self.bank["calls"])
+        self._set_bank_status(tx, StatusCanonico.REGISTRADO)
+        queued._send_queued()
+        self.assertEqual(queued.state, "done")
+        self.assertEqual(tx.state, "cancel")
+
     def test_canceled_invoice_writes_its_boletos_off(self):
         invoice = self._create_invoice()
         txs = self._brbank_txs(invoice)

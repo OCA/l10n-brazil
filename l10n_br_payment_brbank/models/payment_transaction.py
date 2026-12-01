@@ -668,6 +668,16 @@ class PaymentTransaction(models.Model):
             and self.state == "authorized"
         )
 
+    def _brbank_registering(self):
+        """Received by the bank and still being registered (the BB, for some
+        minutes): it becomes payable once registered."""
+        self.ensure_one()
+        return bool(
+            self.provider_code == BRBANK
+            and self.provider_reference
+            and self.state == "pending"
+        )
+
     def _brbank_pending_write_off(self):
         """The write-off queued for this boleto, not sent yet."""
         self.ensure_one()
@@ -690,7 +700,7 @@ class PaymentTransaction(models.Model):
                 )
                 continue
             if (
-                not tx._brbank_is_live()
+                not (tx._brbank_is_live() or tx._brbank_registering())
                 or not tx.brbank_supports_write_off
                 or tx._brbank_pending_write_off()
             ):

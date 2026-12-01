@@ -389,13 +389,18 @@ class BoletoInstruction(models.Model):
             lambda i: i.state == "draft" and i.idempotency_key
         ):
             transaction = instruction.transaction_id
-            if instruction.command == "baixa" and transaction._brbank_is_live():
+            if instruction.command == "baixa" and (
+                transaction._brbank_is_live() or transaction._brbank_registering()
+            ):
                 # Paid at the bank in the meantime? Then there is nothing to write off.
                 error = transaction._brbank_cron_step(
                     lambda tx: tx._brbank_sync_from_bank()
                 )
                 if isinstance(error, Indisponivel):
                     continue
+            if transaction._brbank_registering():
+                # Not registered yet: the cron sends the write-off once it is.
+                continue
             if not transaction._brbank_is_live():
                 instruction._cancel_not_needed()
                 continue
