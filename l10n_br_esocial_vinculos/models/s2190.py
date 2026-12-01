@@ -1,0 +1,32 @@
+# Copyright 2026 Akretion - Raphael Valyi <raphael.valyi@akretion.com.br>
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+# Mapped from evtAdmPrelim.xsd
+
+from odoo.addons.spec_driven_model.models import spec_models, spec_view
+
+spec_schema = "esocial"
+spec_version = "2190"
+
+
+class Esocial2190(spec_models.StackedModel, spec_view.SpecViewMixin):
+    """Registro Preliminar de Trabalhador"""
+
+    _name = "l10n_br_esocial.event.2190"
+    _description = "S-2190 Registro Preliminar de Trabalhador"
+
+    _inherit = ["esocial.2190.esocial2190", "l10n_br_esocial.event.mixin"]
+
+    _esocial2190_odoo_module = (
+        "odoo.addons.l10n_br_esocial_spec.models.v_s_01_03_00.evt_adm_prelim"
+    )
+    _esocial2190_stacking_mixin = "esocial.2190.esocial2190"
+    # where the xsdata binding lives: spec_driven_model imports it to build the
+    # binding from the record (export) and to populate the record (import)
+    _esocial2190_binding_module = (
+        "esociallib.esocial.bindings.v_s_01_03_00.evt_adm_prelim"
+    )
+
+    def _get_spec_view_page_title(self, spec_prefix):
+        if spec_prefix == "esocial2190":
+            return "S-2190 Registro Preliminar de Trabalhador"
+        return super()._get_spec_view_page_title(spec_prefix)
