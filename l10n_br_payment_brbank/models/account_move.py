@@ -94,7 +94,7 @@ class AccountMove(models.Model):
             .mapped("transaction_ids")
             .filtered(
                 lambda t: t.provider_code == BRBANK
-                and t.state in ("draft", "authorized")
+                and t.state in ("draft", "pending", "authorized")
             )
         )
         res = super().button_draft()
