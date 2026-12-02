@@ -17,7 +17,7 @@
             "erpbrasil.assinatura>=1.7.0",
             "erpbrasil.transmissao>=1.1.0",
             "erpbrasil-base>=2.4.2",
-            "nfselib.paulistana",
+            "nfselib.paulistana>=0.4.2",
             "unidecode",
         ],
     },
