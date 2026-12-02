@@ -155,7 +155,9 @@ class BoletoInstruction(models.Model):
                         provider.name,
                     )
                 )
-            residual = abs(installment.amount_residual_currency)
+            residual = abs(
+                self.transaction_id._boleto_installment_residual(installment)
+            )
             if self.currency_id.compare_amounts(self.amount, residual) >= 0:
                 raise UserError(
                     _("The rebate must be below the open amount of the installment.")
@@ -380,7 +382,7 @@ class BoletoInstruction(models.Model):
             "move_type": "out_refund",
             "partner_id": invoice.partner_id.id,
             "journal_id": invoice.journal_id.id,
-            "currency_id": invoice.currency_id.id,
+            "currency_id": transaction.currency_id.id,
             "invoice_date": fields.Date.context_today(self),
             "invoice_origin": invoice.name,
             "ref": _("Rebate of the boleto %s", reference),

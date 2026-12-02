@@ -10,7 +10,7 @@ from brbank.erros import Duplicado, Indisponivel, Validacao
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from .common import BrbankTransactionCase
+from .common import BrbankTransactionCase, in_days
 
 
 @tagged("post_install", "-at_install")
@@ -86,6 +86,32 @@ class TestBrbankInstallments(BrbankTransactionCase):
         self.assertAlmostEqual(first.payment_id.amount, 310.50)
         self.assertTrue(first.move_line_id.reconciled)
         self.assertAlmostEqual(invoice.amount_residual, 700.0)
+
+    def test_foreign_currency_invoice_charged_in_reais(self):
+        company_currency = self.env.company.currency_id
+        other = self.env.ref("base.EUR")
+        if other == company_currency:
+            other = self.env.ref("base.USD")
+        other.active = True
+        self.env["res.currency.rate"].create(
+            {"currency_id": other.id, "name": in_days(-30), "rate": 0.2}
+        )
+        invoice = self._create_invoice(post=False)
+        invoice.currency_id = other
+        invoice.action_post()
+        txs = self._brbank_txs(invoice)
+        self.assertEqual(txs.currency_id, company_currency)
+        self.assertAlmostEqual(sum(txs.mapped("amount")), 5000.0)
+        first = txs[0]
+        self.assertEqual(
+            self._bank_title(first)["valor"], Decimal(f"{first.amount:.2f}")
+        )
+        self._set_bank_status(
+            first, StatusCanonico.LIQUIDADO, Decimal(f"{first.amount:.2f}")
+        )
+        first._brbank_sync_from_bank()
+        self.assertEqual(first.state, "done")
+        self.assertTrue(first.move_line_id.reconciled)
 
     def test_waived_fees_take_no_interest(self):
         """A boleto issued without fine and interest takes none, even paid late."""

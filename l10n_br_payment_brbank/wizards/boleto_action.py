@@ -91,6 +91,12 @@ class BoletoAction(models.TransientModel):
         reference = transaction or installment
         currency = transaction.currency_id or installment.currency_id
         types = self.env["l10n_br.boleto.action.type"].search([("code", "in", actions)])
+        if not installment:
+            open_amount = transaction.amount
+        elif transaction:
+            open_amount = abs(transaction._boleto_installment_residual(installment))
+        else:
+            open_amount = abs(installment.amount_residual_currency)
         wizard = self.create(
             {
                 "transaction_id": transaction.id,
@@ -98,9 +104,7 @@ class BoletoAction(models.TransientModel):
                 "currency_id": currency.id,
                 "current_due_date": transaction.due_date or installment.date_maturity,
                 "current_amount": transaction.amount,
-                "open_amount": abs(installment.amount_residual_currency)
-                if installment
-                else transaction.amount,
+                "open_amount": open_amount,
                 "boleto_state": dict(
                     transaction._fields["state"]._description_selection(self.env)
                 ).get(transaction.state, "")
