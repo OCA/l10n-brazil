@@ -1403,7 +1403,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         precompute=True,
     )
 
-    partner_order = fields.Char(string="Partner Order (xPed)", size=15)
+    partner_order = fields.Char(string="Partner Order (xPed)", size=32)
 
     partner_order_line = fields.Char(string="Partner Order Line (nItemPed)", size=6)
 
