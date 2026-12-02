@@ -1,6 +1,8 @@
 # Copyright (C) 2019  KMEE
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+import logging
+
 from odoo import _, models
 
 from odoo.addons.l10n_br_fiscal_edi.constants.fiscal import (
@@ -8,35 +10,57 @@ from odoo.addons.l10n_br_fiscal_edi.constants.fiscal import (
     FSM_STATE_CHANGE_CONTEXT,
 )
 
+from .document_email import NOTIFIED_STATE_FIELDS
+
+_logger = logging.getLogger(__name__)
+
 
 class Document(models.Model):
     _inherit = "l10n_br_fiscal.document"
 
-    def _get_email_template(self, state):
+    def _get_email_template(self):
         self.ensure_one()
-        return self.document_type_id.document_email_ids.search(
+        state_field = NOTIFIED_STATE_FIELDS.get(self.state_edoc)
+        if not state_field:
+            return self.env["mail.template"]
+        definitions = self.env["l10n_br_fiscal.document.email"].search(
             [
-                "|",
-                ("state_edoc", "=", False),
-                ("state_edoc", "=", state),
+                (state_field, "=", True),
                 ("issuer", "=", self.issuer),
-                "|",
-                ("document_type_id", "=", False),
-                ("document_type_id", "=", self.document_type_id.id),
-            ],
-            limit=1,
-            order="state_edoc, document_type_id",
-        ).mapped("email_template_id")
+                ("document_type_id", "in", [False, self.document_type_id.id]),
+                ("company_id", "in", [False, self.company_id.id]),
+            ]
+        )
+        definition = definitions.sorted(
+            lambda d: (bool(d.document_type_id), bool(d.company_id)), reverse=True
+        )[:1]
+        return definition.email_template_id
 
-    def send_email(self, state):
+    def _get_email_partners(self):
         self.ensure_one()
-        email_template = self._get_email_template(state)
-        if email_template:
-            # mail.template.send_mail does not read `default_attachment_ids`
-            # from the context: the attachments must go through email_values.
-            attachment_ids = self._get_mail_attachment()
-            email_values = {"attachment_ids": [(4, aid) for aid in attachment_ids]}
-            email_template.send_mail(self.id, email_values=email_values)
+        partners = self.partner_id | self.partner_id.child_ids
+        return partners.filtered("edoc_send_email")
+
+    def send_email(self):
+        self.ensure_one()
+        email_template = self._get_email_template()
+        if not email_template:
+            return
+        partners = self._get_email_partners()
+        # mail.template.send_mail does not read `default_attachment_ids`
+        # from the context: the attachments must go through email_values.
+        attachment_ids = self._get_mail_attachment()
+        email_values = {"attachment_ids": [(4, aid) for aid in attachment_ids]}
+        try:
+            with self.env.cr.savepoint():
+                mail_id = email_template.send_mail(self.id, email_values=email_values)
+                # recipient_ids in email_values would replace the template ones
+                mail = self.env["mail.mail"].sudo().browse(mail_id)
+                mail.recipient_ids |= partners
+        except Exception as error:
+            # the fiscal state is already set and must not be rolled back
+            _logger.exception("Fiscal document %s: e-mail not sent", self.id)
+            self.message_post(body=_("The e-mail was not sent: %s", error))
 
     def write(self, vals):
         if "state_edoc" in vals:
@@ -57,7 +81,7 @@ class Document(models.Model):
                 and vals["state_edoc"] == DOCUMENT_STATE_AUTHORIZED
             ):
                 for record in records_changing_state:
-                    record.send_email(vals["state_edoc"])
+                    record.send_email()
             return result
 
         return super().write(vals)
@@ -76,7 +100,7 @@ class Document(models.Model):
 
     def _send_authorized_email(self):
         """Last ``after`` callback of the transitions to authorized."""
-        self.send_email(DOCUMENT_STATE_AUTHORIZED)
+        self.send_email()
 
     def _get_mail_attachment(self):
         self.ensure_one()
@@ -93,26 +117,23 @@ class Document(models.Model):
         template message loaded by default
         """
         self.ensure_one()
-        template = self._get_email_template(self.state)
+        template = self._get_email_template()
         compose_form = self.env.ref("mail.email_compose_message_wizard_form", False)
         lang = self.env.context.get("lang")
         if template and template.lang:
             lang = template._render_lang([self.id])[self.id]
-        self = self.with_context(lang=lang)
         ctx = dict(
-            default_model="l10n_br_fiscal.document",
-            default_res_id=self.id,
-            default_use_template=bool(template),
+            lang=lang,
+            default_model=self._name,
+            default_res_ids=self.ids,
             default_attachment_ids=self._get_mail_attachment(),
-            default_template_id=template and template.id or False,
+            default_template_id=template.id,
             default_composition_mode="comment",
-            model_description=self.document_type_id.name or self._name,
-            force_email=True,
+            model_description=self.document_type_id.name or self._description,
         )
         return {
             "name": _("Send Fiscal Document Email Notification"),
             "type": "ir.actions.act_window",
-            "view_type": "form",
             "view_mode": "form",
             "res_model": "mail.compose.message",
             "views": [(compose_form.id, "form")],
