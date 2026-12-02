@@ -43,6 +43,9 @@ class DdaCommon(AccountTestInvoicingCommon):
         cls.company.partner_id.vat = PAYER
         cls.company_2 = cls.company_data_2["company"]
         cls.company_2.partner_id.vat = PAYER_2
+        # the test bills carry no fiscal document number
+        for data in (cls.company_data, cls.company_data_2):
+            data["default_journal_purchase"].l10n_latam_use_documents = False
         cls.env.user.company_ids |= cls.company | cls.company_2
         cls.env.user.groups_id |= cls.env.ref("l10n_br_dda.group_dda_manager")
         cls.Debit = cls.env["l10n_br_dda.debit"].with_company(cls.company)
