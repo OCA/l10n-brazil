@@ -30,7 +30,6 @@
         "views/brbank_event_views.xml",
         "views/account_payment_mode_views.xml",
         "views/account_move_views.xml",
-        "views/portal_templates.xml",
     ],
     "post_init_hook": "post_init_hook",
     "uninstall_hook": "uninstall_hook",

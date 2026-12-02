@@ -133,7 +133,7 @@ class TestBrbankWebhook(BrbankCommon, HttpCase):
         self.assertEqual(response.status_code, 200)
         for tx in self._brbank_txs(self.invoice):
             self.assertIn(tx.digitable_line, response.text)
-            self.assertIn(f"/brbank/{tx.id}?access_token=", response.text)
+            self.assertIn(f"/boleto/{tx.id}?access_token=", response.text)
 
     def test_portal_boleto_with_the_invoice_token(self):
         token = self.invoice._portal_ensure_token()
@@ -151,7 +151,7 @@ class TestBrbankWebhook(BrbankCommon, HttpCase):
         self.tx.boleto_pdf = False
         token = self.invoice._portal_ensure_token()
         response = self.url_open(f"/my/invoices/{self.invoice.id}?access_token={token}")
-        self.assertIn(f"/brbank/{self.tx.id}?access_token=", response.text)
+        self.assertIn(f"/boleto/{self.tx.id}?access_token=", response.text)
         url = f"/my/invoices/{self.invoice.id}/brbank/{self.tx.id}"
         response = self.url_open(f"{url}?access_token={token}")
         self.assertEqual(response.status_code, 200)
