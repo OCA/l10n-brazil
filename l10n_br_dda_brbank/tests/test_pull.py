@@ -6,10 +6,12 @@ from unittest.mock import patch
 
 from brbank.erros import Indisponivel
 
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.l10n_br_dda.constants import OPEN_STATES
 from odoo.addons.l10n_br_dda.tests.common import make_cnpj
 
 from ..models import bank_connection
@@ -72,6 +74,28 @@ class TestPull(DdaBrbankCommon):
         STATE["pages"] = [[make_debit(1, cnpj_pagador="98585666000153")]]
         self.assertEqual(self.connection._dda_pull(full=True), 0)
         self.assertFalse(self.debits_of())
+
+    def test_a_full_pull_cancels_the_open_boletos_gone_from_the_listing(self):
+        STATE["pages"] = [[make_debit(1), make_debit(2), make_debit(3, status="PAGO")]]
+        self.connection._dda_pull(full=True)
+        debits = self.debits_of().sorted("amount")
+        open_state = debits[1].state
+        self.assertIn(open_state, OPEN_STATES)
+        self.env["l10n_br_dda.debit.source"].search(
+            [("source_key", "=", source_key(self.connection))]
+        ).last_seen = fields.Datetime.now() - timedelta(days=1)
+        STATE["pages"] = [[make_debit(1)]]
+        self.connection._dda_pull(full=False)
+        self.assertEqual(debits[1].state, open_state, "an incremental pull is partial")
+        self.connection._dda_pull(full=True)
+        self.assertEqual(
+            debits.mapped("state"), [open_state, "cancelled", "paid_elsewhere"]
+        )
+        self.assertIn("1 boletos left", self.connection.dda_sync_status_ids.message)
+        # An empty listing cancels nothing.
+        STATE["pages"] = []
+        self.connection._dda_pull(full=True)
+        self.assertEqual(debits[0].state, open_state)
 
     def test_boletos_without_a_company_are_counted_as_skipped(self):
         payer = make_cnpj("111222333000")
