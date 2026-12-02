@@ -172,6 +172,12 @@ class StockInvoiceOnshipping(models.TransientModel):
         # apenas a essa linha por isso é removido aqui.
         fiscal_values.pop("quantity", None)
 
+        # The amounts and taxes of the move follow its own price and quantity,
+        # which the invoice line does not take: the line computes them again.
+        for name, field in move._fields.items():
+            if field.compute in ("_compute_fiscal_amounts", "_compute_tax_fields"):
+                fiscal_values.pop(name, None)
+
         # Mesmo a quantidade estando errada por ser chamada apenas por uma move
         # no caso das stock.move agrupadas e os valores fiscais e de totais
         # retornados poderem estar errados ao criar o documento fiscal isso
