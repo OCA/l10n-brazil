@@ -11,7 +11,7 @@ from datetime import datetime
 import pytz
 import requests
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -311,7 +311,7 @@ class Document(models.Model):
             if xml_required or xml:
                 record.authorization_event_id.set_done(
                     status_code=4,
-                    response=_("Successfully Processed"),
+                    response=self.env._("Successfully Processed"),
                     protocol_date=record.authorization_date,
                     protocol_number=record.authorization_protocol,
                     file_response_xml=xml,
@@ -359,13 +359,15 @@ class Document(models.Model):
             correcao = erro.get("correcao")
             lines = []
             if codigo:
-                lines.append(_("Code: %s") % codigo)
+                lines.append(self.env._("Code: %s", codigo))
             if correcao:
-                lines.append(_("Correction: %s") % correcao)
-            lines.append(_("Message: %s") % mensagem)
+                lines.append(self.env._("Correction: %s", correcao))
+            lines.append(self.env._("Message: %s", mensagem))
             error_blocks.append("\n".join(lines))
         error_msg = (
-            "\n\n".join(error_blocks) if error_blocks else _("Authorization error")
+            "\n\n".join(error_blocks)
+            if error_blocks
+            else self.env._("Authorization error")
         )
         record.write(
             {
@@ -406,7 +408,7 @@ class Document(models.Model):
                     if record.state_edoc != SITUACAO_EDOC_CANCELADA:
                         record._document_cancel(record.cancel_reason)
 
-            return _(json["status"])
+            return self.env._(json["status"])
 
         return "Unable to retrieve the document status."
 
@@ -440,7 +442,7 @@ class Document(models.Model):
                     if record.state_edoc != SITUACAO_EDOC_CANCELADA:
                         record._document_cancel(record.cancel_reason)
 
-            return _(json["status"])
+            return self.env._(json["status"])
 
         return "Unable to retrieve the document status."
 
@@ -496,7 +498,7 @@ class Document(models.Model):
         )
         event.set_done(
             status_code=4,
-            response=_("Successfully Processed"),
+            response=self.env._("Successfully Processed"),
             protocol_date=fields.Datetime.to_string(fields.Datetime.now()),
             protocol_number="",
             file_response_xml=xml,
@@ -616,7 +618,7 @@ class Document(models.Model):
                 return response
 
             raise UserError(
-                _(
+                self.env._(
                     "%(code)s - %(status)s",
                     code=code or response.status_code,
                     status=status,
@@ -624,7 +626,7 @@ class Document(models.Model):
             )
 
         raise UserError(
-            _(
+            self.env._(
                 "%(code)s - %(msg)s",
                 code=response.status_code,
                 msg=json_data.get("mensagem", ""),
