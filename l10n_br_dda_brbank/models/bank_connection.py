@@ -421,7 +421,9 @@ class BankConnection(models.Model):
             try:
                 connection._dda_pull(full=full or not connection.dda_last_full)
             except Exception as error:  # pylint: disable=broad-except
-                # One connection failing must not stop the others.
+                # One connection failing must not stop the others; the
+                # transaction may be aborted, so drop what it did not commit.
+                event_model._dda_rollback()
                 _logger.warning(
                     "DDA connection %s: pull failed (%s)",
                     connection.id,

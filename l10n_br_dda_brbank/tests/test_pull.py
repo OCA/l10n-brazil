@@ -185,6 +185,31 @@ class TestPull(DdaBrbankCommon):
         self.assertIn("Indisponivel", status.message)
         self.assertEqual(len(self.debits_of(other)), 2)
 
+    def test_a_pull_that_aborts_the_transaction_is_still_reported(self):
+        self.enable()
+        cr = self.env.cr
+        cr.execute("SAVEPOINT dda_cron")
+
+        def pull(connection, full=False):
+            with mute_logger("odoo.sql_db"):
+                connection.env.cr.execute("SELECT 1 / 0")
+
+        def rollback():
+            cr.clear()
+            cr.execute("ROLLBACK TO SAVEPOINT dda_cron")
+
+        with (
+            patch.object(type(self.Event), "_dda_can_commit", lambda model: True),
+            patch.object(cr, "commit", lambda: None),
+            patch.object(cr, "rollback", rollback),
+            patch.object(type(self.connection), "_dda_pull", pull),
+            mute_logger(CONNECTION_LOGGER),
+        ):
+            self.env["l10n_br_bank_connection.connection"]._cron_dda_incremental()
+        status = self.connection.dda_sync_status_ids
+        self.assertEqual(status.state, "error")
+        self.assertIn("DivisionByZero", status.message)
+
     def test_a_listing_error_is_reported_and_the_next_run_resumes(self):
         self.enable()
         self.pages(1, 1)
