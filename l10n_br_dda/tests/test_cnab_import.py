@@ -5,9 +5,12 @@ import base64
 from datetime import date
 
 from odoo.exceptions import UserError
+from odoo.tools import mute_logger
 from odoo.tools.misc import file_path
 
 from .common import PAYER, PAYER_2, DdaCommon
+
+DEBIT_LOGGER = "odoo.addons.l10n_br_dda.models.dda_debit"
 
 FILE_PAYER = "91300766000147"
 
@@ -63,7 +66,8 @@ class TestCnabImport(DdaCommon):
         action = self._wizard().action_import()
         self.assertEqual(len(action["domain"][0][2]), 4)
         other = self.content.replace(PAYER, PAYER_2)
-        action = self._wizard(other).action_import()
+        with mute_logger(DEBIT_LOGGER):
+            action = self._wizard(other).action_import()
         self.assertFalse(action["domain"][0][2])
 
     def test_reimporting_the_file_changes_nothing(self):
