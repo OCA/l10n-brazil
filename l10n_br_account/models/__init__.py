@@ -17,3 +17,4 @@ from . import account_journal
 from . import template_br_oca
 from . import ir_rule
 from . import res_company
+from . import res_config_settings
