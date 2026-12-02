@@ -36,6 +36,11 @@ class AccountPaymentMode(models.Model):
             "This value will be added to the total amount of the invoice."
         ),
     )
+    payment_boleto_protest_days = fields.Integer(
+        string="Protest After (Days)",
+        help="Days after the due date for the bank to protest an unpaid boleto, "
+        "when the bank takes the protest at the registration. 0: no protest.",
+    )
     boleto_interest_account_id = fields.Many2one(
         comodel_name="account.account",
         string="Interest Received Account",
