@@ -10,10 +10,14 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.l10n_br_dda.tests.common import make_cnpj
+
 from ..models import bank_connection
 from ..utils import source_key
 from .common import CONNECTION_LOGGER, CRON_TRIGGER, DdaBrbankCommon, make_debit
 from .fake_dda import STATE
+
+DDA_LOGGER = "odoo.addons.l10n_br_dda.models.dda_debit"
 
 
 @tagged("post_install", "-at_install")
@@ -68,6 +72,20 @@ class TestPull(DdaBrbankCommon):
         STATE["pages"] = [[make_debit(1, cnpj_pagador="98585666000153")]]
         self.assertEqual(self.connection._dda_pull(full=True), 0)
         self.assertFalse(self.debits_of())
+
+    def test_boletos_without_a_company_are_counted_as_skipped(self):
+        payer = make_cnpj("111222333000")
+        connection = self.enable(self.new_connection(name="No company", cnpj=payer))
+        STATE["pages"] = [[make_debit(n, cnpj_pagador=payer) for n in (1, 2)]]
+        with mute_logger(DDA_LOGGER):
+            self.assertEqual(connection._dda_pull(full=True), 0)
+            action = connection.action_dda_sync_now()
+        self.assertFalse(self.debits_of(connection))
+        status = connection.dda_sync_status_ids
+        self.assertEqual(status.state, "warning")
+        self.assertIn("2 boletos skipped", status.message)
+        self.assertEqual(action["params"]["type"], "warning")
+        self.assertEqual(action["params"]["message"], status.message)
 
     # === incremental pull === #
 
