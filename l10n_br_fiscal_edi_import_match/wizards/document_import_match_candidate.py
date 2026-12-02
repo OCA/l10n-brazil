@@ -1,6 +1,7 @@
 # Copyright (C) 2026  Raphaël Valyi - Akretion
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+import hashlib
 import logging
 
 from odoo import _, api, fields, models, tools
@@ -23,6 +24,10 @@ PO_LINE_POSITION_SQL = """(
       AND pol_pos.display_type IS NULL
       AND (pol_pos.sequence, pol_pos.id) <= ({pol_alias}.sequence, {pol_alias}.id)
 )::int"""
+
+# Where the fingerprint of the query the SQL view was last built with is kept:
+# the view depends on which models are installed, see _register_hook().
+CANDIDATE_VIEW_PARAM = "l10n_br_fiscal_edi_import_match.candidate_view"
 
 
 class ImportMatchCandidate(models.Model):
@@ -158,6 +163,28 @@ class ImportMatchCandidate(models.Model):
             f"CREATE OR REPLACE VIEW {self._table} AS ({self._table_query})"
         )
         _logger.info("rebuilt SQL view %s", self._table)
+
+    def _candidate_view_signature(self):
+        """Fingerprint of the query the view is supposed to hold."""
+        return hashlib.sha1(self._table_query.encode()).hexdigest()
+
+    def _register_hook(self):
+        """Keep the view in step with the models that are actually installed.
+
+        ``init()`` builds it once, when THIS module is installed or updated.
+        A module arriving later never rebuilds it: with ``purchase`` installed
+        after this one - the usual order, since nothing here depends on it -
+        the view keeps the branches of the models that existed at install time
+        and silently returns no candidate for the ones that came after, with no
+        error anywhere. Rebuilding only when the query changed keeps this to
+        one DDL per change, and makes the install order irrelevant.
+        """
+        signature = self._candidate_view_signature()
+        params = self.env["ir.config_parameter"].sudo()
+        if params.get_param(CANDIDATE_VIEW_PARAM) == signature:
+            return
+        self.refresh_view()
+        params.set_param(CANDIDATE_VIEW_PARAM, signature)
 
     def _select_po_line(self):
         return f"""
