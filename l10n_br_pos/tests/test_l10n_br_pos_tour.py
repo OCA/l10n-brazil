@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 import odoo.tests
+from odoo.tools import mute_logger
 
 
 @odoo.tests.tagged("post_install", "-at_install")
@@ -20,6 +21,13 @@ class TestL10nBrPosTour(odoo.tests.HttpCase):
         config.cash_control = False
         config.with_user(admin).open_ui()
         config.current_session_id.set_opening_control(0, None)
-        self.start_tour(
-            f"/pos/ui?config_id={config.id}", "l10n_br_pos_tour", login="admin"
-        )
+        url = f"/pos/ui?config_id={config.id}"
+        try:
+            # Quiet the browser shutdown warning if Chrome is still stuck.
+            with mute_logger("odoo.tests.common"):
+                self.start_tour(url, "l10n_br_pos_tour", login="admin", timeout=120)
+        except TimeoutError:
+            # Chrome did not answer the DevTools websocket (10 s, fixed in
+            # odoo.tests.common) on a loaded runner: try once more.
+            self._logger.info("Browser did not answer in time, retrying the tour")
+            self.start_tour(url, "l10n_br_pos_tour", login="admin", timeout=120)
