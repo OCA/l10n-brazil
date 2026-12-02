@@ -2,6 +2,10 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 import json
+import os
+import time
+from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 from odoo.tests import tagged
 
@@ -26,6 +30,16 @@ class TestWebhook(DdaBrbankCommon):
         self.assertEqual(vals[0]["status"], "ABERTO")
         self.assertEqual(vals[0]["external_id"], "bank-1")
         self.assertFalse(self.debits_of(), "nothing is processed in the request")
+
+    def test_the_event_time_is_stored_in_utc_whatever_the_server_zone(self):
+        moment = datetime(2026, 1, 10, 9, 30, tzinfo=timezone(timedelta(hours=-3)))
+        self.addCleanup(time.tzset)
+        with patch.dict(os.environ, {"TZ": "JST-9"}):
+            time.tzset()
+            self.webhook(make_event("e-1", self.NEW, make_debit(1), ocorrido_em=moment))
+        self.assertEqual(
+            self.event_of("e-1").occurred_at, datetime(2026, 1, 10, 12, 30)
+        )
 
     def test_a_resent_event_is_not_stored_nor_triggered_again(self):
         event = make_event("e-1", self.NEW, make_debit(1))
