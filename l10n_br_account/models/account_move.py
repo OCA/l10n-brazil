@@ -1164,6 +1164,7 @@ class AccountMove(models.Model):
         fiscal_document,
         move_id=None,
         move_type="in_invoice",
+        reset_header=False,
     ):
         """
         Import the data from an existing fiscal document into a new
@@ -1174,6 +1175,12 @@ class AccountMove(models.Model):
         triggered as if the invoice was filled manually.
         Then it creates each account.move.line and fill them using
         their fiscal_document_id onchange.
+
+        ``reset_header`` forces that header transfer even on a bill that
+        already carries a fiscal document: re-using a bill prepared from
+        something else (a purchase order converted into a draft bill) means
+        the imported document becomes the document of record for the whole
+        bill, not just for the lines being added.
         """
         if move_id:
             move = self.env["account.move"].browse(move_id)
@@ -1191,7 +1198,7 @@ class AccountMove(models.Model):
             )
         )
 
-        if not move_id or not move.fiscal_document_id:
+        if reset_header or not move_id or not move.fiscal_document_id:
             move_form.partner_id = fiscal_document.partner_id
             move_form.invoice_date = fiscal_document.document_date
             move_form.document_type_id = fiscal_document.document_type_id
@@ -1308,7 +1315,33 @@ class AccountMove(models.Model):
         if dummy_lines_to_unlink:
             dummy_lines_to_unlink.unlink()
 
+        # Persistent extension point of the import path: modules that know the
+        # source documents (e.g. l10n_br_purchase linking the bill lines to
+        # their purchase order lines) attach to it here. The enrichments below
+        # run after them, on purpose: they read what the link phase resolved.
         move._post_import_move_link(fiscal_document)
+
+        # The analytic plan of the order the document comes from is not part
+        # of the supplier XML: it is carried over from the matched source
+        # before the bill is handed over to the receipt matching.
+        move._propagate_match_source_analytic_distribution()
+
+        # Loose coupling with stock_picking_bill_matching (OCA
+        # stock-logistics-workflow), which is NOT a dependency: the imported
+        # bill is offered to its import-time automation, which matches it
+        # against the receipts carrying the same line reference (in Brazil the
+        # reference derived from the purchase order line) when the company asks
+        # for it. The entry point does not exist when the module is absent.
+        # Only a bill that can still be written is offered, and never at the
+        # price of a failed import: this is a convenience.
+        automation = getattr(move, "_auto_match_on_bill_import", None)
+        if (
+            automation
+            and move.state == "draft"
+            and not getattr(move, "need_validation", False)
+        ):
+            automation()
+
         return move_form
 
     def _post_import_move_link(self, fiscal_document):
@@ -1317,4 +1350,81 @@ class AccountMove(models.Model):
         This persistent extension point is shared by the interactive wizard,
         DF-e actions and batch imports. Modules that know the source documents
         can implement the link without depending on a transient wizard.
+
+        Order of the import path: this link phase runs first; the enrichments
+        of this module (analytic plan, receipt matching) follow it, so they
+        see the links it wrote. A hook that freezes the record — a review or
+        tier validation request, typically — must be called after these
+        enrichments, or their writes land on a read-only record.
         """
+
+    def _propagate_match_source_analytic_distribution(self):
+        """Carry the analytic distribution of the matched source onto the
+        imported bill lines.
+
+        A purchase order line may be planned analytically (a cost centre, a
+        project); the supplier XML of course knows nothing about it. When the
+        import matched the document line against such a source, the bill line
+        keeps the analytic plan the buyer set on the order.
+
+        The source is read in two steps, the cheap one first:
+        - the line the link phase already resolved (``purchase_line_id``, set
+          by l10n_br_purchase or l10n_br_purchase_dfe) is the exact record;
+        - otherwise the canonical (partner order, item position) reference of
+          the bill line is enough to find it again through the match candidate
+          view of l10n_br_fiscal_edi_import_match, which this module asks the
+          environment for: no dependency, and no-op when that module is not
+          installed. That view is itself the only place knowing about purchase
+          order lines, and it degrades to nothing when purchase is absent.
+        So this module depends on neither purchase nor analytic: it copies
+        data, it does not model the relation.
+
+        Only the lines still without a distribution are touched: an operator
+        who already planned a line keeps his choice.
+        """
+        if getattr(self, "need_validation", False):
+            # a review froze the bill: an enrichment write here would be
+            # refused, and the reviewer sees the lines anyway
+            return
+        lines = self.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+            and not line.analytic_distribution
+        )
+        if not lines:
+            return
+        candidate_model = self.env.get("l10n_br_fiscal.document.import.match.candidate")
+        view_flushed = False
+        for line in lines:
+            source = (
+                line.purchase_line_id if "purchase_line_id" in line._fields else None
+            )
+            if source:
+                if source.analytic_distribution:
+                    line.analytic_distribution = source.analytic_distribution
+                continue
+            if candidate_model is None or not (
+                line.partner_order and line.partner_order_line
+            ):
+                continue
+            try:
+                position = int(line.partner_order_line)
+            except (TypeError, ValueError):
+                # the reference the supplier declared is not an item number
+                continue
+            if not view_flushed:
+                # the candidates are a SQL view: it cannot see what this
+                # transaction only has in the ORM cache yet
+                self.env.flush_all()
+                view_flushed = True
+            candidates = candidate_model.sudo().search(
+                [
+                    ("partner_id", "=", self.partner_id.id),
+                    ("company_id", "=", self.company_id.id),
+                    ("po_ref", "=", line.partner_order.strip()),
+                    ("po_line_no", "=", position),
+                ]
+            )
+            for candidate in candidates:
+                if candidate.analytic_distribution:
+                    line.analytic_distribution = candidate.analytic_distribution
+                    break
