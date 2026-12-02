@@ -4,18 +4,17 @@
 # License AGPL-3 or later (http://www.gnu.org/licenses/agpl)
 
 import base64
-import calendar
 import io
-import logging
-import os
-import tempfile
+import re
 import zipfile
 from datetime import datetime
 
+import pytz
+from dateutil.relativedelta import relativedelta
 from erpbrasil.base import misc
 
 from odoo import _, api, fields, models
-from odoo.exceptions import RedirectWarning
+from odoo.exceptions import ValidationError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_COMPANY,
@@ -24,8 +23,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     MODELO_FISCAL_CFE,
     MODELO_FISCAL_CTE,
     MODELO_FISCAL_CUPOM_FISCAL_ECF,
-    MODELO_FISCAL_EMISSAO_PRODUTO,
-    MODELO_FISCAL_EMISSAO_SERVICO,
+    MODELO_FISCAL_MDFE,
     MODELO_FISCAL_NFCE,
     MODELO_FISCAL_NFE,
     MODELO_FISCAL_NFSE,
@@ -37,8 +35,6 @@ from odoo.addons.l10n_br_fiscal_edi.constants.fiscal import (
     DOCUMENT_STATE_DENIED,
 )
 
-_logger = logging.getLogger(__name__)
-
 PATH_MODELO = {
     MODELO_FISCAL_NFE: "nfe",
     MODELO_FISCAL_NFCE: "nfce",
@@ -47,6 +43,7 @@ PATH_MODELO = {
     MODELO_FISCAL_NFSE: "nfse",
     MODELO_FISCAL_RL: "rl",
     MODELO_FISCAL_CTE: "cte",
+    MODELO_FISCAL_MDFE: "mdfe",
 }
 
 SITUACAO_EDOC = [
@@ -67,11 +64,11 @@ class FiscalClosing(models.Model):
         for record in self:
             if record.export_type == "period":
                 record.name = f"{record.month}/{record.year}"
-                record.file_name = "{}-{}.{}".format(record.month, record.year, "zip")
+                record.file_name = f"{record.month}-{record.year}.zip"
             else:
-                now = fields.Datetime.now().strftime("%d/%m/%Y")
-                record.name = now
-                record.file_name = now + ".zip"
+                today = fields.Date.context_today(record)
+                record.name = today.strftime("%d/%m/%Y")
+                record.file_name = today.strftime("%Y-%m-%d") + ".zip"
 
     state = fields.Selection(
         selection=[("draft", "Draft"), ("open", "Open"), ("closed", "Closed")],
@@ -79,9 +76,9 @@ class FiscalClosing(models.Model):
         readonly=True,
     )
 
-    name = fields.Char(compute="_compute_name", store=True, size=7, index=True)
+    name = fields.Char(compute="_compute_name", store=True, index=True)
 
-    file_name = fields.Char(compute="_compute_name", store=True, size=11, index=True)
+    file_name = fields.Char(compute="_compute_name", store=True, index=True)
 
     year = fields.Char(index=True)
 
@@ -151,11 +148,22 @@ class FiscalClosing(models.Model):
         domain=[("document_type", "=", MODELO_FISCAL_CTE)],
     )
 
+    document_mdfe_ids = fields.One2many(
+        comodel_name="l10n_br_fiscal.document",
+        string="MDFe Documents",
+        inverse_name="close_id",
+        domain=[("document_type", "=", MODELO_FISCAL_MDFE)],
+    )
+
     attachment_ids = fields.Many2many(
         comodel_name="ir.attachment", string="Other accountant files"
     )
 
-    company_id = fields.Many2one(comodel_name="res.company", string="Company")
+    company_id = fields.Many2one(
+        comodel_name="res.company",
+        string="Company",
+        default=lambda self: self.env.company,
+    )
 
     file_icms = fields.Binary(string="ICMS")
 
@@ -189,222 +197,225 @@ class FiscalClosing(models.Model):
         )
     ]
 
-    def _create_tempfile_path(self, document):
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("month"):
+                vals["month"] = vals["month"].zfill(2)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.get("month"):
+            vals["month"] = vals["month"].zfill(2)
+        return super().write(vals)
+
+    @api.constrains("export_type", "month", "year")
+    def _check_period(self):
+        for record in self.filtered(lambda c: c.export_type == "period"):
+            month, year = record.month or "", record.year or ""
+            if not (
+                month.isdigit()
+                and 1 <= int(month) <= 12
+                and year.isdigit()
+                and len(year) == 4
+            ):
+                raise ValidationError(_("Inform a valid month (1-12) and year."))
+
+    def _tz(self):
+        return pytz.timezone(self.company_id.partner_id.tz or self.env.user.tz or "UTC")
+
+    def _local_date(self, value):
+        return pytz.utc.localize(value).astimezone(self._tz())
+
+    @staticmethod
+    def _safe_name(value):
+        value = re.sub(r"[\\/]", "-", str(value or ""))
+        return "_" if value in ("", ".", "..") else value
+
+    def _period_date(self, document):
+        return (
+            document.date_in_out
+            or document.invalidate_date
+            or document.document_date
+            or document.create_date
+        )
+
+    def _document_path(self, document):
         fsc_op_type = {"out": "Outbound", "in": "Inbound", "all": "All"}
-
-        if document.issuer == DOCUMENT_ISSUER_COMPANY:
-            document_path = "/".join(
-                [
-                    misc.punctuation_rm(document.company_id.vat),
-                    document.document_date.strftime("%m-%Y"),
-                    document.issuer,
-                    PATH_MODELO[document.document_type_id.code],
-                    fsc_op_type.get(document.fiscal_operation_type),
-                    (document.document_serie or "").zfill(3)
-                    + (
-                        "-"
-                        + misc.punctuation_rm(str(document.document_number)).zfill(9)
-                        if self.group_folder
-                        else ""
-                    ),
-                ]
-            )
-
-        else:
-            document_path = "/".join(
-                [
-                    misc.punctuation_rm(document.company_id.vat),
-                    document.document_date.strftime("%m-%Y"),
-                    document.issuer,
-                    misc.punctuation_rm(document.partner_cnpj_cpf),
-                    PATH_MODELO[document.document_type_id.code],
-                    fsc_op_type.get(document.fiscal_operation_type),
-                    (document.document_serie or "").zfill(3)
-                    + (
-                        "-"
-                        + misc.punctuation_rm(str(document.document_number)).zfill(9)
-                        if self.group_folder
-                        else ""
-                    ),
-                ]
-            )
-
-        return document_path
+        serie = (document.document_serie or "").zfill(3)
+        if self.group_folder:
+            number = misc.punctuation_rm(str(document.document_number)).zfill(9)
+            serie = f"{serie}-{number}"
+        path = [
+            misc.punctuation_rm(document.company_id.vat),
+            self._local_date(self._period_date(document)).strftime("%m-%Y"),
+            document.issuer,
+        ]
+        if document.issuer != DOCUMENT_ISSUER_COMPANY:
+            path.append(misc.punctuation_rm(document.partner_cnpj_cpf or ""))
+        path += [
+            PATH_MODELO[document.document_type_id.code],
+            fsc_op_type.get(document.fiscal_operation_type),
+            serie,
+        ]
+        return "/".join(self._safe_name(segment) for segment in path)
 
     def _date_range(self):
-        date_range = calendar.monthrange(int(self.year), int(self.month))
-        date_min = "-".join((self.year, self.month, "01"))
-        date_min = datetime.strptime(date_min, "%Y-%m-%d")
+        tz = self._tz()
+        date_min = tz.localize(datetime(int(self.year), int(self.month), 1))
+        date_max = tz.localize(date_min.replace(tzinfo=None) + relativedelta(months=1))
+        return (
+            date_min.astimezone(pytz.utc).replace(tzinfo=None),
+            date_max.astimezone(pytz.utc).replace(tzinfo=None),
+        )
 
-        date_max = "-".join((self.year, self.month, str(date_range[1])))
-        date_max = datetime.strptime(date_max, "%Y-%m-%d")
-        date_max = datetime.combine(date_max, date_max.time().max)
-        return date_min, date_max
-
-    def _save_tempfile(self, document_path, anexo, temp_dir):
-        filename = os.path.join(temp_dir.name, document_path, anexo.name)
-        if not os.path.exists(os.path.dirname(filename)):
-            os.makedirs(os.path.dirname(filename))
-
-        with open(filename, "wb") as file:
-            file.write(base64.b64decode(anexo.datas))
+    def _base_domain(self):
+        domain = [("document_type", "in", list(PATH_MODELO))]
+        if self.company_id:
+            domain.append(("company_id", "in", self.company_id.ids))
+        return domain
 
     def _document_domain(self):
-        domain = [
-            (
-                "document_type",
-                "in",
-                MODELO_FISCAL_EMISSAO_PRODUTO + MODELO_FISCAL_EMISSAO_SERVICO,
-            ),
-            ("state_edoc", "in", SITUACAO_EDOC),
-        ]
-
-        if self.export_type == "period":
-            domain += [("close_id", "=", False)]
-
-        domain += [("company_id", "in", self.company_id.ids)] if self.company_id else []
-
+        domain = self._base_domain() + [("state_edoc", "in", SITUACAO_EDOC)]
         if self.export_type == "period":
             date_min, date_max = self._date_range()
-
+            # not closed and (date_in_out in the period
+            # or no date_in_out and invalidate_date in the period)
             domain += [
+                ("close_id", "=", False),
+                "|",
+                "&",
                 ("date_in_out", ">=", date_min),
-                ("date_in_out", "<=", date_max),
+                ("date_in_out", "<", date_max),
+                "&",
+                ("date_in_out", "=", False),
+                "&",
+                ("invalidate_date", ">=", date_min),
+                ("invalidate_date", "<", date_max),
             ]
-
         return domain
+
+    def _late_event_domain(self):
+        """Documents closed in a previous period with an event in this one"""
+        date_min, date_max = self._date_range()
+        # closed by another closing and (cancellation or correction in the period)
+        return self._base_domain() + [
+            ("close_id", "not in", [False, self.id]),
+            "|",
+            "&",
+            ("cancel_event_id.protocol_date", ">=", date_min),
+            ("cancel_event_id.protocol_date", "<", date_max),
+            "&",
+            ("correction_event_ids.protocol_date", ">=", date_min),
+            ("correction_event_ids.protocol_date", "<", date_max),
+        ]
 
     def _prefetch_third_party_attachments(self, documents):
         """Batch-fetch ir.attachment records for third-party documents.
-
-        Avoids N+1 queries: the original code issued one search() per
-        third-party document inside the _prepare_files loop.  Here we
-        collect all relevant IDs upfront and run at most two queries total.
 
         Returns a dict mapping document.id -> ir.attachment recordset.
         """
         third_party_docs = documents.filtered(
             lambda d: d.issuer != DOCUMENT_ISSUER_COMPANY
         )
-        attaches_by_doc = {}
+        attaches_by_doc = {
+            doc.id: self.env["ir.attachment"] for doc in third_party_docs
+        }
         if not third_party_docs:
             return attaches_by_doc
 
-        if hasattr(self.env["l10n_br_fiscal.document"], "move_ids"):
-            all_move_ids = third_party_docs.mapped("move_ids").ids
-            attaches_by_move = {}
-            if all_move_ids:
-                for att in self.env["ir.attachment"].search(
-                    [("res_model", "=", "account.move"), ("res_id", "in", all_move_ids)]
-                ):
-                    attaches_by_move.setdefault(att.res_id, []).append(att)
+        for att in self.env["ir.attachment"].search(
+            [
+                ("res_model", "=", "l10n_br_fiscal.document"),
+                ("res_id", "in", third_party_docs.ids),
+            ]
+        ):
+            attaches_by_doc[att.res_id] |= att
+
+        if "move_ids" in third_party_docs._fields:
+            docs_by_move = {}
             for doc in third_party_docs:
-                atts = self.env["ir.attachment"]
                 for move_id in doc.move_ids.ids:
-                    for att in attaches_by_move.get(move_id, []):
-                        atts |= att
-                attaches_by_doc[doc.id] = atts
-        else:
+                    docs_by_move.setdefault(move_id, []).append(doc.id)
             for att in self.env["ir.attachment"].search(
                 [
-                    ("res_model", "=", "l10n_br_fiscal.document"),
-                    ("res_id", "in", third_party_docs.ids),
+                    ("res_model", "=", "account.move"),
+                    ("res_id", "in", list(docs_by_move)),
                 ]
             ):
-                attaches_by_doc.setdefault(att.res_id, self.env["ir.attachment"])
-                attaches_by_doc[att.res_id] |= att
+                for doc_id in docs_by_move[att.res_id]:
+                    attaches_by_doc[doc_id] |= att
 
         return attaches_by_doc
 
-    def _prepare_files(self, temp_dir):
-        domain = self._document_domain()
-        documents = self.env["l10n_br_fiscal.document"].search(domain)
-
-        attachment_ids = self.env["ir.attachment"]
-
-        attachment_ids |= documents.mapped("invalidate_event_id").mapped(
-            "file_response_id"
+    @staticmethod
+    def _registered_corrections(document):
+        # a refused letter reuses the number of the registered one
+        return document.correction_event_ids.filtered(
+            lambda event: event.status_code in EVENTO_RECEBIDO
         )
 
-        if attachment_ids:
-            try:
-                path = "/".join(
-                    [
-                        misc.punctuation_rm(self.company_id.vat),
-                        "invalidate_numbers",
-                    ]
-                )
-                for attachment in attachment_ids:
-                    self._save_tempfile(path, attachment, temp_dir)
-            except OSError as e:
-                raise RedirectWarning(_("Error!"), _("I/O Error")) from e
-            except PermissionError as e:
-                raise RedirectWarning(
-                    _("Error!"), _("Check write permissions in your system temp folder")
-                ) from e
+    def _add_to_zip(self, zip_archive, path, attachments):
+        for attachment in attachments:
+            arcname = f"{path}/{self._safe_name(attachment.name)}"
+            if arcname not in zip_archive.NameToInfo:
+                zip_archive.writestr(arcname, attachment.raw or b"")
+        return bool(attachments)
+
+    def _fill_zip(self, zip_archive):
+        documents = self.env["l10n_br_fiscal.document"].search(self._document_domain())
+        exported = self.env["l10n_br_fiscal.document"]
+
+        for document in documents.filtered("invalidate_event_id"):
+            path = "/".join(
+                [misc.punctuation_rm(document.company_id.vat), "invalidate_numbers"]
+            )
+            if self._add_to_zip(
+                zip_archive, path, document.invalidate_event_id.file_response_id
+            ):
+                exported |= document
 
         attaches_by_doc = self._prefetch_third_party_attachments(documents)
 
         for document in documents:
             if document.issuer == DOCUMENT_ISSUER_COMPANY:
-                attachment_ids = document.authorization_event_id.mapped(
-                    "file_response_id"
+                attachments = (
+                    document.authorization_event_id.file_response_id
+                    | document.cancel_event_id.file_response_id
+                    | self._registered_corrections(document).file_response_id
                 )
-                attachment_ids |= document.cancel_event_id.mapped("file_response_id")
-                attachment_ids |= document.correction_event_ids.filtered(
-                    lambda event: event.status_code in EVENTO_RECEBIDO
-                ).mapped("file_response_id")
                 if self.include_pdf_file:
-                    attachment_ids |= document.file_report_id
+                    attachments |= document.file_report_id
             else:
-                attachment_ids = attaches_by_doc.get(
-                    document.id, self.env["ir.attachment"]
+                attachments = attaches_by_doc[document.id]
+            if self._add_to_zip(
+                zip_archive, self._document_path(document), attachments
+            ):
+                exported |= document
+
+        if self.export_type == "period":
+            date_min, date_max = self._date_range()
+            late_documents = self.env["l10n_br_fiscal.document"].search(
+                self._late_event_domain()
+            )
+            for document in late_documents:
+                events = (
+                    document.cancel_event_id | self._registered_corrections(document)
+                ).filtered(
+                    lambda e: e.protocol_date and date_min <= e.protocol_date < date_max
                 )
-
-            if self.export_type == "period":
-                document.close_id = self.id
-
-            try:
-                document_path = self._create_tempfile_path(document)
-
-                for attachment in attachment_ids:
-                    self._save_tempfile(document_path, attachment, temp_dir)
-            except OSError as e:
-                raise RedirectWarning(_("Error!"), _("I/O Error")) from e
-            except PermissionError as e:
-                raise RedirectWarning(
-                    _("Error!"), _("Check write permissions in your system temp folder")
-                ) from e
-            except Exception:
-                _logger.error(
-                    _(
-                        "Replication failed: document attachments "
-                        "[id = {}] is not present in the database."
-                    ).format(document.id)
+                self._add_to_zip(
+                    zip_archive,
+                    self._document_path(document),
+                    events.file_response_id,
                 )
-        return temp_dir.name
+            exported.write({"close_id": self.id})
 
     def action_export(self):
-        temp_dir = tempfile.TemporaryDirectory()
-        files_dir = self._prepare_files(temp_dir)
         archive = io.BytesIO()
-
-        with zipfile.ZipFile(archive, "w") as zip_archive:
-            for dirname, subdirs, _files in os.walk(files_dir):
-                for subdir in subdirs:
-                    path_subdir = files_dir + "/" + subdir
-                    for cnpj_dirname, _cnpj_subdirs, cnpj_files in os.walk(path_subdir):
-                        for filename in cnpj_files:
-                            zip_archive.write(
-                                os.path.join(cnpj_dirname, filename),
-                                arcname=cnpj_dirname.replace(dirname, "")
-                                + "/"
-                                + filename,
-                            )
-
-        temp_dir.cleanup()
-
-        self.write({"zip_file": base64.b64encode(archive.getbuffer()), "state": "open"})
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zip_archive:
+            self._fill_zip(zip_archive)
+        self.write({"zip_file": base64.b64encode(archive.getvalue()), "state": "open"})
 
     def action_close(self):
         """Sobrescrever este método para, notificar seguidores,
