@@ -32,7 +32,17 @@ class ProductProduct(models.Model):
             and parent_dict["nfe40_cEANTrib"] != "SEM GTIN"
         ):
             rec_dict["barcode"] = parent_dict["nfe40_cEANTrib"]
-            domain_barcode = [("barcode", "=", rec_dict.get("barcode"))]
+        # The product is created with the barcode of the taxable unit (cEANTrib),
+        # but the one of the commercial unit (cEAN) identifies it as well: a
+        # product registered with the barcode of the box is found by a note that
+        # sells boxes and taxes units.
+        barcodes = [
+            parent_dict[tag]
+            for tag in ("nfe40_cEANTrib", "nfe40_cEAN")
+            if parent_dict.get(tag) and parent_dict[tag] != "SEM GTIN"
+        ]
+        if barcodes:
+            domain_barcode = [("barcode", "in", barcodes)]
 
         if parent_dict.get("nfe40_cProd"):
             rec_dict["default_code"] = parent_dict["nfe40_cProd"]
