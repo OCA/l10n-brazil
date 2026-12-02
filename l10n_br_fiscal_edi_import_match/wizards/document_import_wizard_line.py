@@ -198,7 +198,7 @@ class DocumentImportWizardLine(models.TransientModel):
             ):
                 line.match_source_id = False
 
-    @api.constrains("match_source_id", "product_id", "company_id")
+    @api.constrains("match_source_id", "product_id")
     def _check_match_source_id(self):
         """Server-side guard on the selected match source.
 

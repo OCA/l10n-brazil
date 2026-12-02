@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Akretion - Raphaël Valyi
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- The wizard and its line table are declared by l10n_br_fiscal, the module
+         that owns the models: the match source is a decoration of a generic
+         table, not a column of a document layout, so no per-document-type glue
+         module is needed to show it. -->
+    <record id="document_import_wizard_form" model="ir.ui.view">
+        <field name="name">document_import_wizard.form.match</field>
+        <field name="model">l10n_br_fiscal.document.import.wizard</field>
+        <field name="inherit_id" ref="l10n_br_fiscal.document_import_wizard_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='file']" position="after">
+                <field name="company_id" invisible="1" />
+            </xpath>
+            <xpath expr="//group[@id='imported_products']" position="before">
+                <!-- colspan="4" is the whole width of the imported_lines group
+                     (col="4"): without it a plain div takes one column and the
+                     legend wraps into four lines on the left of the dialog. -->
+                <div colspan="4" class="text-muted small">
+                    Colours: green = match source confirmed; blue = a match source
+                    is available, select it; orange = no open order or receipt for
+                    this product; red = the selected source refers to another order
+                    than the XML.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="document_import_wizard_line_tree" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal.document.import.wizard.line.tree.match</field>
+        <field name="model">l10n_br_fiscal.document.import.wizard.line</field>
+        <field
+            name="inherit_id"
+            ref="l10n_br_fiscal.document_import_wizard_line_tree"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute
+                    name="decoration-warning"
+                >match_source_available and not match_source_product_matched</attribute>
+                <attribute
+                    name="decoration-info"
+                >match_source_available and not match_source_id and match_source_product_matched</attribute>
+                <attribute
+                    name="decoration-success"
+                >match_source_id and not match_source_conflict</attribute>
+                <attribute name="decoration-danger">match_source_conflict</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="company_id" invisible="1" />
+                <field name="issuer_partner_id" invisible="1" />
+                <field name="match_source_available" invisible="1" />
+                <field name="match_source_product_matched" invisible="1" />
+                <field name="match_source_conflict" invisible="1" />
+                <field name="document_partner_order" readonly="1" optional="show" />
+                <field
+                    name="document_partner_order_line"
+                    readonly="1"
+                    optional="hide"
+                />
+                <field
+                    name="match_source_id"
+                    string="Match Source"
+                    options="{'no_quick_create': True, 'no_create': True}"
+                    domain="['&amp;', '&amp;', ('partner_id', '=', issuer_partner_id), ('company_id', '=', company_id), '|', ('source_type', '=', 'po_line'), ('po_line_id', '=', False)]"
+                    context="{'line_product_id': product_id, 'line_quantity': quantity_com}"
+                    invisible="not match_source_available"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
