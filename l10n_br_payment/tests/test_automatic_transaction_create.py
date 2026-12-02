@@ -6,6 +6,14 @@ from odoo.tests.common import TransactionCase, tagged
 GENERATE = (
     "odoo.addons.l10n_br_payment.models.account_move.AccountMove.generate_boletos"
 )
+ISSUES = (
+    "odoo.addons.l10n_br_payment.models.payment_provider.PaymentProvider"
+    "._boleto_issues_charges"
+)
+ISSUE = (
+    "odoo.addons.l10n_br_payment.models.payment_transaction.PaymentTransaction"
+    ".generate_boleto"
+)
 
 
 @tagged("post_install", "-at_install")
@@ -115,3 +123,40 @@ class TestL10nBrPaymentBoleto(TransactionCase):
         bill = self._create_move("in_invoice", outbound_mode)
         bill.action_post()
         self.assertFalse(bill.generate_boletos())
+
+    def _two_installments(self):
+        self.account_move.invoice_payment_term_id = self.env[
+            "account.payment.term"
+        ].create(
+            {
+                "name": "Two installments",
+                "line_ids": [
+                    (0, 0, {"value": "percent", "value_amount": 50, "nb_days": 0}),
+                    (0, 0, {"value": "percent", "value_amount": 50, "nb_days": 30}),
+                ],
+            }
+        )
+
+    def _charges(self, move):
+        return move.transaction_ids.filtered("is_boleto_payment")
+
+    def test_one_charge_per_open_installment(self):
+        self._two_installments()
+        with patch(ISSUES, return_value=True), patch(ISSUE) as issue:
+            self.account_move.action_post()
+            self.assertEqual(issue.call_count, 2)
+            charges = self._charges(self.account_move)
+            self.assertEqual(charges.move_line_id, self.account_move.due_line_ids)
+            self.assertEqual(sorted(charges.mapped("amount")), [50.0, 50.0])
+            # Installments with a live charge get no other one.
+            self.assertFalse(self.account_move.generate_boletos())
+            self.assertEqual(issue.call_count, 2)
+
+    def test_provider_that_issues_no_charge(self):
+        self.account_move.action_post()
+        self.assertFalse(self._charges(self.account_move))
+
+    def test_disabled_provider(self):
+        self.payment_provider.state = "disabled"
+        with patch(ISSUES, return_value=True), self.assertRaises(UserError):
+            self.account_move.action_post()
