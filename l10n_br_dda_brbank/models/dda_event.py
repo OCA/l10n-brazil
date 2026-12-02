@@ -182,6 +182,12 @@ class DdaEvent(models.Model):
             self.env.cr.commit()  # pylint: disable=invalid-commit
 
     @api.model
+    def _dda_rollback(self):
+        """Undo what was not committed, so a failure can still be recorded."""
+        if self._dda_can_commit():
+            self.env.cr.rollback()
+
+    @api.model
     def _dda_due_domain(self):
         return [
             ("state", "in", ("new", "error")),
