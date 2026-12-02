@@ -125,7 +125,9 @@ class AccountMove(models.Model):
                 or self.env.context.get("force_fiscal_amount_recompute")
             ):
                 vals.pop("tax_totals")
-        return super().create(vals_list)
+        moves = super().create(vals_list)
+        moves._cap_financial_only_deductions()
+        return moves
 
     def write(self, vals):
         self._sync_proxy_fields_vals(vals)
@@ -355,7 +357,59 @@ class AccountMove(models.Model):
             )
             move.amount_total = sum(inv_line_ids.mapped("fiscal_amount_total"))
 
+            financial_only = move._get_financial_only_subtotal()
+            if financial_only:
+                move.amount_untaxed += financial_only
+                move.amount_untaxed_signed += sign * financial_only
+                move.amount_untaxed_in_currency_signed += sign * financial_only
+                move.amount_total += financial_only
+
         return result
+
+    def _get_financial_only_subtotal(self):
+        """Sum of the lines that are not part of the fiscal document but
+        weigh on the amount to pay (see account.move.line#_is_financial_only_line).
+        """
+        self.ensure_one()
+        lines = self.line_ids.filtered(
+            lambda line: line.display_type == "product"
+            and line._is_financial_only_line()
+        )
+        return sum(lines.mapped("price_subtotal"))
+
+    def _cap_financial_only_deductions(self):
+        """A deduction that is not part of the fiscal document (down payment,
+        vendor deposit) never takes the amount to pay below zero: a negative
+        invoice would be turned into a refund by the sale and purchase flows,
+        and a refund cannot carry the fiscal document of the goods. What is not
+        deducted here is left to the next invoice of the order."""
+        for move in self.filtered(
+            lambda m: m.fiscal_operation_id and m.is_invoice(include_receipts=True)
+        ):
+            currency = move.currency_id
+            deductions = move.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product"
+                and line._is_financial_only_line()
+                and line.currency_id.compare_amounts(line.price_subtotal, 0.0) < 0
+                and line.quantity
+            )
+            if not deductions:
+                continue
+            available = move.amount_financial_total + sum(
+                (move.invoice_line_ids - deductions)
+                .filtered(lambda line: line._is_financial_only_line())
+                .mapped("price_subtotal")
+            )
+            to_drop = self.env["account.move.line"]
+            for line in deductions.sorted("id"):
+                deduction = -line.price_subtotal
+                take = max(min(deduction, available), 0.0)
+                if currency.is_zero(take):
+                    to_drop |= line
+                elif currency.compare_amounts(take, deduction) < 0:
+                    line.price_unit = take / abs(line.quantity)
+                available -= take
+            to_drop.unlink()
 
     @api.depends("document_type_id")
     def _compute_l10n_latam_document_type(self):
@@ -462,7 +516,11 @@ class AccountMove(models.Model):
                         tax_amount = tax_amount_currency
                     else:
                         tax_amount_currency = tax_amount = 0.0
-                        untaxed_amount_currency = invoice.amount_financial_total * sign
+                        financial_total = (
+                            invoice.amount_financial_total
+                            + invoice._get_financial_only_subtotal()
+                        )
+                        untaxed_amount_currency = financial_total * sign
                         # the other lines of the entry in the company currency
                         untaxed_amount = invoice.amount_total_signed
                     invoice_payment_terms = (
