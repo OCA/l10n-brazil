@@ -3,6 +3,7 @@
 
 from unittest import SkipTest
 
+from odoo import fields
 from odoo.tests.common import TransactionCase, tagged
 
 
@@ -110,3 +111,48 @@ class TestBoletoInstallmentReconcile(TransactionCase):
         tx._set_error("refused")
         self.assertFalse(self.invoice._boleto_get_active_transactions(self.first))
         self.assertFalse(self.invoice._boleto_report_transactions())
+
+    def test_foreign_currency_installment_paid_in_reais_at_the_invoice_rate(self):
+        """A charge in reais of an installment in another currency settles it at
+        the rate of the invoice, whatever the rate of the payment date
+        (kmee/brbank#38)."""
+        company = self.env.company
+        foreign = self.env.ref("base.USD")
+        if foreign == company.currency_id:
+            foreign = self.env.ref("base.EUR")
+        foreign.active = True
+        foreign.rate_ids.unlink()
+        today = fields.Date.context_today(self.env.user)
+        self.env["res.currency.rate"].create(
+            [
+                {
+                    "currency_id": foreign.id,
+                    "company_id": company.id,
+                    "name": "2026-01-01",
+                    "rate": 1 / 5.55,
+                },
+                {
+                    "currency_id": foreign.id,
+                    "company_id": company.id,
+                    "name": today,
+                    "rate": 1 / 6.0,
+                },
+            ]
+        )
+        invoice = self.invoice.copy({"invoice_date": "2026-01-05"})
+        invoice.currency_id = foreign
+        invoice.action_post()
+        first, second = invoice.due_line_ids.sorted("date_maturity")
+        self.assertAlmostEqual(first.amount_residual, 555.0)
+        tx = self._transaction(
+            first,
+            "foreign-currency",
+            move_line_id=first.id,
+            currency_id=company.currency_id.id,
+            invoice_ids=[(6, 0, invoice.ids)],
+        )
+        self._pay(tx)
+        self.assertTrue(first.reconciled)
+        self.assertFalse(first.matched_credit_ids.exchange_move_id)
+        self.assertFalse(second.reconciled)
+        self.assertAlmostEqual(second.amount_residual_currency, 100.0)

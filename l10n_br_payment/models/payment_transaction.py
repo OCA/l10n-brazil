@@ -79,7 +79,9 @@ class PaymentTransaction(models.Model):
         installment = self.move_line_id
         if installment.reconciled or installment.account_id != counterpart.account_id:
             return
-        (counterpart + installment).reconcile()
+        (counterpart + installment).with_context(
+            **self._boleto_reconcile_context(installment)
+        ).reconcile()
 
     def _boleto_portal_has_pdf(self):
         """Whether the portal offers the PDF of this charge."""
@@ -98,6 +100,32 @@ class PaymentTransaction(models.Model):
         if installment.currency_id == self.currency_id:
             return installment.amount_residual_currency
         return installment.amount_residual
+
+    def _boleto_reconcile_context(self, installment=None):
+        """Context to reconcile a line in the currency of the transaction with
+        the installment.
+
+        Core converts a line in the company currency to the currency of the
+        installment at the rate of its own date, so a charge in reais paid in full
+        would leave part of an installment in another currency open. The rate of
+        the open amounts of the installment (the rate of the invoice, at which the
+        charge was issued) settles exactly the open amount it was issued for.
+        """
+        self.ensure_one()
+        installment = installment or self.move_line_id
+        company_currency = installment.company_currency_id
+        if (
+            self.currency_id != company_currency
+            or installment.currency_id == company_currency
+            or company_currency.is_zero(installment.amount_residual)
+            or installment.currency_id.is_zero(installment.amount_residual_currency)
+        ):
+            return {}
+        return {
+            "forced_rate_from_register_payment": abs(
+                installment.amount_residual_currency / installment.amount_residual
+            )
+        }
 
     def _boleto_paid_date(self):
         """Day the customer paid; providers that report it override this."""
