@@ -10,6 +10,8 @@ from odoo import api, fields, models
 from ..constants.fiscal import (
     CFOP_INDUSTRIALIZATION_FOR_THIRD_PARTY,
     COEFFICIENT_R,
+    FUTURE_DELIVERY_IPI,
+    FUTURE_DELIVERY_IPI_DEFAULT,
     INDUSTRY_TYPE,
     INDUSTRY_TYPE_TRANSFORMATION,
     PROCESSADOR,
@@ -227,6 +229,16 @@ class ResCompany(models.Model):
     )
 
     ripi = fields.Boolean(string="RIPI")
+
+    future_delivery_ipi = fields.Selection(
+        selection=FUTURE_DELIVERY_IPI,
+        string="IPI on Future Delivery",
+        default=FUTURE_DELIVERY_IPI_DEFAULT,
+        required=True,
+        help="Document of a sale or purchase for future delivery that carries "
+        "the IPI: the simple billing, whose amount to pay includes the IPI "
+        "charged to the customer, or the delivery of the goods.",
+    )
 
     tax_ipi_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.tax",

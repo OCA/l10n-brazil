@@ -61,8 +61,10 @@
         <field name="state">approved</field>
     </record>
 
-    <!-- IPI - Simples Faturamento: sem destaque (o IPI é fato gerador na remessa
-       física, não no faturamento). Faltava no core. -->
+    <!-- IPI - Simples Faturamento: sem destaque. Em empresa do regime normal,
+       quem decide o documento que destaca o IPI é a opção "IPI na entrega
+       futura" da empresa (res.company.future_delivery_ipi), aplicada depois das
+       definições (l10n_br_fiscal.operation.line._map_future_delivery_ipi). -->
     <record
         id="tax_ipi_definition_simples_faturamento"
         model="l10n_br_fiscal.tax.definition"
@@ -80,14 +82,10 @@
         <field name="state">approved</field>
     </record>
 
-    <!-- IPI - Entrega Futura (remessa de produção 5116): REMOVIDO. O IPI passa a
-       ser destacado na remessa física, onde está o fato gerador (saída do
-       estabelecimento industrial); o zeramento anterior (CST 51) estava errado.
-       O IPI cai no default do produto.
-       Escolha de parametrização: o RIPI (Decreto 7.212/2010, art. 407, VII e
-       parágrafo 3, e art. 410) também admite o destaque antecipado na nota de
-       simples faturamento, e nesse caso a remessa sai sem destaque. Quem faturar
-       assim precisa inverter as duas definições (destacar no simples
-       faturamento e zerar na remessa).
+    <!-- IPI - Entrega Futura (remessa de produção 5116): sem definição. O
+       RIPI (Decreto 7.212/2010, art. 407, VII e parágrafo 3, e art. 410) admite
+       o destaque no simples faturamento ou na remessa; a escolha é da empresa
+       (res.company.future_delivery_ipi), com o padrão no simples faturamento,
+       cujo título inclui o IPI cobrado do cliente.
        Bases existentes: ver o script de migração deste módulo. -->
 </odoo>

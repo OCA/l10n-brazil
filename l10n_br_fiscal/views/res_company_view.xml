@@ -156,6 +156,10 @@
                                         colspan="2"
                                         invisible="not ripi"
                                     >IPI tax will be calculed by Product NCM and Fiscal Operation.</div>
+                                    <field
+                                        name="future_delivery_ipi"
+                                        invisible="tax_framework != '3'"
+                                    />
                                 </group>
                                 <group name="icms_taxes" string="ICMS">
                                     <field
