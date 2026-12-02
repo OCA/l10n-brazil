@@ -10,6 +10,7 @@ from ..constants.fiscal import (
     FISCAL_COMMENT_LINE,
     FISCAL_IN,
     FISCAL_OUT,
+    FUTURE_DELIVERY_IPI_DEFAULT,
     NFE_IND_IE_DEST,
     NFE_IND_IE_DEST_9,
     OPERATION_STATE,
@@ -508,7 +509,31 @@ class OperationLine(models.Model):
             mapping_result["taxes"].pop(TAX_DOMAIN_ICMS, None)
             mapping_result["taxes"].pop(TAX_DOMAIN_ISSQN, None)
 
+        self._map_future_delivery_ipi(mapping_result, company, ncm)
         return mapping_result
+
+    def _map_future_delivery_ipi(self, mapping_result, company, ncm):
+        """On a sale or purchase for future delivery the IPI is charged on one
+        of the two documents, as the company chooses: the simple billing, whose
+        amount to pay then includes the IPI, or the delivery of the goods
+        (RIPI, Decreto 7.212/2010, art. 407, VII and par. 3, and art. 410). The
+        other document carries the IPI as not taxed."""
+        cfop = mapping_result["cfop"]
+        if (
+            not cfop
+            or company.tax_framework != TAX_FRAMEWORK_NORMAL
+            or not (cfop._is_simple_billing() or cfop._is_future_delivery())
+        ):
+            return
+        on_billing = (
+            company.future_delivery_ipi or FUTURE_DELIVERY_IPI_DEFAULT
+        ) == "billing"
+        if cfop._is_simple_billing() == on_billing:
+            tax_ipi = ncm.tax_ipi_id
+        else:
+            tax_ipi = self.env.ref("l10n_br_fiscal.tax_ipi_nt")
+        if tax_ipi:
+            mapping_result["taxes"][TAX_DOMAIN_IPI] = tax_ipi
 
     def action_review(self):
         self.write({"state": "review"})
