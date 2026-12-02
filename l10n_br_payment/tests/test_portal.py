@@ -1,6 +1,7 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+import base64
 from datetime import timedelta
 from unittest import SkipTest
 
@@ -123,3 +124,20 @@ class TestBoletoPortal(HttpCase):
         self.assertIn(LINE_SHOWN, page)
         # Only the next installment comes expanded.
         self.assertEqual(page.count('<details class="card o_boleto_title" open'), 1)
+
+    def test_portal_offers_the_pdf_of_a_boleto(self):
+        tx = self.txs[1]
+        tx.boleto_pdf = base64.b64encode(b"%PDF-1.4 boleto")
+        token = self.invoice._portal_ensure_token()
+        page = self.url_open(f"/my/invoices/{self.invoice.id}?access_token={token}")
+        self.assertIn(f"/boleto/{tx.id}?access_token=", page.text)
+        self.assertNotIn(f"/boleto/{self.txs[2].id}?access_token=", page.text)
+        url = f"/my/invoices/{self.invoice.id}/boleto/{tx.id}"
+        response = self.url_open(f"{url}?access_token={token}")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b"%PDF"))
+        response = self.url_open(f"{url}?access_token=wrong", allow_redirects=False)
+        self.assertNotEqual(response.status_code, 200)
+        missing = f"/my/invoices/{self.invoice.id}/boleto/{self.txs[2].id}"
+        response = self.url_open(f"{missing}?access_token={token}")
+        self.assertEqual(response.status_code, 404)
