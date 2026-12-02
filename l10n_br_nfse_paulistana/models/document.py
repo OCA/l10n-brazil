@@ -19,7 +19,7 @@ from nfselib.paulistana.v03.PedidoEnvioLoteRPS_v02 import (
 )
 from unidecode import unidecode
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -497,7 +497,9 @@ class Document(models.Model):
                             if retorno is not None:
                                 if processo.resposta.Cabecalho.Sucesso:
                                     record._change_state(SITUACAO_EDOC_AUTORIZADA)
-                                    vals["status_name"] = _("Procesado com Sucesso")
+                                    vals["status_name"] = self.env._(
+                                        "Procesado com Sucesso"
+                                    )
                                     vals["status_code"] = 4
                                     vals["edoc_error_message"] = ""
                                 else:
@@ -508,7 +510,9 @@ class Document(models.Model):
                                         mensagem_erro += f"{codigo} - {descricao}\n"
 
                                     vals["edoc_error_message"] = mensagem_erro
-                                    vals["status_name"] = _("Procesado com Erro")
+                                    vals["status_name"] = self.env._(
+                                        "Procesado com Erro"
+                                    )
                                     vals["status_code"] = 3
                                     record._change_state(SITUACAO_EDOC_REJEITADA)
                 record.write(vals)
@@ -544,12 +548,12 @@ class Document(models.Model):
                 )
                 record.authorization_event_id.set_done(
                     status_code=4,
-                    response=_("Procesado com Sucesso"),
+                    response=self.env._("Procesado com Sucesso"),
                     protocol_date=data_emissao,
                     protocol_number=record.authorization_protocol,
                     file_response_xml=processo.retorno,
                 )
-                status = _("Procesado com Sucesso")
+                status = self.env._("Procesado com Sucesso")
             else:
                 # erpbrasil.edoc returns the webservice error message as text
                 status = consulta
@@ -572,7 +576,7 @@ class Document(models.Model):
             )
 
             if not status:
-                raise UserError(_(message))
+                raise UserError(self.env._(message))
 
             record.cancel_event_id = record.event_ids.create_event_save_xml(
                 company_id=record.company_id,
