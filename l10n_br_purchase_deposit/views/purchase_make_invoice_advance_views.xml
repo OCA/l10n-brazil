@@ -12,7 +12,32 @@
             <!-- The deposit product is created with this account: without it,
                  the deposit would go to the expense account of its category. -->
             <field name="deposit_account_id" position="attributes">
-                <attribute name="required">not purchase_deposit_product_id</attribute>
+                <attribute
+                    name="required"
+                >not purchase_deposit_product_id and not fiscal_operation_id</attribute>
+                <attribute
+                    name="invisible"
+                >purchase_deposit_product_id or fiscal_operation_id</attribute>
+            </field>
+            <field name="advance_payment_method" position="after">
+                <field name="l10n_br_fiscal_order" invisible="1" />
+                <field
+                    name="fiscal_operation_id"
+                    invisible="not l10n_br_fiscal_order"
+                    options="{'no_create': True}"
+                />
+            </field>
+            <!-- A simple billing bills the products of the order: no amount. -->
+            <label for="amount" position="attributes">
+                <attribute name="invisible">fiscal_operation_id</attribute>
+            </label>
+            <xpath expr="//field[@name='amount']/.." position="attributes">
+                <attribute name="invisible">fiscal_operation_id</attribute>
+            </xpath>
+            <field name="deposit_taxes_id" position="attributes">
+                <attribute
+                    name="invisible"
+                >purchase_deposit_product_id or fiscal_operation_id</attribute>
             </field>
         </field>
     </record>
