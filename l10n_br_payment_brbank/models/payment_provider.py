@@ -230,6 +230,14 @@ class PaymentProvider(models.Model):
             )
         return supported_currencies
 
+    def _boleto_issues_charges(self):
+        return self.code == BRBANK or super()._boleto_issues_charges()
+
+    def _boleto_payment_method(self):
+        if self.code == BRBANK:
+            return self._brbank_payment_method()
+        return super()._boleto_payment_method()
+
     def _brbank_payment_method(self):
         """Payment method of the charges: Pix for a Pix profile, boleto otherwise."""
         self.ensure_one()

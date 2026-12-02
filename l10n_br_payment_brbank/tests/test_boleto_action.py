@@ -212,7 +212,7 @@ class TestBoletoAction(BrbankTransactionCase):
         tx = self._brbank_txs(invoice)[0]
         late = self.env["payment.transaction"].create(
             dict(
-                invoice._brbank_prepare_transaction_values(tx.move_line_id, 1),
+                invoice._boleto_prepare_transaction_values(tx.move_line_id, 1),
                 due_date=in_days(-2),
             )
         )
