@@ -81,6 +81,16 @@ class PaymentTransaction(models.Model):
             return
         (counterpart + installment).reconcile()
 
+    def _boleto_portal_has_pdf(self):
+        """Whether the portal offers the PDF of this charge."""
+        self.ensure_one()
+        return bool(self.boleto_pdf)
+
+    def _boleto_portal_pdf(self):
+        """PDF of this charge for the portal (base64), or False."""
+        self.ensure_one()
+        return self.boleto_pdf
+
     def _boleto_installment_residual(self, installment=None):
         """Open amount of the installment in the currency of the transaction."""
         self.ensure_one()

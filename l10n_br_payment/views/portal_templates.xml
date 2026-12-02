@@ -116,8 +116,16 @@
                                     >Copy digitable line</span>
                                 </button>
                             </div>
-                            <!-- Bank modules add their actions here (boleto PDF). -->
-                            <div class="d-flex flex-column gap-2 o_boleto_actions" />
+                            <!-- Bank modules add their actions here. -->
+                            <div class="d-flex flex-column gap-2 o_boleto_actions">
+                                <a
+                                    t-if="boleto_tx._boleto_portal_has_pdf()"
+                                    class="btn btn-light w-100"
+                                    t-att-href="'/my/invoices/%s/boleto/%s?access_token=%s&amp;download=true' % (invoice.id, boleto_tx.id, invoice._portal_ensure_token())"
+                                >
+                                    <i class="fa fa-download" /> Download boleto (PDF)
+                                </a>
+                            </div>
                         </div>
                     </details>
                 </t>
