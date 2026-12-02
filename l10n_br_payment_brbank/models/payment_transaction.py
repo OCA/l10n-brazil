@@ -279,8 +279,14 @@ class PaymentTransaction(models.Model):
             for line in (self.boleto_instructions or "").splitlines()
             if line.strip()
         )
+        # Not a charge: waiving the fine and the interest keeps the protest.
+        protest = (
+            {"protesto_dias": mode.payment_boleto_protest_days}
+            if mode.payment_boleto_protest_days
+            else {}
+        )
         if self.brbank_waive_fees:
-            fees = Encargos()
+            fees = Encargos(**protest)
         else:
             fees = Encargos(
                 multa_percentual=_percent(
@@ -290,6 +296,7 @@ class PaymentTransaction(models.Model):
                     self.boleto_interest or mode.payment_boleto_interest
                 ),
                 **self._brbank_early_discount(due_date),
+                **protest,
             )
         try:
             return Titulo(

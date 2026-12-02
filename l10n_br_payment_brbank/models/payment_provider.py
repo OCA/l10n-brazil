@@ -124,6 +124,15 @@ class PaymentProvider(models.Model):
         except AdapterNaoEncontrado:
             return None
 
+    def _brbank_protests_on_registration(self):
+        """Whether the bank takes the protest days in the registration."""
+        self.ensure_one()
+        capability = getattr(Capacidade, "PROTESTO_NO_REGISTRO", None)
+        adapter_class = self._brbank_adapter_class()
+        return bool(
+            capability and adapter_class and capability in adapter_class.capacidades
+        )
+
     @api.depends("code", "brbank_adapter", "brbank_pix_perfil")
     def _compute_brbank_adapter_info(self):
         labels = capability_flag_labels(self.env)

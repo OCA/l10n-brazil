@@ -3,14 +3,16 @@
 
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
-from brbank import StatusCanonico
+from brbank import Capacidade, StatusCanonico
 from brbank.erros import Duplicado, Indisponivel, Validacao
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import BrbankTransactionCase, in_days
+from .fake_bank import FakeAdapter
 
 
 @tagged("post_install", "-at_install")
@@ -112,6 +114,17 @@ class TestBrbankInstallments(BrbankTransactionCase):
         first._brbank_sync_from_bank()
         self.assertEqual(first.state, "done")
         self.assertTrue(first.move_line_id.reconciled)
+
+    def test_protest_days_reach_the_title(self):
+        capabilities = FakeAdapter.capacidades | Capacidade.PROTESTO_NO_REGISTRO
+        with patch.object(FakeAdapter, "capacidades", capabilities):
+            self.payment_mode.payment_boleto_protest_days = 3
+            tx = self._brbank_txs(self._create_invoice())[0]
+            self.assertEqual(tx._brbank_prepare_titulo().encargos.protesto_dias, 3)
+
+    def test_protest_days_refused_for_a_bank_without_it(self):
+        with self.assertRaises(ValidationError):
+            self.payment_mode.payment_boleto_protest_days = 3
 
     def test_waived_fees_take_no_interest(self):
         """A boleto issued without fine and interest takes none, even paid late."""
