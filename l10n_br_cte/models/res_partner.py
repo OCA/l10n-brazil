@@ -232,17 +232,6 @@ class ResPartner(spec_models.SpecModel):
         string="CNPJ/CPF/idEstrangeiro",
     )
 
-    cte40_choice_dest = fields.Selection(
-        selection=[
-            ("cte40_CNPJ", "CNPJ"),
-            ("cte40_CPF", "CPF"),
-            ("cte40_idEstrangeiro", "idEstrangeiro"),
-        ],
-        compute="_compute_cte_data",
-        compute_sudo=True,
-        string="CNPJ/CPF/idEstrangeiro",
-    )
-
     cte40_choice_receb = fields.Selection(
         selection=[
             ("cte40_CNPJ", "CNPJ"),

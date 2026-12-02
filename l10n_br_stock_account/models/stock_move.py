@@ -79,11 +79,6 @@ class StockMove(models.Model):
         store=True,
     )
 
-    # adapted for _compute_find_final:
-    def _get_document(self):
-        self.ensure_one()
-        return self.picking_id
-
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
