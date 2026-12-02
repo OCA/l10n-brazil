@@ -214,7 +214,7 @@ class BoletoAction(models.TransientModel):
             lambda line: (line.date_maturity, line.id)
         )
         index = list(installments).index(installment) + 1
-        values = invoice._brbank_prepare_transaction_values(installment, index)
+        values = invoice._boleto_prepare_transaction_values(installment, index)
         values["due_date"] = self.new_due_date
         if not self.charge_fees:
             values.update(

@@ -315,6 +315,11 @@ class PaymentTransaction(models.Model):
                 )
             ) from None
 
+    def generate_boleto(self):
+        if self.provider_code != BRBANK:
+            return super().generate_boleto()
+        return self._brbank_register()
+
     def _brbank_register(self, raise_on_error=True):
         """Register the title at the bank, once; `Duplicado` reads it back."""
         self.ensure_one()
