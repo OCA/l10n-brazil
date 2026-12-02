@@ -5,7 +5,7 @@ from datetime import timedelta
 from itertools import count
 
 from odoo import fields
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.l10n_br_dda.utils import normalize_cnpj
@@ -66,6 +66,15 @@ class DdaCommon(AccountTestInvoicingCommon):
         vals.update(extra)
         partner = cls.env["res.partner"].create(vals)
         return partner
+
+    @classmethod
+    def make_dda_user(cls):
+        return new_test_user(
+            cls.env,
+            "dda_plain_user",
+            "l10n_br_dda.group_dda_user",
+            company_id=cls.company.id,
+        )
 
     @staticmethod
     def cnpj_of(partner):

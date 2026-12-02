@@ -9,3 +9,4 @@ access_dda_match_wizard_user,dda.match.wizard.user,model_l10n_br_dda_match_wizar
 access_dda_match_wizard_line_user,dda.match.wizard.line.user,model_l10n_br_dda_match_wizard_line,l10n_br_dda.group_dda_user,1,1,1,1
 access_dda_ignore_wizard_user,dda.ignore.wizard.user,model_l10n_br_dda_ignore_wizard,l10n_br_dda.group_dda_user,1,1,1,1
 access_dda_import_wizard_user,dda.import.wizard.user,model_l10n_br_dda_import_wizard,l10n_br_dda.group_dda_user,1,1,1,1
+access_dda_cnab_structure_user,dda.cnab.structure.user,l10n_br_cnab_structure.model_l10n_br_cnab_structure,l10n_br_dda.group_dda_user,1,0,0,0

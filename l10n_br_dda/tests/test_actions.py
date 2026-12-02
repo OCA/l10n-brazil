@@ -1,6 +1,7 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 
 from .common import DdaCommon, make_cnpj
@@ -97,23 +98,14 @@ class TestActions(DdaCommon):
 
     def test_verify_needs_approver(self):
         debit = self.upsert(self.boleto(make_cnpj("796349180001"), 31.0, self.day(9)))
-        user = (
-            self.env["res.users"]
-            .with_context(no_reset_password=True)
-            .create(
-                {
-                    "name": "DDA plain user",
-                    "login": "dda_plain_user",
-                    "company_id": self.company.id,
-                    "company_ids": [(6, 0, self.company.ids)],
-                    "groups_id": [
-                        (6, 0, [self.env.ref("l10n_br_dda.group_dda_user").id])
-                    ],
-                }
-            )
-        )
+        as_user = debit.with_user(self.make_dda_user())
         with self.assertRaises(AccessError):
-            debit.with_user(user).action_mark_verified()
+            as_user.action_mark_verified()
+        for vals in ({"verified_date": fields.Datetime.now()}, {"state": "linked"}):
+            with self.assertRaises(AccessError):
+                as_user.write(vals)
+        as_user.action_ignore("Not ours")
+        self.assertEqual(debit.state, "ignored")
 
     def test_undo_verification_restores_suspect(self):
         debit = self.upsert(self.boleto(make_cnpj("721671870001"), 32.0, self.day(9)))

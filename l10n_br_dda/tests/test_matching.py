@@ -196,7 +196,6 @@ class TestMatching(DdaCommon):
         first = self.upsert(self.boleto(vendor_cnpj, 123.0, self.day(30)))
         second = self.upsert(self.boleto(vendor_cnpj, 123.0, self.day(30)))
         self.assertIn("possible_duplicate", second.alert_codes)
-        first._dda_run_matching()
         self.assertIn("possible_duplicate", first.alert_codes)
 
     def test_known_vendor_without_title_recommends_bill_when_enabled(self):

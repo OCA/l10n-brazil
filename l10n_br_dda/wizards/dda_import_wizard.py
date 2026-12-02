@@ -60,7 +60,7 @@ class DdaImportWizard(models.TransientModel):
             raise UserError(_("The structure is not a DDA return layout."))
         if self.cnab_structure_id.cnab_format != "240":
             raise UserError(_("Only CNAB 240 DDA files are supported."))
-        data = self._get_data_from_file()
+        data = self.sudo()._get_data_from_file()
         vals_list = []
         for batch in data["batches"]:
             for detail in batch["details"]:
@@ -70,7 +70,9 @@ class DdaImportWizard(models.TransientModel):
                 if values.get("digitable_line"):
                     vals_list.append(self._dda_vals_from_detail(values))
         digest = hashlib.sha256(base64.b64decode(self.return_file)).hexdigest()[:16]
-        debits = self.env[DEBIT_MODEL]._dda_upsert(vals_list, "cnab", f"cnab:{digest}")
+        debits = self.env[DEBIT_MODEL]._dda_upsert(
+            vals_list, "cnab", f"cnab:{digest}", companies=self.env.companies
+        )
         return {
             "type": "ir.actions.act_window",
             "name": _("Imported boletos"),

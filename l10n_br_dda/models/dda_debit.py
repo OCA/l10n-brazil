@@ -88,6 +88,17 @@ UPSERT_FIELDS = (
 CNPJ_FIELDS = ("payer_cnpj", "beneficiary_vat", "guarantor_vat")
 MONEY_FIELDS = ("amount", "discount_amount", "interest_amount", "fine_amount")
 DATE_FIELDS = ("date_due", "date_limit")
+# Written only by the actions of the module, in sudo.
+WORKFLOW_FIELDS = (
+    "state",
+    "alert_codes",
+    "is_suspect",
+    "verified_by_id",
+    "verified_date",
+    "link_mode",
+    "linked_by_id",
+    "undo_stack",
+)
 MAX_UNDO_STACK = 5
 
 
@@ -137,8 +148,10 @@ class DdaDebit(models.Model):
         copy=False,
     )
     ignore_reason = fields.Char(copy=False)
-    verified_by_id = fields.Many2one(comodel_name="res.users", copy=False)
-    verified_date = fields.Datetime(copy=False)
+    verified_by_id = fields.Many2one(
+        comodel_name="res.users", copy=False, readonly=True
+    )
+    verified_date = fields.Datetime(copy=False, readonly=True)
     user_id = fields.Many2one(
         comodel_name="res.users",
         string="Assigned to",
@@ -154,7 +167,7 @@ class DdaDebit(models.Model):
     match_ids = fields.One2many(
         comodel_name=MATCH_MODEL, inverse_name="debit_id", string="Suggestions"
     )
-    alert_codes = fields.Char(copy=False)
+    alert_codes = fields.Char(copy=False, readonly=True)
     is_suspect = fields.Boolean(
         compute="_compute_is_suspect",
         store=True,
@@ -192,9 +205,11 @@ class DdaDebit(models.Model):
         string="Guarantor CNPJ (masked)", compute="_compute_cnpj_display"
     )
     link_mode = fields.Selection(
-        selection=[("auto", "Automatic rule"), ("manual", "Manual")], copy=False
+        selection=[("auto", "Automatic rule"), ("manual", "Manual")],
+        copy=False,
+        readonly=True,
     )
-    linked_by_id = fields.Many2one(comodel_name="res.users", copy=False)
+    linked_by_id = fields.Many2one(comodel_name="res.users", copy=False, readonly=True)
     payment_order_id = fields.Many2one(
         comodel_name="account.payment.order", copy=False, ondelete="set null"
     )
@@ -233,12 +248,27 @@ class DdaDebit(models.Model):
                 vals[name] = normalize_digitable_line(vals[name]) or False
         return vals
 
+    @api.model
+    def _dda_check_workflow_vals(self, vals):
+        if not self.env.su and any(name in vals for name in WORKFLOW_FIELDS):
+            raise AccessError(
+                _(
+                    "The state and the verification of a DDA boleto change only "
+                    "through its actions."
+                )
+            )
+
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            self._dda_check_workflow_vals(
+                {k: v for k, v in vals.items() if v and (k, v) != ("state", "new")}
+            )
         vals_list = [self._dda_normalize_vals(vals) for vals in vals_list]
         return super().create(vals_list)
 
     def write(self, vals):
+        self._dda_check_workflow_vals(vals)
         return super().write(self._dda_normalize_vals(vals))
 
     # === COMPUTES === #
@@ -363,13 +393,13 @@ class DdaDebit(models.Model):
         stack = json.loads(self.undo_stack or "[]")
         stack.append({"action": action, "data": data or {}})
         stack = stack[-MAX_UNDO_STACK:]
-        self.write({"undo_stack": json.dumps(stack), "last_action": action})
+        self.sudo().write({"undo_stack": json.dumps(stack), "last_action": action})
 
     def _dda_pop_undo(self):
         self.ensure_one()
         stack = json.loads(self.undo_stack or "[]")
         item = stack.pop() if stack else None
-        self.write(
+        self.sudo().write(
             {
                 "undo_stack": json.dumps(stack) if stack else False,
                 "last_action": stack[-1]["action"] if stack else False,
@@ -383,9 +413,11 @@ class DdaDebit(models.Model):
 
     # === UPSERT (PUBLIC API FOR THE GLUE MODULES AND THE CNAB IMPORT) === #
     @api.model
-    def _dda_company_by_cnpj(self):
+    def _dda_company_by_cnpj(self, companies=None):
         result = {}
-        for company in self.env["res.company"].sudo().search([]):
+        if companies is None:
+            companies = self.env["res.company"].sudo().search([])
+        for company in companies:
             cnpj = normalize_cnpj(company.partner_id.vat)
             if cnpj and cnpj not in result:
                 result[cnpj] = company
@@ -438,10 +470,10 @@ class DdaDebit(models.Model):
             )
 
     @api.model
-    def _dda_upsert(self, vals_list, source_type, source_key):
+    def _dda_upsert(self, vals_list, source_type, source_key, companies=None):
         """Create or update boletos of a source, idempotently."""
         debit_sudo = self.sudo()
-        company_by_cnpj = debit_sudo._dda_company_by_cnpj()
+        company_by_cnpj = debit_sudo._dda_company_by_cnpj(companies)
         touched = debit_sudo.browse()
         for raw in vals_list:
             vals = debit_sudo._dda_clean_upsert_vals(raw)
@@ -818,6 +850,22 @@ class DdaDebit(models.Model):
         )
         return best
 
+    def _dda_duplicates(self):
+        self.ensure_one()
+        if not self.beneficiary_vat:
+            return self.sudo().browse()
+        return self.sudo().search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("id", "!=", self.id),
+                ("digitable_line", "!=", self.digitable_line),
+                ("beneficiary_vat", "=", self.beneficiary_vat),
+                ("amount", "=", self.amount),
+                ("date_due", "=", self.date_due),
+                ("state", "not in", ("cancelled", "ignored", "expired")),
+            ]
+        )
+
     def _dda_update_alerts(self, partner, has_match):
         self.ensure_one()
         codes = []
@@ -825,20 +873,8 @@ class DdaDebit(models.Model):
             codes.append(ALERT_UNKNOWN_PARTNER)
         if not has_match:
             codes.append(ALERT_NO_TITLE)
-        if self.beneficiary_vat:
-            duplicates = self.sudo().search_count(
-                [
-                    ("company_id", "=", self.company_id.id),
-                    ("id", "!=", self.id),
-                    ("digitable_line", "!=", self.digitable_line),
-                    ("beneficiary_vat", "=", self.beneficiary_vat),
-                    ("amount", "=", self.amount),
-                    ("date_due", "=", self.date_due),
-                    ("state", "not in", ("cancelled", "ignored", "expired")),
-                ]
-            )
-            if duplicates:
-                codes.append(ALERT_DUPLICATE)
+        if self._dda_duplicates():
+            codes.append(ALERT_DUPLICATE)
         if self.guarantor_vat and self.guarantor_vat != self.beneficiary_vat:
             codes.append(ALERT_ASSIGNMENT)
         elif self.beneficiary_vat:
@@ -848,7 +884,7 @@ class DdaDebit(models.Model):
                 [("dda_assignee_ids", "in", issuers)]
             ):
                 codes.append(ALERT_ASSIGNMENT)
-        self.alert_codes = ",".join(codes) or False
+        self.sudo().alert_codes = ",".join(codes) or False
 
     def _dda_run_matching(self):
         """Suggestions, alerts and, when the company allows it, the strict link."""
@@ -865,9 +901,14 @@ class DdaDebit(models.Model):
             else:
                 new_state = "new"
             if debit.state != new_state:
-                debit.state = new_state
+                debit.sudo().state = new_state
         for debit in debits:
             debit._dda_try_auto_link()
+        # the boleto that arrived first gets the duplicate alert too
+        for debit in debits.filtered("alert_duplicate"):
+            debit._dda_duplicates().filtered(
+                lambda d: not d.alert_duplicate
+            )._dda_run_matching()
         return True
 
     def _dda_try_auto_link(self):
@@ -1002,7 +1043,7 @@ class DdaDebit(models.Model):
         body = _("Linked to %(names)s by %(who)s.", names=names, who=who)
         if evidence:
             body = Markup("<br/>").join([body, *evidence.split("\n")])
-        self.write(
+        self.sudo().write(
             {
                 "state": "linked",
                 "link_mode": mode,
@@ -1093,7 +1134,7 @@ class DdaDebit(models.Model):
         for debit in self:
             debit._dda_check_open()
             previous = debit.state
-            debit.write({"state": "ignored", "ignore_reason": reason})
+            debit.sudo().write({"state": "ignored", "ignore_reason": reason})
             debit._dda_note(
                 _("Ignored by %(user)s: %(reason)s")
                 % {"user": self.env.user.name, "reason": reason}
@@ -1105,7 +1146,7 @@ class DdaDebit(models.Model):
         """Record the verification of a suspect boleto (approvers only)."""
         self._dda_check_group("l10n_br_dda.group_dda_approver")
         for debit in self:
-            debit.write(
+            debit.sudo().write(
                 {
                     "verified_by_id": self.env.user.id,
                     "verified_date": fields.Datetime.now(),
@@ -1171,7 +1212,7 @@ class DdaDebit(models.Model):
             order, created = debit._dda_find_payment_order()
             first = debit.allocation_ids.sorted("id")[:1].move_line_id
             paylines = first.create_payment_line_from_move_line(order)
-            debit.write({"payment_order_id": order.id, "state": "in_payment"})
+            debit.sudo().write({"payment_order_id": order.id, "state": "in_payment"})
             extra = ""
             if len(debit.allocation_ids) > 1:
                 extra = _(
@@ -1289,10 +1330,10 @@ class DdaDebit(models.Model):
             done = self._dda_undo_link(data)
         elif action == "ignore":
             if self.state == "ignored":
-                self.write({"state": "new", "ignore_reason": False})
+                self.sudo().write({"state": "new", "ignore_reason": False})
                 done = True
         elif action == "verify":
-            self.write({"verified_by_id": False, "verified_date": False})
+            self.sudo().write({"verified_by_id": False, "verified_date": False})
             done = True
         elif action == "create_bill":
             bill = self.bill_id
@@ -1332,7 +1373,7 @@ class DdaDebit(models.Model):
             if line.exists():
                 line.write({"date_maturity": old_due})
         allocations.unlink()
-        self.write(
+        self.sudo().write(
             {
                 "state": "new",
                 "link_mode": False,
@@ -1352,7 +1393,7 @@ class DdaDebit(models.Model):
         paylines.exists().unlink()
         if line.exists() and line.cnab_state == "added":
             line.cnab_state = "draft"
-        self.write({"state": "linked", "payment_order_id": False})
+        self.sudo().write({"state": "linked", "payment_order_id": False})
         if data.get("created_order") and not order.payment_line_ids:
             order.unlink()
         return True
