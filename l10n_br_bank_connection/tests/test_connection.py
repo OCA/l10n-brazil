@@ -11,6 +11,7 @@ from brbank.erros import Indisponivel, Validacao
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from ..models.connection import WRITTEN_APART
 from ..utils.token_store import OdooTokenStore
 from .common import ConnectionCommon
 from .fake_bank import FAKE, FAKE_NO_SANDBOX, STATE, FakeAdapter, reset_state
@@ -152,6 +153,26 @@ class TestConnection(ConnectionCommon, TransactionCase):
         self._ping()
         self.assertEqual(self.connection.state, "connected")
         self.assertFalse(self.connection.last_error)
+
+    def test_success_is_written_in_the_transaction(self):
+        """A write apart forbids this transaction to write the row afterwards."""
+        self.connection.write({"state": "error", "last_error": "old"})
+        apart = "_l10n_br_bank_write_apart"
+        with patch.object(type(self.connection), apart, autospec=True) as write:
+            self._ping()
+        write.assert_not_called()
+        self.assertEqual(self.connection.state, "connected")
+        self.connection.write({"name": "Renamed"})
+
+    def test_success_after_a_failure_written_apart_goes_apart(self):
+        """In tests the cursor apart shares the transaction and its commit clears
+        the cache of the cursor: mark the connection as a real one does."""
+        self.connection.write({"state": "error", "last_error": "old"})
+        self.env.cr.cache.setdefault(WRITTEN_APART, set()).add(self.connection.id)
+        apart = "_l10n_br_bank_write_apart"
+        with patch.object(type(self.connection), apart, autospec=True) as write:
+            self._ping()
+        write.assert_called_once()
 
     def test_cleared_error_is_stored_empty(self):
         """The write apart is raw SQL: False must not become the text "false"."""

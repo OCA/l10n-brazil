@@ -44,6 +44,9 @@ APART_LOCK_TIMEOUT_MS = 5000
 CredenciaisRecusadas = getattr(brbank_errors, "CredenciaisRecusadas", None)
 # Key of `cr.cache` with the refresh tokens renewed in the current transaction.
 RENEWED_TOKENS = "l10n_br_bank_renewed_refresh_tokens"
+# Key of `cr.cache` with the connections written apart in the current transaction:
+# this transaction can no longer write their row (concurrent update).
+WRITTEN_APART = "l10n_br_bank_connections_written_apart"
 # The configuration requires a refresh token before the consent is done.
 PENDING_REFRESH_TOKEN = "pending-authorization"
 
@@ -718,6 +721,7 @@ class BankConnection(models.Model):
         if done:
             # Keep this transaction in line without a second UPDATE.
             self.invalidate_recordset(list(values))
+            self.env.cr.cache.setdefault(WRITTEN_APART, set()).add(self.id)
             return
         self.sudo().write(values)
 
@@ -728,8 +732,14 @@ class BankConnection(models.Model):
             values["state"] = "connected"
         if self.last_error:
             values["last_error"] = False
-        if values:
+        if not values:
+            return
+        # A success needs no write apart (it is recorded again on the next call),
+        # and one would forbid this transaction to write the connection afterwards.
+        if self.id in self.env.cr.cache.get(WRITTEN_APART, ()):
             self._l10n_br_bank_write_apart(values)
+        else:
+            self.sudo().write(values)
 
     def _l10n_br_bank_record_failure(self, error):
         """Remember a failed call: the error text, never its body."""
