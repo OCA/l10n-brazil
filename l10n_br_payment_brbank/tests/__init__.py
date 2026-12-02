@@ -10,3 +10,4 @@ from . import test_connection_provider
 from . import test_early_discount
 from . import test_pdf_after_instruction
 from . import test_credential_refusal
+from . import test_foreign_currency
