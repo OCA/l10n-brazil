@@ -125,7 +125,18 @@ class DocumentImportMatch(models.AbstractModel):
         # SQL for it keeps the search bounded instead of walking every order of
         # the supplier
         digits_tail = digits[-5:]
-        candidates = order_model.search(base_domain + [("name", "ilike", digits_tail)])
+        # the sequence is printed in the order name or in the reference the
+        # buyer filled, depending on what the supplier echoed: both are asked
+        # for, otherwise an order named P00042 and referenced ACME/OC/26/40795
+        # is never reached by the digits of 26/40795
+        candidates = order_model.search(
+            base_domain
+            + [
+                "|",
+                ("name", "ilike", digits_tail),
+                ("partner_ref", "ilike", digits_tail),
+            ]
+        )
         return candidates.filtered(
             lambda order: self._normalize_order_ref(order.name).endswith(digits)
             or self._normalize_order_ref(order.partner_ref).endswith(digits)
