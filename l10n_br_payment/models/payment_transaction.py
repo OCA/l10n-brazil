@@ -81,6 +81,14 @@ class PaymentTransaction(models.Model):
             return
         (counterpart + installment).reconcile()
 
+    def _boleto_installment_residual(self, installment=None):
+        """Open amount of the installment in the currency of the transaction."""
+        self.ensure_one()
+        installment = installment or self.move_line_id
+        if installment.currency_id == self.currency_id:
+            return installment.amount_residual_currency
+        return installment.amount_residual
+
     def _boleto_paid_date(self):
         """Day the customer paid; providers that report it override this."""
         self.ensure_one()

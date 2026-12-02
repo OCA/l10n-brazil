@@ -160,3 +160,19 @@ class TestL10nBrPaymentBoleto(TransactionCase):
         self.payment_provider.state = "disabled"
         with patch(ISSUES, return_value=True), self.assertRaises(UserError):
             self.account_move.action_post()
+
+    def test_foreign_currency_charged_in_the_company_currency(self):
+        company_currency = self.account_move.company_id.currency_id
+        other = self.env.ref("base.EUR")
+        if other == company_currency:
+            other = self.env.ref("base.USD")
+        other.active = True
+        self.env["res.currency.rate"].create(
+            {"currency_id": other.id, "name": "2023-01-01", "rate": 0.2}
+        )
+        self.account_move.currency_id = other
+        with patch(ISSUES, return_value=True), patch(ISSUE):
+            self.account_move.action_post()
+        charge = self._charges(self.account_move)
+        self.assertEqual(charge.currency_id, company_currency)
+        self.assertAlmostEqual(charge.amount, 500.0)
