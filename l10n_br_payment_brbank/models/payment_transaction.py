@@ -315,6 +315,15 @@ class PaymentTransaction(models.Model):
                 )
             ) from None
 
+    def _boleto_portal_has_pdf(self):
+        return super()._boleto_portal_has_pdf() or self._brbank_is_live()
+
+    def _boleto_portal_pdf(self):
+        if not self.boleto_pdf and self._brbank_is_live():
+            # Cleared by an instruction the bank accepted: fetch the new one.
+            self._brbank_fetch_pdf()
+        return super()._boleto_portal_pdf()
+
     def generate_boleto(self):
         if self.provider_code != BRBANK:
             return super().generate_boleto()
