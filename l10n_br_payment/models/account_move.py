@@ -66,9 +66,18 @@ class AccountMove(models.Model):
         return transactions
 
     def _boleto_prepare_transaction_values(self, installment, index):
-        """Values of the transaction that charges `installment`."""
+        """Values of the transaction that charges `installment`.
+
+        A boleto is charged in reais: an installment in another currency is
+        charged by its open amount in the company currency.
+        """
         provider = self.payment_mode_id.payment_provider_id.sudo()
         mode = self.payment_mode_id
+        company_currency = self.company_id.currency_id
+        if self.currency_id == company_currency:
+            amount, currency = installment.amount_residual_currency, self.currency_id
+        else:
+            amount, currency = installment.amount_residual, company_currency
         return {
             "reference": self.env["payment.transaction"]._compute_reference(
                 provider.code, prefix=f"{self.name}-{index}"
@@ -78,8 +87,8 @@ class AccountMove(models.Model):
             "partner_id": self.partner_id.commercial_partner_id.id,
             "operation": "offline",
             "is_boleto_payment": True,
-            "amount": abs(installment.amount_residual_currency),
-            "currency_id": self.currency_id.id,
+            "amount": abs(amount),
+            "currency_id": currency.id,
             "due_date": installment.date_maturity,
             "boleto_penalty": mode.payment_boleto_penalty or 0.0,
             "boleto_interest": mode.payment_boleto_interest or 0.0,
