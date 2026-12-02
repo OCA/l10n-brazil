@@ -33,15 +33,58 @@ msgid "A mixin providing serialization features."
 msgstr ""
 
 #. module: spec_driven_model
+#: model:ir.model.fields,field_description:spec_driven_model.field_ir_model_fields__display_name
+#: model:ir.model.fields,field_description:spec_driven_model.field_spec_mixin__display_name
+#: model:ir.model.fields,field_description:spec_driven_model.field_spec_mixin_export__display_name
+#: model:ir.model.fields,field_description:spec_driven_model.field_spec_mixin_import__display_name
+msgid "Display Name"
+msgstr "Nome Exibido"
+
+#. module: spec_driven_model
 #: model:ir.model,name:spec_driven_model.model_ir_model_fields
 msgid "Fields"
 msgstr "Campos"
+
+#. module: spec_driven_model
+#: model:ir.model.fields,field_description:spec_driven_model.field_ir_model_fields__id
+#: model:ir.model.fields,field_description:spec_driven_model.field_spec_mixin__id
+#: model:ir.model.fields,field_description:spec_driven_model.field_spec_mixin_export__id
+#: model:ir.model.fields,field_description:spec_driven_model.field_spec_mixin_import__id
+msgid "ID"
+msgstr "ID"
+
+#. module: spec_driven_model
+#. odoo-python
+#: code:addons/spec_driven_model/models/spec_import.py:0
+msgid ""
+"Import policy forbids creating %(model)s records. No existing match found.\n"
+"Searched using: %(search)s\n"
+"XML values received: %(values)s"
+msgstr ""
 
 #. module: spec_driven_model
 #. odoo-python
 #: code:addons/spec_driven_model/models/spec_models.py:0
 msgid "Open..."
 msgstr "Abrir..."
+
+#. module: spec_driven_model
+#. odoo-python
+#: code:addons/spec_driven_model/models/spec_import.py:0
+msgid "extra_domain=%s"
+msgstr ""
+
+#. module: spec_driven_model
+#. odoo-python
+#: code:addons/spec_driven_model/models/spec_import.py:0
+msgid "key=%s"
+msgstr ""
+
+#. module: spec_driven_model
+#. odoo-python
+#: code:addons/spec_driven_model/models/spec_import.py:0
+msgid "keys=%s"
+msgstr ""
 
 #. module: spec_driven_model
 #: model:ir.model,name:spec_driven_model.model_spec_mixin
@@ -75,12 +118,6 @@ msgstr "modelo abstrato raiz destinado a modelos fiscais gerados por xsd"
 #, python-format
 #~ msgid "xsdata Python lib not installed, skipping XML test!"
 #~ msgstr "Biblioteca Python xsdata não instalada, pulando teste XML!"
-
-#~ msgid "Display Name"
-#~ msgstr "Nome Exibido"
-
-#~ msgid "ID"
-#~ msgstr "ID"
 
 #~ msgid "Last Modified on"
 #~ msgstr "Última Atualização em"
