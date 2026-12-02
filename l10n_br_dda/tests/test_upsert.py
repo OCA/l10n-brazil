@@ -1,7 +1,10 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from datetime import datetime
+import os
+import time
+from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 from odoo.tools import mute_logger
 
@@ -126,6 +129,15 @@ class TestUpsert(DdaCommon):
         debit = self.upsert(dict(vals, updated_at=newer))
         self.upsert(dict(vals, amount=999.0, updated_at=older))
         self.assertEqual(debit.amount, 55.0)
+
+    def test_an_aware_update_time_is_stored_in_utc_whatever_the_server_zone(self):
+        vals = self.boleto(make_cnpj("742305220002"), 56.0, self.day(9))
+        moment = datetime(2026, 10, 20, 9, 0, tzinfo=timezone(timedelta(hours=-3)))
+        self.addCleanup(time.tzset)
+        with patch.dict(os.environ, {"TZ": "JST-9"}):
+            time.tzset()
+            debit = self.upsert(dict(vals, updated_at=moment))
+        self.assertEqual(debit.bank_updated_at, datetime(2026, 10, 20, 12, 0))
 
     def test_refused_is_ignored_and_open_again_reopens_cancelled(self):
         vals = self.boleto(make_cnpj("896874190001"), 70.0, self.day(9))

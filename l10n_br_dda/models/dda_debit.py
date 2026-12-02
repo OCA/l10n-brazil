@@ -3,7 +3,7 @@
 
 import json
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from itertools import combinations
 
 from markupsafe import Markup
@@ -407,10 +407,9 @@ class DdaDebit(models.Model):
 
     @api.model
     def _dda_to_utc_naive(self, value):
-        value = fields.Datetime.to_datetime(value) if value else None
-        if value and value.tzinfo:
-            value = value.astimezone(tz=None).replace(tzinfo=None)
-        return value
+        if isinstance(value, datetime) and value.tzinfo:
+            return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return fields.Datetime.to_datetime(value) if value else None
 
     @api.model
     def _dda_touch_source(self, debit, source_type, source_key, external_id):
