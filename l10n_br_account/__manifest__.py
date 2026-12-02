@@ -25,6 +25,7 @@
         "views/fiscal_operation_view.xml",
         "views/fiscal_operation_line_view.xml",
         "views/account_move_view.xml",
+        "views/res_config_settings_view.xml",
         "views/document_line_view.xml",
         "views/document_view.xml",
         # Wizards
