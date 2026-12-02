@@ -15,7 +15,7 @@ from odoo.tools import config, mute_logger
 
 from odoo.addons.l10n_br_dda.utils import normalize_digitable_line
 
-from ..utils import debit_to_vals, same_payer, source_key
+from ..utils import debit_to_vals, naive_utc, same_payer, source_key
 
 _logger = logging.getLogger(__name__)
 
@@ -117,14 +117,11 @@ class DdaEvent(models.Model):
                 for debit in event.debitos
                 if same_payer(connection.cnpj, debit.cnpj_pagador)
             ]
-            moment = event.ocorrido_em
-            if moment and moment.tzinfo:
-                moment = moment.astimezone(tz=None).replace(tzinfo=None)
             values = {
                 "connection_id": connection.id,
                 "event_id": event_id,
                 "event_type": event.tipo.value,
-                "occurred_at": moment or False,
+                "occurred_at": naive_utc(event.ocorrido_em),
                 "debits_json": json.dumps(debits),
                 "payload": json.dumps(
                     event.resposta_bruta, default=str, sort_keys=True
