@@ -1,0 +1,279 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_br_nfse_focus
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 16.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-11-26 18:55+0000\n"
+"Last-Translator: Luis Felipe Miléo <mileo@kmee.com.br>\n"
+"Language-Team: none\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Generator: Weblate 2026.11.2\n"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "%(code)s - %(msg)s"
+msgstr "%(code)s - %(msg)s"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "%(code)s - %(status)s"
+msgstr "%(code)s - %(status)s"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "Authorization error"
+msgstr "Erro de autorização"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_nfse_cnae_code_value__codigo_cnae
+msgid "CNAE Code"
+msgstr "Código CNAE"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_nfse_cnae_code_value__codigo_tributacao_municipio
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_nfse_service_type_value__codigo_tributacao_municipio
+msgid "City Taxation Code"
+msgstr "Código de tributação do município"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "Code: %s"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model,name:l10n_br_nfse_focus.model_res_company
+msgid "Companies"
+msgstr "Empresas"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_nacional_concat_lines_discriminacao
+msgid "Concatenate All Lines in Discriminação (NFSe Nacional)"
+msgstr "Concatenar todas as linhas na discriminação (NFS-e Nacional)"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "Correction: %s"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_tax_rate_format__decimal
+msgid "Decimal"
+msgstr "Decimal"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/base.py:0
+msgid "Error communicating with %(service)s service: %(error)s"
+msgstr "\"Erro na comunicação com o serviço %(service)s: %(error)s\""
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/base.py:0
+msgid "Error communicating with %(service)s service: %(error)s%(detail)s"
+msgstr "Erro na comunicação com o serviço %(service)s: %(error)s%(detail)s"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/base.py:0
+msgid "Error: %s"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/base.py:0
+msgid "Field: %s"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model,name:l10n_br_nfse_focus.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr "Documento Fiscal"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model,name:l10n_br_nfse_focus.model_focusnfe_nfse
+msgid "FocusNFE NFSE"
+msgstr "NFS-e FocusNFe"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model,name:l10n_br_nfse_focus.model_focusnfe_nfse_base
+msgid "FocusNFE NFSE Base"
+msgstr "Base da NFS-e FocusNFe"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model,name:l10n_br_nfse_focus.model_focusnfe_nfse_nacional
+msgid "FocusNFE NFSe Nacional"
+msgstr "NFS-e Nacional FocusNFe"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__provedor_nfse__focusnfe
+msgid "FocusNFe"
+msgstr "FocusNFe"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_homologation_token
+msgid "FocusNFe Homologation Token"
+msgstr "Token de homologação do FocusNFe"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_type
+msgid "FocusNFe NFSe Type"
+msgstr "Tipo de NFS-e do FocusNFe"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_production_token
+msgid "FocusNFe Production Token"
+msgstr "Token de produção do FocusNFe"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_tax_rate_format
+msgid "Focusnfe Tax Rate Format"
+msgstr "Formato da alíquota do FocusNFe"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_force_odoo_danfse
+msgid "Force Odoo DANFSE"
+msgstr "Forçar DANFSE do Odoo"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,help:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_update_authorized_document_status
+msgid ""
+"If checked, authorized documents will be included in the status check "
+"wizard. The system will verify the status of the documents with Focus NFE, "
+"and if there are discrepancies with the status in Odoo, it will "
+"automatically update the status in the system."
+msgstr ""
+"Se marcado, os documentos autorizados entram no assistente de consulta da "
+"situação. O sistema consulta a situação dos documentos no FocusNFe e, se "
+"houver divergência com a situação no Odoo, atualiza a situação "
+"automaticamente."
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,help:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_nacional_concat_lines_discriminacao
+msgid ""
+"If checked, the Discriminação do Serviço sent to NFSe Nacional will "
+"concatenate the description of every fiscal line in the document, instead of "
+"using only the description of the first line."
+msgstr ""
+"Se marcado, a discriminação do serviço enviada à NFS-e Nacional junta a "
+"descrição de todas as linhas fiscais do documento, em vez de usar só a "
+"descrição da primeira linha."
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,help:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_force_odoo_danfse
+msgid ""
+"If checked, the system will always use the Odoo DANFSE instead of the Focus "
+"DANFSE."
+msgstr ""
+"Se marcado, o sistema sempre usará o DANFSE do Odoo em vez do DANFSE do "
+"FocusNFe."
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_update_authorized_document_status
+msgid "Include Authorized Documents in Status Check"
+msgstr "Incluir documentos autorizados na consulta da situação"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "Message: %s"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_cnae_code_value
+msgid "NFSE CNAE Code Value"
+msgstr "Valor do código CNAE da NFS-e"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_service_type_value
+msgid "NFSE Service Type Value"
+msgstr "Valor do tipo de serviço da NFS-e"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_nfse_type__nfse
+msgid "NFSe"
+msgstr "NFS-e"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.actions.server,name:l10n_br_nfse_focus.l10n_br_nfse_focus_cron_ir_actions_server
+msgid "NFSe FocusNFe: Check status and update status of submitted documents."
+msgstr ""
+"NFS-e FocusNFe: consultar e atualizar a situação dos documentos enviados."
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_nfse_type__nfse_nacional
+msgid "NFSe Nacional"
+msgstr "NFS-e Nacional"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__provedor_nfse
+msgid "NFSe Provider"
+msgstr "Provedor de NFS-e"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_nfse_service_type_value__codigo_tributacao_nacional
+msgid "National Taxation Code"
+msgstr "Código de Tributação Nacional"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_tax_rate_format__percentage
+msgid "Percentage"
+msgstr "Porcentagem"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,help:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_type
+msgid "Select whether to use NFSe (municipal) or NFSe Nacional (national) API"
+msgstr "Selecione se usa a API da NFS-e municipal ou a da NFS-e Nacional"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields,field_description:l10n_br_nfse_focus.field_res_company__focusnfe_nfse_nacional_send_im_prestador
+msgid "Send Provider Municipal Registration (NFSe Nacional)"
+msgstr "Enviar a inscrição municipal do prestador (NFS-e Nacional)"
+
+#. module: l10n_br_nfse_focus
+#: model:ir.model.fields.selection,name:l10n_br_nfse_focus.selection__res_company__focusnfe_nfse_service_type_value__item_lista_servico
+msgid "Service Type"
+msgstr "Tipo de Serviço"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "Successfully Processed"
+msgstr "Processado com sucesso"
+
+#. module: l10n_br_nfse_focus
+#. odoo-python
+#: code:addons/l10n_br_nfse_focus/models/document.py:0
+msgid "status"
+msgstr "situação"
+
+#, python-format
+#~ msgid "Error communicating with NFSe service: %s"
+#~ msgstr "Erro na comunicação com o serviço NFSe: %s"
+
+#, python-format
+#~ msgid "HTTP status is 200 or 400 but unable to read error code"
+#~ msgstr "O status HTTP é 200 ou 400, mas não é possível ler o código de erro"
+
+#, python-format
+#~ msgid "HTTP status is 200 or 400 but unable to read json['codigo']"
+#~ msgstr "O status HTTP é 200 ou 400, mas não é possível ler json['codigo']"
+
+#, python-format
+#~ msgid "HTTP status is 200 or 400 but unable to read json['status']"
+#~ msgstr "O status HTTP é 200 ou 400, mas não é possível ler json['status']"
+
+#, python-format
+#~ msgid "Processado com Sucesso"
+#~ msgstr "Processado com Sucesso"
