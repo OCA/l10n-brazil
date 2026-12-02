@@ -1,6 +1,8 @@
 # Copyright 2020 KMEE INFORMATICA LTDA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+from erpbrasil.assinatura import misc
+
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -42,6 +44,25 @@ class TestFiscalDocumentNFSeCommon(TransactionCase):
 
         cls.nfse_same_state = cls.env.ref("l10n_br_fiscal.demo_nfse_same_state")
         cls.company = cls.env.ref("l10n_br_base.empresa_simples_nacional")
+
+        # Odoo 19 installs no demo data by default, so the
+        # l10n_br_fiscal_certificate post_init_hook never runs to give the
+        # demo companies their fake certificate; create one here instead.
+        if not cls.company.certificate_id:
+            cls.company.certificate_id = cls.env["certificate.certificate"].create(
+                {
+                    "scope": "l10n_br",
+                    "pkcs12_password": "123456",
+                    "content": misc.create_fake_certificate_file(
+                        True,
+                        "123456",
+                        "EMISSOR A TESTE",
+                        "BR",
+                        "CERTIFICADO VALIDO TESTE",
+                    ),
+                    "company_id": cls.company.id,
+                }
+            )
 
         cls.company.processador_edoc = PROCESSADOR_OCA
         cls.company.partner_id.l10n_br_im_code = "35172"
