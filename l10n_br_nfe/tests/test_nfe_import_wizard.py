@@ -1,6 +1,8 @@
 import base64
+import functools
 import os
 import re
+import unittest
 from unittest.mock import MagicMock, patch
 
 from odoo import Command, fields
@@ -11,6 +13,19 @@ from odoo.tools import mute_logger
 from odoo.addons import l10n_br_nfe
 
 from ..wizards.document_import_wizard import DocumentImportWizard
+
+
+def needs_import_match(func):
+    """Skip a test when the optional match module is not installed."""
+
+    @functools.wraps(func)
+    def wrapper(self, *args, **kwargs):
+        line_model = self.env["l10n_br_fiscal.document.import.wizard.line"]
+        if "match_source_id" not in line_model._fields:
+            raise unittest.SkipTest("l10n_br_fiscal_edi_import_match is not installed")
+        return func(self, *args, **kwargs)
+
+    return wrapper
 
 
 @tagged("post_install", "-at_install")
@@ -548,6 +563,7 @@ class NFeImportWizardTest(TransactionCase):
         order.with_context(tracking_disable=True).button_confirm()
         return order
 
+    @needs_import_match
     def test_match_source_preselection_and_writeback(self):
         """A single open PO line for the XML product is preselected as the
         match source (even when its receipt move exists too), sets the
@@ -579,6 +595,7 @@ class NFeImportWizardTest(TransactionCase):
         self.assertEqual(fiscal_line.partner_order, order.name)
         self.assertEqual(fiscal_line.partner_order_line, "1")
 
+    @needs_import_match
     def test_match_source_ambiguity_no_preselection(self):
         """The same product on two lines of the same PO (or on two POs)
         leaves the match source empty: only the operator can tell which line
@@ -652,6 +669,7 @@ class NFeImportWizardTest(TransactionCase):
             [{"name": f"Preselect {code}", "default_code": code} for code in codes]
         )
 
+    @needs_import_match
     def test_preselection_ignores_a_foreign_nitemped_and_uses_the_product(self):
         """Some suppliers put their own item id in nItemPed (110349, 111097).
 
@@ -676,6 +694,7 @@ class NFeImportWizardTest(TransactionCase):
         self.assertTrue(candidate)
         self.assertEqual(candidate.id, order.order_line[1].id)
 
+    @needs_import_match
     def test_preselection_matches_the_code_inside_the_supplier_reference(self):
         """Suppliers prefix their own code to ours: "111.097 - F148.00001.02".
 
@@ -699,6 +718,7 @@ class NFeImportWizardTest(TransactionCase):
         mock.cEANTrib = "SEM GTIN"
         self.assertEqual(self.wizard._match_po_line(mock), order.order_line[0])
 
+    @needs_import_match
     def test_preselection_stays_empty_when_the_order_repeats_the_product(self):
         """Two lines of the same product: the product hint is ambiguous."""
         if self.env.get("purchase.order") is None:
@@ -715,6 +735,7 @@ class NFeImportWizardTest(TransactionCase):
         mock.cEANTrib = "SEM GTIN"
         self.assertFalse(self.wizard._match_po_line(mock, product))
 
+    @needs_import_match
     def test_a_foreign_nitemped_does_not_flag_a_correct_pick(self):
         """110349 cannot be a position, so it contradicts nothing.
 
@@ -747,6 +768,7 @@ class NFeImportWizardTest(TransactionCase):
         line.write({"document_partner_order_line": "2"})
         self.assertTrue(line.match_source_conflict)
 
+    @needs_import_match
     def test_the_import_refuses_a_source_selected_twice(self):
         """Two document lines may not claim the same order line.
 
@@ -781,6 +803,7 @@ class NFeImportWizardTest(TransactionCase):
         with self.assertRaises(UserError):
             wizard._check_duplicate_match_sources()
 
+    @needs_import_match
     def test_preselection_uses_the_supplier_code_of_another_vendor(self):
         """The supplierinfo may belong to the distributor, not to the issuer.
 
@@ -812,6 +835,7 @@ class NFeImportWizardTest(TransactionCase):
         mock.cEANTrib = "SEM GTIN"
         self.assertEqual(self.wizard._match_po_line(mock), order.order_line[1])
 
+    @needs_import_match
     def test_the_candidate_dropdown_keeps_the_po_line_not_its_receipt(self):
         """A PO line and its receipt are one candidate: keep the PO line.
 
@@ -838,6 +862,7 @@ class NFeImportWizardTest(TransactionCase):
         self.assertTrue(collapsed)
         self.assertEqual(collapsed.source_type, "po_line")
 
+    @needs_import_match
     def test_match_source_xped_preselection(self):
         """xPed/nItemPed pin the exact PO line even when the product appears
         on several lines/orders."""
@@ -906,6 +931,7 @@ class NFeImportWizardTest(TransactionCase):
         self.assertIn(picking.name, label)
         self.assertIn("E-COM11", label)
 
+    @needs_import_match
     def test_match_source_product_flag_and_star(self):
         """The line tells whether the issuer has candidates for its product
         (match_source_product_matched, drives the row decoration) and the
@@ -963,6 +989,7 @@ class NFeImportWizardTest(TransactionCase):
         line._compute_match_source_product_matched()
         self.assertFalse(line.match_source_product_matched)
 
+    @needs_import_match
     def test_match_source_empty_without_purchase_and_stock(self):
         """With neither purchase nor stock installed the candidate view is
         empty and the wizard behaves exactly as before (plain product
@@ -994,6 +1021,7 @@ class NFeImportWizardTest(TransactionCase):
         duplicated = match.group(0).replace('nItem="1"', 'nItem="2"', 1)
         return (text[: match.end()] + duplicated + text[match.end() :]).encode("utf-8")
 
+    @needs_import_match
     def test_match_source_writeback_duplicate_product_lines(self):
         """The same product on two XML lines, with two DIFFERENT sources
         picked by the operator, must stamp each fiscal line with its own
@@ -1042,6 +1070,7 @@ class NFeImportWizardTest(TransactionCase):
             "each fiscal line must carry the reference of ITS own source",
         )
 
+    @needs_import_match
     def test_match_po_line_ambiguous_xped(self):
         """A duplicated xPed must not pick an order arbitrarily: disambiguate
         on the XML item, and leave the source empty when that is not enough."""
@@ -1073,6 +1102,7 @@ class NFeImportWizardTest(TransactionCase):
         order_other.order_line.product_id = product
         self.assertFalse(self.wizard._match_po_line(mock))
 
+    @needs_import_match
     def test_match_source_sections_and_notes_are_not_items(self):
         """A section or a note is not an item of the document.
 
@@ -1197,6 +1227,7 @@ class NFeImportWizardTest(TransactionCase):
         )
         self.assertFalse(candidates, "a fully prepared move must not be proposed")
 
+    @needs_import_match
     def test_match_source_constraint_on_write(self):
         """The match source is validated server-side: another supplier's or
         another product's source cannot be written on the line."""
