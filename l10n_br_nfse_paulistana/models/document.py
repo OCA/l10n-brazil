@@ -11,6 +11,7 @@ from nfselib.paulistana.v03.PedidoEnvioLoteRPS_v02 import (
     tpChaveRPS,
     tpCPFCNPJNIF,
     tpEndereco,
+    tpGEstornoCred,
     tpGIBSCBS,
     tpIBSCBS,
     tpRPS,
@@ -125,6 +126,9 @@ class Document(models.Model):
             return "1"
         return None
 
+    def _nfse_paulistana_credit_reversal(self):
+        return bool(self.fiscal_line_ids[:1].tax_classification_id.credit_reversal)
+
     def serialize_nfse_paulistana(self):
         dados_lote_rps = self._prepare_lote_rps()
         dados_servico = self._prepare_dados_servico()
@@ -182,12 +186,26 @@ class Document(models.Model):
 
     def _serialize_lote_rps(self, dados_lote_rps, dados_servico):
         dados_tomador = self._prepare_dados_tomador()
+        line = self.fiscal_line_ids[:1]
+        gEstornoCred = (
+            tpGEstornoCred(
+                vIBSEstCred=self._convert_type_nfselib_paulistana(
+                    tpGEstornoCred, "vIBSEstCred", line.ibs_value
+                ),
+                vCBSEstCred=self._convert_type_nfselib_paulistana(
+                    tpGEstornoCred, "vCBSEstCred", line.cbs_value
+                ),
+            )
+            if self._nfse_paulistana_credit_reversal()
+            else None
+        )
         gIBSCBS = tpGIBSCBS(
             cClassTrib=self._convert_type_nfselib_paulistana(
                 tpGIBSCBS,
                 "cClassTrib",
-                self.fiscal_line_ids[:1].tax_classification_id.code,
-            )
+                line.tax_classification_id.code,
+            ),
+            gEstornoCred=gEstornoCred,
         )
         trib = tpTrib(gIBSCBS=gIBSCBS)
         valores = tpValores(trib=trib)
