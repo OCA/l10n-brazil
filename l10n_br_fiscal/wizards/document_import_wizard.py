@@ -143,7 +143,74 @@ class DocumentImportWizard(models.TransientModel):
             raise UserError(_("No CNPJ or Legal Name to search for a partner!"))
         return self.env["res.partner"].search(domain, limit=1)
 
+    def _company_from_destination_cnpj(self):
+        """Company of the document, found through the CNPJ of the recipient.
+
+        In a multi-company database the CNPJ of the destination (us, on an
+        inbound document) identifies which of our companies the document
+        belongs to. Every company allowed to the user is considered, not only
+        the ones currently active in the company switcher: a document
+        addressed to another allowed company must not be imported silently in
+        the active one. An ambiguous CNPJ (several companies sharing it) or a
+        company the user has no access to stops the import explicitly.
+        """
+        cnpj = punctuation_rm(self.destination_cnpj or "")
+        if not cnpj:
+            return self.env["res.company"]
+        companies = (
+            self.env["res.company"]
+            .sudo()
+            .search([])
+            .filtered(lambda company: punctuation_rm(company.vat or "") == cnpj)
+        )
+        if not companies:
+            # not one of our companies (an outbound document, typically):
+            # keep the current company, as before
+            return self.env["res.company"]
+        if len(companies) > 1:
+            raise UserError(
+                _(
+                    "More than one company carries the CNPJ %(cnpj)s of the "
+                    "document recipient: %(companies)s. Fix the company CNPJs "
+                    "before importing this document.",
+                    cnpj=self.destination_cnpj,
+                    companies=", ".join(companies.mapped("name")),
+                )
+            )
+        company = companies
+        if not self.env.su and company not in self.env.user.company_ids:
+            raise UserError(
+                _(
+                    "The document is addressed to company %(company)s, which "
+                    "is not allowed for your user. Ask an administrator for "
+                    "access to that company before importing it.",
+                    company=company.name,
+                )
+            )
+        return company
+
+    def _select_company_from_destination(self):
+        """Import the document in the company it is addressed to.
+
+        Importing it in the user's current company instead would resolve the
+        fiscal operations, the taxes and the accounting entries with another
+        company's configuration: the taxes of the lines are then not found and
+        the imported bill is wrong (or unimportable).
+
+        Returns the company found through the CNPJ, empty when the document is
+        addressed to nobody we know (the wizard keeps its current company).
+        """
+        company = self._company_from_destination_cnpj()
+        if company and company != self.company_id:
+            self.company_id = company
+        return company
+
     def _import_edoc(self):
+        self._select_company_from_destination()
+        # the whole import runs in the company of the document: the fiscal
+        # document, its operations and its taxes, and the account move that
+        # l10n_br_account builds from it
+        self = self.with_company(self.company_id)
         self._find_existing_document()
         if not self.document_id:
             binding, self.document_id = self._create_edoc_from_file()
@@ -171,7 +238,11 @@ class DocumentImportWizard(models.TransientModel):
 
     def _find_existing_document(self):
         self.document_id = self.env["l10n_br_fiscal.document"].search(
-            [("document_key", "=", self.document_key.replace(" ", ""))],
+            [
+                ("document_key", "=", self.document_key.replace(" ", "")),
+                ("company_id", "=", (self.company_id or self.env.company).id),
+                ("imported_document", "=", True),
+            ],
             limit=1,
         )
 
@@ -183,9 +254,15 @@ class DocumentImportWizard(models.TransientModel):
     def _fill_wizard_from_binding(self):
         binding = self._parse_file()
         self._detect_binding(binding)
+        # The destination is read first: its CNPJ tells which company the
+        # document belongs to, and the company must be known before the fiscal
+        # operation, the products and the match sources are resolved in it.
+        self._destination_partner_from_binding(binding)
+        company = self._select_company_from_destination()
+        if company:
+            self = self.with_company(company)
         self._extract_binding_data(binding)
         self._find_existing_document()
-        self._destination_partner_from_binding(binding)
         return binding
 
     @api.model
@@ -271,7 +348,13 @@ class DocumentImportWizard(models.TransientModel):
         return operation_lines[:1]
 
     def _find_fiscal_operation(self, cfop, nat_op, fiscal_operation_type):
-        """try to find a matching fiscal operation via an operation line"""
+        """try to find a matching fiscal operation via an operation line
+
+        ``fiscal_operation_type`` is the in/out direction of the operation
+        (the related field of the operation), not its ``fiscal_type``
+        (purchase, sale, return…): comparing the latter with "in"/"out" never
+        matches anything.
+        """
         line = self._find_fiscal_operation_line(cfop, nat_op, fiscal_operation_type)
         if line:
             return line.fiscal_operation_id
