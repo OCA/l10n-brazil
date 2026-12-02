@@ -415,7 +415,9 @@ class BoletoInstruction(models.Model):
         )
         receivable.account_id = installment.account_id
         credit_note.action_post()
-        (receivable + installment).reconcile()
+        (receivable + installment).with_context(
+            **self.transaction_id._boleto_reconcile_context(installment)
+        ).reconcile()
         invoice.message_post(
             body=_(
                 "The bank accepted a rebate of %(amount)s on the boleto %(ref)s: "
