@@ -20,6 +20,7 @@
         "views/res_company_view.xml",
         "views/sale_view.xml",
         "views/sale_portal_templates.xml",
+        "views/sale_make_invoice_advance_view.xml",
         # Report
         "report/sale_report_view.xml",
         "report/sale_report_templates.xml",

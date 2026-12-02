@@ -1,12 +1,82 @@
 # Copyright 2026 KMEE
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-from odoo import models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
+
+from odoo.addons.l10n_br_fiscal.constants.fiscal import CFOP_SIMPLE_BILLING
 
 
 class SaleAdvancePaymentInv(models.TransientModel):
     _inherit = "sale.advance.payment.inv"
+
+    @api.model
+    def _simple_billing_operation_domain(self):
+        return [
+            ("fiscal_operation_type", "=", "out"),
+            ("state", "=", "approved"),
+            "|",
+            ("line_ids.cfop_internal_id.code", "in", CFOP_SIMPLE_BILLING),
+            ("line_ids.cfop_external_id.code", "in", CFOP_SIMPLE_BILLING),
+        ]
+
+    l10n_br_fiscal_order = fields.Boolean(compute="_compute_l10n_br_fiscal_order")
+
+    fiscal_operation_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal.operation",
+        string="Simple Billing Operation",
+        compute="_compute_fiscal_operation_id",
+        store=True,
+        readonly=False,
+        domain=lambda self: self._simple_billing_operation_domain(),
+        help="Sale for future delivery: instead of a down payment, bill the "
+        "products of the order in advance with a simple billing fiscal "
+        "document (CFOP 5.922 or 6.922). The products are invoiced later by "
+        "the delivery, under the fiscal operation of the order.",
+    )
+
+    @api.depends("sale_order_ids")
+    def _compute_l10n_br_fiscal_order(self):
+        for wizard in self:
+            wizard.l10n_br_fiscal_order = len(wizard.sale_order_ids) == 1 and bool(
+                wizard.sale_order_ids.fiscal_operation_id
+            )
+
+    @api.depends("sale_order_ids")
+    def _compute_fiscal_operation_id(self):
+        """An order for future delivery suggests its simple billing."""
+        for wizard in self:
+            operation = self.env["l10n_br_fiscal.operation"]
+            order = wizard.sale_order_ids
+            if len(order) == 1 and any(
+                line.cfop_id and line.cfop_id._is_future_delivery()
+                for line in order.order_line
+            ):
+                operation = operation.search(
+                    self._simple_billing_operation_domain(), order="id", limit=1
+                )
+            wizard.fiscal_operation_id = operation
+
+    def _l10n_br_simple_billing(self):
+        self.ensure_one()
+        return (
+            self.advance_payment_method != "delivered"
+            and self.l10n_br_fiscal_order
+            and self.fiscal_operation_id
+        )
+
+    def _check_amount_is_positive(self):
+        # a simple billing bills the products, not an amount
+        return super(
+            SaleAdvancePaymentInv,
+            self.filtered(lambda wizard: not wizard._l10n_br_simple_billing()),
+        )._check_amount_is_positive()
+
+    def _create_invoices(self, sale_orders):
+        self.ensure_one()
+        if self._l10n_br_simple_billing():
+            return sale_orders._create_simple_billing(self.fiscal_operation_id)
+        return super()._create_invoices(sale_orders)
 
     def _prepare_down_payment_lines_values(self, order):
         """A down payment of a Brazilian order has no fiscal document and no

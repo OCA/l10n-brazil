@@ -222,12 +222,34 @@ class SaleOrderLine(models.Model):
                 vals["tax_id"] = [Command.clear()]
         return super().create(vals_list)
 
-    @api.depends("invoice_lines.balance")
+    @api.depends("invoice_lines.balance", "invoice_lines.cfop_id")
     def _compute_qty_invoiced(self):
         # A down payment line counts as invoiced from the balance of its invoice
         # lines, which a capped deduction changes without changing the quantity
         # (see account.move#_cap_financial_only_deductions).
-        return super()._compute_qty_invoiced()
+        res = super()._compute_qty_invoiced()
+        # The simple billing of a sale for future delivery is not the invoice
+        # of the goods: they are invoiced by the delivery that follows it.
+        for line in self:
+            line.qty_invoiced -= line._get_simple_billing_qty()
+        return res
+
+    def _get_simple_billing_qty(self):
+        """Quantity of the line in simple billings of a sale for future
+        delivery (CFOP x.922)."""
+        self.ensure_one()
+        qty = 0.0
+        for inv_line in self._get_invoice_lines():
+            move = inv_line.move_id
+            if not inv_line.cfop_id or not inv_line.cfop_id._is_simple_billing():
+                continue
+            if move.state == "cancel" and move.payment_state != "invoicing_legacy":
+                continue
+            sign = {"out_invoice": 1, "out_refund": -1}.get(move.move_type, 0)
+            qty += sign * inv_line.product_uom_id._compute_quantity(
+                inv_line.quantity, self.product_uom, round=False
+            )
+        return qty
 
     def _is_br_downpayment(self):
         self.ensure_one()
@@ -281,13 +303,30 @@ class SaleOrderLine(models.Model):
             return res
         result = {}
         super_result = super()._prepare_invoice_line(**optional_values)
+        # operation of a simple billing (see sale.order#_create_simple_billing)
+        operation = self.env.context.get("l10n_br_simple_billing_operation")
+        account_taxes = False
         if not self.display_type and self.fiscal_operation_id:
             result = self._prepare_br_fiscal_dict()
             invoice_qty = super_result["quantity"]
-            if invoice_qty != result["quantity"]:
+            if operation:
+                fiscal_values = self._prepare_operation_fiscal_values(operation)
+                account_taxes = (
+                    self.env["l10n_br_fiscal.tax"]
+                    .browse(fiscal_values["fiscal_tax_ids"][0][2])
+                    .account_taxes(
+                        user_type="sale",
+                        fiscal_operation=operation,
+                        company=self.company_id,
+                    )
+                )
+                result.update(fiscal_values)
+            if operation or invoice_qty != result["quantity"]:
                 # Tax fields must be recomputed for the invoiced quantity.
                 virtual = self.env["l10n_br_fiscal.document.line"].new(result)
                 virtual.quantity = invoice_qty
+                if operation:
+                    virtual._compute_tax_fields()
                 result = {
                     fname: virtual._fields[fname].convert_to_write(
                         virtual[fname], virtual
@@ -295,6 +334,8 @@ class SaleOrderLine(models.Model):
                     for fname in result
                 }
         result.update(super_result)
+        if account_taxes is not False:
+            result["tax_ids"] = [Command.set(account_taxes.ids)]
         return result
 
     @api.depends(
