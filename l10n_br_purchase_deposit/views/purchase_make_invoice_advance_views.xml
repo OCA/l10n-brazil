@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="view_purchase_advance_payment_inv" model="ir.ui.view">
+        <field name="model">purchase.advance.payment.inv</field>
+        <field
+            name="inherit_id"
+            ref="purchase_deposit.view_purchase_advance_payment_inv"
+        />
+        <field name="arch" type="xml">
+            <!-- The deposit product is created with this account: without it,
+                 the deposit would go to the expense account of its category. -->
+            <field name="deposit_account_id" position="attributes">
+                <attribute name="required">not purchase_deposit_product_id</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>
