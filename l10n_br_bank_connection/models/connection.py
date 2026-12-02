@@ -157,6 +157,7 @@ class BankConnection(models.Model):
     _description = "Bank Connection"
     _inherit = ["mail.thread"]
     _order = "name, id"
+    _check_company_auto = True
 
     name = fields.Char(required=True, tracking=True)
     active = fields.Boolean(default=True)
@@ -218,6 +219,7 @@ class BankConnection(models.Model):
         comodel_name="certificate.certificate",
         string="Certificate",
         groups=SECRET_GROUP,
+        check_company=True,
         domain="[('company_id', 'in', [company_id, False])]",
         help="mTLS certificate of the company, with its private key (Settings, "
         "Certificates and Keys; a .pfx file and its password), for the banks that "

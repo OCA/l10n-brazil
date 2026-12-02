@@ -68,6 +68,21 @@ class TestConnectionCertificate(ConnectionCommon, TransactionCase):
     def _mtls_connection(self, **values):
         return self._create_connection(adapter=FAKE_MTLS, client_secret=False, **values)
 
+    def test_certificate_of_another_company_is_refused(self):
+        bundle, _pem = _pkcs12("OUTRA:98016373000155", "segredo")
+        record = self.env["certificate.certificate"].create(
+            {
+                "name": "Other company A1",
+                "content": base64.b64encode(bundle),
+                "pkcs12_password": "segredo",
+                "company_id": self.env["res.company"]
+                .create({"name": "Other company"})
+                .id,
+            }
+        )
+        with self.assertRaises(UserError):
+            self._mtls_connection(certificate_id=record.id)
+
     def test_certificate_record_reaches_the_bank(self):
         record, pem = self._certificate()
         connection = self._mtls_connection(
