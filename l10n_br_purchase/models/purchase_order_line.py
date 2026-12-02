@@ -140,6 +140,23 @@ class PurchaseOrderLine(models.Model):
                 # Let _compute_fiscal_quantity recompute it from the
                 # invoice line quantity, same approach as l10n_br_sale.
                 fiscal_values.pop("fiscal_quantity", None)
+                invoice_qty = values.get("quantity")
+                if invoice_qty is not None and invoice_qty != fiscal_values.get(
+                    "quantity"
+                ):
+                    # The tax values of the order line are the ones of the
+                    # ordered quantity: recompute them for the billed one, as
+                    # l10n_br_sale does for the invoiced quantity.
+                    virtual = self.env["l10n_br_fiscal.document.line"].new(
+                        fiscal_values
+                    )
+                    virtual.quantity = invoice_qty
+                    fiscal_values = {
+                        fname: virtual._fields[fname].convert_to_write(
+                            virtual[fname], virtual
+                        )
+                        for fname in fiscal_values
+                    }
                 fiscal_values.update(values)
                 values.update(fiscal_values)
 
