@@ -4,10 +4,15 @@ email-validator
 erpbrasil-base>=2.4.2
 erpbrasil-base>=2.5.0
 erpbrasil.assinatura
+erpbrasil.assinatura>=1.7.0
 erpbrasil.edoc
+erpbrasil.edoc>=2.5.2
 erpbrasil.transmissao
+erpbrasil.transmissao>=1.1.0
+nfselib.paulistana
 num2words
 phonenumbers
 transitions
+unidecode
 workalendar
 xsdata
