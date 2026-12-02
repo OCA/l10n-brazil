@@ -246,14 +246,9 @@ class FiscalDocumentMixin(models.AbstractModel):
             and self.document_type_id.type != "service"
         )
 
-    @api.depends(
-        "partner_id.country_id",
-        "partner_id.ind_final",
-        "partner_id.ind_ie_dest",
-        "company_id.country_id",
-        "document_type_id.type",
-        "fiscal_operation_id",
-    )
+    # Not on company_id: stock.picking takes it from a related field that is
+    # not precomputed, and ind_final (precomputed) could not depend on it.
+    @api.depends("partner_id", "document_type_id", "fiscal_operation_id")
     def _compute_ind_final(self):
         for doc in self:
             partner = doc._get_fiscal_partner()
@@ -279,7 +274,7 @@ class FiscalDocumentMixin(models.AbstractModel):
 
     def write(self, vals):
         res = super().write(vals)
-        if "partner_id" in vals:
+        if vals.keys() & {"partner_id", "document_type_id", "fiscal_operation_id"}:
             self._inverse_ind_final()
         return res
 
