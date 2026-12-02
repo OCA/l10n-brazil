@@ -2,7 +2,7 @@
 # Copyright (C) 2012  Raphaël Valyi - Akretion
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 
 
 class PurchaseOrderLine(models.Model):
@@ -163,6 +163,68 @@ class PurchaseOrderLine(models.Model):
                 fiscal_values.update(values)
                 values.update(fiscal_values)
 
+        return values
+
+    @api.depends("invoice_lines.cfop_id")
+    def _compute_qty_invoiced(self):
+        res = super()._compute_qty_invoiced()
+        # The simple billing of a purchase for future delivery is not the bill
+        # of the goods: they are billed by the delivery that follows it.
+        for line in self:
+            qty = line._get_simple_billing_qty()
+            if not qty:
+                continue
+            line.qty_invoiced -= qty
+            if line.order_id.state in ("purchase", "done"):
+                if line.product_id.purchase_method == "purchase":
+                    line.qty_to_invoice = line.product_qty - line.qty_invoiced
+                else:
+                    line.qty_to_invoice = line.qty_received - line.qty_invoiced
+        return res
+
+    def _get_simple_billing_qty(self):
+        """Quantity of the line in simple billings of a purchase for future
+        delivery (CFOP x.922)."""
+        self.ensure_one()
+        qty = 0.0
+        for inv_line in self._get_invoice_lines():
+            move = inv_line.move_id
+            if not inv_line.cfop_id or not inv_line.cfop_id._is_simple_billing():
+                continue
+            if move.state == "cancel" and move.payment_state != "invoicing_legacy":
+                continue
+            sign = {"in_invoice": 1, "in_refund": -1}.get(move.move_type, 0)
+            qty += sign * inv_line.product_uom_id._compute_quantity(
+                inv_line.quantity, self.product_uom, round=False
+            )
+        return qty
+
+    def _prepare_simple_billing_move_line(self, operation, quantity):
+        """Bill line of the goods of this line in the simple billing of a
+        purchase for future delivery, under the given fiscal operation."""
+        self.ensure_one()
+        values = self._prepare_account_move_line()
+        fiscal_values = self._prepare_br_fiscal_dict()
+        fiscal_values.pop("fiscal_quantity", None)
+        fiscal_values.update(self._prepare_operation_fiscal_values(operation))
+        virtual = self.env["l10n_br_fiscal.document.line"].new(fiscal_values)
+        virtual.quantity = quantity
+        virtual._compute_tax_fields()
+        fiscal_values = {
+            fname: virtual._fields[fname].convert_to_write(virtual[fname], virtual)
+            for fname in fiscal_values
+        }
+        values.update(fiscal_values)
+        values["quantity"] = quantity
+        values["tax_ids"] = [
+            Command.set(
+                virtual.fiscal_tax_ids.account_taxes(
+                    user_type="purchase",
+                    fiscal_operation=operation,
+                    company=self.company_id,
+                ).ids
+            )
+        ]
         return values
 
     def _get_fiscal_partner(self):
