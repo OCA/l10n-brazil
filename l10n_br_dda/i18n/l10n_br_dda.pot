@@ -1866,6 +1866,14 @@ msgstr ""
 
 #. module: l10n_br_dda
 #. odoo-python
+#: code:addons/l10n_br_dda/models/dda_debit.py:0
+msgid ""
+"The state and the verification of a DDA boleto change only through its "
+"actions."
+msgstr ""
+
+#. module: l10n_br_dda
+#. odoo-python
 #: code:addons/l10n_br_dda/wizards/dda_import_wizard.py:0
 msgid "The structure is not a DDA return layout."
 msgstr ""

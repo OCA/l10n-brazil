@@ -7,7 +7,7 @@ from datetime import date
 from odoo.exceptions import UserError
 from odoo.tools.misc import file_path
 
-from .common import PAYER, DdaCommon
+from .common import PAYER, PAYER_2, DdaCommon
 
 FILE_PAYER = "91300766000147"
 
@@ -57,6 +57,14 @@ class TestCnabImport(DdaCommon):
         self.assertEqual(by_line["3"].state, "cancelled")
         self.assertEqual(by_line["4"].state, "paid_elsewhere")
         self.assertEqual(by_line["4"].amount, 2000.0)
+
+    def test_dda_user_imports_only_into_own_companies(self):
+        self.env = self.env(user=self.make_dda_user())
+        action = self._wizard().action_import()
+        self.assertEqual(len(action["domain"][0][2]), 4)
+        other = self.content.replace(PAYER, PAYER_2)
+        action = self._wizard(other).action_import()
+        self.assertFalse(action["domain"][0][2])
 
     def test_reimporting_the_file_changes_nothing(self):
         self._wizard().action_import()
