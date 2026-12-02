@@ -77,14 +77,14 @@ class DocumentImportWizard(models.TransientModel):
         _binding, fiscal_document = self._import_edoc()
         fiscal_document._check_document_import()
         move_type = f"{self.fiscal_operation_type}_invoice"
-        move_id = (
-            self.env["account.move"]
-            .import_fiscal_document(
-                fiscal_document,
-                move_type=move_type,
-            )
-            .id
-        )
+        # the bill belongs to the company of the document it comes from: its
+        # journal (and hence its company and its taxes) is resolved there, not
+        # in the user's current company
+        move_model = self.env["account.move"].with_company(fiscal_document.company_id)
+        move_id = move_model.import_fiscal_document(
+            fiscal_document,
+            move_type=move_type,
+        ).id
 
         attachments = (
             self.env["ir.attachment"]
