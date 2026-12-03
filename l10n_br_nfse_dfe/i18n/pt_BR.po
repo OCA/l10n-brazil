@@ -201,6 +201,12 @@ msgid "NFS-e DF-e Settings"
 msgstr "Configurações DF-e (NFS-e)"
 
 #. module: l10n_br_nfse_dfe
+#. odoo-python
+#: code:addons/l10n_br_nfse_dfe/wizards/document_import_wizard.py:0
+msgid "NFS-e Imported Service"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_res_company__nfse_last_nsu
 msgid "NFS-e Last NSU"
 msgstr "Último NSU (NFS-e)"
