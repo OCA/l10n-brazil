@@ -1,17 +1,12 @@
-Payment Provider: PagSeguro (PagBank) implementation for the Odoo payment
-framework.
+Payment provider for PagBank (formerly PagSeguro), on the PagBank Orders API.
 
-This module lets customers pay online with a credit card processed by
-[PagBank](https://developer.pagbank.com.br/), through the Orders API. It
-supports:
+- Credit card, with installments and 3D Secure. The card is encrypted in the
+  browser with the PagBank SDK, so the card number never reaches the server.
+- Pix and boleto at the checkout, and one boleto or Pix charge for each
+  installment of an invoice, issued when the invoice is posted.
+- Notifications by webhook, checked by the signature PagBank sends.
+- Refund (full or partial), manual capture and void.
 
-- payment in a single installment, captured immediately or manually;
-- manual capture and cancellation of an authorized charge;
-- full refund of a captured charge;
-- tokenization: the card is saved on the PagBank side and only the card id
-  returned by PagBank is stored by Odoo.
-
-The card is encrypted in the browser, so the card number never reaches the Odoo
-server, and every payload and every response is redacted before being logged:
-the encrypted card is a payment credential, and the log has no need for the
-holder nor for the personal data of the payer.
+The number of installments, the interest and the amount charged come from
+`payment_installment`, and the card data (brand, NSU, authorization code) are
+recorded on the transaction and on the payment.

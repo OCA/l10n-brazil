@@ -1,279 +1,499 @@
-# Copyright 2020 KMEE INFORMATICA LTDA
+# Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 import logging
 import pprint
-import re
+from datetime import datetime, time, timedelta
 
-from odoo import _, models
-from odoo.exceptions import UserError, ValidationError
+import pytz
+import requests
 
+from odoo import _, fields, models
+from odoo.exceptions import ValidationError
+
+from odoo.addons.l10n_br_payment_gateway.utils import redact
 from odoo.addons.payment import utils as payment_utils
 
-from ..const import PAYMENT_STATUS_MAPPING, SOFT_DESCRIPTOR_MAX_LENGTH
-from ..utils import redact_card_data
+from ..const import (
+    BRAND_ALIASES,
+    PAGSEGURO,
+    PAYMENT_STATUS_MAPPING,
+    SOFT_DESCRIPTOR_MAX_LENGTH,
+)
 
 _logger = logging.getLogger(__name__)
+
+SAO_PAULO = "America/Sao_Paulo"
 
 
 class PaymentTransaction(models.Model):
     _inherit = "payment.transaction"
 
-    # === BUSINESS METHODS === #
+    pagseguro_authentication_status = fields.Char(
+        string="3DS Status",
+        readonly=True,
+        copy=False,
+        help="Result of the 3D Secure authentication of the card holder "
+        "(AUTHENTICATED or NOT_AUTHENTICATED).",
+    )
+
+    # === PAYMENT FLOW === #
+
+    def _pagseguro_method(self):
+        """Return the code of what the payer pays with: card, pix or boleto."""
+        self.ensure_one()
+        method = self.payment_method_id
+        return (method.primary_payment_method_id or method).code
 
     def _get_specific_processing_values(self, processing_values):
-        """Override of `payment` to return an access token as processing values.
+        """Override of `payment` to return what the browser needs to pay.
 
         Note: self.ensure_one() from `_get_processing_values`
         """
         res = super()._get_specific_processing_values(processing_values)
-        if self.provider_code != "pagseguro":
+        if self.provider_code != PAGSEGURO:
             return res
-
-        return {
+        values = {
             "access_token": payment_utils.generate_access_token(
                 processing_values["reference"], processing_values["partner_id"]
+            ),
+            "pagseguro_method": self._pagseguro_method(),
+        }
+        if values["pagseguro_method"] == "card":
+            values["pagseguro_public_key"] = (
+                self.provider_id._pagseguro_get_public_key()
             )
+            three_ds = self._pagseguro_get_3ds_values()
+            if three_ds:
+                values["pagseguro_3ds"] = three_ds
+        return values
+
+    def _get_specific_secret_keys(self):
+        """Override of `payment`: the 3DS data holds the payer, out of the log."""
+        res = super()._get_specific_secret_keys()
+        if self.provider_code != PAGSEGURO:
+            return res
+        return {"access_token": None, "pagseguro_3ds": None}.keys()
+
+    def _pagseguro_get_3ds_values(self):
+        """Return what `PagSeguro.authenticate3DS` needs, or nothing when the
+        provider does not authenticate."""
+        self.ensure_one()
+        provider = self.provider_id
+        mode = provider.pagseguro_3ds
+        if mode == "disabled":
+            return {}
+        try:
+            session = provider._pagseguro_create_3ds_session()
+        except ValidationError:
+            if mode == "required":
+                raise
+            _logger.info(
+                "no 3DS session for transaction %s: the payment goes on without it",
+                self.reference,
+            )
+            return {}
+        payer = self._l10n_br_payment_payer_data()
+        address = payer["address"]
+        billing = {}
+        if self._pagseguro_has_address(address):
+            billing = {
+                "street": address["street"],
+                "number": address["number"],
+                "complement": address["complement"],
+                "regionCode": address["state"],
+                "country": "BRA",
+                "city": address["city"],
+                "postalCode": address["zip"],
+            }
+        return {
+            "mode": mode,
+            "session": session,
+            "env": provider._pagseguro_get_sdk_env(),
+            "data": {
+                "customer": {
+                    "name": payer["name"],
+                    "email": payer["email"],
+                    "phones": self._pagseguro_phones(payer),
+                },
+                "amount": {
+                    "value": self._l10n_br_payment_amount_cents(),
+                    "currency": "BRL",
+                },
+                "billingAddress": billing,
+                "installments": self.installments,
+            },
         }
 
-    def _send_payment_request(self):
-        """Override of `payment` to send a payment request to PagBank.
+    def _pagseguro_process_payment(
+        self, encrypted_card=None, card_holder=None, authentication_id=None
+    ):
+        """Create the order at PagBank and process its answer.
 
-        Note: self.ensure_one()
-
-        :return: None
-        :raise UserError: If the transaction is not linked to a token.
-        """
-        super()._send_payment_request()
-        if self.provider_code != "pagseguro":
-            return
-
-        if not self.token_id:
-            raise UserError(_("PagSeguro: The transaction is not linked to a token."))
-
-        response_content = self._pagseguro_create_order()
-        self._handle_notification_data("pagseguro", {"response": response_content})
-
-    def _pagseguro_create_order(self, encrypted_card=None, card_holder=None):
-        """Create the order and its charge on PagBank.
-
-        The charge is captured right away unless the provider is configured for
-        manual capture. Validation transactions are only authorized, as they are
-        canceled afterwards.
-
-        :param str encrypted_card: The card encrypted by the PagBank SDK in the
-                                   browser, for a direct payment.
-        :param str card_holder: The name of the card holder, as typed in the
-                                inline form.
-        :return: The JSON-formatted content of the response.
-        :rtype: dict
+        :param str encrypted_card: The card, encrypted by the SDK in the browser.
+        :param str card_holder: The name on the card.
+        :param str authentication_id: The id of the 3DS authentication.
         """
         self.ensure_one()
-
-        amount = payment_utils.to_minor_currency_units(self.amount, self.currency_id)
-        capture = (
-            not self.provider_id.capture_manually and self.operation != "validation"
+        payload = self._pagseguro_prepare_order(
+            encrypted_card, card_holder, authentication_id
         )
+        response = self.provider_id.sudo()._pagseguro_make_request("/orders", payload)
+        _logger.info(
+            "payment request response for transaction with reference %s:\n%s",
+            self.reference,
+            pprint.pformat(redact(response)),
+        )
+        self._handle_notification_data(PAGSEGURO, {"response": response})
+        return response
+
+    # === ORDER PAYLOAD === #
+
+    @staticmethod
+    def _pagseguro_phones(payer):
+        phone = payer["phone"]
+        if len(phone["area_code"]) == 2 and len(phone["number"]) in (8, 9):
+            return [
+                {
+                    "country": phone["country_code"],
+                    "area": phone["area_code"],
+                    "number": phone["number"],
+                    "type": "MOBILE",
+                }
+            ]
+        return []
+
+    @staticmethod
+    def _pagseguro_has_address(address):
+        # An empty street still comes as "," from the number and the name.
+        return bool(address["street"].strip(" ,") and address["zip"])
+
+    @staticmethod
+    def _pagseguro_address(payer):
+        address = payer["address"]
+        if not PaymentTransaction._pagseguro_has_address(address):
+            return {}
+        return {
+            "street": address["street"],
+            "number": address["number"],
+            "complement": address["complement"],
+            "locality": address["district"],
+            "city": address["city"],
+            "region_code": address["state"],
+            "country": "BRA",
+            "postal_code": address["zip"],
+        }
+
+    def _pagseguro_check_payer(self, payer):
+        """Pix and boleto are issued to a holder: name, document and email."""
+        missing = [
+            label
+            for label, value in (
+                (_("name"), payer["name"]),
+                (_("tax ID"), payer["document"]),
+                (_("email"), payer["email"]),
+            )
+            if not value
+        ]
+        if missing:
+            # The names of the fields only: nothing of the payer goes in a message.
+            raise ValidationError(
+                _(
+                    "PagSeguro: The customer data is incomplete, missing: %s.",
+                    ", ".join(missing),
+                )
+            )
+
+    def _pagseguro_prepare_order(
+        self, encrypted_card=None, card_holder=None, authentication_id=None
+    ):
+        """Return the payload of the order for what the payer pays with."""
+        self.ensure_one()
+        method = self._pagseguro_method()
+        payer = self._l10n_br_payment_payer_data()
+        if method in ("pix", "boleto"):
+            self._pagseguro_check_payer(payer)
+        customer = {"name": payer["name"], "email": payer["email"]}
+        if payer["document"]:
+            customer["tax_id"] = payer["document"]
+        phones = self._pagseguro_phones(payer)
+        if phones:
+            customer["phones"] = phones
+        if method == "card":
+            charge = self._pagseguro_prepare_card_charge(
+                encrypted_card, card_holder or payer["name"], authentication_id
+            )
+        elif method == "pix":
+            charge = self._pagseguro_prepare_pix_charge()
+        elif method == "boleto":
+            charge = self._pagseguro_prepare_boleto_charge(payer)
+        else:
+            raise ValidationError(
+                _("PagSeguro: The payment method %s is not supported.", method)
+            )
         payload = {
             "reference_id": self.reference,
-            "customer": self._pagseguro_prepare_customer_payload(),
+            "customer": customer,
             "items": [
                 {
                     "reference_id": self.reference,
                     "name": self.reference,
                     "quantity": 1,
-                    "unit_amount": amount,
+                    "unit_amount": self._l10n_br_payment_amount_cents(self.amount),
                 }
             ],
-            "charges": [
-                {
-                    "reference_id": self.reference,
-                    "description": self.reference[:64],
-                    "amount": {"value": amount, "currency": "BRL"},
-                    "payment_method": {
-                        "type": "CREDIT_CARD",
-                        "installments": 1,
-                        "capture": capture,
-                        "soft_descriptor": self._pagseguro_get_soft_descriptor(),
-                        "card": self._pagseguro_prepare_card_payload(
-                            encrypted_card, card_holder
-                        ),
-                    },
-                }
-            ],
+            "charges": [charge],
+        }
+        address = self._pagseguro_address(payer)
+        if address:
+            payload["shipping"] = {"address": address}
+        webhook_url = self.provider_id._pagseguro_get_webhook_url()
+        if webhook_url:
+            payload["notification_urls"] = [webhook_url]
+        return payload
+
+    def _pagseguro_base_charge(self):
+        cents = self._l10n_br_payment_amount_cents()
+        return {
+            "reference_id": self.reference,
+            "description": self.reference[:64],
+            "amount": {"value": cents, "currency": "BRL"},
         }
 
-        response_content = self.provider_id._pagseguro_make_request("/orders", payload)
-        _logger.info(
-            "payment request response for transaction with reference %s:\n%s",
-            self.reference,
-            pprint.pformat(self._pagseguro_filter_response(response_content)),
-        )
-        return response_content
-
-    def _pagseguro_prepare_customer_payload(self):
-        """Return the `customer` part of the payload of an order.
-
-        :return: The customer payload.
-        :rtype: dict
-        """
+    def _pagseguro_buyer_interest_cents(self):
+        """The interest PagBank charges the payer on top of the amount: the one of
+        the issuer or gateway, not the one the company bears or charges itself."""
         self.ensure_one()
+        if (
+            self.installment_interest_bearer == "customer"
+            and self.installment_interest_charged_by in (False, "provider")
+            and self.installment_interest_amount
+        ):
+            return self._l10n_br_payment_amount_cents(self.installment_interest_amount)
+        return 0
 
-        customer = {"name": self.partner_name or self.partner_id.name or ""}
-        if self.partner_email:
-            customer["email"] = self.partner_email
-        tax_id = re.sub(r"\D", "", self.partner_id.vat or "")
-        if tax_id:
-            customer["tax_id"] = tax_id
-        return customer
+    def _pagseguro_prepare_card_charge(
+        self, encrypted_card, card_holder, authentication_id
+    ):
+        if not encrypted_card:
+            raise ValidationError(_("PagSeguro: No card to process the payment with."))
+        provider = self.provider_id.sudo()
+        if provider.pagseguro_3ds == "required" and not authentication_id:
+            raise ValidationError(
+                _("PagSeguro: The card holder must be authenticated (3D Secure).")
+            )
+        charge = self._pagseguro_base_charge()
+        interest = self._pagseguro_buyer_interest_cents()
+        if interest:
+            # The value already holds the interest; the fee says how much of it.
+            charge["amount"]["fees"] = {
+                "buyer": {
+                    "interest": {"total": interest, "installments": self.installments}
+                }
+            }
+        payment_method = {
+            "type": "CREDIT_CARD",
+            "installments": self.installments,
+            "capture": not provider.capture_manually,
+            "soft_descriptor": self._pagseguro_get_soft_descriptor(),
+            "card": {"encrypted": encrypted_card, "holder": {"name": card_holder}},
+        }
+        if authentication_id:
+            payment_method["authentication_method"] = {
+                "type": "THREEDS",
+                "id": authentication_id,
+            }
+        charge["payment_method"] = payment_method
+        return charge
 
-    def _pagseguro_prepare_card_payload(self, encrypted_card=None, card_holder=None):
-        """Return the `card` part of the payload of a charge.
+    def _pagseguro_prepare_pix_charge(self):
+        charge = self._pagseguro_base_charge()
+        charge["payment_method"] = {
+            "type": "PIX",
+            "pix": {
+                "expiration_date": self._pagseguro_pix_expiration().strftime(
+                    "%Y-%m-%dT%H:%M:%SZ"
+                )
+            },
+        }
+        return charge
 
-        Either the card encrypted by the SDK in the browser or the card saved on
-        the PagBank side is sent. The card number never reaches the database.
+    def _pagseguro_pix_expiration(self):
+        """Until when the Pix can be paid, in UTC: the end of the due day of an
+        installment, or the validity of the provider for a checkout."""
+        now = fields.Datetime.now()
+        if self.move_line_id and self.due_date:
+            end_of_day = pytz.timezone(SAO_PAULO).localize(
+                datetime.combine(self.due_date, time(23, 59, 59))
+            )
+            expiration = end_of_day.astimezone(pytz.utc).replace(tzinfo=None)
+            return max(expiration, now + timedelta(hours=1))
+        minutes = self.provider_id.sudo().pagseguro_pix_expiration or 1440
+        return now + timedelta(minutes=minutes)
 
-        :param str encrypted_card: The card encrypted by the PagBank SDK.
-        :param str card_holder: The name of the card holder.
-        :return: The card payload.
-        :rtype: dict
-        :raise ValidationError: If neither an encrypted card nor a token exist.
-        """
-        self.ensure_one()
-
-        if encrypted_card:
-            card = {"encrypted": encrypted_card, "store": bool(self.tokenize)}
-            if card_holder:
-                card["holder"] = {"name": card_holder}
-            return card
-        elif self.token_id:
-            return {"id": self.token_id.provider_ref}
-        raise ValidationError(
-            _("PagSeguro: No card nor card token to process the payment with.")
+    def _pagseguro_prepare_boleto_charge(self, payer):
+        provider = self.provider_id.sudo()
+        today = fields.Date.context_today(self.with_context(tz=SAO_PAULO))
+        due_date = self.due_date or today + timedelta(
+            days=provider.pagseguro_boleto_days
         )
+        # PagBank refuses a due date in the past.
+        due_date = max(due_date, today)
+        address = self._pagseguro_address(payer)
+        holder = {
+            "name": payer["name"],
+            "tax_id": payer["document"],
+            "email": payer["email"],
+        }
+        if address:
+            holder["address"] = {
+                **address,
+                "region": address["region_code"],
+                "country": "Brasil",
+            }
+        lines = [
+            line.strip()[:75]
+            for line in (self.boleto_instructions or "").splitlines()
+            if line.strip()
+        ]
+        lines = (lines + [""] * 2)[:2]
+        charge = self._pagseguro_base_charge()
+        charge["payment_method"] = {
+            "type": "BOLETO",
+            "boleto": {
+                "template": "cobranca",
+                "due_date": fields.Date.to_string(due_date),
+                "days_until_expiration": str(provider.pagseguro_boleto_expiration_days),
+                "holder": holder,
+                "instruction_lines": {
+                    "line_1": lines[0] or _("Pay until the due date"),
+                    "line_2": lines[1] or " ",
+                },
+            },
+        }
+        return charge
 
     def _pagseguro_get_soft_descriptor(self):
-        """Return the soft descriptor of the charge, truncated for PagBank.
-
-        :return: The soft descriptor.
-        :rtype: str
-        """
         self.ensure_one()
-
+        provider = self.provider_id.sudo()
         soft_descriptor = (
-            self.provider_id.pagseguro_soft_descriptor
-            or self.provider_id.company_id.name
-            or ""
+            provider.pagseguro_soft_descriptor or provider.company_id.name or ""
         )
         return soft_descriptor[:SOFT_DESCRIPTOR_MAX_LENGTH]
 
-    def _send_capture_request(self):
-        """Override of `payment` to send a capture request to PagBank.
+    def _pagseguro_cancel_charges(self):
+        """Best effort: take back the charges of transactions that were rolled
+        back, so no boleto stays at PagBank for an invoice that was not posted."""
+        for tx in self.filtered("provider_reference"):
+            try:
+                tx._pagseguro_cancel()
+            except ValidationError:
+                _logger.info("could not cancel the charge of transaction %s", tx.id)
 
-        Note: self.ensure_one()
+    # === CAPTURE, VOID AND REFUND === #
 
-        :return: None
-        """
-        super()._send_capture_request()
-        if self.provider_code != "pagseguro":
-            return
-
-        amount = payment_utils.to_minor_currency_units(self.amount, self.currency_id)
-        response_content = self.provider_id._pagseguro_make_request(
+    def _send_capture_request(self, amount_to_capture=None):
+        """Override of `payment` to capture the charge at PagBank."""
+        child_tx = super()._send_capture_request(amount_to_capture=amount_to_capture)
+        if self.provider_code != PAGSEGURO:
+            return child_tx
+        response = self.provider_id.sudo()._pagseguro_make_request(
             f"/charges/{self.provider_reference}/capture",
-            {"amount": {"value": amount, "currency": "BRL"}},
+            {
+                "amount": {
+                    "value": self._l10n_br_payment_amount_cents(),
+                    "currency": "BRL",
+                }
+            },
         )
         _logger.info(
             "capture request response for transaction with reference %s:\n%s",
             self.reference,
-            pprint.pformat(self._pagseguro_filter_response(response_content)),
+            pprint.pformat(redact(response)),
         )
-        self._handle_notification_data("pagseguro", {"response": response_content})
+        self._handle_notification_data(PAGSEGURO, {"response": response})
+        return child_tx
 
-    def _send_void_request(self):
-        """Override of `payment` to send a void request to PagBank.
-
-        Note: self.ensure_one()
-
-        :return: None
-        """
-        super()._send_void_request()
-        if self.provider_code != "pagseguro":
-            return
-
-        response_content = self._pagseguro_cancel()
-        self._handle_notification_data("pagseguro", {"response": response_content})
+    def _send_void_request(self, amount_to_void=None):
+        """Override of `payment` to cancel the authorization at PagBank."""
+        child_tx = super()._send_void_request(amount_to_void=amount_to_void)
+        if self.provider_code != PAGSEGURO:
+            return child_tx
+        response = self._pagseguro_cancel()
+        self._handle_notification_data(PAGSEGURO, {"response": response})
+        return child_tx
 
     def _send_refund_request(self, amount_to_refund=None):
-        """Override of `payment` to send a refund request to PagBank.
+        """Override of `payment` to refund the charge at PagBank.
 
-        PagBank refunds a captured charge with the same endpoint used to void an
-        authorization.
-
-        :param float amount_to_refund: The amount to refund.
-        :return: The refund transaction created to process the refund request.
-        :rtype: recordset of `payment.transaction`
+        A full refund gives back what the payer paid, interest included; a partial
+        one gives back the amount asked.
         """
-        if self.provider_code != "pagseguro":
-            return super()._send_refund_request(amount_to_refund=amount_to_refund)
-
         refund_tx = super()._send_refund_request(amount_to_refund=amount_to_refund)
-        response_content = self._pagseguro_cancel(amount=refund_tx.amount)
-        refund_tx._handle_notification_data("pagseguro", {"response": response_content})
+        if self.provider_code != PAGSEGURO:
+            return refund_tx
+        refunded = abs(refund_tx.amount)
+        if self.currency_id.compare_amounts(refunded, self.amount) == 0:
+            cents = self._l10n_br_payment_amount_cents()
+        else:
+            cents = self._l10n_br_payment_amount_cents(refunded)
+        response = self._pagseguro_cancel(cents)
+        refund_tx._handle_notification_data(PAGSEGURO, {"response": response})
         return refund_tx
 
-    def _pagseguro_cancel(self, amount=None):
-        """Cancel or refund the charge on PagBank and return the response.
-
-        :param float amount: The amount to cancel, in the currency of the
-                             transaction. The whole charge is canceled if
-                             omitted.
-        :return: The JSON-formatted content of the response.
-        :rtype: dict
-        """
+    def _pagseguro_cancel(self, cents=None):
+        """Cancel or refund the charge and return the answer of PagBank."""
         self.ensure_one()
-
         payload = None
-        if amount is not None:
-            payload = {
-                "amount": {
-                    "value": payment_utils.to_minor_currency_units(
-                        abs(amount), self.currency_id
-                    ),
-                    "currency": "BRL",
-                }
-            }
-        response_content = self.provider_id._pagseguro_make_request(
+        if cents is not None:
+            payload = {"amount": {"value": cents, "currency": "BRL"}}
+        response = self.provider_id.sudo()._pagseguro_make_request(
             f"/charges/{self.provider_reference}/cancel", payload
         )
         _logger.info(
             "cancel request response for transaction with reference %s:\n%s",
             self.reference,
-            pprint.pformat(self._pagseguro_filter_response(response_content)),
+            pprint.pformat(redact(response)),
         )
-        return response_content
+        return response
+
+    # === NOTIFICATIONS === #
+
+    @staticmethod
+    def _pagseguro_split(notification_data):
+        """Return the order and the charge of a notification.
+
+        Orders answer (and notify) with their charges; the capture and the
+        cancel answer, and a charge notification, are the charge itself.
+        """
+        payload = notification_data.get("response", notification_data) or {}
+        charges = payload.get("charges")
+        if charges:
+            return payload, charges[0]
+        if str(payload.get("id", "")).startswith("CHAR_"):
+            return {}, payload
+        return payload, {}
 
     def _get_tx_from_notification_data(self, provider_code, notification_data):
-        """Override of `payment` to find the transaction based on PagBank data.
-
-        :param str provider_code: The code of the provider that handled the tx.
-        :param dict notification_data: The notification data sent by the provider.
-        :return: The transaction if found.
-        :rtype: recordset of `payment.transaction`
-        :raise ValidationError: If no transaction is found matching the data.
-        """
+        """Override of `payment` to find the transaction of a PagBank notification."""
         tx = super()._get_tx_from_notification_data(provider_code, notification_data)
-        if provider_code != "pagseguro" or len(tx) == 1:
+        if provider_code != PAGSEGURO or len(tx) == 1:
             return tx
-
-        reference = notification_data.get("reference") or notification_data.get(
-            "response", {}
-        ).get("reference_id")
-        if not reference:
+        order, charge = self._pagseguro_split(notification_data)
+        reference = charge.get("reference_id") or order.get("reference_id")
+        if reference:
+            tx = self.search(
+                [("reference", "=", reference), ("provider_code", "=", PAGSEGURO)]
+            )
+        elif charge.get("id"):
+            tx = self.search(
+                [
+                    ("provider_reference", "=", charge["id"]),
+                    ("provider_code", "=", PAGSEGURO),
+                ]
+            )
+        else:
             raise ValidationError(_("PagSeguro: Received data with missing reference."))
-        tx = self.search(
-            [("reference", "=", reference), ("provider_code", "=", "pagseguro")]
-        )
         if not tx:
             raise ValidationError(
                 _("PagSeguro: No transaction found matching reference %s.", reference)
@@ -281,159 +501,198 @@ class PaymentTransaction(models.Model):
         return tx
 
     def _process_notification_data(self, notification_data):
-        """Override of `payment` to process the transaction based on PagBank data.
-
-        Note: self.ensure_one()
-
-        :param dict notification_data: The notification data sent by the provider.
-        :return: None
-        :raise ValidationError: If inconsistent data are received.
-        """
+        """Override of `payment` to process the notification of a charge."""
         super()._process_notification_data(notification_data)
-        if self.provider_code != "pagseguro":
+        if self.provider_code != PAGSEGURO:
             return
-
-        charge_data = self._pagseguro_get_charge_data(notification_data)
-        if not charge_data:
+        order, charge = self._pagseguro_split(notification_data)
+        if not charge:
             raise ValidationError(_("PagSeguro: Received data without any charge."))
-
-        if charge_data.get("id"):
-            self.provider_reference = charge_data["id"]
-
-        status = charge_data.get("status")
+        if not charge.get("status"):
+            # Only the id came: ask PagBank for the charge.
+            charge = self.provider_id.sudo()._pagseguro_make_request(
+                f"/charges/{charge['id']}", method="GET"
+            )
+        status = charge.get("status")
         if not status:
             raise ValidationError(_("PagSeguro: Received data with missing status."))
+        if self.state in ("done", "cancel", "error") and self.operation != "refund":
+            # A notification repeated, or the echo of a refund of the charge.
+            _logger.info(
+                "notification with status %s ignored for transaction %s in state %s",
+                status,
+                self.reference,
+                self.state,
+            )
+            return
+        if self.operation != "refund":
+            self._pagseguro_update_from_charge(order, charge)
+        self._pagseguro_update_state(status, charge)
 
-        payment_response = charge_data.get("payment_response") or {}
-        state_message = payment_response.get("message")
-        if status in PAYMENT_STATUS_MAPPING["pending"]:
-            self._set_pending(state_message=state_message)
-        elif status in PAYMENT_STATUS_MAPPING["authorized"]:
-            self._pagseguro_tokenize_from_notification_data(charge_data)
-            if self.operation == "validation":
-                self._set_authorized(state_message=state_message)
-                self._send_void_request()  # Last, as it processes the response.
-            elif self.provider_id.capture_manually:
-                self._set_authorized(state_message=state_message)
-            else:  # The capture requested along with the order did not go through.
+    def _pagseguro_update_from_charge(self, order, charge):
+        """Record on the transaction what PagBank answered."""
+        self.ensure_one()
+        values = {}
+        if charge.get("id"):
+            values["provider_reference"] = charge["id"]
+        method = charge.get("payment_method") or {}
+        if method.get("type") == "CREDIT_CARD":
+            values.update(self._pagseguro_card_values(charge, method))
+        authentication = method.get("authentication_method") or {}
+        if authentication.get("status"):
+            values["pagseguro_authentication_status"] = authentication["status"]
+        installments = method.get("installments")
+        if isinstance(installments, int) and installments >= 1:
+            values["installments"] = installments
+        interest = (
+            ((charge.get("amount") or {}).get("fees") or {}).get("buyer") or {}
+        ).get("interest") or {}
+        if interest.get("total") is not None:
+            interest_amount = interest["total"] / 100
+            if self.currency_id.compare_amounts(
+                interest_amount, self.installment_interest_amount
+            ):
+                values["installment_interest_amount"] = interest_amount
+                values["installment_interest_bearer"] = "customer"
+        self.write(values)
+        value = (charge.get("amount") or {}).get("value")
+        if isinstance(value, int) and self.currency_id.compare_amounts(
+            value / 100, self.amount_charged
+        ):
+            self.amount_charged = value / 100
+        if method.get("type") == "PIX":
+            self._pagseguro_record_pix(order, charge, method)
+        elif method.get("type") == "BOLETO":
+            self._pagseguro_record_boleto(charge, method)
+
+    def _pagseguro_card_values(self, charge, method):
+        values = {}
+        response = charge.get("payment_response") or {}
+        raw = response.get("raw_data") or {}
+        nsu = raw.get("nsu") or response.get("reference")
+        if nsu:
+            values["acquirer_reference"] = nsu
+        if raw.get("authorization_code"):
+            values["authorization_code"] = raw["authorization_code"]
+        brand = ((method.get("card") or {}).get("brand") or "").lower()
+        brand = BRAND_ALIASES.get(brand, brand)
+        brand_method = (
+            self.env["payment.method"]
+            .with_context(active_test=False)
+            .search(
+                [("code", "=", brand), ("primary_payment_method_id", "!=", False)],
+                limit=1,
+            )
+        )
+        if brand_method:
+            values["card_brand_id"] = brand_method.id
+        return values
+
+    def _pagseguro_record_pix(self, order, charge, method):
+        qr_codes = (
+            charge.get("qr_code") or order.get("qr_codes") or order.get("qr_code")
+        )
+        if isinstance(qr_codes, dict):
+            qr_codes = [qr_codes]
+        qr_code = (qr_codes or [{}])[0]
+        if not qr_code.get("text"):
+            return
+        expiration = (method.get("pix") or {}).get("expiration_date")
+        self._l10n_br_set_pix(
+            qr_code["text"],
+            txid=qr_code.get("id"),
+            expiration=expiration[:10] if expiration else None,
+        )
+
+    def _pagseguro_record_boleto(self, charge, method):
+        boleto = method.get("boleto") or {}
+        # PagBank calls `barcode` what is the digitable line (47 digits).
+        digitable_line = boleto.get("barcode") or boleto.get("formatted_barcode")
+        if not digitable_line:
+            return
+        pdf = None
+        link = next(
+            (
+                link["href"]
+                for link in charge.get("links") or []
+                if link.get("media") == "application/pdf" and link.get("href")
+            ),
+            None,
+        )
+        if link and not self.boleto_pdf:
+            pdf = self._pagseguro_download_pdf(link)
+        self._l10n_br_set_boleto(
+            digitable_line,
+            our_number=boleto.get("id"),
+            due_date=boleto.get("due_date"),
+            pdf=pdf,
+        )
+        if link:
+            self.provider_technical_info = link
+
+    @staticmethod
+    def _pagseguro_download_pdf(url):
+        """Best effort: the boleto stays valid without the copy of its PDF."""
+        if not url.startswith("https://"):
+            return None
+        try:
+            response = requests.get(url, timeout=20)
+            response.raise_for_status()
+        except requests.exceptions.RequestException:
+            _logger.info("could not download the boleto PDF at %s", url)
+            return None
+        return response.content
+
+    def _pagseguro_update_state(self, status, charge):
+        self.ensure_one()
+        message = (charge.get("payment_response") or {}).get("message")
+        mapping = PAYMENT_STATUS_MAPPING
+        if self.operation == "refund":
+            if status in mapping["done"] + mapping["cancel"]:
+                self._set_done(state_message=message)
+                self.env.ref("payment.cron_post_process_payment_tx")._trigger()
+            elif status in mapping["error"]:
+                self._set_error(
+                    _("PagSeguro: The refund was refused: %s", message or "-")
+                )
+            return
+        if status in mapping["pending"]:
+            if self.state == "draft":
+                self._set_pending(state_message=message)
+        elif status in mapping["authorized"]:
+            if self.provider_id.sudo().capture_manually:
+                self._set_authorized(state_message=message)
+            else:  # The capture sent along with the order did not go through.
                 self._set_error(
                     _(
                         "PagSeguro: The payment was authorized but could not be "
                         "captured: %s",
-                        state_message or _("no information given"),
+                        message or _("no information given"),
                     )
                 )
-        elif status in PAYMENT_STATUS_MAPPING["done"]:
-            self._pagseguro_tokenize_from_notification_data(charge_data)
-            self._set_done(state_message=state_message)
-            if self.operation == "refund":
-                # Post-process now: no customer browses the portal page.
-                self.env.ref("payment.cron_post_process_payment_tx")._trigger()
-        elif status in PAYMENT_STATUS_MAPPING["cancel"]:
-            if self.operation == "refund":
-                self._set_done(state_message=state_message)
-                self.env.ref("payment.cron_post_process_payment_tx")._trigger()
-            elif self.operation == "validation" and self.state == "authorized":
-                self._set_done(state_message=state_message)
-            else:
-                self._set_canceled(state_message=state_message)
-        elif status in PAYMENT_STATUS_MAPPING["error"]:
-            _logger.warning(
-                "received data with status %(status)s for transaction with "
-                "reference %(ref)s: %(message)s",
-                {"status": status, "ref": self.reference, "message": state_message},
+        elif status in mapping["done"]:
+            self._set_done(state_message=message)
+            # No payer browses the status page of a boleto or a Pix paid later.
+            self.env.ref("payment.cron_post_process_payment_tx")._trigger()
+        elif status in mapping["cancel"]:
+            self._set_canceled(state_message=message)
+        elif status in mapping["error"]:
+            _logger.info(
+                "charge of transaction %s refused: %s", self.reference, message
             )
             self._set_error(
                 _(
                     "PagSeguro: The payment was refused with the following "
                     "information: %s",
-                    state_message or _("no information given"),
+                    message or _("no information given"),
                 )
             )
         else:
             _logger.warning(
-                "received data with invalid status %(status)s for transaction "
-                "with reference %(ref)s",
-                {"status": status, "ref": self.reference},
+                "received data with invalid status %s for transaction %s",
+                status,
+                self.reference,
             )
             self._set_error(
                 _("PagSeguro: Received data with invalid status: %s", status)
             )
-
-    @staticmethod
-    def _pagseguro_get_charge_data(notification_data):
-        """Return the charge of the notification data.
-
-        Orders are answered with a list of charges, while capture and cancel
-        requests answer with the charge itself.
-
-        :param dict notification_data: The notification data sent by the provider.
-        :return: The charge data.
-        :rtype: dict
-        """
-        response_content = notification_data.get("response") or {}
-        charges = response_content.get("charges")
-        if charges:
-            return charges[0]
-        if response_content.get("status"):
-            return response_content
-        return {}
-
-    def _pagseguro_tokenize_from_notification_data(self, charge_data):
-        """Create a token from the card saved by PagBank, if it was requested.
-
-        Note: self.ensure_one()
-
-        :param dict charge_data: The charge of the notification data.
-        :return: None
-        """
-        self.ensure_one()
-
-        if not self.tokenize or self.token_id:
-            return
-
-        card_data = (charge_data.get("payment_method") or {}).get("card") or {}
-        card_id = card_data.get("id")
-        if not card_id:
-            _logger.warning(
-                "tokenization was requested but PagBank did not return a card id "
-                "for transaction with reference %s",
-                self.reference,
-            )
-            return
-
-        token = self.env["payment.token"].create(
-            {
-                "provider_id": self.provider_id.id,
-                "payment_details": card_data.get("last_digits"),
-                "partner_id": self.partner_id.id,
-                "provider_ref": card_id,
-                "pagseguro_card_brand": card_data.get("brand"),
-                "verified": True,
-            }
-        )
-        self.write({"token_id": token.id, "tokenize": False})
-        _logger.info(
-            "created token with id %(token_id)s for partner with id %(partner_id)s "
-            "from transaction with reference %(ref)s",
-            {
-                "token_id": token.id,
-                "partner_id": self.partner_id.id,
-                "ref": self.reference,
-            },
-        )
-
-    @staticmethod
-    def _pagseguro_filter_response(response):
-        """Return the response without the payment details, to be logged.
-
-        :param dict response: The response of a request.
-        :return: The response without its sensitive parts.
-        :rtype: dict
-        """
-        if not isinstance(response, dict):
-            return response
-        filtered_response = dict(response)
-        for key in ("links", "metadata", "notification_urls", "customer"):
-            filtered_response.pop(key, None)
-        return redact_card_data(filtered_response)
