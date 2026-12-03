@@ -326,9 +326,9 @@ msgid ""
 "reflects the company's own operation after the de-para."
 msgstr ""
 "CFOP conforme declarado pela contraparte no documento importado. É "
-"preservado como está para a escrituração fiscal e o SPED (por exemplo, C197)"
-", enquanto o CFOP do documento reflete a operação da própria empresa depois "
-"do de-para."
+"preservado como está para a escrituração fiscal e o SPED (por exemplo, "
+"C197), enquanto o CFOP do documento reflete a operação da própria empresa "
+"depois do de-para."
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__cnae_id
@@ -686,6 +686,12 @@ msgstr "Eventos de correção"
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__correction_reason
 msgid "Correction Reason"
 msgstr "Motivo da correção"
+
+#. module: l10n_br_account
+#. odoo-python
+#: code:addons/l10n_br_account/models/document.py:0
+msgid "Correction letter requested: %s"
+msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__cst_code_prefix_like
