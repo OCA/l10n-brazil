@@ -6,7 +6,7 @@ from io import BytesIO
 
 from brazilfiscalreport.danfse import Danfse, DanfseConfig
 
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import SITUACAO_EDOC_CANCELADA
@@ -43,11 +43,11 @@ class IrActionsReport(models.Model):
         attachment = document.authorization_file_id
         if not attachment:
             raise UserError(
-                _(
+                self.env._(
                     "The DANFSe is rendered from the NFS-e authorized by the ADN, "
-                    "and document %s has no authorization XML yet."
+                    "and document %s has no authorization XML yet.",
+                    document.document_number or document.id,
                 )
-                % (document.document_number or document.id)
             )
         return base64.b64decode(attachment.datas)
 

@@ -24,7 +24,7 @@ from nfelib.nfse.bindings.v1_0.tipos_eventos_v1_01 import (
 )
 from requests.exceptions import RequestException
 
-from odoo import _, api, fields
+from odoo import api, fields
 from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -335,7 +335,8 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             if len({value for _name, value in declared}) < 2:
                 continue
             details = ", ".join(
-                f"{name or _('line without description')} -> {value or _('empty')}"
+                f"{name or self.env._('line without description')} -> "
+                f"{value or self.env._('empty')}"
                 for name, value in declared
             )
             mismatches.append(f"{label}: {details}")
@@ -364,17 +365,15 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             )
             return
         raise UserError(
-            _(
+            self.env._(
                 "The DPS of %(document)s declares a single service, but its "
                 "lines cannot be merged into one:\n\n%(details)s\n\n"
                 "Split the document into one NFS-e per service, or turn off "
-                '"%(option)s" to declare only the first line.'
+                '"%(option)s" to declare only the first line.',
+                document=self.display_name,
+                details="\n".join(mismatches),
+                option=self.env._("Declare all lines in the DPS"),
             )
-            % {
-                "document": self.display_name,
-                "details": "\n".join(mismatches),
-                "option": _("Declare all lines in the DPS"),
-            }
         )
 
     def _prepare_nfse10_service(self):
@@ -700,15 +699,13 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 # Skipping in silence leaves the user pressing Send with nothing
                 # happening: no state change, no message, no error.
                 raise UserError(
-                    _(
+                    self.env._(
                         "The XML of %(document)s did not pass schema validation, "
                         "so nothing was sent:\n\n%(errors)s\n\nSet the document "
-                        "back to draft and confirm it again to rebuild the XML."
+                        "back to draft and confirm it again to rebuild the XML.",
+                        document=record.display_name,
+                        errors=record.xml_error_message,
                     )
-                    % {
-                        "document": record.display_name,
-                        "errors": record.xml_error_message,
-                    }
                 )
             # l10n_br_fiscal_edi calls this hook from _after_document_send,
             # when the state machine already left "a_enviar" for "enviada",
@@ -753,11 +750,12 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 return call(client)
             except RequestException as exc:
                 raise UserError(
-                    _(
+                    self.env._(
                         "Could not reach the NFS-e Nacional service (ADN) at "
-                        "%(url)s: %(err)s"
+                        "%(url)s: %(err)s",
+                        url=base_url,
+                        err=exc,
                     )
-                    % {"url": base_url, "err": exc}
                 ) from exc
         finally:
             os.unlink(tmp.name)
@@ -798,7 +796,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                     or body.get("nProt")
                     or self._adn_xml_tag(nfse_xml, "nDFSe"),
                     "status_code": str(body.get("status") or "100"),
-                    "status_name": body.get("motivo") or _("Authorized"),
+                    "status_name": body.get("motivo") or self.env._("Authorized"),
                     "edoc_error_message": False,
                 }
             )
@@ -816,7 +814,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 {
                     "edoc_error_message": message,
                     "status_code": str(response.status_code),
-                    "status_name": _("Rejected"),
+                    "status_name": self.env._("Rejected"),
                 }
             )
             self.authorization_event_id.set_done(
@@ -826,7 +824,9 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 protocol_number=False,
                 file_response_xml=False,
             )
-            self.message_post(body=_("NFS-e rejected by the ADN:\n%s") % message)
+            self.message_post(
+                body=self.env._("NFS-e rejected by the ADN:\n%s", message)
+            )
             self._change_state(SITUACAO_EDOC_REJEITADA)
 
     @staticmethod
@@ -924,8 +924,10 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         self.ensure_one()
         if response.status_code not in (200, 201):
             raise UserError(
-                _("NFS-e cancellation rejected by the ADN:\n%s")
-                % self._adn_format_errors(response)
+                self.env._(
+                    "NFS-e cancellation rejected by the ADN:\n%s",
+                    self._adn_format_errors(response),
+                )
             )
         body = response.body or {}
         event = self.event_ids.create_event_save_xml(
@@ -938,7 +940,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         self.cancel_event_id = event
         event.set_done(
             status_code=str(response.status_code),
-            response=body.get("mensagem") or _("Cancelled"),
+            response=body.get("mensagem") or self.env._("Cancelled"),
             protocol_date=fields.Datetime.now(),
             protocol_number=body.get("protocolo") or body.get("nProt") or False,
             file_response_xml=self._adn_decode_nfse(body) or signed_xml,
@@ -979,17 +981,19 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         self.cancel_event_id = event
         event.set_done(
             status_code=event_type,
-            response=_("Cancelled at the ADN by another means (event %s)") % event_type,
+            response=self.env._(
+                "Cancelled at the ADN by another means (event %s)", event_type
+            ),
             protocol_date=fields.Datetime.now(),
             protocol_number=False,
             file_response_xml=xml,
         )
         self.message_post(
-            body=_(
+            body=self.env._(
                 "NFS-e was cancelled directly at the ADN (event %s), "
-                "detected via status check."
+                "detected via status check.",
+                event_type,
             )
-            % event_type
         )
         self._change_state(SITUACAO_EDOC_CANCELADA)
 
