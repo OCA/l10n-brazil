@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 KMEE INFORMATICA LTDA
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="view_delivery_carrier_form_correios" model="ir.ui.view">
+        <field name="name">delivery.carrier.form.correios</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page
+                    string="Correios"
+                    attrs="{'invisible': [('delivery_type', '!=', 'correios')]}"
+                >
+                    <group>
+                        <group string="Credentials (CWS)">
+                            <field
+                                name="correios_environment"
+                                attrs="{'required': [('delivery_type', '=', 'correios')]}"
+                            />
+                            <field
+                                name="correios_usuario"
+                                attrs="{'required': [('delivery_type', '=', 'correios')]}"
+                            />
+                            <field
+                                name="correios_codigo_acesso"
+                                password="True"
+                                attrs="{'required': [('delivery_type', '=', 'correios')]}"
+                            />
+                            <field
+                                name="correios_cartao_postagem"
+                                attrs="{'required': [('delivery_type', '=', 'correios')]}"
+                            />
+                            <field name="correios_contrato" />
+                            <button
+                                name="action_correios_test_connection"
+                                type="object"
+                                string="Test Connection"
+                                class="btn-primary"
+                            />
+                            <button
+                                name="action_correios_sync_services"
+                                type="object"
+                                string="Synchronize Services"
+                                class="btn-secondary"
+                                attrs="{'invisible': [('correios_cartao_postagem', '=', False)]}"
+                            />
+                        </group>
+                        <group string="Service and Label">
+                            <field
+                                name="correios_servico"
+                                attrs="{'required': [('delivery_type', '=', 'correios')]}"
+                            />
+                            <field name="correios_formato" />
+                            <field name="correios_tipo_rotulo" />
+                            <field name="correios_formato_rotulo" />
+                            <field name="correios_declarar_valor" />
+                        </group>
+                        <group string="Default Dimensions and Weight">
+                            <field name="correios_default_length" />
+                            <field name="correios_default_width" />
+                            <field name="correios_default_height" />
+                            <field name="correios_default_weight" />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

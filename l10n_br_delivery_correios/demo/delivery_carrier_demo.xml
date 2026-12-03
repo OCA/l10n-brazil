@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 KMEE INFORMATICA LTDA
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="product_delivery_correios" model="product.product">
+        <field name="name">Correios Freight</field>
+        <field name="default_code">FRETE-CORREIOS</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="delivery.product_category_deliveries" />
+        <field name="sale_ok" eval="False" />
+        <field name="purchase_ok" eval="False" />
+        <field name="invoice_policy">order</field>
+        <field name="list_price" eval="0.0" />
+    </record>
+
+    <record id="delivery_carrier_correios_pac" model="delivery.carrier">
+        <field name="name">Correios PAC</field>
+        <field name="delivery_type">correios</field>
+        <field name="product_id" ref="product_delivery_correios" />
+        <field name="correios_servico">03298</field>
+        <field name="active" eval="False" />
+    </record>
+
+    <record id="delivery_carrier_correios_sedex" model="delivery.carrier">
+        <field name="name">Correios SEDEX</field>
+        <field name="delivery_type">correios</field>
+        <field name="product_id" ref="product_delivery_correios" />
+        <field name="correios_servico">03220</field>
+        <field name="active" eval="False" />
+    </record>
+</odoo>
