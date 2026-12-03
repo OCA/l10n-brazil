@@ -930,6 +930,44 @@ class TestMoveEdition(TransactionCase):
         for line in tax_lines:
             self.assertEqual(line.amount_currency, tax_amounts[line.id])
 
+    def test_payment_term_on_a_saved_draft_without_operation_line(self):
+        """Choosing the payment term after saving a line that no operation line
+        matches keeps the receivable."""
+        self._setup_fiscal_user()
+        partner = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        move = self._create_fiscal_invoice_form(partner).save()
+        move.write(
+            {
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product_id.id,
+                            "quantity": 2.0,
+                            "price_unit": 50.0,
+                            "fiscal_operation_id": move.fiscal_operation_id.id,
+                            "fiscal_operation_line_id": self.env.ref(
+                                "l10n_br_fiscal.fo_venda_venda"
+                            ).id,
+                        }
+                    )
+                ],
+            }
+        )
+        move.invoice_line_ids.fiscal_operation_line_id = False
+        self.env.flush_all()
+        self.env.invalidate_all()
+
+        with Form(move) as form:
+            form.invoice_payment_term_id = self.env.ref(
+                "account.account_payment_term_30days"
+            )
+
+        receivable = move.line_ids.filtered(
+            lambda line: line.account_id.account_type == "asset_receivable"
+        )
+        self.assertEqual(len(receivable), 1)
+        self.assertEqual(sum(receivable.mapped("debit")), move.amount_total)
+
     def test_ind_final_propagation_on_manual_change(self):
         """Changing ind_final directly on a saved invoice must propagate
         to the fiscal document lines."""
