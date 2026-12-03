@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 KMEE INFORMATICA LTDA
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="view_correios_service_tree" model="ir.ui.view">
+        <field name="name">correios.service.tree</field>
+        <field name="model">correios.service</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="codigo" />
+                <field name="descricao" />
+                <field name="servico_adicional_vd" />
+                <field name="segmento" optional="hide" />
+                <field name="contrato" optional="hide" />
+                <field name="cartao" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_correios_service_form" model="ir.ui.view">
+        <field name="name">correios.service.form</field>
+        <field name="model">correios.service</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="codigo" />
+                            <field name="descricao" />
+                            <field name="servico_adicional_vd" />
+                        </group>
+                        <group>
+                            <field name="segmento" />
+                            <field name="contrato" />
+                            <field name="cartao" />
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_correios_service" model="ir.actions.act_window">
+        <field name="name">Correios Services</field>
+        <field name="res_model">correios.service</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="menu_correios_service"
+        name="Correios Services"
+        parent="stock.menu_delivery"
+        action="action_correios_service"
+        sequence="50"
+    />
+</odoo>
