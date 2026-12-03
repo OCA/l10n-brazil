@@ -47,6 +47,13 @@ class BoletoInstruction(models.Model):
     command = fields.Selection(selection="_selection_command", required=True)
     new_due_date = fields.Date()
     amount = fields.Monetary(string="Rebate Amount", currency_field="currency_id")
+    paid_by_other_means = fields.Boolean(
+        readonly=True,
+        copy=False,
+        help="Rebate of what was settled on the installment by other means (a "
+        "payment, a credit note): the open amount is already lower, so no credit "
+        "note is posted.",
+    )
     state = fields.Selection(
         selection=[
             ("draft", "Draft"),
@@ -145,7 +152,18 @@ class BoletoInstruction(models.Model):
                 _("The bank of this provider does not accept this instruction.")
             )
         installment = transaction.move_line_id
-        if self.command == "abatimento" and installment:
+        if self.command == "abatimento" and installment and self.paid_by_other_means:
+            residual = abs(transaction._boleto_installment_residual(installment))
+            if self.currency_id.compare_amounts(
+                transaction.amount - self.amount, residual
+            ):
+                raise UserError(
+                    _(
+                        "The open amount of the installment changed since the "
+                        "rebate was queued."
+                    )
+                )
+        elif self.command == "abatimento" and installment:
             provider = transaction.provider_id.sudo()
             if not provider.brbank_rebate_account_id:
                 raise UserError(
@@ -355,6 +373,18 @@ class BoletoInstruction(models.Model):
             return
         if self.command == "prorrogacao":
             self._apply_due_date(installment)
+        elif self.command == "abatimento" and self.paid_by_other_means:
+            installment.move_id.message_post(
+                body=_(
+                    "The bank accepted a rebate of %(amount)s on the boleto %(ref)s: "
+                    "it now charges %(charged)s, the open amount of the installment.",
+                    amount=format_amount(self.env, self.amount, self.currency_id),
+                    ref=self.transaction_id.reference,
+                    charged=format_amount(
+                        self.env, self.transaction_id.amount, self.currency_id
+                    ),
+                )
+            )
         elif self.command == "abatimento":
             self._post_rebate_credit_note(installment)
 
@@ -505,6 +535,13 @@ class BoletoInstruction(models.Model):
             if transaction._brbank_registering():
                 # Not registered yet: the cron sends the write-off once it is.
                 continue
+            if instruction.paid_by_other_means and (
+                transaction.move_line_id.reconciled
+                or transaction._brbank_pending_write_off()
+            ):
+                # Paid in full in the meantime: the write-off takes the boleto off.
+                instruction._cancel_not_needed()
+                continue
             if not transaction._brbank_is_live():
                 instruction._cancel_not_needed()
                 continue
@@ -518,6 +555,28 @@ class BoletoInstruction(models.Model):
                     type(error).__name__,
                 )
                 instruction._record_failure("error", error)
+            if (
+                instruction.paid_by_other_means
+                and instruction.state in ("rejected", "error")
+                and not instruction._stopped_for_credentials()
+            ):
+                transaction._brbank_ask_a_person(
+                    _(
+                        "The bank did not accept the rebate of %(amount)s on the "
+                        "boleto %(ref)s (%(error)s): it still charges %(charged)s, "
+                        "more than the open amount of the installment. Issue a new "
+                        "boleto from the boleto actions.",
+                        amount=format_amount(
+                            self.env, instruction.amount, instruction.currency_id
+                        ),
+                        ref=transaction.reference,
+                        error=instruction.result_message,
+                        charged=format_amount(
+                            self.env, transaction.amount, transaction.currency_id
+                        ),
+                    ),
+                    _("Boleto above the open amount"),
+                )
             if (
                 instruction.command == "baixa"
                 and instruction.state in ("rejected", "error")

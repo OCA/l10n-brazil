@@ -16,6 +16,7 @@ from pydantic import ValidationError as PydanticValidationError
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_is_zero, float_round, format_date
+from odoo.tools.misc import format_amount
 
 from .boleto_instruction import COMMANDS
 from .payment_provider import BRBANK, CREDENTIAL_ERRORS, NOSSO_NUMERO_CONTEXT
@@ -804,6 +805,70 @@ class PaymentTransaction(models.Model):
                 f"instr{instruction.id}"
             )
             instructions |= instruction
+        instructions._send_after_commit()
+        return instructions
+
+    def _brbank_queue_partial_payment_rebate(self):
+        """Part of the installment was settled by other means (a payment, a
+        credit note): rebate it at the bank, so the boleto charges only the open
+        amount.
+
+        Sent after the commit, as the write-off. The rebate is not the one of the
+        boleto actions: the payment already lowered the open amount, so no credit
+        note. Only the first rebate of a boleto goes by itself: the banks disagree
+        on a second one (the BB replaces the rebate, the Banrisul adds to it), so
+        a person decides it.
+        """
+        instructions = self.env["l10n_br.boleto.instruction"]
+        for tx in self.filtered(lambda t: t._brbank_is_live() and t.move_line_id):
+            installment = tx.move_line_id
+            residual = abs(tx._boleto_installment_residual(installment))
+            rebate = tx.currency_id.round(tx.amount - residual)
+            if (
+                tx.currency_id.compare_amounts(residual, 0) <= 0
+                or tx.currency_id.compare_amounts(rebate, 0) <= 0
+                or tx._brbank_pending_write_off()
+            ):
+                continue
+            charged = format_amount(self.env, tx.amount, tx.currency_id)
+            open_amount = format_amount(self.env, residual, tx.currency_id)
+            if "abatimento" not in tx._brbank_available_commands():
+                reason = _("the bank of this provider does not accept a rebate")
+            elif tx.brbank_instruction_ids.filtered(
+                lambda i: i.command == "abatimento"
+                and (i.state == "done" or (i.state == "draft" and i.idempotency_key))
+            ):
+                reason = _("the boleto already has a rebate")
+            else:
+                instruction = instructions.sudo().create(
+                    {
+                        "transaction_id": tx.id,
+                        "command": "abatimento",
+                        "amount": rebate,
+                        "paid_by_other_means": True,
+                        "result_message": _(
+                            "Part of the installment settled by other means."
+                        ),
+                    }
+                )
+                instruction.idempotency_key = tx._brbank_new_idempotency_key(
+                    f"instr{instruction.id}"
+                )
+                instructions |= instruction
+                continue
+            tx._brbank_ask_a_person(
+                _(
+                    "Part of the installment was settled by other means, and the "
+                    "boleto %(ref)s still charges %(charged)s for an open "
+                    "amount of %(open)s. Odoo did not rebate it (%(reason)s): issue "
+                    "a new boleto from the boleto actions.",
+                    ref=tx.reference,
+                    charged=charged,
+                    open=open_amount,
+                    reason=reason,
+                ),
+                _("Boleto above the open amount"),
+            )
         instructions._send_after_commit()
         return instructions
 
