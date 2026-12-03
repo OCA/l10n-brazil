@@ -35,7 +35,6 @@ def load_simples_nacional_demo(env):
             None,
             mode="init",
             noupdate=True,
-            kind="demo",
         )
 
     # back to the main company as the next modules to be installed

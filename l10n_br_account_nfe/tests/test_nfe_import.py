@@ -6,11 +6,12 @@ import os
 
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import Form, TransactionCase
+from odoo.tests import Form, TransactionCase, tagged
 
 from odoo.addons import l10n_br_account_nfe
 
 
+@tagged("post_install", "-at_install")
 class NFeImportTest(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -21,10 +22,10 @@ class NFeImportTest(TransactionCase):
                 "name": "Because I am accountman!",
                 "login": "accountman",
                 "password": "accountman",
-                "groups_id": [
+                "group_ids": [
                     # we purposely don't give Fiscal access rights now to ensure
                     # non fiscal operations are still allowed
-                    Command.set(cls.env.user.groups_id.ids),
+                    Command.set(cls.env.user.group_ids.ids),
                     Command.link(cls.env.ref("account.group_account_manager").id),
                     Command.link(cls.env.ref("account.group_account_user").id),
                     Command.link(cls.env.ref("l10n_br_fiscal.group_user").id),
