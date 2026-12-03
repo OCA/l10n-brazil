@@ -11,9 +11,12 @@ from . import test_nfe_payment_group
 from . import test_res_partner
 from . import test_nfe_recipient_manifestation_event
 from . import test_nfe_danfe
+from . import test_danfe_etiqueta
 from . import test_nfe_ibscbs
 from . import test_nfe_icmsufdest
+from . import test_nfe_icms_relief_total
 from . import test_nfe_workflow
 from . import test_nfe_legacy_edoc
 from . import test_autxml
 from . import test_nfe_additional_info
+from . import test_nfe_correction

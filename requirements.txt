@@ -2,7 +2,7 @@
 brazil_fiscal_client
 brazilcep
 brazilfiscalreport
-brazilfiscalreport>=1.3.0
+brazilfiscalreport>=1.3.1
 cryptography
 email-validator
 erpbrasil-base>=2.4.2
@@ -13,15 +13,17 @@ erpbrasil.edoc
 erpbrasil.edoc>=2.5.2
 erpbrasil.transmissao
 erpbrasil.transmissao>=1.1.0
+lxml
 nfelib
 nfelib>=3.2.0
 nfelib>=3.3.0
 nfelib[soap]>=3.2.0
-nfselib.paulistana
+nfselib.paulistana>=0.4.2
 num2words
 phonenumbers
 pyyaml
 requests
+signxml
 transitions
 unidecode
 workalendar

@@ -232,17 +232,6 @@ class ResPartner(spec_models.SpecModel):
         string="CNPJ/CPF/idEstrangeiro",
     )
 
-    cte40_choice_dest = fields.Selection(
-        selection=[
-            ("cte40_CNPJ", "CNPJ"),
-            ("cte40_CPF", "CPF"),
-            ("cte40_idEstrangeiro", "idEstrangeiro"),
-        ],
-        compute="_compute_cte_data",
-        compute_sudo=True,
-        string="CNPJ/CPF/idEstrangeiro",
-    )
-
     cte40_choice_receb = fields.Selection(
         selection=[
             ("cte40_CNPJ", "CNPJ"),
@@ -471,6 +460,8 @@ class ResPartner(spec_models.SpecModel):
         vals = self._prepare_import_dict(
             rec_dict, model=model, parent_dict=parent_dict, defaults_model=model
         )
+        if not self.env["spec.mixin"]._spec_import_can_create(self):
+            return self.env["spec.mixin"]._spec_import_forbidden(self, rec_dict)
         if self._context.get("dry_run", False):
             rec_id = self.new(vals).id
         else:

@@ -63,7 +63,7 @@ from odoo.addons.spec_driven_model.models import spec_models
 from ..constants.cte import (
     CTE_CST,
     CTE_ENVIRONMENTS,
-    CTE_IBSCBS_IN_VTPREST_DATE,
+    CTE_IBSCBS_IN_VTOTDFE_DATE,
     CTE_ICMS_SELECTION,
     CTE_INDIETOMA,
     CTE_INDIETOMA_DEFAULT,
@@ -902,7 +902,7 @@ class CTe(spec_models.StackedModel):
         """IBS/CBS already added to fiscal_amount_total by the fiscal engine.
 
         With the default tax groups (tax_include) IBS and CBS stay out of the
-        total; if the setup adds them, they must not enter vTPrest twice.
+        total; if the setup adds them, they must not enter vTotDFe twice.
         """
         self.ensure_one()
         amount = 0.0
@@ -925,14 +925,7 @@ class CTe(spec_models.StackedModel):
     )
     @api.depends_context("tz")
     def _compute_cte40_vprest_totals(self):
-        """vTPrest, vTPrestLiq and vTotDFe as in NT CT-e 2026.004.
-
-        - vTPrestLiq: amount of the service without IBS/CBS.
-        - vTPrest: the net amount in 2026; from 2027 on (by the issue date)
-          the net amount plus IBS and CBS.
-        - vTotDFe: repeats vTPrest (rule 365), IBS/CBS are never added again.
-          Only informed when the CT-e has IBS/CBS, as before.
-        """
+        """vTPrest without IBS/CBS; vTotDFe adds them from 2027 (NT 2026.004 v1.01)."""
         for record in self:
             currency = record.brl_currency_id or record.currency_id
             net_amount = (
@@ -942,14 +935,14 @@ class CTe(spec_models.StackedModel):
             total = net_amount
             if (
                 ibscbs_amount
-                and record._get_cte_reference_date() >= CTE_IBSCBS_IN_VTPREST_DATE
+                and record._get_cte_reference_date() >= CTE_IBSCBS_IN_VTOTDFE_DATE
             ):
                 total += ibscbs_amount
             if currency:
                 net_amount = currency.round(net_amount)
                 total = currency.round(total)
             record.cte40_vTPrestLiq = net_amount
-            record.cte40_vTPrest = total
+            record.cte40_vTPrest = net_amount
             record.cte40_vTotDFe = total if ibscbs_amount else 0.0
 
     # ##########################
@@ -1434,15 +1427,6 @@ class CTe(spec_models.StackedModel):
     # Framework Spec model's methods
     ################################
 
-    @api.model
-    def _prepare_import_dict(
-        self, values, model=None, parent_dict=None, defaults_model=None
-    ):
-        return {
-            **super()._prepare_import_dict(values, model, parent_dict, defaults_model),
-            "imported_document": True,
-        }
-
     def _export_toma4_field(self, xsd_field):
         """The "Outros" service taker (toma4) is identified by partner_id."""
         partner = self.partner_id
@@ -1528,7 +1512,10 @@ class CTe(spec_models.StackedModel):
         denormalized inner attribute has been set.
         """
         self.ensure_one()
-        if field_name in self._get_stacking_points().keys():
+        if (
+            field_name.startswith("cte40_")
+            and field_name in self._get_stacking_points()
+        ):
             if field_name == "cte40_ISSQNtot" and not any(
                 t == "issqn"
                 for t in self.cte40_det.mapped("product_id.tax_icms_or_issqn")
@@ -1871,11 +1858,7 @@ class CTe(spec_models.StackedModel):
         self.ensure_one()
         processador = self._edoc_processor()
 
-        numeros = self.event_ids.filtered(
-            lambda e: e.type == "14" and e.state == "done"
-        ).mapped("sequence")
-
-        sequence = str(int(max(numeros)) + 1) if numeros else "1"
+        sequence = self._next_correction_sequence()
 
         evento = processador.carta_correcao(
             chave=self.document_key,
@@ -2069,12 +2052,36 @@ class CTe(spec_models.StackedModel):
         line_attrs["cbs_percent"] = cbs_percent
         line_attrs["cbs_value"] = cbs_value
 
+    # Reference/master data that is never auto-created during CT-e imports:
+    # it should already exist when the import runs.
+    CTE_IMPORT_FORBIDDEN_MODELS = [
+        "res.country",
+        "res.country.state",
+        "res.city",
+    ]
+
+    def _cte_import_context(self, edoc_type):
+        """Build the context with the appropriate spec import create policy.
+
+        Master data is never created from the XML, whatever the direction: it
+        must already exist when the import runs. This replaces the per model
+        ``match_or_create_m2o`` overrides, which applied to every direction.
+        """
+        ctx = {
+            "tracking_disable": True,
+            "edoc_type": edoc_type,
+        }
+        ctx["spec_create_forbidden_models"] = {
+            name: "skip" for name in self.CTE_IMPORT_FORBIDDEN_MODELS
+        }
+        return ctx
+
     def import_binding_cte(self, binding, edoc_type="in", dry_run=False):
         if hasattr(binding, "CTe"):
             binding = binding.CTe
         document = (
             self.env["cte.40.tcte_infcte"]
-            .with_context(tracking_disable=True, edoc_type=edoc_type)
+            .with_context(**self._cte_import_context(edoc_type))
             .build_from_binding("cte", "40", binding.infCte, dry_run=dry_run)
         )
 

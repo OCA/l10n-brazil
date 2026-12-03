@@ -255,6 +255,19 @@ class AccountMove(models.Model):
         return defaults
 
     @api.model
+    def _get_view_cache_key(self, view_id=None, view_type="form", **options):
+        """Separate cached views whose fiscal line edit mode differs."""
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        is_br = self.env.company.country_id.code == "BR"
+        if view_type != "form" or not is_br:
+            return key + (is_br,)
+        return key + (
+            is_br,
+            self.env.user.has_group("l10n_br_account.group_line_fiscal_detail"),
+            bool(self.env.context.get("force_line_fiscal_detail")),
+        )
+
+    @api.model
     def _get_view(self, view_id=None, view_type="form", **options):
         arch, view = super()._get_view(view_id, view_type, **options)
         if self.env.company.country_id.code != "BR" or view_type != "form":
@@ -301,17 +314,34 @@ class AccountMove(models.Model):
         "fiscal_line_ids.cfop_id",
         "fiscal_line_ids.fiscal_amount_untaxed",
         "fiscal_line_ids.fiscal_amount_tax",
+        "invoice_line_ids.cfop_id",
+        "invoice_line_ids.price_subtotal",
+        "invoice_line_ids.price_total",
     )
     def _compute_amount(self):
         result = super()._compute_amount()
         for move in self.filtered(lambda m: m.fiscal_operation_id):
             sign = -move.direction_sign
-            inv_line_ids = move.line_ids.filtered(
-                lambda line: (
-                    line.display_type == "product"
-                    and (not line.cfop_id or line.cfop_id.finance_move)
-                )
+            is_finance = lambda line: (  # noqa: E731
+                line.display_type == "product"
+                and (not line.cfop_id or line.cfop_id.finance_move)
             )
+            inv_line_ids = move.line_ids.filtered(is_finance)
+            if not inv_line_ids and move.invoice_line_ids:
+                # Odoo 17+ builds the journal items on save: a move not saved
+                # yet has no line_ids and no fiscal document line, so the
+                # totals come from the invoice lines until then (the core
+                # shows them through the tax_totals widget, hidden here).
+                product_lines = move.invoice_line_ids.filtered(is_finance)
+                untaxed = sum(product_lines.mapped("price_subtotal"))
+                total = sum(product_lines.mapped("price_total"))
+                move.amount_untaxed = untaxed
+                move.amount_tax = total - untaxed
+                move.amount_untaxed_signed = sign * untaxed
+                move.amount_untaxed_in_currency_signed = sign * untaxed
+                move.amount_tax_signed = sign * (total - untaxed)
+                move.amount_total = total
+                continue
             move.amount_untaxed = sum(inv_line_ids.mapped("fiscal_amount_untaxed"))
             move.amount_tax = sum(inv_line_ids.mapped("fiscal_amount_tax"))
             move.amount_untaxed_signed = sign * sum(
@@ -420,17 +450,21 @@ class AccountMove(models.Model):
                     if is_draft:
                         tax_amount_currency = 0.0
                         untaxed_amount_currency = 0.0
+                        untaxed_amount = 0.0
                         for line in invoice.invoice_line_ids:
                             if line.cfop_id and not line.cfop_id.finance_move:
                                 pass
                             else:
                                 untaxed_amount_currency += line.price_subtotal
-                        untaxed_amount = untaxed_amount_currency
+                                untaxed_amount += invoice.company_currency_id.round(
+                                    line.price_subtotal / line.currency_rate
+                                )
                         tax_amount = tax_amount_currency
                     else:
                         tax_amount_currency = tax_amount = 0.0
                         untaxed_amount_currency = invoice.amount_financial_total * sign
-                        untaxed_amount = invoice.amount_financial_total * sign
+                        # the other lines of the entry in the company currency
+                        untaxed_amount = invoice.amount_total_signed
                     invoice_payment_terms = (
                         invoice.invoice_payment_term_id._compute_terms(
                             date_ref=invoice.invoice_date

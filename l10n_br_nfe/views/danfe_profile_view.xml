@@ -65,6 +65,7 @@
                             <field name="lot_prefix" invisible="not display_lot" />
                             <field name="display_anp" />
                             <field name="display_anvisa" />
+                            <field name="display_partner_order" />
                         </group>
                         <group name="additional_info" string="Additional Information">
                             <field name="infcpl_semicolon_newline" />
@@ -77,6 +78,34 @@
                                 options="{'size': [0, 40]}"
                             />
                             <field name="footer_stamp_text" string="Text" />
+                        </group>
+                        <group name="etiqueta" string="Simplified DANFE - Label">
+                            <field
+                                name="etiqueta_paper_width"
+                                string="Paper Width (mm)"
+                            />
+                            <field
+                                name="etiqueta_paper_height"
+                                string="Paper Height (mm)"
+                            />
+                            <field
+                                name="etiqueta_display_total"
+                                string="Display the Total"
+                            />
+                            <field
+                                name="etiqueta_display_delivery_address"
+                                string="Display the Delivery Address"
+                            />
+                            <field
+                                name="etiqueta_display_items"
+                                string="Display the Items"
+                            />
+                        </group>
+                        <group name="etiqueta_margins" string="Label Margins (mm)">
+                            <field name="etiqueta_margin_top" string="Top" />
+                            <field name="etiqueta_margin_right" string="Right" />
+                            <field name="etiqueta_margin_bottom" string="Bottom" />
+                            <field name="etiqueta_margin_left" string="Left" />
                         </group>
                     </group>
                 </sheet>

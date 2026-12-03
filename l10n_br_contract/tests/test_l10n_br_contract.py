@@ -186,6 +186,7 @@ class TestL10nBrContract(TransactionCase):
             "_compute_fiscal_quantity",
             "_compute_fiscal_price",
             "_compute_fiscal_tax_ids",
+            "_compute_tax_classification_id",
             "_compute_tax_fields",
             "_compute_fiscal_operation_line_id",
             "_compute_comment_ids",
@@ -467,8 +468,7 @@ class TestL10nBrContract(TransactionCase):
                 self.assertEqual(
                     document_type_id.id,
                     document_id.document_type_id.id,
-                    "The Fiscal Document Type is not Nota Fiscal "
-                    "de Serviço Eletrônica",
+                    "The Fiscal Document Type is not Nota Fiscal de Serviço Eletrônica",
                 )
 
                 self.assertEqual(
@@ -496,7 +496,7 @@ class TestL10nBrContract(TransactionCase):
                 self.assertEqual(
                     document_type_id.id,
                     document_id.document_type_id.id,
-                    "The Fiscal Document Type is not Nota Fiscal " "Eletrônica",
+                    "The Fiscal Document Type is not Nota Fiscal Eletrônica",
                 )
 
                 self.assertEqual(
@@ -590,3 +590,19 @@ class TestL10nBrContract(TransactionCase):
         self.assertEqual(
             contract.contract_line_ids.product_id, invoice_lines.product_id
         )
+
+    def test_get_view_cache_follows_company_country(self):
+        """A foreign company must not get the cached Brazilian form view."""
+        foreign = self.env["res.company"].create(
+            {"name": "Foreign company", "country_id": self.env.ref("base.us").id}
+        )
+        brazilian = self.env.ref("l10n_br_base.empresa_lucro_presumido")
+        self.env.registry.clear_cache("templates")
+        archs = [
+            self.env["contract.contract"]
+            .with_company(company)
+            .get_view(view_type="form")["arch"]
+            for company in (brazilian, foreign)
+        ]
+        self.assertIn('name="icms_cst_id"', archs[0])
+        self.assertNotIn('name="icms_cst_id"', archs[1])

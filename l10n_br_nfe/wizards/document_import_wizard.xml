@@ -17,7 +17,7 @@
                 <group
                     id='xml_product_lines'
                     col="4"
-                    invisible="not file or document_id"
+                    invisible="not file or document_id or document_type != '55'"
                 >
                     <separator string="NFe XML Products" colspan="4" />
                     <group colspan="4" id="imported_products" invisible="not file">

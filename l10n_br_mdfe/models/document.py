@@ -105,12 +105,6 @@ class MDFe(spec_models.StackedModel):
     )
 
     mdfe_environment = fields.Selection(
-        string="MDF-e Environment",
-        related="company_id.mdfe_environment",
-        readonly=False,
-    )
-
-    mdfe_environment = fields.Selection(
         selection=MDFE_ENVIRONMENTS,
         string="Environment",
         copy=False,
@@ -789,14 +783,6 @@ class MDFe(spec_models.StackedModel):
     def _prepare_import_dict(
         self, values, model=None, parent_dict=None, defaults_model=None
     ):
-        return {
-            **super()._prepare_import_dict(values, model, parent_dict, defaults_model),
-            "imported_document": True,
-        }
-
-    def _prepare_import_dict(
-        self, values, model=None, parent_dict=None, defaults_model=None
-    ):
         res = super()._prepare_import_dict(values, model, parent_dict, defaults_model)
         res["imported_document"] = True
         if "mdfe30_mod" in values:
@@ -960,9 +946,18 @@ class MDFe(spec_models.StackedModel):
     def import_binding_mdfe(self, binding, edoc_type="in", dry_run=False):
         if hasattr(binding, "MDFe"):
             binding = binding.MDFe
+        ctx = {"tracking_disable": True, "edoc_type": edoc_type}
+        # Only res.country.state is forbidden (as before via the manual
+        # match_or_create_m2o override), whatever the direction. res.city MUST
+        # remain creatable: l10n_br_mdfe.municipio.descarga.city_id is
+        # required=True and the municípios de descarga are often not in the DB
+        # yet.
+        ctx["spec_create_forbidden_models"] = {
+            "res.country.state": "skip",
+        }
         document = (
             self.env["mdfe.30.tmdfe_infmdfe"]
-            .with_context(tracking_disable=True, edoc_type=edoc_type)
+            .with_context(**ctx)
             .build_from_binding("mdfe", "30", binding.infMDFe, dry_run=dry_run)
         )
 
@@ -1023,10 +1018,7 @@ class MDFe(spec_models.StackedModel):
                 )
             if not record.company_id.state_id:
                 raise ValidationError(
-                    _(
-                        "To Generate EDoc Key, you need to fill the State "
-                        "on company %s."
-                    )
+                    _("To Generate EDoc Key, you need to fill the State on company %s.")
                     % record.company_id.display_name
                 )
             if not record.document_type_id:
