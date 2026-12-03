@@ -1,71 +1,33 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo>
-
+    <!-- Inline form of the provider: the card fields for a card, a note for Pix
+         and boleto, which are issued as soon as the payer confirms. -->
     <template id="inline_form">
-        <div t-attf-id="o_cielo_form_{{provider_id}}" class="o_cielo_form">
-            <div class="mb-3">
-                <label
-                    t-attf-for="o_cielo_card_{{provider_id}}"
-                    class="col-form-label"
-                >Card Number</label>
-                <input
-                    type="text"
-                    t-attf-id="o_cielo_card_{{provider_id}}"
-                    required="required"
-                    maxlength="19"
-                    inputmode="numeric"
-                    class="form-control"
-                />
-            </div>
-            <div class="mb-3">
-                <label
-                    t-attf-for="o_cielo_holder_{{provider_id}}"
-                    class="col-form-label"
-                >Card Holder</label>
-                <input
-                    type="text"
-                    t-attf-id="o_cielo_holder_{{provider_id}}"
-                    required="required"
-                    maxlength="50"
-                    class="form-control"
-                />
-            </div>
-            <div class="row">
-                <div class="col-sm-8 mb-3">
-                    <label t-attf-for="o_cielo_month_{{provider_id}}">Expiration</label>
-                    <div class="input-group">
-                        <input
-                            type="number"
-                            t-attf-id="o_cielo_month_{{provider_id}}"
-                            placeholder="MM"
-                            min="1"
-                            max="12"
-                            required="required"
-                            class="form-control"
-                        />
-                        <input
-                            type="number"
-                            t-attf-id="o_cielo_year_{{provider_id}}"
-                            placeholder="YY"
-                            min="0"
-                            max="99"
-                            required="required"
-                            class="form-control"
-                        />
-                    </div>
-                </div>
-                <div class="col-sm-4 mb-3">
-                    <label t-attf-for="o_cielo_code_{{provider_id}}">Card Code</label>
-                    <input
-                        type="number"
-                        t-attf-id="o_cielo_code_{{provider_id}}"
-                        max="9999"
-                        required="required"
-                        class="form-control"
-                    />
-                </div>
-            </div>
+        <t
+            t-set="cielo_code"
+            t-value="pm_sudo.primary_payment_method_id.code or pm_sudo.code"
+        />
+        <div
+            name="o_cielo_form"
+            class="o_cielo_form"
+            t-att-data-cielo-inline-form-values="provider_sudo._cielo_get_inline_form_values()"
+            t-att-data-cielo-method="cielo_code"
+        >
+            <t t-if="cielo_code == 'pix'">
+                <p class="small text-600 mb-2">
+                    The Pix QR code is shown right after you confirm the payment.
+                </p>
+            </t>
+            <t t-elif="cielo_code == 'boleto'">
+                <p class="small text-600 mb-2">
+                    The boleto is issued right after you confirm the payment.
+                </p>
+            </t>
+            <t t-else="">
+                <t t-call="l10n_br_payment_gateway.card_form" />
+            </t>
         </div>
     </template>
-
 </odoo>
