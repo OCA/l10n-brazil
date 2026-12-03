@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,6 +16,14 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.report_danfe_nfce
 msgid "# | COD | DESCRICAO | QUANTIDADE | UN | VL UNIT | VL TOTAL"
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid ""
+"%(name)s:\n"
+" %(error)s"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -321,6 +329,12 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid "Authorization Protocol Not Found!"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__partner_id
 msgid "Authorized Partner"
 msgstr ""
@@ -367,7 +381,7 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_xBairro
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_xBairro
-msgid "Bairro (nfe_xBairro)"
+msgid "Bairro"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -422,7 +436,7 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_CEP
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_CEP
-msgid "CEP (nfe_CEP)"
+msgid "CEP"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -552,12 +566,12 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_choice_transporta
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_choice_transporta
-msgid "CNPJ or CPF (nfe_choice_transporta)"
+msgid "CNPJ or CPF"
 msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfe40_choice_emit
-msgid "CNPJ ou CPF? (nfe_choice_emit)"
+msgid "CNPJ ou CPF?"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -576,19 +590,19 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_choice_emit
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_choice_emit
-msgid "CNPJ/CPF do Emitente (nfe_choice_emit)"
+msgid "CNPJ/CPF do Emitente"
 msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_choice_tlocal
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_choice_tlocal
-msgid "CNPJ/CPF do Parceiro (nfe_choice_tlocal)"
+msgid "CNPJ/CPF do Parceiro"
 msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_choice_dest
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_choice_dest
-msgid "CNPJ/CPF/idEstrangeiro (nfe_choice_dest)"
+msgid "CNPJ/CPF/idEstrangeiro"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -686,16 +700,16 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_obsCont
+msgid "Campo de uso livre do contribuinte"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_obsCont
 msgid ""
 "Campo de uso livre do contribuinte\n"
 "informar o nome do campo no atributo xCampo\n"
 "e o conteúdo do campo no xTexto"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_obsCont
-msgid "Campo de uso livre do contribuinte (nfe_obsCont)"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -859,7 +873,7 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_xCpl
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_xCpl
-msgid "Complemento (nfe_xCpl)"
+msgid "Complemento"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1262,7 +1276,7 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_cMun
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_cMun
-msgid "Código do município (nfe_cMun)"
+msgid "Código do município"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1322,7 +1336,7 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cNF
-msgid "Código numérico que compõe a Chave (nfe_cNF)"
+msgid "Código numérico que compõe a Chave"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1409,7 +1423,7 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_enderDest
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_enderDest
-msgid "Dados do endereço (nfe_enderDest)"
+msgid "Dados do endereço"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1740,11 +1754,27 @@ msgid "Display Lot Data"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_ir_actions_report__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_cfop__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_supplement__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_type__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_invalidate_number__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_ncm__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_product_product__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_product_supplierinfo__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_uom_uom__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -1844,7 +1874,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_emit
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_emit
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_emit
-msgid "Emit (nfe_emit)"
+msgid "Emit"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1880,7 +1910,7 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfe40_enderEmit
-msgid "Endereço do emitente (nfe_enderEmit)"
+msgid "Endereço do emitente"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2175,12 +2205,12 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_gCompraGov
-msgid "Grupo de Compras Governamentais (nfe_gCompraGov)"
+msgid "Grupo de Compras Governamentais"
 msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_infPAA
-msgid "Grupo de Informação do Provedor (nfe_infPAA)"
+msgid "Grupo de Informação do Provedor"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2435,11 +2465,27 @@ msgid "ICMSST"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_ir_actions_report__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_cfop__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_supplement__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_type__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_invalidate_number__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_ncm__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_product_product__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_product_supplierinfo__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_config_settings__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_uom_uom__id
 msgid "ID"
 msgstr ""
 
@@ -2546,15 +2592,11 @@ msgid "Identificação da safra"
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_tretconsrecinfe__nfe40_tpAmb
-msgid "Identificação do Ambiente"
-msgstr ""
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_tpAmb
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_tpAmb
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_tpAmb
-msgid "Identificação do Ambiente (nfe_tpAmb)"
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_tretconsrecinfe__nfe40_tpAmb
+msgid "Identificação do Ambiente"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2659,6 +2701,12 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/wizards/document_import_wizard.py:0
+msgid "Incorrect fiscal document model! Accepted one is %s"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_procref__nfe40_nProc
 msgid "Indentificador do processo ou ato"
 msgstr ""
@@ -2723,8 +2771,14 @@ msgid "Indicador"
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_detpag__nfe40_indPag
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_detpag__nfe40_indPag
 msgid "Indicador da Forma de Pagamento"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_detpag__nfe40_indPag
+msgid ""
+"Indicador da Forma de Pagamento:0-Pagamento à Vista;1-Pagamento à Prazo;"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2753,11 +2807,6 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_nfe.field_account_move_line__nfe40_indIncentivo
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indIncentivo
 msgid "Indicador de Incentivo Fiscal. 1=Sim; 2=Não"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_detpag__nfe40_indPag
-msgid "Indicador de Pagamento"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2909,7 +2958,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_infAdFisco
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_infAdFisco
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_infAdFisco
-msgid "Informações adicionais de interesse (nfe_infAdFisco)"
+msgid "Informações adicionais de interesse"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2982,7 +3031,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_infRespTec
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_infRespTec
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_infRespTec
-msgid "Informações do Responsável Técnico (nfe_infRespTec)"
+msgid "Informações do Responsável Técnico"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3046,7 +3095,7 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfe40_IE
-msgid "Inscrição Estadual do Emitente (nfe_IE)"
+msgid "Inscrição Estadual do Emitente"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3070,18 +3119,18 @@ msgid "Inscrição do emitente na Suframa"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_ISUF
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_ISUF
+msgid "Inscrição na SUFRAMA"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_partner__nfe40_ISUF
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_users__nfe40_ISUF
 msgid ""
 "Inscrição na SUFRAMA (Obrigatório nas operações com as áreas com benefícios "
 "de incentivos fiscais sob controle da SUFRAMA) PL_005d - 11/08/09 - alterado"
 " para aceitar 8 ou 9 dígitos"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_ISUF
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_ISUF
-msgid "Inscrição na SUFRAMA (nfe_ISUF)"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3188,7 +3237,7 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_xLgr
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_xLgr
-msgid "Logradouro (nfe_xLgr)"
+msgid "Logradouro"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3546,6 +3595,14 @@ msgid "Nf-e Environment:"
 msgstr ""
 
 #. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid ""
+"Nf-e environment: %(environment)s cannot be different from what is "
+"configured in the company: %(company_environment)s"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe_dhCont
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe_dhCont
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe_dhCont
@@ -3709,7 +3766,7 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_xFant
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_xFant
-msgid "Nome Fantasia (nfe_xFant)"
+msgid "Nome Fantasia"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3720,7 +3777,7 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_xMun
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_xMun
-msgid "Nome do município (nfe_xMun)"
+msgid "Nome do município"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3732,12 +3789,12 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_xPais
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_xPais
-msgid "Nome do país (nfe_xPais)"
+msgid "Nome do país"
 msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfe40_xFant
-msgid "Nome fantasia (nfe_xFant)"
+msgid "Nome fantasia"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3811,14 +3868,10 @@ msgid "Não realizado"
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_document_form_inherit
-msgid "Número"
-msgstr ""
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_nro
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_nro
-msgid "Número (nfe_nro)"
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_document_form_inherit
+msgid "Número"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4346,6 +4399,12 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_tveiculo__nfe40_placa
 msgid "Placa do veículo (NT2011/004)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid "Please enter a justification that is at least 15 characters long."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4915,14 +4974,10 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_fone
-msgid "Telefone"
-msgstr ""
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfe40_fone
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_fone
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_fone
-msgid "Telefone (nfe_fone)"
+msgid "Telefone"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4970,6 +5025,28 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_supplement__nfe40_qrCode
 msgid "Texto com o QR-Code impresso no DANFE NFC-e"
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid ""
+"The correction letter (CC-e) justification must have between %(min)s and "
+"%(max)s characters, but it has %(length)s."
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid "The document date does not match the date in the document key."
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid ""
+"The product %(product)s must have a default code or the product code line "
+"field (nfe40_cProd) should be filled."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5152,6 +5229,12 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid "To Generate EDoc Key, you need to fill the %s field."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_company__nfce_csc_token
 msgid ""
 "Token CSC (Código de Segurança do Contribuinte) fornecido pela SEFAZ para a "
@@ -5183,7 +5266,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_vBCIBSCBS
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_vBCIBSCBS
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vBCIBSCBS
-msgid "Total Base de Calculo IBS/CBS (nfe_vBCIBSCBS)"
+msgid "Total Base de Calculo IBS/CBS"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -6017,7 +6100,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_vCBS
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_vCBS
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vCBS
-msgid "Valor total da CBS (nfe_vCBS)"
+msgid "Valor total da CBS"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -6046,21 +6129,21 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_vIBS
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_vIBS
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vIBS
-msgid "Valor total do IBS (nfe_vIBS)"
+msgid "Valor total do IBS"
 msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_vIBSUF
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_vIBSUF
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vIBSUF
-msgid "Valor total do IBS Estadual (nfe_vIBSUF)"
+msgid "Valor total do IBS Estadual"
 msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_vIBSMun
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_vIBSMun
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vIBSMun
-msgid "Valor total do IBS Municipal (nfe_vIBSMun)"
+msgid "Valor total do IBS Municipal"
 msgstr ""
 
 #. module: l10n_br_nfe
