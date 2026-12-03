@@ -671,6 +671,12 @@ msgid "Correction Reason"
 msgstr ""
 
 #. module: l10n_br_account
+#. odoo-python
+#: code:addons/l10n_br_account/models/document.py:0
+msgid "Correction letter requested: %s"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__cst_code_prefix_like
 msgid "Cst Code Prefix Like"
 msgstr ""
