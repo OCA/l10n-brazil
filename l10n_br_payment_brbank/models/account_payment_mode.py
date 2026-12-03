@@ -32,3 +32,21 @@ class AccountPaymentMode(models.Model):
                     provider.name,
                 )
             )
+
+    @api.constrains("payment_boleto_negativation_days", "payment_provider_id")
+    def _check_brbank_negativation_days(self):
+        for mode in self.filtered("payment_boleto_negativation_days"):
+            provider = mode.payment_provider_id.sudo()
+            if (
+                provider.code != BRBANK
+                or provider._brbank_negativates_on_registration()
+            ):
+                continue
+            raise ValidationError(
+                _(
+                    "The bank of the payment provider %s does not take the "
+                    "negativation at the registration of the boleto: leave the "
+                    "negativation days at 0.",
+                    provider.name,
+                )
+            )

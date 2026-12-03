@@ -3,16 +3,24 @@
 
 from datetime import timedelta
 from decimal import Decimal
+from unittest import skipUnless
 from unittest.mock import patch
 
-from brbank import Capacidade, StatusCanonico
+from brbank import Capacidade, Encargos, StatusCanonico
 from brbank.erros import Duplicado, Indisponivel, Validacao
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
+from odoo.addons.l10n_br_bank_connection.models.connection import (
+    capability_flag_labels,
+)
+
 from .common import BrbankTransactionCase, in_days
 from .fake_bank import FakeAdapter
+
+# The negativation at registration comes after brbank 0.0.24.
+HAS_NEGATIVATION = "negativacao_dias" in Encargos.model_fields
 
 
 @tagged("post_install", "-at_install")
@@ -125,6 +133,50 @@ class TestBrbankInstallments(BrbankTransactionCase):
     def test_protest_days_refused_for_a_bank_without_it(self):
         with self.assertRaises(ValidationError):
             self.payment_mode.payment_boleto_protest_days = 3
+
+    def test_waived_fees_keep_the_protest(self):
+        """The protest is not a charge: a boleto issued without fees keeps it."""
+        capabilities = FakeAdapter.capacidades | Capacidade.PROTESTO_NO_REGISTRO
+        with patch.object(FakeAdapter, "capacidades", capabilities):
+            self.payment_mode.payment_boleto_protest_days = 3
+            tx = self._brbank_txs(self._create_invoice())[0]
+            tx.brbank_waive_fees = True
+            fees = tx._brbank_prepare_titulo().encargos
+        self.assertEqual(fees.protesto_dias, 3)
+        self.assertFalse(fees.multa_percentual)
+
+    @skipUnless(HAS_NEGATIVATION, "brbank without the negativation at registration")
+    def test_negativation_days_reach_the_title(self):
+        capabilities = FakeAdapter.capacidades | Capacidade.NEGATIVACAO_NO_REGISTRO
+        with patch.object(FakeAdapter, "capacidades", capabilities):
+            self.payment_mode.payment_boleto_negativation_days = 15
+            tx = self._brbank_txs(self._create_invoice())[0]
+            tx.brbank_waive_fees = True
+            fees = tx._brbank_prepare_titulo().encargos
+        self.assertEqual(fees.negativacao_dias, 15)
+        self.assertIsNone(fees.protesto_dias)
+
+    def test_negativation_days_refused_for_a_bank_without_it(self):
+        with self.assertRaises(ValidationError):
+            self.payment_mode.payment_boleto_negativation_days = 15
+
+    @skipUnless(HAS_NEGATIVATION, "brbank without the negativation at registration")
+    def test_protest_or_negativation(self):
+        capabilities = (
+            FakeAdapter.capacidades
+            | Capacidade.PROTESTO_NO_REGISTRO
+            | Capacidade.NEGATIVACAO_NO_REGISTRO
+        )
+        with patch.object(FakeAdapter, "capacidades", capabilities):
+            self.payment_mode.payment_boleto_protest_days = 3
+            with self.assertRaises(ValidationError):
+                self.payment_mode.payment_boleto_negativation_days = 15
+
+    @skipUnless(HAS_NEGATIVATION, "brbank without the negativation at registration")
+    def test_capabilities_listed_on_the_provider(self):
+        labels = capability_flag_labels(self.env)
+        self.assertIn(Capacidade.PROTESTO_NO_REGISTRO, labels)
+        self.assertIn(Capacidade.NEGATIVACAO_NO_REGISTRO, labels)
 
     def test_waived_fees_take_no_interest(self):
         """A boleto issued without fine and interest takes none, even paid late."""

@@ -19,6 +19,7 @@
                         <field name="payment_boleto_penalty" widget="percentage" />
                         <field name="payment_boleto_interest" widget="percentage" />
                         <field name="payment_boleto_protest_days" />
+                        <field name="payment_boleto_negativation_days" />
                     </group>
                     <group name="boleto-settlement-accounts">
                         <field name="boleto_interest_account_id" />
