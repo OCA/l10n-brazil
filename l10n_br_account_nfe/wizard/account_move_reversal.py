@@ -6,10 +6,7 @@ from odoo import fields, models
 class AccountMoveReversal(models.TransientModel):
     _inherit = "account.move.reversal"
 
-    payment_mode_id = fields.Many2one(
-        comodel_name="account.payment.mode",
-        string="Payment Mode",
-    )
+    payment_mode_id = fields.Many2one(comodel_name="account.payment.mode")
 
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
