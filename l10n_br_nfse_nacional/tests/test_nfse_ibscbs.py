@@ -8,6 +8,7 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import mute_logger
 
 from .common import set_provedor_nacional
+from .tools import load_nfse_nacional_fixture_files
 
 NAMESPACE = "http://www.sped.fazenda.gov.br/nfse"
 
@@ -24,6 +25,11 @@ def _find(root, path):
 @tagged("post_install", "-at_install")
 class TestNfseIbscbs(TransactionCase):
     """The IBSCBS group of the DPS (leiaute 1.01, RTC) fed by the line taxes."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        load_nfse_nacional_fixture_files(cls.env)
 
     def setUp(self):
         super().setUp()

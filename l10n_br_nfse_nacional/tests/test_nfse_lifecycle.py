@@ -13,6 +13,7 @@ from nfelib import CommonMixin
 from odoo.tests.common import TransactionCase, tagged
 
 from ..constants.nfse_nacional import PROVEDOR_NFSE_NACIONAL
+from .tools import load_nfse_nacional_fixture_files
 
 SIGN_XML = "nfelib.CommonMixin.sign_xml"
 SCHEMA_VALIDATION = (
@@ -57,6 +58,7 @@ class TestNfseLifecycle(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_nfse_nacional_fixture_files(cls.env)
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.doc = cls.env.ref(
             "l10n_br_nfse_nacional.demo_nfse_lc", raise_if_not_found=False

@@ -10,6 +10,7 @@ from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, tagged
 
 from .common import set_provedor_nacional
+from .tools import load_nfse_nacional_fixture_files
 
 NAMESPACE = "http://www.sped.fazenda.gov.br/nfse"
 
@@ -30,6 +31,7 @@ class TestNfseMultilineDps(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_nfse_nacional_fixture_files(cls.env)
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.document = cls.env.ref(
             "l10n_br_nfse_nacional.demo_nfse_lc", raise_if_not_found=False

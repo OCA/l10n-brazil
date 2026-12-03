@@ -3,6 +3,8 @@
 
 from odoo.tests import TransactionCase
 
+from .tools import load_nfse_nacional_fixture_files
+
 
 class TestNfseExportedService(TransactionCase):
     """The DPS declares how the ISSQN falls on the service.
@@ -14,6 +16,7 @@ class TestNfseExportedService(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_nfse_nacional_fixture_files(cls.env)
         cls.line = cls.env.ref("l10n_br_nfse_nacional.demo_nfse_lc").fiscal_line_ids[0]
         cls.abroad = cls.env["res.partner"].create(
             {

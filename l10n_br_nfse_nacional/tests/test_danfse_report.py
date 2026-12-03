@@ -10,6 +10,7 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.addons import l10n_br_nfse_nacional
 
 from .common import set_provedor_nacional
+from .tools import load_nfse_nacional_fixture_files
 
 
 @tagged("post_install", "-at_install")
@@ -17,6 +18,7 @@ class TestDanfseReport(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_nfse_nacional_fixture_files(cls.env)
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.doc = cls.env.ref(
             "l10n_br_nfse_nacional.demo_nfse_lc", raise_if_not_found=False
