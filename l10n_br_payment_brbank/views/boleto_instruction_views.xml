@@ -37,6 +37,10 @@
                             />
                             <field name="currency_id" invisible="1" />
                             <field name="amount" invisible="command != 'abatimento'" />
+                            <field
+                                name="paid_by_other_means"
+                                invisible="not paid_by_other_means"
+                            />
                         </group>
                         <group>
                             <field name="provider_id" />

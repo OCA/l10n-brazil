@@ -70,6 +70,7 @@ class AccountMoveLine(models.Model):
     def _reconcile_post_hook(self, data):
         res = super()._reconcile_post_hook(data)
         self._brbank_write_off_paid_installments()
+        self._brbank_rebate_partly_paid_installments()
         return res
 
     def _brbank_write_off_paid_installments(self):
@@ -88,3 +89,19 @@ class AccountMoveLine(models.Model):
                 ("state", "in", ("draft", "authorized")),
             ]
         )._brbank_queue_write_off(_("Installment paid by other means."))
+
+    def _brbank_rebate_partly_paid_installments(self):
+        """An installment partly settled by other means must not keep a boleto
+        of the full amount: the customer would pay more than owed."""
+        installments = self.filtered(
+            lambda line: line.display_type == "payment_term" and not line.reconciled
+        )
+        if not installments:
+            return
+        self.env["payment.transaction"].sudo().search(
+            [
+                ("move_line_id", "in", installments.ids),
+                ("provider_code", "=", BRBANK),
+                ("state", "=", "authorized"),
+            ]
+        )._brbank_queue_partial_payment_rebate()

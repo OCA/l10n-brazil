@@ -255,10 +255,79 @@ class TestBoletoAction(BrbankTransactionCase):
         self.assertTrue(txs[0].move_line_id.reconciled)
         self.assertEqual(self._queued().transaction_id, txs[0])
 
-    def test_partial_payment_keeps_the_boleto(self):
+    # === AUTOMATIC REBATE === #
+
+    def test_partial_payment_rebates_the_boleto(self):
         invoice = self._create_invoice()
+        tx = self._brbank_txs(invoice)[0]
         self._pay_in_cash(invoice, amount=100.0)
+        queued = self._queued()
+        self.assertEqual(queued.transaction_id, tx)
+        self.assertEqual(queued.command, "abatimento")
+        self.assertEqual(queued.amount, 100.0)
+        self.assertTrue(queued.paid_by_other_means)
+        queued._send_queued()
+        self.assertEqual(queued.state, "done")
+        self.assertIn(("instrucao", "ABATIMENTO"), self.bank["calls"])
+        self.assertEqual(tx.state, "authorized")
+        self.assertEqual(tx.amount, 200.0)
+        # The payment already lowered the open amount: no credit note, no rebate
+        # account needed.
+        self.assertFalse(self.provider.brbank_rebate_account_id)
+        self.assertEqual(tx.move_line_id.amount_residual, 200.0)
+        self.assertEqual(invoice.amount_residual, 900.0)
+        self.assertIn("now charges", self._messages(invoice))
+
+    def test_second_partial_payment_goes_to_a_person(self):
+        """The banks disagree on a second rebate: the BB replaces, the Banrisul
+        adds."""
+        invoice = self._create_invoice()
+        tx = self._brbank_txs(invoice)[0]
+        self._pay_in_cash(invoice, amount=100.0)
+        self._queued()._send_queued()
+        self._pay_in_cash(invoice, amount=50.0)
         self.assertFalse(self._queued())
+        self.assertEqual(tx.amount, 200.0)
+        self.assertIn("already has a rebate", self._messages(invoice))
+        self.assertTrue(invoice.activity_ids)
+
+    def test_bank_without_rebate_goes_to_a_person(self):
+        invoice = self._create_invoice()
+        with patch.object(
+            type(self.env["payment.transaction"]),
+            "_brbank_available_commands",
+            return_value=["prorrogacao", "baixa"],
+        ):
+            self._pay_in_cash(invoice, amount=100.0)
+        self.assertFalse(self._queued())
+        self.assertIn("does not accept a rebate", self._messages(invoice))
+        self.assertTrue(invoice.activity_ids)
+
+    def test_refused_rebate_goes_to_a_person(self):
+        invoice = self._create_invoice()
+        tx = self._brbank_txs(invoice)[0]
+        self.bank["unsupported"].add(TipoInstrucao.ABATIMENTO)
+        self._pay_in_cash(invoice, amount=100.0)
+        queued = self._queued()
+        queued._send_queued()
+        self.assertEqual(queued.state, "rejected")
+        self.assertEqual(tx.amount, 300.0)
+        self.assertIn("did not accept the rebate", self._messages(invoice))
+        self.assertTrue(invoice.activity_ids)
+
+    def test_paid_in_full_before_the_rebate_is_sent(self):
+        invoice = self._create_invoice()
+        tx = self._brbank_txs(invoice)[0]
+        self._pay_in_cash(invoice, amount=100.0)
+        self._pay_in_cash(invoice, amount=200.0)
+        self.assertTrue(tx.move_line_id.reconciled)
+        queued = self._queued()
+        self.assertEqual(set(queued.mapped("command")), {"abatimento", "baixa"})
+        queued._send_queued()
+        rebate = queued.filtered(lambda i: i.command == "abatimento")
+        self.assertEqual(rebate.state, "cancel")
+        self.assertNotIn(("instrucao", "ABATIMENTO"), self.bank["calls"])
+        self.assertEqual(tx.state, "cancel")
 
     def test_boleto_paid_at_the_bank_is_not_written_off(self):
         invoice = self._create_invoice()

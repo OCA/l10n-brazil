@@ -188,6 +188,8 @@ class TestInstructionOnInvoice(BrbankTransactionCase):
         self.assertEqual(line.amount_residual, 250.0)
         self.assertEqual(invoice.amount_residual, 950.0)
         self.assertEqual(tx.amount, 250.0)
+        # The credit note settles the rebate itself: no automatic rebate on top.
+        self.assertEqual(tx.brbank_instruction_ids.mapped("command"), ["abatimento"])
         # The customer pays the reduced title: nothing stays open or in credit.
         self._set_bank_status(tx, StatusCanonico.LIQUIDADO, Decimal("250.00"))
         tx._brbank_sync_from_bank()
