@@ -20,6 +20,7 @@
         "l10n_br_fiscal_edi",
     ],
     "data": [
+        "views/document_import_match_candidate_view.xml",
         # the wizard and its line table belong to l10n_br_fiscal: this module
         # only decorates them, so it needs no view of its own per document type
         "views/document_import_wizard_view.xml",
