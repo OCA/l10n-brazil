@@ -56,6 +56,9 @@ class ImportMatchCandidate(models.Model):
     _name = "l10n_br_fiscal.document.import.match.candidate"
     _description = "Fiscal Document Import Match Source Candidate"
     _auto = False
+    # the reference of the source is what the operator reads in the picker;
+    # without it the dropdown labelled every candidate "model,<id>"
+    _rec_name = "ref_name"
     # Newest document first: an imported bill is nearly always for a recent
     # order, and the previous alphabetical order put the OLDEST open order of
     # the supplier at the top of the dropdown - the exact opposite of the

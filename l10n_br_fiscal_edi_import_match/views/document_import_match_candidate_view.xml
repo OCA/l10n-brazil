@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Akretion - Raphaël Valyi
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- The candidate model is a read-only SQL view with no view of its own, so
+         the "Search more..." dialog of the match source picker used to render
+         the default list: every column of the model, in declaration order, at
+         default width, with nothing to search on. These two views give it the
+         few columns an operator actually reads and the fields to search. -->
+    <record id="document_import_match_candidate_tree" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal.document.import.match.candidate.tree</field>
+        <field name="model">l10n_br_fiscal.document.import.match.candidate</field>
+        <field name="arch" type="xml">
+            <tree
+                create="0"
+                edit="0"
+                delete="0"
+                decoration-success="source_type == 'stock_move'"
+            >
+                <field name="source_type" />
+                <field name="ref_name" />
+                <field name="date_ref" />
+                <field name="po_ref" optional="show" />
+                <field name="line_no" optional="show" />
+                <field name="product_id" />
+                <field name="qty" optional="show" />
+                <field name="price_unit" optional="hide" />
+                <field name="partner_id" optional="hide" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="document_import_match_candidate_search" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal.document.import.match.candidate.search</field>
+        <field name="model">l10n_br_fiscal.document.import.match.candidate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="ref_name" />
+                <field name="po_ref" />
+                <field name="product_id" />
+                <field name="partner_id" />
+                <filter
+                    name="stock_move"
+                    string="Receipts"
+                    domain="[('source_type', '=', 'stock_move')]"
+                />
+                <filter
+                    name="po_line"
+                    string="Purchase Orders"
+                    domain="[('source_type', '=', 'po_line')]"
+                />
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_source"
+                        string="Source"
+                        context="{'group_by': 'source_type'}"
+                    />
+                    <filter
+                        name="group_partner"
+                        string="Vendor"
+                        context="{'group_by': 'partner_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>
