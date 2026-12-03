@@ -119,12 +119,6 @@ msgid "CTE Documents"
 msgstr ""
 
 #. module: l10n_br_fiscal_closing
-#. odoo-python
-#: code:addons/l10n_br_fiscal_closing/models/closing.py:0
-msgid "Check write permissions in your system temp folder"
-msgstr ""
-
-#. module: l10n_br_fiscal_closing
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_closing.fiscal_closing_form
 msgid "Close"
 msgstr ""
@@ -169,12 +163,6 @@ msgstr ""
 #. module: l10n_br_fiscal_closing
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_closing.selection__l10n_br_fiscal_closing__state__draft
 msgid "Draft"
-msgstr ""
-
-#. module: l10n_br_fiscal_closing
-#. odoo-python
-#: code:addons/l10n_br_fiscal_closing/models/closing.py:0
-msgid "Error!"
 msgstr ""
 
 #. module: l10n_br_fiscal_closing
@@ -240,12 +228,6 @@ msgid "Has Message"
 msgstr ""
 
 #. module: l10n_br_fiscal_closing
-#. odoo-python
-#: code:addons/l10n_br_fiscal_closing/models/closing.py:0
-msgid "I/O Error"
-msgstr ""
-
-#. module: l10n_br_fiscal_closing
 #: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__file_icms
 msgid "ICMS"
 msgstr ""
@@ -302,6 +284,12 @@ msgid "Include PDF files"
 msgstr ""
 
 #. module: l10n_br_fiscal_closing
+#. odoo-python
+#: code:addons/l10n_br_fiscal_closing/models/closing.py:0
+msgid "Inform a valid month (1-12) and year."
+msgstr ""
+
+#. module: l10n_br_fiscal_closing
 #: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__message_is_follower
 msgid "Is Follower"
 msgstr ""
@@ -314,6 +302,16 @@ msgstr ""
 #. module: l10n_br_fiscal_closing
 #: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: l10n_br_fiscal_closing
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_closing.fiscal_closing_form
+msgid "MDFe"
+msgstr ""
+
+#. module: l10n_br_fiscal_closing
+#: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__document_mdfe_ids
+msgid "MDFe Documents"
 msgstr ""
 
 #. module: l10n_br_fiscal_closing
@@ -444,14 +442,6 @@ msgstr ""
 #. module: l10n_br_fiscal_closing
 #: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__document_rl_ids
 msgid "RL Documents"
-msgstr ""
-
-#. module: l10n_br_fiscal_closing
-#. odoo-python
-#: code:addons/l10n_br_fiscal_closing/models/closing.py:0
-msgid ""
-"Replication failed: document attachments [id = {}] is not present in the "
-"database."
 msgstr ""
 
 #. module: l10n_br_fiscal_closing
