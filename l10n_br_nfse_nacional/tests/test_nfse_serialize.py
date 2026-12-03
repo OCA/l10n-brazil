@@ -15,6 +15,7 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.addons import l10n_br_nfse_nacional
 
 from .common import set_provedor_nacional
+from .tools import load_nfse_nacional_fixture_files
 
 _logger = logging.getLogger(__name__)
 
@@ -77,6 +78,7 @@ class TestNfseSerialize(TransactionCase):
     @classmethod
     def setUpClass(cls, nfse_list=None):
         super().setUpClass()
+        load_nfse_nacional_fixture_files(cls.env)
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.nfse_list = []
         for nfse_data in nfse_list or []:
