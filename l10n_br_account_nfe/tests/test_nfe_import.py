@@ -10,12 +10,18 @@ from odoo.tests import Form, TransactionCase, tagged
 
 from odoo.addons import l10n_br_account_nfe
 
+from .tools import load_account_nfe_fixture_files
+
 
 @tagged("post_install", "-at_install")
 class NFeImportTest(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if not cls.env.ref(
+            "l10n_br_base.empresa_lucro_presumido", raise_if_not_found=False
+        ):
+            load_account_nfe_fixture_files(cls.env)
         cls.company = cls.env.ref("l10n_br_base.empresa_lucro_presumido")
         cls.user = cls.env["res.users"].create(
             {
