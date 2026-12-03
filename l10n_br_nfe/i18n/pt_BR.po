@@ -4712,10 +4712,20 @@ msgid "Valor Total das Deduções"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCP
+msgid "Valor Total do FCP"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCPST
 msgid ""
 "Valor Total do FCP (Fundo de Combate à Pobreza) retido por substituição "
 "tributária."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCP
+msgid "Valor Total do FCP (Fundo de Combate à Pobreza)."
 msgstr ""
 
 #. module: l10n_br_nfe
