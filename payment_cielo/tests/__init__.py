@@ -1,6 +1,7 @@
-# Copyright 2020 KMEE INFORMATICA LTDA
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-
-from . import test_cielo
-from . import test_payment_flows
-from . import test_log_redaction
+from . import test_utils
+from . import test_provider
+from . import test_card
+from . import test_charges
+from . import test_3ds
+from . import test_invoice
+from . import test_flows

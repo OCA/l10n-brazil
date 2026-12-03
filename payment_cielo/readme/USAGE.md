@@ -1,12 +1,19 @@
-Once the provider is enabled and published, the customer selects *Credit Card
-(powered by Cielo)* on the payment page and fills in the card number, the card
-holder, the expiration date and the security code. The card details are sent to
-Cielo by the Odoo server and are never stored in the database.
+**Card.** The payer picks the card payment method, fills in the card and, when
+the plan offers it, the installments. If 3DS is enabled, the issuer challenge
+opens on the payment page when the issuer asks for it. A payment with a
+saved card is always made in a single installment.
 
-When the customer asks for the card to be saved, Cielo returns a card token
-that is saved as a payment token: subsequent payments are made with that token.
+**Pix.** The payer picks Pix, confirms, and the status page shows the QR code and
+the copy and paste code. The transaction stays pending until Cielo notifies the
+payment.
 
-If the provider is configured with *Capture Amount Manually*, the payment is
-only authorized. Use the *Capture* and *Void* buttons of the transaction to
-confirm or release the amount, within the deadline of Cielo (5 days for most
-brands).
+**Boleto.** The same, with the digitable line (worked out from the barcode when
+Cielo does not return it, as in Banco do Brasil boletos) and the due date.
+
+**Invoices.** Posting an invoice whose payment mode uses the provider issues one
+boleto or Pix per installment, each in its own transaction that reconciles only
+its installment.
+
+**Refunds.** From the transaction, a full or partial refund is sent to Cielo
+(`void` with the amount). A payment authorized and not captured can be captured or
+voided from the transaction when the provider is set to manual capture.
