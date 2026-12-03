@@ -17,56 +17,26 @@
                 >
                     <field name="document_id" readonly="1" string="Existing Document" />
                 </group>
-                <group
-                    id='xml_product_lines'
-                    col="4"
-                    attrs="{ 'invisible': [ '|', ('file', '=', False), ('document_id', '!=', False), ] }"
-                >
-                    <separator string="NFe XML Products" colspan="4" />
-                    <group
-                        colspan="4"
-                        id="imported_products"
-                        attrs="{'invisible': [('file', '=', False)]}"
-                    >
-                        <field name="imported_products_ids" nolabel="1" />
-                    </group>
-                </group>
             </xpath>
         </field>
     </record>
 
+    <!-- The NF-e columns of the preview: the taxes are read from the NF-e only,
+         so they stay in this module on top of the generic table. -->
     <record id="l10n_br_nfe_import_xml_products_tree" model="ir.ui.view">
-        <field name="name">l10n_br_fiscal.document.import.wizard.line.tree</field>
+        <field name="name">l10n_br_fiscal.document.import.wizard.line.tree.nfe</field>
         <field name="model">l10n_br_fiscal.document.import.wizard.line</field>
+        <field
+            name="inherit_id"
+            ref="l10n_br_fiscal.document_import_wizard_line_tree"
+        />
         <field name="arch" type="xml">
-            <tree editable="top">
-                <field
-                    name="product_id"
-                    options="{'no_quick_create': True, 'no_create': True}"
-                    domain="[('purchase_ok', '=', True)]"
-                />
-                <field name="product_name" readonly="1" />
-                <field name="product_code" readonly="1" />
-                <field name="uom_internal" />
-                <field name="uom_conversion_factor" />
-                <field name="ncm_xml" readonly="1" />
-                <field name="ncm_internal" readonly="1" />
-                <field name="cfop_xml" readonly="1" />
-                <field name="new_cfop_id" />
-                <field
-                    name="cfop_warning"
-                    readonly="1"
-                    decoration-warning="cfop_warning != False"
-                />
+            <xpath expr="//field[@name='cfop_warning']" position="after">
                 <field name="icms_percent" readonly="1" />
                 <field name="icms_value" readonly="1" />
                 <field name="ipi_percent" readonly="1" />
                 <field name="ipi_value" readonly="1" />
-                <field name="quantity_com" readonly="1" />
-                <field name="uom_com" readonly="1" />
-                <field name="price_unit_com" readonly="1" />
-                <field name="total" readonly="1" />
-            </tree>
+            </xpath>
         </field>
     </record>
 
