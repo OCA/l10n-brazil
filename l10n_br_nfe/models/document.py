@@ -17,8 +17,6 @@ from nfelib.nfe.bindings.v4_0.nfe_v4_00 import Nfe
 from nfelib.nfe.bindings.v4_0.proc_nfe_v4_00 import NfeProc
 from nfelib.nfe.bindings.v4_0.ret_cons_reci_nfe_v4_00 import RetConsReciNfe
 from nfelib.nfe.bindings.v4_0.ret_envi_nfe_v4_00 import RetEnviNfe
-from nfelib.nfe.client.v4_0.nfce import NfceClient
-from nfelib.nfe.client.v4_0.nfe import NfeClient
 from nfelib.nfe.ws.edoc_legacy import NFCeAdapter as edoc_nfce
 from nfelib.nfe.ws.edoc_legacy import NFeAdapter as edoc_nfe
 from requests import Session
@@ -67,6 +65,13 @@ from ..constants.nfe import (
     NFE_TRANSMISSIONS,
     NFE_VERSIONS,
 )
+
+try:
+    # optional: only the nfelib SOAP transmission uses them
+    from nfelib.nfe.client.v4_0.nfce import NfceClient
+    from nfelib.nfe.client.v4_0.nfe import NfeClient
+except ImportError:
+    NfceClient = NfeClient = None
 
 SITUACAO_EDOC_CANCELADA = DOCUMENT_STATE_CANCEL
 SITUACAO_EDOC_EM_DIGITACAO = DOCUMENT_STATE_DRAFT
@@ -1289,6 +1294,14 @@ class NFe(spec_models.StackedModel):
     def _nfelib_edoc_processor(self):
         """Build the SOAP client from nfelib instead of erpbrasil.edoc."""
         self.ensure_one()
+        if NfeClient is None:
+            raise UserError(
+                _(
+                    "The nfelib SOAP transmission requires nfelib[soap]>=3.3.0 and "
+                    "brazil-fiscal-client>=1.0.0. Install them or set the system "
+                    "parameter l10n_br_nfe.nfelib_soap_transmission to False."
+                )
+            )
         common_params = {
             "ambiente": self.company_id.nfe_environment,
             "uf": self.company_id.state_id.ibge_code,
