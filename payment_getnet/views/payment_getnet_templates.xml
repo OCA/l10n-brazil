@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Inline form of Getnet: card fields for a card, a note for Pix and boleto. -->
+    <template id="inline_form">
+        <div
+            t-attf-id="getnet-container-{{provider_id}}"
+            class="o_getnet_inline_form"
+            t-att-data-getnet-3ds-script="provider_sudo.getnet_3ds_script_url or None"
+            t-att-data-getnet-3ds-backend="provider_sudo.getnet_3ds_backend_url or None"
+            t-att-data-getnet-environment="'PRD' if provider_sudo.state == 'enabled' else 'SDB'"
+        >
+            <t
+                t-set="getnet_method"
+                t-value="pm_sudo.primary_payment_method_id.code or pm_sudo.code"
+            />
+            <p t-if="getnet_method == 'pix'" class="small text-muted mb-0">
+                The Pix QR code is shown after you confirm the payment.
+            </p>
+            <p t-elif="getnet_method == 'boleto'" class="small text-muted mb-0">
+                The boleto is shown after you confirm the payment.
+            </p>
+            <t t-else="">
+                <t t-call="l10n_br_payment_gateway.card_form" />
+            </t>
+        </div>
+    </template>
+</odoo>

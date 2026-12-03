@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo noupdate="1">
+    <record id="payment_provider_getnet" model="payment.provider">
+        <field name="name">Getnet</field>
+        <field name="code">getnet</field>
+        <field
+            name="image_128"
+            type="base64"
+            file="payment_getnet/static/description/icon.png"
+        />
+        <field name="module_id" ref="base.module_payment_getnet" />
+        <field
+            name="payment_method_ids"
+            eval="[Command.set([
+                     ref('payment.payment_method_card'),
+                     ref('payment.payment_method_visa'),
+                     ref('payment.payment_method_mastercard'),
+                     ref('payment.payment_method_amex'),
+                     ref('payment.payment_method_elo'),
+                     ref('payment.payment_method_hipercard'),
+                     ref('payment.payment_method_diners'),
+                     ref('payment.payment_method_pix'),
+                     ref('payment.payment_method_boleto'),
+                 ])]"
+        />
+        <field name="inline_form_view_id" ref="inline_form" />
+    </record>
+</odoo>
