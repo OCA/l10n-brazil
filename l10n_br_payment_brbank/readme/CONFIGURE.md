@@ -97,3 +97,10 @@ due date). A limit after the due date, or already past, is not sent. A title
 issued without fees (reissue without fees) goes without discount too. A payment
 reported with a smaller amount within the discount is posted as granted
 discount, see the accounts of the payment mode in *l10n_br_payment*.
+
+Protest and negativation at registration: the days of the payment mode go
+with the title, also when a boleto is reissued without fees. The adapter must
+declare it (*Protest at registration* or *Negativation at registration* among
+the *Bank Capabilities*), otherwise the payment mode refuses the days. The
+protest needs brbank 0.0.24 (Banco do Brasil); the negativation, a brbank
+released after it (Sicredi, which also protests).
