@@ -2560,6 +2560,74 @@ msgid "Digito Verificador da Chave de Acesso da NF-e"
 msgstr ""
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_autxml__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cobr__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofins__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsaliq__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsnt__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsoutr__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsqtde__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsst__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_dest__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_det__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_emit__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_exporta__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_fat__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icms__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmspart__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsst__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmstot__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsufdest__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ide__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ii__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_imposto__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_infadic__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_infnfe__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_infnfesupl__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ipint__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ipitrib__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_issqn__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_issqntot__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_nfref__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pag__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pis__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisaliq__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisnt__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisoutr__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisqtde__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisst__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_prod__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_refecf__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_refnf__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_refnfp__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_rettrib__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tcompragovreduzido__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tconsrecinfe__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tconssitnfe__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tendereco__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tenderemi__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tibscbstot__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tinfresptec__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tipi__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tlocal__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tnfeproc__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_total__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tpagref__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_transp__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_transporta__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tretenvinfe__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribbpe__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribcte__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnf3e__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfag__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfce__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfcom__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfgas__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_spec_mixin_nfe__display_name
+msgid "Display Name"
+msgstr "Nome Exibido"
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_veicprod__nfe40_dist
 msgid "Distância entre eixos"
 msgstr ""
@@ -3401,6 +3469,74 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_autxml__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cobr__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofins__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsaliq__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsnt__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsoutr__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsqtde__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cofinsst__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_dest__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_det__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_emit__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_exporta__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_fat__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icms__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmspart__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsst__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmstot__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsufdest__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ide__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ii__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_imposto__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_infadic__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_infnfe__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_infnfesupl__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ipint__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ipitrib__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_issqn__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_issqntot__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_nfref__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pag__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pis__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisaliq__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisnt__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisoutr__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisqtde__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_pisst__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_prod__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_refecf__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_refnf__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_refnfp__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_rettrib__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tcompragovreduzido__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tconsrecinfe__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tconssitnfe__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tendereco__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tenderemi__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tibscbstot__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tinfresptec__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tipi__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tlocal__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tnfeproc__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_total__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tpagref__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_transp__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_transporta__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tretenvinfe__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribbpe__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribcte__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnf3e__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfag__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfce__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfcom__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfgas__id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_spec_mixin_nfe__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_refnfp__nfe40_IE
 msgid "IE do emitente da NF de Produtor"
 msgstr ""
@@ -3654,8 +3790,14 @@ msgid "Indicador"
 msgstr ""
 
 #. module: l10n_br_nfe_spec
-#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_detpag__nfe40_indPag
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_detpag__nfe40_indPag
 msgid "Indicador da Forma de Pagamento"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_detpag__nfe40_indPag
+msgid ""
+"Indicador da Forma de Pagamento:0-Pagamento à Vista;1-Pagamento à Prazo;"
 msgstr ""
 
 #. module: l10n_br_nfe_spec
@@ -3680,11 +3822,6 @@ msgstr ""
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_issqn__nfe40_indIncentivo
 msgid "Indicador de Incentivo Fiscal. 1=Sim; 2=Não"
-msgstr ""
-
-#. module: l10n_br_nfe_spec
-#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_detpag__nfe40_indPag
-msgid "Indicador de Pagamento"
 msgstr ""
 
 #. module: l10n_br_nfe_spec
@@ -8753,12 +8890,6 @@ msgstr ""
 
 #~ msgid " Contratação do Frete por conta de terceiros"
 #~ msgstr " Contratação do Frete por conta de terceiros"
-
-#~ msgid "Display Name"
-#~ msgstr "Nome Exibido"
-
-#~ msgid "ID"
-#~ msgstr "ID"
 
 #~ msgid "Last Modified on"
 #~ msgstr "Última Modificação em"
