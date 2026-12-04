@@ -52,6 +52,62 @@ class TestTaxDefinitionValidity(TransactionCase):
         )
 
 
+class TestICMSSingleCandidate(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.today = fields.Datetime.now()
+        cls.company = cls.env.ref("l10n_br_base.empresa_lucro_presumido")
+        cls.product = cls.env.ref("product.product_product_1")
+        ncm = cls.env["l10n_br_fiscal.ncm"]
+        cls.ncm_a = ncm.create({"code": "9999.99.98", "name": "NCM A"})
+        cls.ncm_b = ncm.create({"code": "9999.99.97", "name": "NCM B"})
+        cls.regulation = cls.env["l10n_br_fiscal.icms.regulation"].create(
+            {"name": "Single candidate"}
+        )
+        cls.generic = cls._create_icms_definition(
+            "l10n_br_fiscal.tax_icms_12",
+            date_end=fields.Datetime.subtract(cls.today, days=1),
+        )
+        cls._create_icms_definition(
+            "l10n_br_fiscal.tax_icms_18",
+            ncm_ids=[Command.set(cls.ncm_a.ids)],
+        )
+
+    @classmethod
+    def _create_icms_definition(cls, tax_xmlid, **kwargs):
+        vals = {
+            "icms_regulation_id": cls.regulation.id,
+            "tax_group_id": cls.env.ref("l10n_br_fiscal.tax_group_icms").id,
+            "state_from_id": cls.company.state_id.id,
+            "state_to_ids": [Command.set(cls.company.state_id.ids)],
+            "tax_id": cls.env.ref(tax_xmlid).id,
+            "state": "approved",
+        }
+        vals.update(kwargs)
+        return cls.env["l10n_br_fiscal.tax.definition"].create(vals)
+
+    def _map(self, reference_date):
+        _taxes, tax_definitions = self.regulation._map_tax_def_icms(
+            self.company,
+            self.company.partner_id,
+            self.product,
+            ncm=self.ncm_b,
+            nbm=self.env["l10n_br_fiscal.nbm"],
+            cest=self.env["l10n_br_fiscal.cest"],
+            operation_line=self.env.ref("l10n_br_fiscal.fo_venda_venda"),
+            reference_date=reference_date,
+        )
+        return tax_definitions
+
+    def test_single_candidate_restricted_to_another_ncm(self):
+        """Once the generic rule expires, the rule of NCM A is the only
+        candidate left and must not be applied to a product of NCM B."""
+        backdated = fields.Datetime.subtract(self.today, days=2)
+        self.assertEqual(self._map(backdated), self.generic)
+        self.assertFalse(self._map(self.today))
+
+
 @tagged("post_install", "-at_install")
 class TestDocumentReferenceDate(TransactionCase):
     @classmethod
