@@ -5,13 +5,14 @@ from io import StringIO
 
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.spec_driven_model.models.spec_models import SpecModel
 
 from ..models.document import MDFe
 
 
+@tagged("post_install", "-at_install")
 class MDFeStructure(TransactionCase):
     @classmethod
     def setUpClass(cls):
