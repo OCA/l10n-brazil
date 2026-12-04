@@ -8,10 +8,7 @@ from odoo import api, fields, models
 class PurchaseOrderLine(models.Model):
     _name = "purchase.order.line"
     _inherit = [_name, "l10n_br_fiscal.document.line.mixin"]
-
-    @api.model
-    def _default_fiscal_operation(self):
-        return self.env.company.purchase_fiscal_operation_id
+    _fiscal_operation_parent_field = "order_id"
 
     @api.model
     def _fiscal_operation_domain(self):
@@ -24,7 +21,6 @@ class PurchaseOrderLine(models.Model):
     # Adapt Mixin's fields
     fiscal_operation_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.operation",
-        default=_default_fiscal_operation,
         domain=lambda self: self._fiscal_operation_domain(),
     )
 
@@ -69,6 +65,14 @@ class PurchaseOrderLine(models.Model):
     def _get_document(self):
         self.ensure_one()
         return self.order_id
+
+    def _get_lines_with_parent_fiscal_operation(self):
+        # Sections and notes are not fiscal items.
+        return (
+            super()
+            ._get_lines_with_parent_fiscal_operation()
+            .filtered(lambda line: not line.display_type)
+        )
 
     @api.depends("product_id", "fiscal_operation_id")
     def _compute_price_unit_fiscal(self):
