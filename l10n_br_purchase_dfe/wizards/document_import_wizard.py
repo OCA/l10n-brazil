@@ -22,7 +22,9 @@ class DocumentImportWizard(models.TransientModel):
                 _("A purchase order can only be imported for an incoming document.")
             )
         if self.file and not (self.document_key or "").replace(" ", ""):
-            self._onchange_file()
+            # The form onchange is a UI contract. Filling the wizard here
+            # is what reads the file and sets the key before the inbox lookup.
+            self._fill_wizard_from_binding()
         inbox = self._purchase_inbox()
         if inbox:
             orders = inbox._open_purchase_orders()
