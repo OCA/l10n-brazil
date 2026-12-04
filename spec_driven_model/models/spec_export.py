@@ -293,8 +293,26 @@ class SpecMixinExport(models.AbstractModel):
         """
         Map a single Odoo field to a python binding value according to the
         kind of field.
+
+        This method implements a dynamic dispatch checking if there is any
+        method called _export_value_<xsd_field> (e.g.
+        _export_value_nfe40_vNFTot) defined on the record, this way modules
+        control the exported value of a given field without overriding this
+        generic method (an override would also run for the sibling schemas
+        stacked on the same models and could silently alter their
+        payloads). The hook may return
+
+        - a value: used as the exported value,
+        - False: the tag is omitted,
+        - None: the generic handling below applies (useful for hooks that
+          only prepare context).
         """
         self.ensure_one()
+        hook = getattr(self, f"_export_value_{xsd_field}", None)
+        if hook is not None:
+            res = hook(class_obj, field_spec, export_value)
+            if res is not None:
+                return res
         # TODO: Export number required fields with Zero.
         field = class_obj._fields.get(
             xsd_field, self._get_stacking_points().get(xsd_field)
