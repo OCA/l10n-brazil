@@ -7,6 +7,9 @@ On the company:
   `l10n_br_nfse_nacional`: NotaControl only replaces the transmission;
 - configure the ICP-Brasil A1 certificate and the municipal registration (IM),
   both required by the webservice;
+- check **Send the IM (municipal registration)**: the NotaControl DPS of a
+  provider that is the issuer itself carries the IM, and
+  `l10n_br_nfse_nacional` leaves it out by default;
 - choose the **NotaControl Signature** algorithm: the official batch sample
   uses RSA-SHA1; switch to RSA-SHA256 if the webservice rejects the signature;
 - **Simulate NotaControl** is for rehearsals only: the DPS is signed and packed

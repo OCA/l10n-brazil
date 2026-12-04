@@ -161,6 +161,16 @@ class L10nBrFiscalDocument(models.Model):
             rec.nfse10_dCompet = local.strftime("%Y-%m-%d")
         return res
 
+    def _prepare_nfse10_service(self):
+        """Goiania uses a 9-digit municipal code (e.g. 331630101) that the
+        national XSD (TSCodTribMun [0-9]{3}) rejects: left out of the
+        serialization and added back by _notacontrol_adjust_dps when packing
+        the DPS for NotaControl."""
+        res = super()._prepare_nfse10_service()
+        if self.company_id.nfse_notacontrol:
+            self.nfse10_cTribMun = False
+        return res
+
     def _notacontrol_provider(self, session=None):
         self.ensure_one()
         company = self.company_id

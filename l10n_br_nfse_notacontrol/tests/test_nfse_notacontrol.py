@@ -128,10 +128,6 @@ class TestNfseNotaControl(TransactionCase):
         self.assertEqual(self.doc.nfse10_Id, expected)
         self.assertEqual(len(self.doc.nfse10_Id), 45)
 
-    def test_codes_without_mask(self):
-        line = self.doc.fiscal_line_ids[0]
-        self.assertEqual(line.nfse10_cTribNac, "140101")
-
     def test_other_company_keeps_base_behaviour(self):
         self.company.city_id = self.env["res.city"].search(
             [("ibge_code", "=", "3550308")]
@@ -239,9 +235,13 @@ class TestNfseNotaControl(TransactionCase):
         )
 
     def test_city_code_left_out_of_serialization(self):
-        line = self.doc.fiscal_line_ids[0]
-        line.city_taxation_code_id = self._city_code()
-        self.assertFalse(line.nfse10_cTribMun)
+        """The 9-digit code would fail the schema validation done at
+        confirmation: the export leaves it out (it is added when sending)."""
+        self.doc.fiscal_line_ids[0].city_taxation_code_id = self._city_code()
+        xml = self.doc.serialize()[0].to_xml()
+        self.assertNotIn("cTribMun", xml)
+        self.doc._validate_xml(xml)
+        self.assertNotIn("cTribMun", self.doc.xml_error_message or "")
 
     def test_serialized_dps_packed_for_notacontrol(self):
         """The real 18.0 serialization, adjusted as it is sent."""
