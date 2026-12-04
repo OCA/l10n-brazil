@@ -28,4 +28,5 @@ from . import (
     test_tax_pis_cofins,
     test_document_line_report,
     test_document_layout,
+    test_document_line_mixin_operation,
 )
