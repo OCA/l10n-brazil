@@ -2,7 +2,7 @@
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import DOCUMENT_STATE_CANCEL
 
@@ -14,6 +14,7 @@ OTHER_DOCUMENT_KEY = "35200159594315000157550010000000012062777161"
 # Odoo's test _assertRaises only accepts a single exception class.
 
 
+@tagged("post_install", "-at_install")
 class TestDocumentKey(TransactionCase):
     """Access key validation, owned by the EDI module."""
 

@@ -3,7 +3,7 @@
 
 from unittest.mock import patch
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import DOCUMENT_STATE_CANCEL
 from odoo.addons.l10n_br_fiscal_edi.constants.fiscal import (
@@ -15,6 +15,7 @@ DOCUMENT_MODEL = "odoo.addons.l10n_br_fiscal_edi.models.document"
 FROM_THE_DOCUMENT = f"{DOCUMENT_MODEL}.Document"
 
 
+@tagged("post_install", "-at_install")
 class TestCheckStatus(TransactionCase):
     @classmethod
     def setUpClass(cls):

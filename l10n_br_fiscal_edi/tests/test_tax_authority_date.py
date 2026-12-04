@@ -5,11 +5,12 @@ from datetime import datetime
 
 from xsdata.models.datatype import XmlDateTime
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal_edi.tools import tax_authority_date_to_utc
 
 
+@tagged("post_install", "-at_install")
 class TestTaxAuthorityDate(TransactionCase):
     def test_brasilia_offset_to_utc(self):
         self.assertEqual(
