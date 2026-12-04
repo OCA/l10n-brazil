@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -283,6 +283,15 @@ msgid "Descrição completa do serviço prestado"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_ir_actions_report__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document_cancel_wizard__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__nfse10_email
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_email
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_email
@@ -441,6 +450,15 @@ msgid "IBGE Code"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_ir_actions_report__id
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__id
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document_cancel_wizard__id
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__id
+msgid "ID"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_account_bank_statement_line__nfse10_Id
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_account_move__nfse10_Id
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_Id
@@ -557,13 +575,6 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
-#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_company__nfse10_IM
-#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_partner__nfse10_IM
-#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_users__nfse10_IM
-msgid "Municipal Tax Identification Number"
-msgstr ""
-
-#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_account_bank_statement_line__nfse_key
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_account_move__nfse_key
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse_key
@@ -655,24 +666,16 @@ msgstr ""
 
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__nfse10_CNPJ
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_CNPJ
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_CNPJ
 msgid "Número do CNPJ"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
-#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_CNPJ
-#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_CNPJ
-msgid "Número do CNPJ (nfse_CNPJ)"
-msgstr ""
-
-#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__nfse10_CPF
-msgid "Número do CPF"
-msgstr ""
-
-#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_CPF
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_CPF
-msgid "Número do CPF (nfse_CPF)"
+msgid "Número do CPF"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
