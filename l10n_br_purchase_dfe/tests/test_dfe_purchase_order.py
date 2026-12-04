@@ -1153,6 +1153,7 @@ class TestDfePurchaseOrder(TransactionCase):
         with self.assertRaisesRegex(UserError, "incoming document"):
             wizard.with_context(lang="en_US").action_import_purchase_order()
 
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_the_import_wizard_reads_a_file_that_has_no_key_yet(self):
         wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
             {
