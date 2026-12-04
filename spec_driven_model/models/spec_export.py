@@ -159,7 +159,10 @@ class SpecMixinExport(models.AbstractModel):
                 if not field_data:
                     # stacked nested tags are skipped if empty
                     continue
-            elif not self[xsd_field] and not field_data:
+            elif not field_data:
+                # hooks returning False (or a falsy value) mean the tag
+                # is omitted; for a m2o with a record behind it this also
+                # keeps None out of the binding constructor kwargs
                 continue
 
             export_dict[field_spec_name] = field_data
@@ -334,6 +337,60 @@ class SpecMixinExport(models.AbstractModel):
             return self[xsd_field]
 
     def _export_many2one(self, field_name, xsd_required, class_obj=None):
+        """Serialize a many2one spec field into a binding value.
+
+        This method is the single many2one export entry point. Modules must
+        NOT override it: several electronic document modules (l10n_br_nfe,
+        l10n_br_cte, l10n_br_mdfe, l10n_br_nfse_nacional...) stack their own
+        leiaute on the SAME models (l10n_br_fiscal.document, res.partner,
+        res.company...), so an override in one module also runs for the
+        sibling schemas and can silently alter their payloads. Customization
+        belongs in a per field hook named _export_m2o_<field_name> instead
+        (e.g. _export_m2o_nfe40_emit): the hook is dispatched here and may
+        return
+
+        - a value (usually a binding instance): used as the exported value,
+        - False: the tag is omitted,
+        - None: the generic handling applies. The mere presence of a hook
+          exempts the field from the automatic pruning of empty optional
+          stacked groups below, so a hook that always returns None simply
+          keeps the generic behavior for its field.
+
+        Schemas may also opt into pruning the non required stacked groups
+        whose denormalized leaves are all empty by setting a
+        _<schema><version>_export_m2o_prune_empty_groups = True class
+        attribute (e.g. _nfe40_export_m2o_prune_empty_groups). The attribute
+        name embeds the schema prefix, so each module opts in only for its
+        own leiaute whatever the sibling modules declare.
+        """
+        self.ensure_one()
+        hook = getattr(self, f"_export_m2o_{field_name}", None)
+        stacking_points = self._get_stacking_points()
+        if (
+            hook is None
+            and field_name in stacking_points
+            and not xsd_required
+            and getattr(
+                self,
+                f"_{self._spec_prefix()}_export_m2o_prune_empty_groups",
+                False,
+            )
+            and self._export_m2o_stacking_point_empty(field_name)
+        ):
+            return False
+        if hook is not None:
+            res = hook(xsd_required, class_obj)
+            if res is not None:
+                return res
+        return self._export_m2o_generic(field_name, xsd_required, class_obj)
+
+    def _export_m2o_generic(self, field_name, xsd_required, class_obj=None):
+        """Generic many2one handling: stacked group, tag hooks or relation.
+
+        This is the historical behavior of _export_many2one, extracted so
+        that _export_m2o_<field_name> hooks can reach it explicitly (e.g.
+        to post process the binding it returns).
+        """
         self.ensure_one()
         if field_name in self._get_stacking_points().keys():
             return self._build_binding(
@@ -347,6 +404,24 @@ class SpecMixinExport(models.AbstractModel):
                 field_name=field_name,
                 class_name=class_obj._fields[field_name].comodel_name,
             )
+
+    def _export_m2o_stacking_point_empty(self, field_name):
+        """Check all the denormalized leaves of a stacked group are empty."""
+        self.ensure_one()
+        prefix = f"{self._spec_prefix()}_"
+        stacking_points = self._get_stacking_points()
+        comodel = self.env[stacking_points[field_name].comodel_name]
+        fields = [
+            f
+            for f in comodel._fields
+            if f.startswith(prefix)
+            and f in self._fields.keys()
+            # don't read a sibling stacking point when checking this one
+            # (cte40_fat id when reading cte40_cobr for instance)
+            and f not in stacking_points.keys()
+        ]
+        sub_tag_read = self.read(fields)[0]
+        return not any(v for k, v in sub_tag_read.items() if k.startswith(prefix))
 
     def _export_one2many(self, field_name, class_obj=None):
         self.ensure_one()
