@@ -5,10 +5,11 @@
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 
 
+@tagged("post_install", "-at_install")
 class ValidCreatePIXTest(TransactionCase):
     """Test if ValidationError is raised well during create({})"""
 

@@ -11,6 +11,7 @@ from unittest import mock
 from nfelib.nfe.ws.edoc_legacy import CTeAdapter as EdocCTe
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 
 from odoo.addons.l10n_br_cte.models.document import CTe
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -60,6 +61,7 @@ def _fake_process(cte_status, motive, webservice="cteRecepcaoSinc"):
     )
 
 
+@tagged("post_install", "-at_install")
 class TestCTeWebServices(TestCTeSerialize):
     @classmethod
     def setUpClass(cls):

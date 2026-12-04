@@ -1,8 +1,9 @@
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from .test_l10n_br_sale import L10nBrSaleBaseTest
 
 
+@tagged("post_install", "-at_install")
 class TestL10nBrSale(L10nBrSaleBaseTest, TransactionCase):
     __test__ = True
 

@@ -10,6 +10,7 @@ from xmldiff import main
 
 from odoo import Command
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 from odoo.tools import config
 
@@ -233,6 +234,7 @@ class TestMDFeSerialize(TransactionCase):
         return diff
 
 
+@tagged("post_install", "-at_install")
 class TestMDFeRequiredFields(TransactionCase):
     """Negative tests: sending must be blocked when required fields are missing."""
 

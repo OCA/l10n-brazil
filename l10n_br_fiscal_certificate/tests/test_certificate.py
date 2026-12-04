@@ -7,10 +7,11 @@ from erpbrasil.assinatura import misc
 
 from odoo import Command, fields
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools.misc import format_date
 
 
+@tagged("post_install", "-at_install")
 class TestCertificate(TransactionCase):
     @classmethod
     def setUpClass(cls):

@@ -1,6 +1,7 @@
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestL10nBrContract(TransactionCase):
     def test_hr_contract_create(self):
         contract = self.env["hr.contract"]

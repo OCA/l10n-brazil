@@ -10,6 +10,7 @@ from unittest.mock import patch
 from xmldiff import main
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tools import config
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import EVENT_ENV_PROD
@@ -20,6 +21,7 @@ from ... import l10n_br_nfse_paulistana
 _logger = logging.getLogger(__name__)
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalDocumentNFSePaulistana(
     test_fiscal_document_nfse_common.TestFiscalDocumentNFSeCommon
 ):

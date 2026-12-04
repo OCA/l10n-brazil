@@ -2,9 +2,10 @@
 # Engenere LTDA (https://engenere.one).
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo.tests import common
+from odoo.tests import common, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestNFSePaulistana(common.TransactionCase):
     def setUp(self):
         super().setUp()

@@ -3,10 +3,12 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 
 from .test_nfse_serialize import TestNfseSerialize
 
 
+@tagged("post_install", "-at_install")
 class TestNfseExportLC(TestNfseSerialize):
     @classmethod
     def setUpClass(cls):

@@ -1,11 +1,13 @@
 # Copyright 2024 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from ..constants.fiscal import FINAL_CUSTOMER_NO, FINAL_CUSTOMER_YES
 
 
+@tagged("post_install", "-at_install")
 class TestOperation(TransactionCase):
     def test_copy(self):
         """Test Operation copy()"""

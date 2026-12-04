@@ -2,11 +2,12 @@
 #   Magno Costa <magno.costa@akretion.com.br>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from ..constants.icms import ICMS_ORIGIN_TAX_IMPORTED
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalDocumentGeneric(TransactionCase):
     @classmethod
     def setUpClass(cls):

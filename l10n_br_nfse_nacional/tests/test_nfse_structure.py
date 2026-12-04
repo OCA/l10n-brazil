@@ -2,9 +2,10 @@
 # Copyright 2026 KMEE INFORMATICA LTDA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class NfseStructure(TransactionCase):
     def test_inherited_fields(self):
         # Checks if fields were properly mapped into concrete models

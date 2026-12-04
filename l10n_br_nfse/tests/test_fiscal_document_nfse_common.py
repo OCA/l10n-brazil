@@ -1,6 +1,7 @@
 # Copyright 2020 KMEE INFORMATICA LTDA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -11,6 +12,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
 from ..models.document import filter_processador_edoc_nfse
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalDocumentNFSeCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
