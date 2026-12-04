@@ -25,7 +25,7 @@ from nfelib.nfse.bindings.v1_0.tipos_eventos_v1_01 import (
 from requests.exceptions import RequestException
 
 from odoo import _, api, fields
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_COMPANY,
@@ -235,8 +235,16 @@ class L10nBrFiscalDocument(spec_models.SpecModel):
         export_dict.update(
             chSubstda=old.nfse_key,
             cMotivo=self.nfse_replace_motive or "99",
-            xMotivo=self.nfse_replace_reason or _("NFS-e replaced to correct its data"),
+            xMotivo=self.nfse_replace_reason or None,
         )
+
+    @api.constrains("nfse_replace_reason")
+    def _check_nfse_replace_reason(self):
+        for record in self:
+            if record.nfse_replace_reason and len(record.nfse_replace_reason) < 15:
+                raise ValidationError(
+                    _("The replacement description needs at least 15 characters.")
+                )
 
     def _compute_nfse_replace_supported(self):
         result = super()._compute_nfse_replace_supported()
@@ -384,6 +392,7 @@ class L10nBrFiscalDocument(spec_models.SpecModel):
                 SITUACAO_EDOC_CANCELADA,
             ):
                 continue
+            record._nfse_check_replaceable()
             record._adn_send_for_authorization()
         return result
 

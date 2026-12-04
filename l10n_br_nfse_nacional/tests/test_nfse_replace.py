@@ -6,7 +6,7 @@ from unittest import mock
 from lxml import etree
 from nfelib.nfse.bindings.v1_0.dps_v1_01 import Dps
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
 from ..constants.nfse_nacional import PROVEDOR_NFSE_NACIONAL
@@ -123,7 +123,11 @@ class TestNfseReplace(TransactionCase):
         self.assertEqual(Dps.schema_validation(xml), [])
         subst = etree.fromstring(xml.encode()).xpath("//n:subst", namespaces=NS)[0]
         self.assertEqual(subst.findtext("n:cMotivo", namespaces=NS), "99")
-        self.assertTrue(len(subst.findtext("n:xMotivo", namespaces=NS)) >= 15)
+        self.assertIsNone(subst.find("n:xMotivo", namespaces=NS))
+
+    def test_replace_reason_needs_15_characters(self):
+        with self.assertRaises(ValidationError):
+            self._replacement(nfse_replace_reason="Too short")
 
     def test_replace_authorized_marks_the_old_one_as_replaced(self):
         new = self._replacement()
@@ -152,6 +156,35 @@ class TestNfseReplace(TransactionCase):
             self.assertRaisesRegex(UserError, "more than one invoice"),
         ):
             self.old.action_nfse_replace()
+
+    def test_replace_checks_the_old_invoice_before_sending(self):
+        if "move_ids" not in self.old._fields:
+            self.skipTest("l10n_br_account is not installed")
+        new = self._replacement()
+        with self._valid_schema():
+            new.action_document_confirm()
+        moves = mock.MagicMock()
+        locked = moves.filtered.return_value._check_fiscal_lock_dates
+        locked.side_effect = UserError("locked period")
+        with (
+            self._valid_schema(),
+            mock.patch.object(type(self.old), "move_ids", moves),
+            mock.patch(SESSION_POST, return_value=mock_response(AUTHORIZED)) as post,
+            self.assertRaisesRegex(UserError, "locked period"),
+        ):
+            new.action_document_send()
+        post.assert_not_called()
+
+    def test_replace_keeps_the_new_authorization_if_the_invoice_fails(self):
+        new = self._replacement()
+        with mock.patch.object(
+            type(self.old), "_document_cancel", side_effect=UserError("locked")
+        ):
+            self._send(new, dict(AUTHORIZED, chaveAcesso=NEW_KEY, nNFSe="124"))
+        self.assertEqual(new.state_edoc, "autorizada")
+        self.assertEqual(new.nfse_key, NEW_KEY)
+        self.assertEqual(self.old.state_edoc, "cancelada")
+        self.assertTrue(self.old.cancel_event_id)
 
     def test_replace_rejected_keeps_the_old_one(self):
         new = self._replacement()
