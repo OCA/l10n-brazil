@@ -4,7 +4,7 @@
 
 import logging
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.tests.common import tagged
 
 from .common import AccountMoveBRCommon
@@ -236,3 +236,115 @@ class AccountMoveSimpleNacional(AccountMoveBRCommon):
             ],
             move_vals,
         )
+
+    def _remessa_invoice(self, payment_term=None, deductible_taxes=False):
+        """Fatura de remessa: CFOP sem movimento financeiro.
+
+        O tributo fica no documento fiscal (``fiscal_tax_ids``) e pode não ter
+        contrapartida em ``account.tax``: sem ela não existe tax line, e o
+        valor que a linha de produto lança não é compensado por nada.
+        """
+        operation = self.env.ref("l10n_br_fiscal.fo_simples_remessa")
+        operation.with_company(self.env.company).deductible_taxes = deductible_taxes
+        return self.init_invoice(
+            "out_invoice",
+            products=[self.product_a],
+            document_type=self.env.ref("l10n_br_fiscal.document_55"),
+            document_serie_id=self.empresa_sn_document_55_serie_1,
+            fiscal_operation=operation,
+            fiscal_operation_lines=[
+                self.env.ref("l10n_br_fiscal.fo_simples_remessa_simples_remessa")
+            ],
+            payment_term=payment_term,
+        )
+
+    def _payment_term_two_installments(self):
+        """Prazo em duas parcelas, criado no teste (não depende de demo data).
+
+        É o que impede o fallback de ``needed_terms`` de rodar: o dicionário
+        deixa de ser vazio, mesmo com todas as parcelas em 0,00.
+        """
+        return self.env["account.payment.term"].create(
+            {
+                "name": "30% na vista + 70% em 30 dias (teste)",
+                "line_ids": [
+                    Command.create(
+                        {"value": "percent", "value_amount": 30.0, "nb_days": 0}
+                    ),
+                    Command.create(
+                        {"value": "percent", "value_amount": 70.0, "nb_days": 30}
+                    ),
+                ],
+            }
+        )
+
+    def test_remessa_without_account_tax_stays_balanced(self):
+        """Remessa + condição de pagamento, sem imposto contábil na linha.
+
+        Regressão de "The entry is not balanced.": em CFOP sem movimento
+        financeiro, ``_fiscal_unsigned_amount_currency()`` levava o imposto
+        incluído no preço para a linha de produto (``amount_tax_included``),
+        mas só existe tax line para compensar quando o tributo fiscal vira
+        ``account.tax``. Sem ela o valor ficava fantasma, e a condição de
+        pagamento fechava o cerco: as parcelas valem 0,00 e o fallback de
+        ``_compute_needed_terms`` deixa de rodar.
+        """
+        move = self._remessa_invoice(
+            payment_term=self._payment_term_two_installments(),
+            deductible_taxes=False,
+        )
+        product_line = move.invoice_line_ids.filtered(lambda line: line.product_id)
+        # Premissas do caso.
+        self.assertFalse(
+            product_line.cfop_id.finance_move, "o CFOP da remessa não movimenta"
+        )
+        self.assertTrue(product_line.tax_ids, "a remessa começa com imposto contábil")
+        self.assertTrue(
+            not product_line.currency_id.is_zero(product_line.amount_tax_included),
+            "o caso precisa de imposto incluído no preço para haver o que lançar",
+        )
+        self.assertTrue(move.needed_terms, "o prazo gerou parcelas")
+
+        # Sem a definição de imposto que mapeia o tributo incluído no preço
+        # para uma account.tax, a linha fica sem imposto contábil — e é aí que
+        # o `create`/`write` do lançamento estourava.
+        product_line.write({"tax_ids": [Command.clear()]})
+
+        self.assertFalse(product_line.tax_ids)
+        self.assertFalse(
+            move.line_ids.filtered(lambda line: line.display_type == "tax"),
+            "sem imposto contábil não há tax line",
+        )
+        # Documento sem movimento financeiro não lança nada, e fecha em zero.
+        self.assertAlmostEqual(move.amount_total, 0.0, places=2)
+        for line in move.line_ids:
+            self.assertAlmostEqual(
+                line.balance,
+                0.0,
+                places=2,
+                msg=f"linha {line.display_type} com balance {line.balance}",
+            )
+
+    def test_sale_keeps_the_fiscal_tax_out_of_the_product_line(self):
+        """Controle: onde há imposto contábil, a linha de produto continua
+        levando o total menos os impostos (tax line compensando).
+
+        O novo ``not self.tax_ids`` vale só para CFOP sem movimento financeiro;
+        a venda (CFOP com ``finance_move``) segue no ramo do total.
+        """
+        move = self.move_out_revenda
+        product_line = move.invoice_line_ids.filtered(lambda line: line.product_id)
+        self.assertTrue(product_line.tax_ids, "a venda tem imposto contábil")
+        self.assertTrue(
+            move.line_ids.filtered(lambda line: line.display_type == "tax"),
+            "a venda gera tax line",
+        )
+        self.assertAlmostEqual(
+            product_line._fiscal_unsigned_amount_currency(),
+            product_line.fiscal_amount_total
+            - product_line.amount_tax_included
+            - product_line.amount_tax_not_included,
+            places=2,
+            msg="o total menos os impostos deixou de ser lançado na linha",
+        )
+        self.assertAlmostEqual(sum(move.line_ids.mapped("balance")), 0.0, places=2)
