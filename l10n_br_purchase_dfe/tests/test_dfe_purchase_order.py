@@ -10,6 +10,25 @@ from odoo.tests.common import TransactionCase
 from odoo.tools import file_open
 from odoo.tools.misc import mute_logger
 
+SUPPLIER_CNPJ = "59594315000157"
+ISSUER_CNPJ = "31282204000196"
+
+
+def _nfe_access_key(cnpj, number, random_code="00000001"):
+    """44-digit NF-e key whose check digit matches the first 43 digits.
+
+    The full suite validates ``document_key`` with ``ChaveEdoc``. A key
+    that is only stored on the DF-e inbox is not checked there.
+    """
+    body = f"352001{cnpj}55001{int(number):09d}2{random_code}"
+    weights = [2, 3, 4, 5, 6, 7, 8, 9]
+    total = 0
+    for index, digit in enumerate(reversed(body)):
+        total += int(digit) * weights[index % 8]
+    rest = total % 11
+    check = 0 if rest < 2 else 11 - rest
+    return body + str(check)
+
 
 @tagged("post_install", "-at_install")
 class TestDfePurchaseOrder(TransactionCase):
@@ -36,7 +55,7 @@ class TestDfePurchaseOrder(TransactionCase):
         )
         cls.document = cls.env["l10n_br_fiscal_dfe.document"].create(
             {
-                "access_key": "35200131282204000196550010000000912062777169",
+                "access_key": _nfe_access_key(ISSUER_CNPJ, "91001"),
                 "company_id": cls.company.id,
                 "fiscal_type": "nfe",
                 "document_state": "1",
@@ -110,7 +129,7 @@ class TestDfePurchaseOrder(TransactionCase):
         )
         if not document_type:
             self.skipTest("fiscal document data is not installed")
-        key = "35200131282204000196550010000000912062777170"
+        key = _nfe_access_key(ISSUER_CNPJ, "91002")
         inbox = self.env["l10n_br_fiscal_dfe.document"].create(
             {
                 "access_key": key,
@@ -162,7 +181,7 @@ class TestDfePurchaseOrder(TransactionCase):
         )
         if not document_type:
             self.skipTest("fiscal document data is not installed")
-        key = "35200131282204000196550010000000912062777171"
+        key = _nfe_access_key(ISSUER_CNPJ, "91003")
         inbox = self.env["l10n_br_fiscal_dfe.document"].create(
             {
                 "access_key": key,
@@ -258,13 +277,7 @@ class TestDfePurchaseOrder(TransactionCase):
         if not product:
             product = self.product
             product.default_code = "E-COM11"
-        issuer = self.env["res.partner"].create(
-            {
-                "name": "Empresa Simples Nacional",
-                "vat": "59.594.315/0001-57",
-                "is_company": True,
-            }
-        )
+        issuer = self._supplier()
         with file_open(
             "l10n_br_nfe/tests/nfe/v4_00/leiauteNFe/"
             "NFe35200159594315000157550010000000012062777161.xml",
@@ -311,6 +324,17 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertIn("Cabinet with Doors", wizard.line_ids.name)
 
     def _supplier(self):
+        """Partner of the sample NF-e CNPJ.
+
+        The demo database already has Empresa Simples Nacional on this
+        CNPJ, so the full suite cannot create a second one.
+        """
+        partner = self.env["res.partner"].search(
+            [("cnpj_cpf_stripped", "=", SUPPLIER_CNPJ)],
+            limit=1,
+        )
+        if partner:
+            return partner
         return self.env["res.partner"].create(
             {
                 "name": "Candidate supplier",
@@ -518,7 +542,7 @@ class TestDfePurchaseOrder(TransactionCase):
             "92051",
             state="3",
         )
-        posted_key = "352001595943150001575500100000009120000052"
+        posted_key = _nfe_access_key(SUPPLIER_CNPJ, "92052")
         posted = self._inbox(posted_key, supplier, "92052")
         fiscal = self._fiscal_document(
             posted_key,
@@ -571,7 +595,7 @@ class TestDfePurchaseOrder(TransactionCase):
 
     def test_import_links_the_unique_product_and_does_not_duplicate_the_bill(self):
         supplier = self._supplier()
-        key = "352001595943150001575500100000009120000021"
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92021")
         document = self._inbox(key, supplier, "92021")
         self._fiscal_document(
             key,
@@ -621,7 +645,7 @@ class TestDfePurchaseOrder(TransactionCase):
 
     def test_an_ambiguous_product_stays_unlinked(self):
         supplier = self._supplier()
-        key = "352001595943150001575500100000009120000031"
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92031")
         document = self._inbox(key, supplier, "92031")
         self._fiscal_document(
             key,
@@ -666,7 +690,7 @@ class TestDfePurchaseOrder(TransactionCase):
                 "type": "consu",
             }
         )
-        key = "352001595943150001575500100000009120000041"
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92041")
         document = self._inbox(key, supplier, "92041")
         self._fiscal_document(
             key,
@@ -703,7 +727,7 @@ class TestDfePurchaseOrder(TransactionCase):
 
     def test_a_service_line_without_a_product_uses_the_purchase_line(self):
         supplier = self._supplier()
-        key = "352001595943150001575500100000009120000061"
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92061")
         document = self._inbox(key, supplier, "92061")
         fiscal = self._fiscal_document(
             key,
@@ -740,7 +764,7 @@ class TestDfePurchaseOrder(TransactionCase):
 
     def test_a_service_line_without_a_product_stays_unmapped_when_ambiguous(self):
         supplier = self._supplier()
-        key = "352001595943150001575500100000009120000062"
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92062")
         document = self._inbox(key, supplier, "92062")
         fiscal = self._fiscal_document(
             key,
