@@ -344,6 +344,11 @@ class TestFiscalTax(TransactionCase):
         self.assertEqual(taxes["cbs"]["base"], 200.0)
         self.assertEqual(taxes["cbs"]["tax_value"], 0.72)
 
+    def test_copy(self):
+        """The name is unique, so the copy must get one of its own."""
+        tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        self.assertNotEqual(tax.copy().name, tax.name)
+
     def test_icmsst_forces_icms_cst_10(self):
         """When ICMS ST also applies to the line, the ICMS tax CST must be
         forced to "10" (Tributada e com cobrança do ICMS por substituição
