@@ -49,6 +49,10 @@
                                 <group>
                                     <field name="annual_revenue" />
                                     <field name="payroll_amount" />
+                                    <field
+                                        name="simples_ibs_cbs_regime"
+                                        attrs="{'invisible': [('tax_framework', 'not in', ('1', '2'))]}"
+                                    />
                                 </group>
                                 <group>
                                     <field name="coefficient_r" />
