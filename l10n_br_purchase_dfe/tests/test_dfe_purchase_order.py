@@ -278,6 +278,9 @@ class TestDfePurchaseOrder(TransactionCase):
             product = self.product
             product.default_code = "E-COM11"
         issuer = self._supplier()
+        # Demo data already imports this fixture key, with the customer as
+        # partner. The preview would read that document instead of the XML.
+        key = _nfe_access_key(SUPPLIER_CNPJ, "99001")
         with file_open(
             "l10n_br_nfe/tests/nfe/v4_00/leiauteNFe/"
             "NFe35200159594315000157550010000000012062777161.xml",
@@ -286,7 +289,7 @@ class TestDfePurchaseOrder(TransactionCase):
             xml = handle.read()
         document = self.env["l10n_br_fiscal_dfe.document"].create(
             {
-                "access_key": "35200159594315000157550010000000012062777161",
+                "access_key": key,
                 "company_id": self.company.id,
                 "fiscal_type": "nfe",
                 "document_state": "1",
