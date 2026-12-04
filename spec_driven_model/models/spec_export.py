@@ -442,6 +442,17 @@ class SpecMixinExport(models.AbstractModel):
         return not any(v for k, v in sub_tag_read.items() if k.startswith(prefix))
 
     def _export_one2many(self, field_name, class_obj=None):
+        """Serialize a one2many spec field into a list of binding values.
+
+        Once the bindings of the relational records are built, an optional
+        post processing hook named _export_o2m_<field_name> (e.g.
+        _export_o2m_nfe40_det) is dispatched when defined on the record.
+        It receives the list of bindings and returns the list to export,
+        this way modules post process the exported collection without
+        overriding this generic method (an override would also run for the
+        sibling schemas stacked on the same models and could silently alter
+        their payloads).
+        """
         self.ensure_one()
         relational_data = []
         for relational_field in self[field_name]:
@@ -449,6 +460,9 @@ class SpecMixinExport(models.AbstractModel):
                 class_name=class_obj._fields[field_name].comodel_name
             )
             relational_data.append(field_data)
+        hook = getattr(self, f"_export_o2m_{field_name}", None)
+        if hook is not None:
+            relational_data = hook(relational_data, class_obj)
         return relational_data
 
     @api.model
