@@ -585,22 +585,12 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         ).build_from_binding("nfse", "10", binding.infDPS, dry_run=dry_run)
         return document
 
-    @api.constrains("document_key")
-    def _check_key(self):  # TODO required??
-        """
-        Bypass the 44-digit ChaveEdoc validation for NFS-e Nacional.
-        DPS uses 42 digits and NFS-e uses 50 digits, which breaks the
-        standard validation.
-        """
-        nfse_nacional_docs = self.filtered(
-            lambda r: r.document_type_id
-            and r.document_type_id.code == MODELO_FISCAL_NFSE
-        )
-        other_docs = self - nfse_nacional_docs
-
-        # Only call the strict l10n_br_fiscal validation on NFe/CTe/MDFe
-        if other_docs:
-            return super(L10nBrFiscalDocument, other_docs)._check_key()
+    def _check_key_layout(self):
+        # ChaveEdoc only accepts the 44-digit layout: a DPS key has 42 digits
+        # and a national NFS-e key has 50.
+        if self.document_type_id.code == MODELO_FISCAL_NFSE:
+            return None
+        return super()._check_key_layout()
 
     def _processador_erpbrasil_nfse(self):
         # The ADN is not a municipal provider of erpbrasil.edoc.
