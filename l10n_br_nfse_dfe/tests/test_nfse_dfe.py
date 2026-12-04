@@ -9,6 +9,7 @@ from unittest import mock
 
 from odoo import fields
 from odoo.exceptions import UserError, ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
@@ -122,6 +123,7 @@ def response(status, body=None, headers=None):
     )
 
 
+@tagged("post_install", "-at_install")
 class TestNfseDfe(TransactionCase):
     @classmethod
     def setUpClass(cls):
