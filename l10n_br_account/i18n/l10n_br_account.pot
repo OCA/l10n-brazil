@@ -586,6 +586,11 @@ msgid "Canceled due to the denial of document %(document_number)s"
 msgstr ""
 
 #. module: l10n_br_account
+#: model_terms:ir.ui.view,arch_db:l10n_br_account.invoice_search
+msgid "Cancelled fiscal document"
+msgstr ""
+
+#. module: l10n_br_account
 #. odoo-python
 #: code:addons/l10n_br_account/models/account_move.py:0
 msgid "Cannot import in non draft Account Move!"
@@ -1048,6 +1053,12 @@ msgid "Fiscal Quantity"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__fiscal_document_status
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__fiscal_document_status
+msgid "Fiscal Status"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model,name:l10n_br_account.model_l10n_br_fiscal_tax
 msgid "Fiscal Tax"
 msgstr ""
@@ -1066,6 +1077,14 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__fiscal_type
 msgid "Fiscal Type"
+msgstr ""
+
+#. module: l10n_br_account
+#. odoo-python
+#: code:addons/l10n_br_account/models/document.py:0
+#: model:mail.activity.type,name:l10n_br_account.mail_activity_fiscal_document_cancelled_at_source
+#: model:mail.activity.type,summary:l10n_br_account.mail_activity_fiscal_document_cancelled_at_source
+msgid "Fiscal document cancelled at the source"
 msgstr ""
 
 #. module: l10n_br_account
@@ -2562,6 +2581,15 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
+#. odoo-python
+#: code:addons/l10n_br_account/models/document.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_br_account.invoice_form
+msgid ""
+"The fiscal document was cancelled at the source. Check this bill and decide "
+"how to handle it."
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,help:l10n_br_account.field_account_move_line__quantity
 msgid ""
 "The optional quantity expressed by this line, eg: number of product sold. "
@@ -2702,6 +2730,22 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_account/models/document.py:0
 msgid "You cannot delete a fiscal document which is not in draft state!"
+msgstr ""
+
+#. module: l10n_br_account
+#. odoo-python
+#: code:addons/l10n_br_account/models/account_move.py:0
+msgid ""
+"You cannot pay this bill because its fiscal document was cancelled at the "
+"source. Settle it with a credit note."
+msgstr ""
+
+#. module: l10n_br_account
+#. odoo-python
+#: code:addons/l10n_br_account/models/account_move.py:0
+msgid ""
+"You cannot reset this bill to draft because its fiscal document was "
+"cancelled at the source. Settle it with a credit note."
 msgstr ""
 
 #. module: l10n_br_account
