@@ -94,9 +94,7 @@ class ResCompany(spec_models.SpecModel):
         if not self.nfse_nacional_send_im and "nfse10_IM" in xsd_fields:
             xsd_fields.remove("nfse10_IM")
 
-    def _export_many2one(self, field_name, xsd_required, class_obj=None):
-        if field_name == "nfse10_regTrib":
-            return self._build_binding(
-                class_name=class_obj._fields[field_name].comodel_name
-            )
-        return super()._export_many2one(field_name, xsd_required, class_obj)
+    def _export_m2o_nfse10_regTrib(self, xsd_required, class_obj):
+        return self._build_binding(
+            class_name=class_obj._fields["nfse10_regTrib"].comodel_name
+        )
