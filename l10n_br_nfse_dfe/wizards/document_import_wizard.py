@@ -33,6 +33,20 @@ class DocumentImportWizard(models.TransientModel):
         string="Service Product",
         domain="[('type', '=', 'service')]",
     )
+    nfse_service_description = fields.Text(
+        string="Service Description",
+        readonly=True,
+        help="The national DPS declares a single service. When the issuer "
+        "joined several lines, their descriptions are in this text.",
+    )
+    nfse_service_code = fields.Char(
+        string="National Taxation Code",
+        readonly=True,
+    )
+    nfse_nbs_code = fields.Char(
+        string="NBS",
+        readonly=True,
+    )
 
     def _parse_file(self):
         binding = parse_nfse_file(self.file)
@@ -48,6 +62,9 @@ class DocumentImportWizard(models.TransientModel):
 
     def _extract_binding_data(self, binding):
         if not getattr(binding, "is_national_nfse", False):
+            self.nfse_service_description = False
+            self.nfse_service_code = False
+            self.nfse_nbs_code = False
             return super()._extract_binding_data(binding)
         provider = binding.provider or {}
         provider_digits = (
@@ -67,6 +84,9 @@ class DocumentImportWizard(models.TransientModel):
         self.issuer_type_in_out = FISCAL_OUT
         self.amount_total = binding.service_value
         self.rps_number = binding.rps_number
+        self.nfse_service_description = binding.description
+        self.nfse_service_code = binding.service_lc116_code
+        self.nfse_nbs_code = binding.service_nbs_code
         self.destination_type_in_out = FISCAL_IN
         self.fiscal_operation_id = self._nfse_default_operation()
 
