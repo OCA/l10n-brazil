@@ -1,6 +1,7 @@
 import logging
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 from odoo.tools import float_compare
 
@@ -11,6 +12,7 @@ from .tools import load_nfe_fixture_files
 _logger = logging.getLogger(__name__)
 
 
+@tagged("post_install", "-at_install")
 class TestXMLValidation(TransactionCase):
     @classmethod
     def setUpClass(cls):
