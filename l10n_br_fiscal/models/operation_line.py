@@ -292,6 +292,7 @@ class OperationLine(models.Model):
         service_type=None,
         ind_final=None,
         tax_classification=None,
+        reference_date=None,
     ):
         """
         Map and determine the applicable fiscal taxes, CFOP, IPI guideline,
@@ -335,6 +336,8 @@ class OperationLine(models.Model):
         :param tax_classification: Optional Tax Classification record
             (l10n_br_fiscal.tax.classification) chosen on the document line;
             defaults to the one of the operation line or of the company.
+        :param reference_date: Optional datetime used to check the validity
+            of tax definitions; defaults to now.
         :return: A dictionary containing:
             - 'taxes': A dictionary of applicable tax records
               (l10n_br_fiscal.tax) keyed by their tax_domain.
@@ -378,6 +381,7 @@ class OperationLine(models.Model):
             national_taxation_code=national_taxation_code,
             service_type=service_type,
             cfop=mapping_result["cfop"],
+            reference_date=reference_date,
         ):
             self._build_mapping_result(mapping_result, tax_definition)
 
@@ -423,6 +427,7 @@ class OperationLine(models.Model):
                     cest=cest,
                     operation_line=self,
                     ind_final=ind_final,
+                    reference_date=reference_date,
                 )
 
                 for tax_def in icms_tax_defs:
@@ -444,6 +449,7 @@ class OperationLine(models.Model):
             national_taxation_code=national_taxation_code,
             service_type=service_type,
             cfop=mapping_result["cfop"],
+            reference_date=reference_date,
         ):
             self._build_mapping_result(mapping_result, tax_definition)
 
@@ -462,6 +468,7 @@ class OperationLine(models.Model):
             national_taxation_code=national_taxation_code,
             service_type=service_type,
             cfop=mapping_result["cfop"],
+            reference_date=reference_date,
         ):
             self._build_mapping_result(mapping_result, tax_definition)
 
@@ -480,6 +487,7 @@ class OperationLine(models.Model):
             national_taxation_code=national_taxation_code,
             service_type=service_type,
             cfop=mapping_result["cfop"],
+            reference_date=reference_date,
         ):
             self._build_mapping_result(mapping_result, tax_definition)
 
