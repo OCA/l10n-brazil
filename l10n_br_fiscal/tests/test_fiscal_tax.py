@@ -3,7 +3,7 @@
 
 from unittest.mock import patch
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import float_compare
 
 from ..constants.fiscal import FINAL_CUSTOMER_NO, FINAL_CUSTOMER_YES
@@ -11,6 +11,7 @@ from ..constants.icms import ICMS_ORIGIN_DEFAULT, ICMS_ORIGIN_TAX_IMPORTED
 from .tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalTax(TransactionCase):
     @classmethod
     def setUpClass(cls):

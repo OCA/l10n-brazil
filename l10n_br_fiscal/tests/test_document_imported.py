@@ -2,12 +2,13 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 from odoo import Command
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from ..constants.fiscal import FISCAL_TAX_ID_FIELDS, TAX_VALUE_FIELDS
 from .tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestImportedDocumentTaxAmounts(TransactionCase):
     @classmethod
     def setUpClass(cls):

@@ -10,10 +10,11 @@ from lxml import etree
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError, ValidationError
-from odoo.tests import TransactionCase, new_test_user
+from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import BinaryBytes
 
 
+@tagged("post_install", "-at_install")
 class TestCertificate(TransactionCase):
     @classmethod
     def setUpClass(cls):

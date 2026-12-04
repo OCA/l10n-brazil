@@ -4,10 +4,11 @@
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import BinaryBytes
 
 
+@tagged("post_install", "-at_install")
 class TestDocumentImportWizardAttachments(TransactionCase):
     @classmethod
     def setUpClass(cls):

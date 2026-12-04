@@ -8,12 +8,13 @@ from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from odoo import Command
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import DOCUMENT_ISSUER_PARTNER
 from odoo.addons.l10n_br_fiscal.tests.tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestInvoiceDatesAndDiscount(TransactionCase):
     @classmethod
     def setUpClass(cls):
