@@ -20,4 +20,20 @@
         />
         <field name="state">approved</field>
     </record>
+
+    <!-- ICMS not taxed on the export sale -->
+    <record
+        id="tax_icms_definition_venda_exportacao"
+        model="l10n_br_fiscal.tax.definition"
+    >
+        <field name="is_taxed" eval="False" />
+        <field name="is_debit_credit" eval="True" />
+        <field name="custom_tax" eval="True" />
+        <field name="tax_id" ref="l10n_br_fiscal.tax_icms_nt" />
+        <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icms" />
+        <field name="cst_id" ref="l10n_br_fiscal.cst_icms_41" />
+        <field name="cfop_id" ref="l10n_br_fiscal.cfop_7101" />
+        <field name="fiscal_operation_line_id" ref="l10n_br_fiscal.fo_venda_venda" />
+        <field name="state">approved</field>
+    </record>
 </odoo>
