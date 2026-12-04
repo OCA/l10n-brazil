@@ -516,6 +516,7 @@ class Tax(models.Model):
 
         # DIFAL: only for non-taxpayers, a taxpayer recipient pays its own
         # DIFAL (LC 87/1996, art. 4, par. 2)
+        icms_tax_difal = self.env["l10n_br_fiscal.tax"]
         if (
             cfop
             and company.icms_regulation_id
@@ -542,13 +543,13 @@ class Tax(models.Model):
                 kwargs.get("reference_date"),
             )
 
+        # Without a destination internal rule there is no DIFAL to compute
+        if icms_tax_difal:
             # Difal - Origin Percent
             icms_origin_perc = tax_dict.get("percent_amount")
 
             # Difal - Destination Percent
-            icms_dest_perc = 0.00
-            if icms_tax_difal:
-                icms_dest_perc = icms_tax_difal[0].percent_amount
+            icms_dest_perc = icms_tax_difal[0].percent_amount
 
             # Difal - FCP Percent
             # FCP is computed after ICMS, so its rate is read from the tax itself
