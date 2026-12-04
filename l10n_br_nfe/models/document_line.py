@@ -469,6 +469,14 @@ class NFeLine(spec_models.StackedModel):
     # Inverse Methods
     ##########################
 
+    def _nfe40_has_vFCP(self):
+        self.ensure_one()
+        return bool(
+            self.icmsfcp_percent
+            and self.ind_final == FINAL_CUSTOMER_NO
+            and self.cfop_destination != CFOP_DESTINATION_EXTERNAL
+        )
+
     def _export_fields_icms(self):
         icms = {
             # ICMS
@@ -510,11 +518,7 @@ class NFeLine(spec_models.StackedModel):
                     "vFCPSTRet": f"{self.icmsfcp_value_wh:.2f}",
                 }
             )
-        if (
-            self.icmsfcp_percent
-            and self.ind_final == FINAL_CUSTOMER_NO
-            and self.cfop_destination != CFOP_DESTINATION_EXTERNAL
-        ):
+        if self._nfe40_has_vFCP():
             icms.update(
                 {
                     # FUNDO DE COMBATE À POBREZA
@@ -1036,6 +1040,12 @@ class NFeLine(spec_models.StackedModel):
     def _export_tag_nfe_40_gibsmun(self, xsd_fields, class_obj, export_dict):
         export_dict["pIBSMun"] = "0.0000"
         export_dict["vIBSMun"] = "0.00"
+
+    def _export_tag_nfe_40_gibsmun_gred(self, xsd_fields, class_obj, export_dict):
+        """gRed of the gIBSMun group (parent qualified hook)."""
+        if self.ibs_reduction:
+            export_dict["pRedAliq"] = self.ibs_reduction
+            export_dict["pAliqEfet"] = "0.0000"
 
     def _export_tag_nfe_40_gcbs(self, xsd_fields, class_obj, export_dict):
         export_dict["pCBS"] = self.cbs_percent

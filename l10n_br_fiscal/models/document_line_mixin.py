@@ -246,17 +246,17 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             round_curr = record.currency_id or self.env.ref("base.BRL")
 
             # Total value of products or services
-            record.price_gross = round_curr.round(record.price_unit * record.quantity)
-            record.amount_fiscal = record.price_gross - record.discount_value
+            # not read back from the record: where another method computes
+            # price_gross (sale.order.line), the read would run it too early
+            price_gross = round_curr.round(record.price_unit * record.quantity)
+            record.price_gross = price_gross
+            record.amount_fiscal = price_gross - record.discount_value
             record.fiscal_amount_tax = record.amount_tax_not_included
 
             add_to_amount = sum(record[a] for a in record._add_fields_to_amount())
             rm_to_amount = sum(record[r] for r in record._rm_fields_to_amount())
             record.fiscal_amount_untaxed = (
-                record.price_gross
-                - record.discount_value
-                + add_to_amount
-                - rm_to_amount
+                price_gross - record.discount_value + add_to_amount - rm_to_amount
             )
 
             # Valor do documento (NF)
@@ -274,10 +274,9 @@ class FiscalDocumentLineMixin(models.AbstractModel):
 
             # Valor financeiro
             if (
-                record.fiscal_operation_line_id
-                and record.fiscal_operation_line_id.add_to_amount
-                and (not record.cfop_id or record.cfop_id.finance_move)
-            ):
+                not record.fiscal_operation_line_id
+                or record.fiscal_operation_line_id.add_to_amount
+            ) and (not record.cfop_id or record.cfop_id.finance_move):
                 record.financial_total = record.amount_taxed
                 record.financial_total_gross = (
                     record.financial_total + record.discount_value
@@ -314,7 +313,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             return {f"default_{k}": vals[k] for k in vals.keys()}
         return vals
 
-    @api.depends("fiscal_operation_id", "partner_id", "product_id")
+    @api.depends("fiscal_operation_id", "partner_id", "product_id", "ind_final")
     def _compute_fiscal_operation_line_id(self):
         for line in self:
             if line.fiscal_operation_id:
@@ -323,6 +322,8 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                         company=line.company_id,
                         partner=line.partner_id,
                         product=line.product_id,
+                        ind_final=line.ind_final,
+                        reference_date=line._get_fiscal_reference_date(),
                     )
                 )
 
@@ -382,6 +383,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             service_type=self.service_type_id,
             ind_final=self.ind_final,
             tax_classification=self.tax_classification_id,
+            reference_date=self._get_fiscal_reference_date(),
         )
 
     @api.depends("fiscal_operation_line_id")
@@ -531,6 +533,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                     icms_cst_id=line.icms_cst_id,
                     ind_final=line.ind_final,
                     icms_relief_id=line.icms_relief_id,
+                    reference_date=line._get_fiscal_reference_date(),
                 )
                 to_update.update(line._prepare_tax_fields(compute_result))
             else:
@@ -621,6 +624,9 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     def _get_document(self):
         self.ensure_one()
         return self.document_id
+
+    def _get_fiscal_reference_date(self):
+        return getattr(self._get_document(), "document_date", False)
 
     def _get_fiscal_partner(self):
         """
