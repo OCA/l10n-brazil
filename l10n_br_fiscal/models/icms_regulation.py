@@ -229,7 +229,13 @@ class ICMSRegulation(models.Model):
         icms_defs = tax_definitions.search(domain)
 
         if len(icms_defs) == 1:
-            tax_definitions |= icms_defs
+            tax_definitions |= icms_defs.filtered(
+                lambda d: not (d.ncm_ids or d.nbm_ids or d.cest_ids or d.product_ids)
+                or ncm.id in d.ncm_ids.ids
+                or nbm.id in d.nbm_ids.ids
+                or cest.id in d.cest_ids.ids
+                or product.id in d.product_ids.ids
+            )
         else:
             icms_defs_benefit = icms_defs.filtered(
                 lambda d: (
