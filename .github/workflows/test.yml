@@ -39,13 +39,13 @@ jobs:
   test:
     runs-on: ubuntu-22.04
     container: ${{ matrix.container }} # zizmor: ignore[unpinned-images]
-    name: ${{ matrix.name }} (${{ matrix.slice }}/5)
+    name: ${{ matrix.name }} (${{ matrix.slice }}/${{ strategy.job-total }})
     strategy:
       fail-fast: false
       matrix:
         # every job installs all the addons and runs one slice of the tests,
         # see .github/scripts/test_tags.py
-        slice: [1, 2, 3, 4, 5]
+        slice: [1, 2, 3]
         include:
           - container: ghcr.io/oca/oca-ci/py3.10-odoo18.0:latest
             name: test with Odoo
@@ -84,10 +84,11 @@ jobs:
         shell: bash
         env:
           TEST_SLICE: ${{ matrix.slice }}
+          TEST_SLICES: ${{ strategy.job-total }}
         run: |
           oca_wait_for_postgres
           ADDONS=$(oca_list_addons_to_test)
-          TEST_TAGS=$(python .github/scripts/test_tags.py ${TEST_SLICE} 5)
+          TEST_TAGS=$(python .github/scripts/test_tags.py ${TEST_SLICE} ${TEST_SLICES})
           test -n "${TEST_TAGS}"
           unbuffer coverage run --include "${ADDONS_DIR}/*" --branch \
               $(which odoo) \
