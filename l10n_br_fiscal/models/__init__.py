@@ -57,3 +57,4 @@ from . import document_supplement
 from . import tax_classification
 from . import operation_indicator
 from . import document_line_report
+from . import base_document_layout
