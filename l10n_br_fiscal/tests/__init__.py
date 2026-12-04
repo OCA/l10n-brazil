@@ -29,4 +29,7 @@ from . import (
     test_entry_cst_screen,
     test_tax_creditability,
     test_document_import_wizard,
+    test_catalog_importacao,
+    test_catalog_importacao_especiais,
+    test_fiscal_validity,
 )
