@@ -117,14 +117,8 @@ class NFeRelated(spec_models.StackedModel):
             if record.nfe40_refCTe:
                 record.document_key = record.nfe40_refCTe
 
-    def _export_fields(self, xsd_fields, class_obj, export_dict, field_name=None):
-        if class_obj._name == "nfe.40.nfref":
-            xsd_fields = [
-                f
-                for f in xsd_fields
-                if f not in [i[0] for i in self._fields["nfe40_choice_nfref"].selection]
-            ]
-            xsd_fields += [self.nfe40_choice_nfref]
-        return super()._export_fields(
-            xsd_fields, class_obj, export_dict, field_name=field_name
-        )
+    def _export_fields_nfe_40_nfref(self, xsd_fields, class_obj, export_dict):
+        # keep only the member of the nfref xs:choice the record selected
+        choices = [i[0] for i in self._fields["nfe40_choice_nfref"].selection]
+        xsd_fields[:] = [f for f in xsd_fields if f not in choices]
+        xsd_fields.append(self.nfe40_choice_nfref)
