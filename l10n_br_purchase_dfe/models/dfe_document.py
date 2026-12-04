@@ -33,6 +33,11 @@ class DfeDocument(models.Model):
         help="True when this is the only document that can be imported "
         "on the purchase order currently open.",
     )
+    dfe_show_import_bill = fields.Boolean(
+        compute="_compute_dfe_bill_block_reason",
+        help="True when the open purchase order is confirmed and this "
+        "document can become its vendor bill.",
+    )
     utilization = fields.Selection(
         selection_add=[("linked", "Linked")],
         help="Available while the document is still authorized at the "
@@ -75,12 +80,17 @@ class DfeDocument(models.Model):
             self.env.context.get("dfe_purchase_order_id")
         )[:1]
         preselected_id = self.env.context.get("dfe_preselected_id") or False
+        confirmed = self.env.context.get("dfe_purchase_order_state") in (
+            "purchase",
+            "done",
+        )
         for record in self:
             reason = record._get_dfe_bill_block_reason(order)
             record.dfe_bill_block_reason = reason
             record.dfe_is_preselected = bool(
                 preselected_id and record.id == preselected_id and not reason
             )
+            record.dfe_show_import_bill = confirmed and not reason
 
     def _get_dfe_bill_block_reason(self, order=None):
         """Return why this document cannot become a vendor bill of ``order``.

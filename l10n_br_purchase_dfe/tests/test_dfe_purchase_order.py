@@ -700,3 +700,69 @@ class TestDfePurchaseOrder(TransactionCase):
         )
         self.assertEqual(bill.invoice_line_ids.purchase_line_id, referenced)
         self.assertTrue(order.dfe_line_warning)
+
+    def test_a_service_line_without_a_product_uses_the_purchase_line(self):
+        supplier = self._supplier()
+        key = "352001595943150001575500100000009120000061"
+        document = self._inbox(key, supplier, "92061")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92061",
+            [
+                {
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        fiscal.fiscal_line_ids.write(
+            {
+                "product_id": False,
+                "uom_id": False,
+                "name": "SERVICO MOCK",
+                "price_unit": 80.0,
+            }
+        )
+        order = self._purchase_order(
+            supplier, [self._purchase_line(self.product, price=10.0)], confirm=True
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        self.assertEqual(bill.invoice_line_ids.product_id, self.product)
+        self.assertEqual(bill.invoice_line_ids.purchase_line_id, order.order_line)
+        self.assertEqual(bill.invoice_line_ids.price_unit, 80.0)
+        self.assertEqual(bill.invoice_line_ids.name, "SERVICO MOCK")
+        self.assertEqual(fiscal.fiscal_line_ids.name, "SERVICO MOCK")
+
+    def test_a_service_line_without_a_product_stays_unmapped_when_ambiguous(self):
+        supplier = self._supplier()
+        key = "352001595943150001575500100000009120000062"
+        document = self._inbox(key, supplier, "92062")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92062",
+            [
+                {
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        fiscal.fiscal_line_ids.write({"product_id": False, "uom_id": False})
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product, price=10.0),
+                self._purchase_line(self.product, price=20.0),
+            ],
+            confirm=True,
+        )
+        with self.assertRaises(UserError):
+            order.action_import_dfe_bill(document)
+        self.assertFalse(order.dfe_document_id)

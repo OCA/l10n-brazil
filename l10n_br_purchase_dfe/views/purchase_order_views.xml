@@ -33,12 +33,16 @@
                         <field name="dfe_preselected_number" nolabel="1" />
                         <field name="dfe_preselected_date" nolabel="1" />
                         <field name="dfe_preselected_amount" nolabel="1" />
+                        <span invisible="state in ('purchase', 'done')">
+                            Confirm the purchase order to import this vendor bill.
+                        </span>
                         <button
                             name="action_import_preselected_dfe_bill"
                             type="object"
                             string="Import Vendor Bill"
                             class="btn btn-primary"
                             groups="purchase.group_purchase_user"
+                            invisible="state not in ('purchase', 'done')"
                         />
                     </span>
                     <span
@@ -101,13 +105,14 @@
                 <field name="utilization" />
                 <field name="dfe_bill_block_reason" />
                 <field name="dfe_is_preselected" column_invisible="1" />
+                <field name="dfe_show_import_bill" column_invisible="1" />
                 <button
                     name="action_import_vendor_bill_for_purchase"
                     type="object"
                     string="Import Vendor Bill"
                     icon="fa-file-text-o"
                     groups="purchase.group_purchase_user"
-                    invisible="dfe_bill_block_reason"
+                    invisible="dfe_bill_block_reason or not dfe_show_import_bill"
                 />
             </list>
         </field>

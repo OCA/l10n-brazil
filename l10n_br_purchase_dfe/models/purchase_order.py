@@ -67,8 +67,17 @@ class PurchaseOrder(models.Model):
             documents = order._supplier_dfe_documents()
             # The link block depends on which order is on screen. A link to
             # this order is not a block, so the same bill can be imported again.
-            documents.invalidate_recordset(["dfe_bill_block_reason"])
-            contextual = documents.with_context(dfe_purchase_order_id=order.id)
+            documents.invalidate_recordset(
+                [
+                    "dfe_bill_block_reason",
+                    "dfe_is_preselected",
+                    "dfe_show_import_bill",
+                ]
+            )
+            contextual = documents.with_context(
+                dfe_purchase_order_id=order.id,
+                dfe_purchase_order_state=order.state,
+            )
             contextual.mapped("dfe_bill_block_reason")
             order.dfe_candidate_ids = documents
             eligible = contextual.filtered(
@@ -185,6 +194,7 @@ class PurchaseOrder(models.Model):
             "target": "new",
             "context": {
                 "dfe_purchase_order_id": self.id,
+                "dfe_purchase_order_state": self.state,
                 "purchase_order_id": self.id,
                 "dfe_preselected_id": self.dfe_preselected_id.id,
                 "create": False,
@@ -207,7 +217,83 @@ class PurchaseOrder(models.Model):
             }
         )
         fiscal_document = wizard._fiscal_document_for_purchase()
-        return wizard._vendor_bill_for_purchase(fiscal_document)
+        descriptions = {
+            line.id: line.name for line in fiscal_document.fiscal_line_ids if line.name
+        }
+        self._complete_dfe_fiscal_lines(fiscal_document)
+        move = wizard._vendor_bill_for_purchase(fiscal_document)
+        for invoice_line in move.invoice_line_ids:
+            fiscal = invoice_line.fiscal_document_line_id
+            name = descriptions.get(fiscal.id)
+            if not name:
+                continue
+            if invoice_line.name != name:
+                invoice_line.name = name
+            if fiscal and fiscal.name != name:
+                fiscal.name = name
+        return move
+
+    def _complete_dfe_fiscal_lines(self, fiscal_document):
+        """Fill a service line that arrived without a product.
+
+        NFS-e lines often have a description and no product. When this
+        order has a single product line, or ``xPed`` and ``nItemPed``
+        point at one line, that product and its unit are used. The XML
+        price and description stay. Two purchase lines do not guess.
+        """
+        self.ensure_one()
+        if not fiscal_document:
+            return
+        lines = fiscal_document.fiscal_line_ids
+        missing = lines.filtered(lambda line: not line.product_id)
+        purchase_lines = self.order_line.filtered(
+            lambda line: not line.display_type and line.product_id
+        )
+        for line in lines:
+            vals = {}
+            product = line.product_id
+            target = self.env["purchase.order.line"]
+            if not product:
+                target = self._purchase_line_for_unmapped_dfe_line(
+                    line, missing, purchase_lines
+                )
+                if target:
+                    product = target.product_id
+                    vals["product_id"] = product.id
+                    if not line.uom_id and target.product_uom:
+                        vals["uom_id"] = target.product_uom.id
+            if product and not line.uom_id and "uom_id" not in vals:
+                uom = product.uom_po_id or product.uom_id
+                if uom:
+                    vals["uom_id"] = uom.id
+            if not vals:
+                continue
+            price = line.price_unit
+            name = line.name
+            line.write(vals)
+            restore = {}
+            if name and line.name != name:
+                restore["name"] = name
+            if price and line.price_unit != price:
+                restore["price_unit"] = price
+            if restore:
+                line.write(restore)
+
+    def _purchase_line_for_unmapped_dfe_line(
+        self, fiscal_line, missing, purchase_lines
+    ):
+        self.ensure_one()
+        xped = ""
+        item = ""
+        if "partner_order" in fiscal_line._fields:
+            xped = (fiscal_line.partner_order or "").strip()
+            item = (fiscal_line.partner_order_line or "").strip()
+        targets = self._xped_purchase_lines(xped, item)
+        if xped and item and len(targets) == 1:
+            return targets
+        if len(missing) == 1 and fiscal_line in missing and len(purchase_lines) == 1:
+            return purchase_lines
+        return self.env["purchase.order.line"]
 
     def _link_dfe_bill_lines(self, move):
         """Link bill lines to this order when the target is unique.

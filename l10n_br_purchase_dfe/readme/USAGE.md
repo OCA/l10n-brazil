@@ -25,14 +25,15 @@ a lista.
 O botão **DF-e**, ao lado das faturas, abre a lista completa.
 Bloqueadas aparecem com o motivo e sem o botão de importar. Abrir a
 lista não grava nada. Pedido cancelado ou já faturado esconde a faixa
-e o botão. Em rascunho ou enviado a faixa continua visível, e a
-importação pede para confirmar o pedido antes.
+e o botão. Em rascunho ou enviado a faixa continua visível, sem o botão de
+importar. **Import Vendor Bill** aparece depois de confirmar o pedido.
 
-**Import Vendor Bill** exige o pedido confirmado. A fatura nasce do
-XML, ou reaproveita o rascunho já importado, e liga a linha do pedido
-quando o alvo é único: `xPed` e `nItemPed`, ou um único produto dos
-dois lados. Valor parecido não casa. Linha sem par fica sem vínculo, e
-o pedido avisa as linhas que sobraram.
+A fatura nasce do XML, ou reaproveita o rascunho já importado, e liga
+a linha do pedido quando o alvo é único: `xPed` e `nItemPed`, ou um
+único produto dos dois lados. Uma NFS-e sem produto usa o produto e a
+unidade dessa única linha do pedido, e mantém o preço do XML. Valor
+parecido não casa. Linha sem par fica sem vínculo, e o pedido avisa as
+linhas que sobraram.
 
 Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para **Available**.
