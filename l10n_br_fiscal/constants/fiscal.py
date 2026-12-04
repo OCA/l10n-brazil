@@ -158,6 +158,16 @@ TAX_FRAMEWORK_SIMPLES_EX = "2"
 TAX_FRAMEWORK_NORMAL = "3"
 TAX_FRAMEWORK_SIMPLES_ALL = ("1", "2", "4")
 
+# Apuração do IBS e da CBS pelo optante do Simples Nacional: dentro do regime
+# único (DAS) ou, por opção semestral, pelo regime regular.
+SIMPLES_IBS_CBS_REGIME = [
+    ("unified", "Unified (within the DAS)"),
+    ("regular", "Regular regime (outside the DAS)"),
+]
+
+SIMPLES_IBS_CBS_REGIME_UNIFIED = "unified"
+SIMPLES_IBS_CBS_REGIME_REGULAR = "regular"
+
 SIMPLIFIED_TAX_ANNEX_COMMERCE = "l10n_br_fiscal.simplefied_tax_anexo1"
 SIMPLIFIED_TAX_ANNEX_INDUSTRY = "l10n_br_fiscal.simplefied_tax_anexo2"
 

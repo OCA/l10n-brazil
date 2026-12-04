@@ -16,6 +16,8 @@ from ..constants.fiscal import (
     PROCESSADOR_NENHUM,
     PROFIT_CALCULATION,
     PROFIT_CALCULATION_PRESUMED,
+    SIMPLES_IBS_CBS_REGIME,
+    SIMPLES_IBS_CBS_REGIME_UNIFIED,
     SIMPLIFIED_TAX_ANNEX_COMMERCE,
     SIMPLIFIED_TAX_ANNEX_INDUSTRY,
     TAX_DOMAIN_CBS,
@@ -100,7 +102,7 @@ class ResCompany(models.Model):
 
     cnae_secondary_ids = fields.Many2many(
         comodel_name="l10n_br_fiscal.cnae",
-        domain="[('internal_type', '=', 'normal'), " "('id', '!=', cnae_main_id)]",
+        domain="[('internal_type', '=', 'normal'), ('id', '!=', cnae_main_id)]",
         string="Secondary CNAE",
     )
 
@@ -174,6 +176,14 @@ class ResCompany(models.Model):
         string="Coefficient R (%)",
         store=True,
         readonly=True,
+    )
+
+    simples_ibs_cbs_regime = fields.Selection(
+        selection=SIMPLES_IBS_CBS_REGIME,
+        string="IBS/CBS Regime",
+        default=SIMPLES_IBS_CBS_REGIME_UNIFIED,
+        help="How a Simples Nacional company assesses IBS and CBS: within the "
+        "DAS or under the regular regime (half-yearly option).",
     )
 
     ibpt_api = fields.Boolean(string="Use IBPT API", default=False)
