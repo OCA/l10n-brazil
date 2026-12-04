@@ -62,7 +62,7 @@
                         />
                         <div t-att-class="dashboard.active ? '' : 'opacity-50'">
                             <div
-                                class="d-flex justify-content-between align-items-baseline"
+                                class="d-flex justify-content-between align-items-baseline pe-4"
                             >
                                 <a
                                     class="fs-5 fw-bold"
