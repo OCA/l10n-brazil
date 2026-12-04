@@ -274,13 +274,22 @@ class Tax(models.Model):
         cfop = kwargs.get("cfop")
         if not cfop or cfop.destination != CFOP_DESTINATION_EXPORT:
             return False
-        # 16.0 has no _fiscal_operation_type() helper yet: the operation line
-        # can be an empty recordset or False, so read it inline as everywhere
-        # else in this file.
         operation_line = kwargs.get("operation_line")
+        return self._fiscal_operation_type(operation_line) == FISCAL_IN
+
+    @api.model
+    def _fiscal_operation_type(self, operation_line):
+        """Return the fiscal operation type of ``operation_line``.
+
+        The operation line reaches the compute methods straight from the
+        caller's kwargs, so besides a record it can be an empty recordset,
+        ``False`` (the default declared in l10n_br_account) or ``None``. Only a
+        record answers for ``fiscal_operation_type``, so guard before reading it
+        and fall back to the outgoing operation, as everywhere else here.
+        """
         if not operation_line:
-            return False
-        return (operation_line.fiscal_operation_type or FISCAL_OUT) == FISCAL_IN
+            return FISCAL_OUT
+        return operation_line.fiscal_operation_type or FISCAL_OUT
 
     @api.model
     def _compute_tax_base(self, tax, tax_dict, **kwargs):
@@ -362,7 +371,7 @@ class Tax(models.Model):
         company = kwargs.get("company", tax.env.company)
         currency = kwargs.get("currency", company.currency_id)
         operation_line = kwargs.get("operation_line")
-        fiscal_operation_type = operation_line.fiscal_operation_type or FISCAL_OUT
+        fiscal_operation_type = self._fiscal_operation_type(operation_line)
 
         tax_dict = taxes_dict.get(tax.tax_domain)
         tax_dict.update(
@@ -449,7 +458,7 @@ class Tax(models.Model):
         cest = kwargs.get("cest")
         operation_line = kwargs.get("operation_line")
         cfop = kwargs.get("cfop")
-        fiscal_operation_type = operation_line.fiscal_operation_type or FISCAL_OUT
+        fiscal_operation_type = self._fiscal_operation_type(operation_line)
         ind_final = kwargs.get("ind_final", FINAL_CUSTOMER_NO)
         cst = kwargs.get("icms_cst_id", self.env["l10n_br_fiscal.cst"])
 
@@ -493,15 +502,23 @@ class Tax(models.Model):
             and partner.ind_ie_dest == NFE_IND_IE_DEST_9
             and tax_dict.get("tax_value")
             and (
-                operation_line.fiscal_operation_type == FISCAL_OUT
+                fiscal_operation_type == FISCAL_OUT
                 or (
-                    operation_line.fiscal_operation_type == FISCAL_IN
+                    fiscal_operation_type == FISCAL_IN
                     and operation_line.fiscal_operation_id.fiscal_type != "return_in"
                 )
             )
         ):
             icms_tax_difal, _ = company.icms_regulation_id.map_tax_def_icms_difal(
-                company, partner, product, ncm, nbm, cest, operation_line, ind_final
+                company,
+                partner,
+                product,
+                ncm,
+                nbm,
+                cest,
+                operation_line,
+                ind_final,
+                kwargs.get("reference_date"),
             )
             icmsfcp_tax_difal = taxes_dict.get("icmsfcp", {})
 
@@ -635,7 +652,7 @@ class Tax(models.Model):
         company = kwargs.get("company")
         currency = kwargs.get("currency", company.currency_id)
         operation_line = kwargs.get("operation_line")
-        fiscal_operation_type = operation_line.fiscal_operation_type or FISCAL_OUT
+        fiscal_operation_type = self._fiscal_operation_type(operation_line)
         tax_dict = taxes_dict.get(tax.tax_domain)
 
         # Get Computed IPI Tax
@@ -728,7 +745,7 @@ class Tax(models.Model):
         tax_dict = taxes_dict.get(tax.tax_domain)
         cfop = kwargs.get("cfop")
         operation_line = kwargs.get("operation_line")
-        fiscal_operation_type = operation_line.fiscal_operation_type or FISCAL_OUT
+        fiscal_operation_type = self._fiscal_operation_type(operation_line)
 
         # Se for entrada de importação o II entra na base de calculo do IPI
         if (
@@ -745,10 +762,10 @@ class Tax(models.Model):
     def _compute_ibs(self, tax, taxes_dict, **kwargs):
         """The IBS (Tax on Goods and Services) must have the
         following taxes removed from its calculation base:
-        ICMS, PIS, and COFINS."""
+        ICMS (with DIFAL and FCP), ISSQN, PIS, and COFINS."""
         cfop = kwargs.get("cfop")
         operation_line = kwargs.get("operation_line")
-        fiscal_operation_type = operation_line.fiscal_operation_type or FISCAL_OUT
+        fiscal_operation_type = self._fiscal_operation_type(operation_line)
         tax_dict = taxes_dict.get(tax.tax_domain)
         tax_dict_ii = taxes_dict.get("ii", {})
         tax_dict_is = taxes_dict.get("is", {})
@@ -769,6 +786,8 @@ class Tax(models.Model):
         else:
             tax_dict["remove_from_base"] += (
                 tax_dict_icms.get("tax_value", 0.00)
+                + tax_dict_icms.get("icms_dest_value", 0.00)
+                + taxes_dict.get("icmsfcp", {}).get("tax_value", 0.00)
                 + tax_dict_issqn.get("tax_value", 0.00)
                 + tax_dict_pis.get("tax_value", 0.00)
                 + tax_dict_cofins.get("tax_value", 0.00)
@@ -779,10 +798,10 @@ class Tax(models.Model):
     def _compute_cbs(self, tax, taxes_dict, **kwargs):
         """The CBS (Contribution on Goods and Services) must have the
         following taxes removed from its calculation base:
-        ICMS, PIS, and COFINS."""
+        ICMS (with DIFAL and FCP), ISSQN, PIS, and COFINS."""
         cfop = kwargs.get("cfop")
         operation_line = kwargs.get("operation_line")
-        fiscal_operation_type = operation_line.fiscal_operation_type or FISCAL_OUT
+        fiscal_operation_type = self._fiscal_operation_type(operation_line)
         tax_dict = taxes_dict.get(tax.tax_domain)
         tax_dict_ii = taxes_dict.get("ii", {})
         tax_dict_is = taxes_dict.get("is", {})
@@ -803,6 +822,8 @@ class Tax(models.Model):
         else:
             tax_dict["remove_from_base"] += (
                 tax_dict_icms.get("tax_value", 0.00)
+                + tax_dict_icms.get("icms_dest_value", 0.00)
+                + taxes_dict.get("icmsfcp", {}).get("tax_value", 0.00)
                 + tax_dict_issqn.get("tax_value", 0.00)
                 + tax_dict_pis.get("tax_value", 0.00)
                 + tax_dict_cofins.get("tax_value", 0.00)
@@ -816,7 +837,7 @@ class Tax(models.Model):
         ICMS, PIS, and COFINS."""
         cfop = kwargs.get("cfop")
         operation_line = kwargs.get("operation_line")
-        fiscal_operation_type = operation_line.fiscal_operation_type or FISCAL_OUT
+        fiscal_operation_type = self._fiscal_operation_type(operation_line)
         tax_dict = taxes_dict.get(tax.tax_domain)
         tax_dict_ii = taxes_dict.get("ii", {})
         tax_dict_icms = taxes_dict.get("icms", {})
@@ -862,7 +883,7 @@ class Tax(models.Model):
         cfop = kwargs.get("cfop")
         operation_line = kwargs.get("operation_line")
         if cfop and operation_line:
-            fiscal_operation_type = operation_line.fiscal_operation_type or FISCAL_OUT
+            fiscal_operation_type = self._fiscal_operation_type(operation_line)
             if (
                 cfop.destination == CFOP_DESTINATION_EXPORT
                 and fiscal_operation_type == FISCAL_IN
@@ -945,13 +966,19 @@ class Tax(models.Model):
             taxes[tax.tax_domain] = dict(TAX_DICT_VALUES)
             # Define CST FROM TAX
             operation_line = kwargs.get("operation_line")
-            fiscal_operation_type = operation_line.fiscal_operation_type or FISCAL_OUT
+            fiscal_operation_type = self._fiscal_operation_type(operation_line)
             kwargs.update({"cst": tax.cst_from_tax(fiscal_operation_type)})
-            try:
-                compute_method = getattr(self, f"_compute_{tax.tax_domain}")
+            # Resolve the specific compute method with a default instead of
+            # catching AttributeError around the call: the exception is meant to
+            # say "there is no _compute_<domain> for this tax domain", but it
+            # also swallows any AttributeError raised *inside* the specific
+            # method. When that happened the tax silently fell back to the
+            # generic computation, skipping its own base adjustments, with no
+            # error anywhere.
+            compute_method = getattr(self, f"_compute_{tax.tax_domain}", None)
+            if compute_method:
                 taxes[tax.tax_domain].update(compute_method(tax, taxes, **kwargs))
-
-            except AttributeError:
+            else:
                 taxes[tax.tax_domain].update(tax._compute_tax(tax, taxes, **kwargs))
 
             tax_domain = taxes[tax.tax_domain]
