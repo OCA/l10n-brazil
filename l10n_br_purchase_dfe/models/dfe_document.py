@@ -28,6 +28,11 @@ class DfeDocument(models.Model):
         help="Why this document cannot be imported as a vendor bill on a "
         "purchase order. Empty when the import can proceed.",
     )
+    dfe_is_preselected = fields.Boolean(
+        compute="_compute_dfe_bill_block_reason",
+        help="True when this is the only document that can be imported "
+        "on the purchase order currently open.",
+    )
     utilization = fields.Selection(
         selection_add=[("linked", "Linked")],
         help="Available while the document is still authorized at the "
@@ -69,8 +74,13 @@ class DfeDocument(models.Model):
         order = self.env["purchase.order"].browse(
             self.env.context.get("dfe_purchase_order_id")
         )[:1]
+        preselected_id = self.env.context.get("dfe_preselected_id") or False
         for record in self:
-            record.dfe_bill_block_reason = record._get_dfe_bill_block_reason(order)
+            reason = record._get_dfe_bill_block_reason(order)
+            record.dfe_bill_block_reason = reason
+            record.dfe_is_preselected = bool(
+                preselected_id and record.id == preselected_id and not reason
+            )
 
     def _get_dfe_bill_block_reason(self, order=None):
         """Return why this document cannot become a vendor bill of ``order``.
@@ -116,7 +126,16 @@ class DfeDocument(models.Model):
         )
         if not order:
             raise UserError(_("Open the purchase order to import this vendor bill."))
-        return order.action_import_dfe_bill(self)
+        order.action_import_dfe_bill(self)
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Purchase Order"),
+            "res_model": "purchase.order",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "res_id": order.id,
+            "target": "current",
+        }
 
     def _open_purchase_orders(self):
         """Purchase orders generated from this document that are still in use."""

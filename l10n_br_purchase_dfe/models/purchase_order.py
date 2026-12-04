@@ -28,6 +28,35 @@ class PurchaseOrder(models.Model):
         compute="_compute_dfe_candidates",
         string="Preselected DF-e",
     )
+    dfe_candidate_count = fields.Integer(
+        compute="_compute_dfe_candidates",
+        string="DF-e Count",
+    )
+    dfe_eligible_count = fields.Integer(
+        compute="_compute_dfe_candidates",
+        string="Eligible DF-e Count",
+    )
+    dfe_preselected_type = fields.Char(
+        compute="_compute_dfe_candidates",
+        string="DF-e Type",
+    )
+    dfe_preselected_number = fields.Char(
+        compute="_compute_dfe_candidates",
+        string="DF-e Number",
+    )
+    dfe_preselected_date = fields.Datetime(
+        compute="_compute_dfe_candidates",
+        string="DF-e Date",
+    )
+    dfe_preselected_currency_id = fields.Many2one(
+        comodel_name="res.currency",
+        compute="_compute_dfe_candidates",
+    )
+    dfe_preselected_amount = fields.Monetary(
+        compute="_compute_dfe_candidates",
+        string="DF-e Amount",
+        currency_field="dfe_preselected_currency_id",
+    )
     dfe_line_warning = fields.Char(
         help="Purchase lines left without a DF-e line after the last import.",
     )
@@ -45,7 +74,26 @@ class PurchaseOrder(models.Model):
             eligible = contextual.filtered(
                 lambda document: not document.dfe_bill_block_reason
             )
-            order.dfe_preselected_id = eligible if len(eligible) == 1 else False
+            preselected = eligible if len(eligible) == 1 else False
+            order.dfe_preselected_id = preselected
+            order.dfe_candidate_count = len(documents)
+            order.dfe_eligible_count = len(eligible)
+            order.dfe_preselected_type = False
+            order.dfe_preselected_number = False
+            order.dfe_preselected_date = False
+            order.dfe_preselected_amount = 0.0
+            order.dfe_preselected_currency_id = order.currency_id
+            if preselected:
+                labels = dict(
+                    preselected._fields["fiscal_type"]._description_selection(order.env)
+                )
+                order.dfe_preselected_type = labels.get(preselected.fiscal_type)
+                order.dfe_preselected_number = preselected.document_number
+                order.dfe_preselected_date = preselected.document_emission_date
+                order.dfe_preselected_amount = preselected.document_amount
+                order.dfe_preselected_currency_id = (
+                    preselected.currency_id or order.currency_id
+                )
 
     def _supplier_digits(self):
         self.ensure_one()
@@ -108,6 +156,42 @@ class PurchaseOrder(models.Model):
         if not move.invoice_origin:
             move.invoice_origin = self.name
         return True
+
+    def action_import_preselected_dfe_bill(self):
+        """Import the only eligible inbox document of this order."""
+        self.ensure_one()
+        if not self.dfe_preselected_id:
+            raise UserError(_("Choose a DF-e document to import the vendor bill."))
+        return self.action_import_dfe_bill(self.dfe_preselected_id)
+
+    def action_view_dfe_candidates(self):
+        """Open the supplier documents. Opening the list changes nothing."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("DF-e"),
+            "res_model": "l10n_br_fiscal_dfe.document",
+            "view_mode": "list",
+            "views": [
+                (
+                    self.env.ref(
+                        "l10n_br_purchase_dfe."
+                        "l10n_br_fiscal_dfe_document_purchase_candidate_list"
+                    ).id,
+                    "list",
+                )
+            ],
+            "domain": [("id", "in", self.dfe_candidate_ids.ids)],
+            "target": "new",
+            "context": {
+                "dfe_purchase_order_id": self.id,
+                "purchase_order_id": self.id,
+                "dfe_preselected_id": self.dfe_preselected_id.id,
+                "create": False,
+                "edit": False,
+                "delete": False,
+            },
+        }
 
     def _dfe_vendor_bill(self, document):
         """Reuse the draft vendor bill, or create it from the fiscal document."""

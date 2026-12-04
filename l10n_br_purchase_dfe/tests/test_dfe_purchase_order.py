@@ -448,6 +448,17 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertTrue(cancelled.dfe_bill_block_reason)
         self.assertFalse(own.dfe_bill_block_reason)
         self.assertEqual(order.dfe_preselected_id, own)
+        self.assertEqual(order.dfe_candidate_count, 2)
+        self.assertEqual(order.dfe_eligible_count, 1)
+        self.assertEqual(order.dfe_preselected_type, "NF-e")
+        self.assertEqual(order.dfe_preselected_number, "92001")
+        own.invalidate_recordset(["dfe_bill_block_reason", "dfe_is_preselected"])
+        self.assertTrue(
+            own.with_context(
+                dfe_purchase_order_id=order.id,
+                dfe_preselected_id=own.id,
+            ).dfe_is_preselected
+        )
         linked = self._inbox(
             "352001595943150001575500100000009120000004",
             supplier,
@@ -466,10 +477,23 @@ class TestDfePurchaseOrder(TransactionCase):
             "92005",
             vat="59.594.315/0001-57",
         )
-        order.invalidate_recordset(["dfe_candidate_ids", "dfe_preselected_id"])
+        order.invalidate_recordset(
+            [
+                "dfe_candidate_ids",
+                "dfe_preselected_id",
+                "dfe_candidate_count",
+                "dfe_eligible_count",
+            ]
+        )
         self.assertFalse(by_vat.partner_id)
         self.assertIn(by_vat, order.dfe_candidate_ids)
         self.assertFalse(order.dfe_preselected_id)
+        self.assertEqual(order.dfe_eligible_count, 2)
+        self.assertEqual(order.dfe_candidate_count, 4)
+        action = order.action_view_dfe_candidates()
+        self.assertEqual(action["target"], "new")
+        self.assertEqual(action["context"]["purchase_order_id"], order.id)
+        self.assertEqual(set(action["domain"][0][2]), set(order.dfe_candidate_ids.ids))
 
     def test_a_draft_purchase_order_does_not_import_the_bill(self):
         supplier = self._supplier()
@@ -480,6 +504,10 @@ class TestDfePurchaseOrder(TransactionCase):
             UserError, "Confirm the purchase order before importing"
         ):
             order.with_context(lang="en_US").action_import_dfe_bill(document)
+        with self.assertRaisesRegex(
+            UserError, "Confirm the purchase order before importing"
+        ):
+            order.with_context(lang="en_US").action_import_preselected_dfe_bill()
         self.assertFalse(order.dfe_document_id)
 
     def test_a_posted_or_cancelled_document_is_not_eligible(self):

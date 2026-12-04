@@ -16,10 +16,17 @@ Se a fatura já existir em rascunho, o botão não cria outra: o pedido
 sai das linhas dessa fatura, inclusive o produto. Uma fatura já
 lançada não gera pedido.
 
-No pedido de compra ainda sem fatura, a página **DF-e** lista as NF-e
-e NFS-e daquele fornecedor. Bloqueadas aparecem com o motivo e sem
-botão. Havendo um único documento elegível, ele fica destacado. Abrir
-a lista não grava nada.
+No pedido de compra ainda sem fatura, uma faixa abaixo do status
+mostra as NF-e e NFS-e elegíveis daquele fornecedor. Com um único
+documento, a faixa traz tipo, número, data, valor e **Import Vendor
+Bill**. Com vários, a faixa informa a quantidade e **Choose DF-e** abre
+a lista.
+
+O botão **DF-e**, ao lado das faturas, abre a lista completa.
+Bloqueadas aparecem com o motivo e sem o botão de importar. Abrir a
+lista não grava nada. Pedido cancelado ou já faturado esconde a faixa
+e o botão. Em rascunho ou enviado a faixa continua visível, e a
+importação pede para confirmar o pedido antes.
 
 **Import Vendor Bill** exige o pedido confirmado. A fatura nasce do
 XML, ou reaproveita o rascunho já importado, e liga a linha do pedido
