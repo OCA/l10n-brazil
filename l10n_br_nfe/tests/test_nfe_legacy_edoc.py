@@ -21,6 +21,8 @@ deleting this whole file restores a pure nfelib test suite.
 
 from unittest import mock
 
+from odoo.tests import tagged
+
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_EDOC_A_ENVIAR,
     SITUACAO_EDOC_AUTORIZADA,
@@ -76,6 +78,7 @@ class TestNFeWorkflowBack2DraftLegacyEdoc(
     allow_inherited_tests_method = True
 
 
+@tagged("post_install", "-at_install")
 class TestNFeWorkflowAsyncLegacyEdoc(NFeEdocLegacyMixin, TestNFeExport):
     """The asynchronous NF-e flow (send, then receipt consult) over the
     legacy erpbrasil.edoc stack."""
@@ -136,6 +139,7 @@ class TestNFeWorkflowAsyncLegacyEdoc(NFeEdocLegacyMixin, TestNFeExport):
         self.assertNotEqual(self.nfe.state_edoc, SITUACAO_EDOC_AUTORIZADA)
 
 
+@tagged("post_install", "-at_install")
 class TestNFeRejectRoundTripLegacyEdoc(NFeEdocLegacyMixin, TestNFeExport):
     """Rejection round trips over the legacy stack."""
 
