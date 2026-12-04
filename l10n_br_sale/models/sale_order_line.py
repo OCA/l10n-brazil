@@ -8,6 +8,7 @@ from odoo import api, fields, models
 class SaleOrderLine(models.Model):
     _name = "sale.order.line"
     _inherit = [_name, "l10n_br_fiscal.document.line.mixin"]
+    _fiscal_operation_parent_field = "order_id"
 
     @api.model
     def _fiscal_operation_domain(self):
@@ -132,6 +133,15 @@ class SaleOrderLine(models.Model):
         self.ensure_one()
         return self.order_id
 
+    def _get_lines_with_parent_fiscal_operation(self):
+        # Sections, notes and down payments are not fiscal items: the down
+        # payment is deducted in the final invoice, out of its fiscal document.
+        return (
+            super()
+            ._get_lines_with_parent_fiscal_operation()
+            .filtered(lambda line: not line.display_type and not line.is_downpayment)
+        )
+
     # Depends on price_unit because we need a field to force compute in new records
     # not created yet. This field is necessary to compute readonly condition for
     # discount/discount value.
@@ -225,6 +235,10 @@ class SaleOrderLine(models.Model):
                     )
                     for fname in result
                 }
+        elif self.is_downpayment:
+            # The down payment is not a fiscal item of the invoice: an explicit
+            # empty operation keeps the invoice from giving it its own.
+            result = {"fiscal_operation_id": False}
         result.update(super_result)
         return result
 
