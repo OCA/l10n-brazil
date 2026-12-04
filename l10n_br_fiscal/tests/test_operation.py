@@ -5,11 +5,13 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from .tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestOperation(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -323,6 +325,7 @@ class TestOperation(TransactionCase):
         )
 
 
+@tagged("post_install", "-at_install")
 class TestOperationLinePisCofins(TransactionCase):
     """PIS/COFINS mapping from the NCM, with the company regime as fallback."""
 

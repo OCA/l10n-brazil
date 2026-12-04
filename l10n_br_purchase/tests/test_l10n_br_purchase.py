@@ -5,7 +5,7 @@
 from lxml import etree
 
 from odoo import Command
-from odoo.tests import Form, TransactionCase
+from odoo.tests import Form, TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     CFOP_DESTINATION_EXTERNAL,
@@ -19,6 +19,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
 from .tools import load_purchase_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class L10nBrPurchaseBaseTest(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -586,7 +587,7 @@ class L10nBrPurchaseBaseTest(TransactionCase):
         common_values = {
             "company_id": self.company.id,
             "company_ids": [Command.set(self.company.ids)],
-            "groups_id": [
+            "group_ids": [
                 Command.set(self.env.ref("purchase.group_purchase_user").ids)
             ],
         }
@@ -602,7 +603,7 @@ class L10nBrPurchaseBaseTest(TransactionCase):
                 **common_values,
                 "name": "Purchase user with fiscal detail popup",
                 "login": "purchase_user_with_fiscal_detail_popup",
-                "groups_id": [
+                "group_ids": [
                     Command.set(
                         (
                             self.env.ref("purchase.group_purchase_user")

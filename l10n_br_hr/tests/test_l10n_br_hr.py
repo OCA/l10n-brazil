@@ -1,7 +1,8 @@
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestL10nBr(TransactionCase):
     @classmethod
     def setUpClass(cls):
