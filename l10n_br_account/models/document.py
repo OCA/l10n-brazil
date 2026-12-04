@@ -281,6 +281,7 @@ class FiscalDocument(models.Model):
             if moves:
                 moves._check_fiscalyear_lock_date()
                 moves.line_ids._check_tax_lock_date()
+                moves._check_draftable()
 
     def cancel_move_ids(self):
         # The core button_cancel resets posted moves to draft first, which

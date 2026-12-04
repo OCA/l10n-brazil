@@ -1,6 +1,8 @@
 # Copyright 2026 - Engenere (<https://engenere.one>).
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from unittest import mock
+
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests.common import Form, tagged
@@ -94,19 +96,24 @@ class TestCancelMoveIds(AccountMoveBRCommon):
         self.invoice.fiscal_document_id.cancel_move_ids()
         self.assertEqual(self.invoice.state, "cancel")
 
+    def _assert_cancel_refused_before_sefaz(self):
+        # assertRaises rolls back its savepoint, so the document state cannot
+        # tell whether the cancellation went through: check the FSM instead.
+        document = self.invoice.fiscal_document_id
+        with mock.patch.object(type(document), "_trigger_fsm") as fsm:
+            with self.assertRaises(UserError):
+                document._document_cancel("Test cancellation with more than 15 chars")
+        fsm.assert_not_called()
+
     def test_document_cancel_blocks_on_lock_date_before_sefaz(self):
-        # Calls the full _document_cancel entry point so the test fails if
-        # the preflight ever gets dropped from the chain.
         self._post_invoice()
         self.invoice.company_id.fiscalyear_lock_date = self.invoice.invoice_date
-        document = self.invoice.fiscal_document_id
-        state_edoc_before = document.state_edoc
+        self._assert_cancel_refused_before_sefaz()
 
-        with self.assertRaises(UserError):
-            document._document_cancel("Test cancellation with more than 15 chars")
-
-        self.assertEqual(document.state_edoc, state_edoc_before)
-        self.assertEqual(self.invoice.state, "posted")
+    def test_document_cancel_blocks_on_strict_mode_before_sefaz(self):
+        self._post_invoice()
+        self.invoice.journal_id.restrict_mode_hash_table = True
+        self._assert_cancel_refused_before_sefaz()
 
     def test_cancel_move_ids_preserves_state_edoc(self):
         # Guards against naively reusing button_draft, which would trigger
