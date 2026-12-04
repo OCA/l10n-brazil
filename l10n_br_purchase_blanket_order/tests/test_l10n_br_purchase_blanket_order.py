@@ -60,6 +60,22 @@ class L10nBrPurchaseBlanketOrderTest(TransactionCase):
         blanket_order.sudo().onchange_partner_id()
         return blanket_order
 
+    def test_line_created_without_fiscal_operation(self):
+        """A line created by code without operation gets the one of the order."""
+        blanket_order = self._create_blanket_order()
+        line = self.env["purchase.blanket.order.line"].create(
+            {
+                "order_id": blanket_order.id,
+                "product_id": self.product.id,
+                "product_uom": self.product_uom.id,
+                "date_schedule": self.date_schedule,
+                "original_uom_qty": 5.0,
+                "price_unit": 25.0,
+            }
+        )
+        self.assertEqual(line.fiscal_operation_id, self.fiscal_operation)
+        self.assertTrue(line.fiscal_operation_line_id)
+
     def _create_wizard(self, blanket_order, blanket_lines=None):
         blanket_lines = blanket_lines or blanket_order.line_ids
         lines = [
