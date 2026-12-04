@@ -1179,6 +1179,7 @@ class TestDfePurchaseOrder(TransactionCase):
             "completed",
             incomplete.with_context(lang="en_US").dfe_bill_block_reason,
         )
+        self.assertFalse(incomplete.purchase_block_reason)
         with self.assertRaisesRegex(UserError, "DF-e is completed"):
             incomplete.with_context(lang="en_US").action_generate_purchase_order()
         self.assertIn(
@@ -1193,6 +1194,28 @@ class TestDfePurchaseOrder(TransactionCase):
         )
         with self.assertRaisesRegex(UserError, "denied"):
             blocked.with_context(lang="en_US").action_import_purchase_order()
+
+    def test_the_monitor_shows_the_purchase_block_reason(self):
+        document = self.env["l10n_br_fiscal_dfe.document"]
+        form = document.get_view(view_type="form")
+        self.assertIn("purchase_block_reason", form["arch"])
+        self.assertIn("alert-warning", form["arch"])
+        for xmlid in (
+            "l10n_br_fiscal_dfe.l10n_br_fiscal_dfe_document_tree",
+            "l10n_br_nfe_dfe.nfe_dfe_document_tree",
+            "l10n_br_nfse_dfe.nfse_dfe_document_tree",
+        ):
+            view = self.env.ref(xmlid, raise_if_not_found=False)
+            if not view:
+                continue
+            listed = document.get_view(view.id, view_type="list")
+            self.assertIn("purchase_block_reason", listed["arch"])
+        candidates = self.env.ref(
+            "l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list"
+        )
+        candidate_arch = document.get_view(candidates.id, view_type="list")["arch"]
+        self.assertIn("dfe_bill_block_reason", candidate_arch)
+        self.assertNotIn("purchase_block_reason", candidate_arch)
 
     def test_a_rejected_manifestation_blocks_the_purchase_order(self):
         supplier = self._supplier()

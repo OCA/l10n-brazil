@@ -1,6 +1,8 @@
 # Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+from lxml import etree
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -182,6 +184,27 @@ class DfeDocument(models.Model):
                 "the recipient rejected it."
             )
         return False
+
+    @api.model
+    def _get_view(self, view_id=None, view_type="form", **options):
+        """Show the purchase block on the monitor lists.
+
+        The NF-e and NFS-e monitors use their own lists. Those lists are
+        not extensions of the generic one, so the reason added there would
+        stay on the generic list only.
+        """
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type != "list" or arch.xpath("//field[@name='purchase_block_reason']"):
+            return arch, view
+        anchors = arch.xpath("//field[@name='import_block_reason']")
+        if anchors:
+            anchors[-1].addnext(
+                etree.fromstring(
+                    '<field name="purchase_block_reason" optional="show" '
+                    'groups="purchase.group_purchase_user"/>'
+                )
+            )
+        return arch, view
 
     def _get_utilization(self):
         utilization = super()._get_utilization()

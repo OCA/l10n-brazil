@@ -22,9 +22,18 @@
                     invisible="purchase_block_reason and not purchase_order_id"
                 />
             </button>
+            <xpath expr="//sheet" position="before">
+                <div
+                    class="alert alert-warning mb-0"
+                    role="status"
+                    groups="purchase.group_purchase_user"
+                    invisible="not purchase_block_reason"
+                >
+                    <field name="purchase_block_reason" nolabel="1" />
+                </div>
+            </xpath>
             <field name="fiscal_document_id" position="after">
                 <field name="purchase_order_id" groups="purchase.group_purchase_user" />
-                <field name="purchase_block_reason" invisible="1" />
             </field>
         </field>
     </record>
@@ -47,7 +56,11 @@
                     invisible="purchase_block_reason and not purchase_order_id"
                 />
                 <field name="purchase_order_id" column_invisible="1" />
-                <field name="purchase_block_reason" column_invisible="1" />
+                <field
+                    name="purchase_block_reason"
+                    optional="show"
+                    groups="purchase.group_purchase_user"
+                />
             </button>
         </field>
     </record>

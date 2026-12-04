@@ -89,9 +89,13 @@ linhas que sobraram.
 Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para **Available**.
 
-O botão não gera pedido quando a origem cancelou ou denegou o documento,
-quando uma fatura de fornecedor já está lançada, ou quando a
-manifestação da NF-e é desconhecimento ou operação não realizada.
+O botão **Purchase Order** fica oculto, sem criar pedido, quando a
+origem cancelou ou denegou o documento, quando uma fatura de fornecedor
+já está lançada, ou quando a manifestação da NF-e é desconhecimento ou
+operação não realizada. O motivo aparece na faixa do documento e na
+coluna **Purchase Block Reason** da lista do monitor. Sem o XML
+completo, o botão continua visível e a tentativa explica que o DF-e
+precisa estar completo.
 
 Bug Tracker
 ===========
