@@ -17,17 +17,19 @@ class IrActionsReport(models.Model):
     _inherit = "ir.actions.report"
 
     def _render_qweb_html(self, report_ref, res_ids, data=None):
-        if report_ref in ["main_template_danfe", ETIQUETA_REPORT]:
+        report_name = getattr(report_ref, "report_name", report_ref)
+        if report_name in ["main_template_danfe", ETIQUETA_REPORT]:
             return
 
         return super()._render_qweb_html(report_ref, res_ids, data=data)
 
     def _render_qweb_pdf(self, report_ref, res_ids, data=None):
-        if report_ref not in ["main_template_danfe", ETIQUETA_REPORT]:
+        report_name = getattr(report_ref, "report_name", report_ref)
+        if report_name not in ["main_template_danfe", ETIQUETA_REPORT]:
             return super()._render_qweb_pdf(report_ref, res_ids, data=data)
 
         nfe = self.env["l10n_br_fiscal.document"].search([("id", "in", res_ids)])
-        if report_ref == ETIQUETA_REPORT:
+        if report_name == ETIQUETA_REPORT:
             return self._render_danfe_etiqueta(nfe)
         return self._render_danfe(nfe)
 

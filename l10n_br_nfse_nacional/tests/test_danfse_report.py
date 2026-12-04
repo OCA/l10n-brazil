@@ -58,6 +58,11 @@ class TestDanfseReport(TransactionCase):
         with self.assertRaises(UserError):
             self.doc.make_pdf()
 
+    def test_render_from_report_record(self):
+        report = self.env.ref("l10n_br_nfse_nacional.report_danfse_nacional")
+        with self.assertRaisesRegex(UserError, "has no authorization XML"):
+            report._render_qweb_pdf(report, self.doc.ids)
+
     def test_make_pdf_generates_attachment(self):
         self._attach_authorized_xml()
         self.doc.make_pdf()
