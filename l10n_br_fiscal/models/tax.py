@@ -1,7 +1,7 @@
 # Copyright (C) 2013  Renato Lima - Akretion
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.tools import float_compare, float_is_zero
 
 from ..constants.fiscal import (
@@ -277,6 +277,13 @@ class Tax(models.Model):
                 tax.cst_tax_domain = TAX_DOMAIN_ICMS
             else:
                 tax.cst_tax_domain = tax.tax_domain
+
+    def copy(self, default=None):
+        # the name is unique, so the copy needs one of its own
+        default = dict(default or {})
+        if "name" not in default:
+            default["name"] = self.name + _(" (Copy)")
+        return super().copy(default)
 
     @api.model
     def cst_from_tax(self, fiscal_operation_type=FISCAL_OUT):
