@@ -42,11 +42,16 @@ class DocumentImportWizard(models.TransientModel):
         """Reuse the imported fiscal document, or create it from the XML.
 
         Parsing again is only needed when the document does not exist yet.
-        An existing document already holds the mapped product.
+        An existing document already holds the mapped product. Creating the
+        wizard does not read the file: that onchange runs in the form only.
         """
         key = (self.document_key or "").replace(" ", "")
         if key:
             self._find_existing_document()
+        if self.document_id:
+            return self.document_id
+        if self.file and not self.document_type:
+            self._fill_wizard_from_binding()
         if self.document_id:
             return self.document_id
         _binding, document = self._import_edoc()

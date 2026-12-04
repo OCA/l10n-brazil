@@ -326,6 +326,61 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(wizard.line_ids.price_unit, 140.0)
         self.assertIn("Cabinet with Doors", wizard.line_ids.name)
 
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_the_vendor_bill_is_created_from_the_nfe_xml(self):
+        nfe = self.env["ir.module.module"].search(
+            [("name", "=", "l10n_br_nfe"), ("state", "=", "installed")],
+            limit=1,
+        )
+        if not nfe:
+            self.skipTest("l10n_br_nfe is not installed")
+        if not self.company.vat:
+            self.company.vat = "31.282.204/0001-96"
+        product = self.env["product.product"].search(
+            [("default_code", "=", "E-COM11")], limit=1
+        )
+        if not product:
+            product = self.product
+            product.default_code = "E-COM11"
+        supplier = self._supplier()
+        # The fixture key is already a demo fiscal document. A new key in
+        # the XML is what makes this import create the document.
+        key = _nfe_access_key(SUPPLIER_CNPJ, "99002")
+        fixture = "35200159594315000157550010000000012062777161"
+        with file_open(
+            f"l10n_br_nfe/tests/nfe/v4_00/leiauteNFe/NFe{fixture}.xml",
+            "rb",
+        ) as handle:
+            xml = handle.read()
+        xml = xml.replace(fixture.encode(), key.encode())
+        xml = xml.replace(b"<cDV>1</cDV>", f"<cDV>{key[-1]}</cDV>".encode())
+        self.assertEqual(
+            self.env["l10n_br_fiscal.document"].search_count(
+                [("document_key", "=", key)]
+            ),
+            0,
+        )
+        document = self._inbox(key, supplier, "99002", content=xml)
+        order = self._purchase_order(
+            supplier,
+            [self._purchase_line(product, price=10.0)],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(document)
+        self.assertEqual(order.dfe_document_id, document)
+        bill = self.env["account.move"].search(
+            [
+                ("invoice_line_ids.purchase_line_id", "=", order.order_line.id),
+                ("state", "!=", "cancel"),
+            ]
+        )
+        self.assertEqual(len(bill), 1)
+        self.assertEqual(bill.invoice_line_ids.product_id, product)
+        self.assertAlmostEqual(bill.invoice_line_ids.price_unit, 140.0)
+        self.assertFalse(order.dfe_line_warning)
+        fiscal = bill.fiscal_document_id
+        self.assertEqual((fiscal.document_key or "").replace(" ", ""), key)
+
     def _supplier(self):
         """Partner of the sample NF-e CNPJ.
 
@@ -347,7 +402,7 @@ class TestDfePurchaseOrder(TransactionCase):
             }
         )
 
-    def _inbox(self, key, partner, number, state="1", vat=None):
+    def _inbox(self, key, partner, number, state="1", vat=None, content=b"<nfe/>"):
         document = self.env["l10n_br_fiscal_dfe.document"].create(
             {
                 "access_key": key,
@@ -363,7 +418,7 @@ class TestDfePurchaseOrder(TransactionCase):
         attachment = self.env["ir.attachment"].create(
             {
                 "name": f"{number}.xml",
-                "datas": base64.b64encode(b"<nfe/>"),
+                "datas": base64.b64encode(content),
                 "mimetype": "application/xml",
             }
         )
