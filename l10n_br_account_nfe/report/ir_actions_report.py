@@ -8,12 +8,14 @@ class IrActionsReport(models.Model):
     _inherit = "ir.actions.report"
 
     def _render_qweb_html(self, report_ref, res_ids, data=None):
-        if report_ref == "main_template_danfe_account":
+        report_name = getattr(report_ref, "report_name", report_ref)
+        if report_name == "main_template_danfe_account":
             return
         return super()._render_qweb_html(report_ref, res_ids, data=data)
 
     def _render_qweb_pdf(self, report_ref, res_ids, data=None):
-        if report_ref not in ["main_template_danfe_account"]:
+        report_name = getattr(report_ref, "report_name", report_ref)
+        if report_name not in ["main_template_danfe_account"]:
             return super()._render_qweb_pdf(report_ref, res_ids, data=data)
 
         nfe = self.env["account.move"].search([("id", "in", res_ids)])
