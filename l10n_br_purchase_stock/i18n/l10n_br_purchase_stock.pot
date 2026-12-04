@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,14 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
-
-#. module: l10n_br_purchase_stock
-#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_stock.l10n_br_purchase_res_config_settings_form
-msgid ""
-"<span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-"
-"specific.\" aria-label=\"Values set here are company-specific.\" "
-"groups=\"base.group_multi_company\" role=\"img\"/>"
-msgstr ""
 
 #. module: l10n_br_purchase_stock
 #: model:ir.model.fields,field_description:l10n_br_purchase_stock.field_purchase_order__button_create_invoice_invisible
@@ -44,8 +36,8 @@ msgstr ""
 #. module: l10n_br_purchase_stock
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_stock.l10n_br_purchase_res_config_settings_form
 msgid ""
-"If enabled, activates 3-way matching on vendor bills : the items must be "
-"received in order to pay the invoice."
+"Define if Vendor Bill should be created from Purchase Order or from Stock "
+"Picking"
 msgstr ""
 
 #. module: l10n_br_purchase_stock
@@ -56,11 +48,8 @@ msgid "Purchase Invoicing Policy"
 msgstr ""
 
 #. module: l10n_br_purchase_stock
-#. odoo-python
-#: code:addons/l10n_br_purchase_stock/models/res_company.py:0
 #: model:ir.model,name:l10n_br_purchase_stock.model_purchase_order
 #: model:ir.model.fields.selection,name:l10n_br_purchase_stock.selection__res_company__purchase_invoicing_policy__purchase_order
-#, python-format
 msgid "Purchase Order"
 msgstr ""
 
@@ -85,10 +74,7 @@ msgid "Stock Move"
 msgstr ""
 
 #. module: l10n_br_purchase_stock
-#. odoo-python
-#: code:addons/l10n_br_purchase_stock/models/res_company.py:0
 #: model:ir.model.fields.selection,name:l10n_br_purchase_stock.selection__res_company__purchase_invoicing_policy__stock_picking
-#, python-format
 msgid "Stock Picking"
 msgstr ""
 
