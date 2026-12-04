@@ -18,12 +18,14 @@ class IrActionsReport(models.Model):
     _inherit = "ir.actions.report"
 
     def _render_qweb_html(self, report_ref, res_ids, data=None):
-        if report_ref == DANFSE_NACIONAL_TEMPLATE:
+        report_name = getattr(report_ref, "report_name", report_ref)
+        if report_name == DANFSE_NACIONAL_TEMPLATE:
             return
         return super()._render_qweb_html(report_ref, res_ids, data=data)
 
     def _render_qweb_pdf(self, report_ref, res_ids, data=None):
-        if report_ref != DANFSE_NACIONAL_TEMPLATE:
+        report_name = getattr(report_ref, "report_name", report_ref)
+        if report_name != DANFSE_NACIONAL_TEMPLATE:
             return super()._render_qweb_pdf(report_ref, res_ids, data=data)
         documents = self.env["l10n_br_fiscal.document"].browse(res_ids)
         return self._render_danfse_nacional(documents)
