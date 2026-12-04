@@ -167,3 +167,56 @@ class TestDocumentReferenceDate(TransactionCase):
         doc_form.document_date = self.today
         with doc_form.fiscal_line_ids.edit(0) as line_form:
             self.assertNotIn(self.tax_ipi_nt, line_form.fiscal_tax_ids)
+
+
+@tagged("post_install", "-at_install")
+class TestDifalDestinationRuleGap(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
+        cls.company = cls.env.ref("l10n_br_base.empresa_lucro_presumido")
+        cls.env.user.company_ids |= cls.company
+        cls.env.user.company_id = cls.company
+        cls.today = fields.Datetime.now()
+        cls.partner = cls.env.ref("l10n_br_base.res_partner_cliente5_pe")
+        cls.partner.ind_ie_dest = "9"
+        pe_internal = cls.env.ref(
+            "l10n_br_fiscal.tax_icms_regulation_pe_pe_20_50_default"
+        )
+        pe_internal.date_end = fields.Datetime.subtract(cls.today, days=30)
+        pe_internal.copy(
+            {
+                "tax_id": cls.env.ref("l10n_br_fiscal.tax_icms_18").id,
+                "date_start": fields.Datetime.add(cls.today, days=30),
+                "date_end": False,
+                "state": "approved",
+            }
+        )
+
+    def _new_line(self, document_date):
+        doc_form = Form(
+            self.env["l10n_br_fiscal.document"].with_context(
+                default_fiscal_operation_type="out",
+            )
+        )
+        doc_form.company_id = self.company
+        doc_form.partner_id = self.partner
+        doc_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
+        doc_form.document_date = document_date
+        with doc_form.fiscal_line_ids.new() as line_form:
+            line_form.product_id = self.env.ref("product.product_product_6")
+            line_form.price_unit = 100.0
+            line_form.quantity = 1.0
+        return doc_form.save().fiscal_line_ids
+
+    def test_no_difal_without_destination_rule(self):
+        """Between the end of the destination internal rule and the start of
+        the next one there is no destination rate: the DIFAL is not computed."""
+        line = self._new_line(fields.Datetime.subtract(self.today, days=60))
+        self.assertEqual(line.icms_destination_value, 13.5)
+        line = self._new_line(self.today)
+        self.assertEqual(line.icms_destination_value, 0.0)
+        self.assertEqual(line.icms_origin_value, 0.0)
+        self.assertEqual(line.icms_destination_base, 0.0)
+        self.assertEqual(line.icms_destination_percent, 0.0)

@@ -496,6 +496,7 @@ class Tax(models.Model):
         # DIFAL
         # TODO
         # and operation_line.ind_final == FINAL_CUSTOMER_YES):
+        icms_tax_difal = self.env["l10n_br_fiscal.tax"]
         if (
             cfop
             and cfop.destination == CFOP_DESTINATION_EXTERNAL
@@ -520,6 +521,9 @@ class Tax(models.Model):
                 ind_final,
                 kwargs.get("reference_date"),
             )
+
+        # Without a destination internal rule there is no DIFAL to compute
+        if icms_tax_difal:
             icmsfcp_tax_difal = taxes_dict.get("icmsfcp", {})
 
             # Difal - Origin Percent
@@ -529,9 +533,7 @@ class Tax(models.Model):
             icms_origin_value = tax_dict.get("tax_value")
 
             # Difal - Destination Percent
-            icms_dest_perc = 0.00
-            if icms_tax_difal:
-                icms_dest_perc = icms_tax_difal[0].percent_amount
+            icms_dest_perc = icms_tax_difal[0].percent_amount
 
             # Difal - FCP Percent
             icmsfcp_perc = 0.00
