@@ -4,9 +4,10 @@
 
 from odoo import Command
 from odoo.exceptions import AccessError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestNcm(TransactionCase):
     @classmethod
     def setUpClass(cls):

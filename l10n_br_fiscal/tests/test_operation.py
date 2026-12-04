@@ -2,11 +2,13 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 from odoo.exceptions import ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from .tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestOperation(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -220,6 +222,7 @@ class TestOperation(TransactionCase):
         self.assertEqual(line_unrestricted.state, "approved")
 
 
+@tagged("post_install", "-at_install")
 class TestOperationLinePisCofins(TransactionCase):
     """PIS/COFINS mapping from the NCM, with the company regime as fallback."""
 
