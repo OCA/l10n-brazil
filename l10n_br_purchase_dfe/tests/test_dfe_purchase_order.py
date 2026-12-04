@@ -3,6 +3,7 @@
 
 import base64
 
+from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
@@ -102,6 +103,58 @@ class TestDfePurchaseOrder(TransactionCase):
         self.document.document_state = "3"
         with self.assertRaises(UserError):
             self.document.action_generate_purchase_order()
+
+    def test_the_preview_reuses_the_imported_fiscal_line(self):
+        document_type = self.env.ref(
+            "l10n_br_fiscal.document_55", raise_if_not_found=False
+        )
+        if not document_type:
+            self.skipTest("fiscal document data is not installed")
+        key = "35200131282204000196550010000000912062777170"
+        inbox = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": key,
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": "1",
+                "document_number": "91002",
+            }
+        )
+        fiscal = self.env["l10n_br_fiscal.document"].create(
+            {
+                "company_id": self.company.id,
+                "document_type_id": document_type.id,
+                "document_serie": "1",
+                "document_number": "91002",
+                "document_key": key,
+                "issuer": "partner",
+                "partner_id": self.partner.id,
+                "imported_document": True,
+                "fiscal_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "Imported service",
+                            "quantity": 1.0,
+                            "price_unit": 11464.32,
+                        }
+                    )
+                ],
+            }
+        )
+        # The fiscal compute replaces the imported price while the line
+        # is created. The import writes it back afterwards.
+        fiscal.fiscal_line_ids.price_unit = 11464.32
+        wizard = (
+            self.env["l10n_br_fiscal_dfe.purchase.wizard"]
+            .with_context(default_dfe_document_id=inbox.id)
+            .create({})
+        )
+        self.assertEqual(wizard.partner_id, self.partner)
+        self.assertEqual(len(wizard.line_ids), 1)
+        self.assertEqual(wizard.line_ids.product_id, self.product)
+        self.assertEqual(wizard.line_ids.quantity, 1.0)
+        self.assertEqual(wizard.line_ids.price_unit, 11464.32)
 
     def test_confirm_refuses_a_line_without_a_product(self):
         wizard = self._wizard()

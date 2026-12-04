@@ -71,24 +71,56 @@ class DfePurchaseWizard(models.TransientModel):
 
     @api.model
     def _values_from_document(self, document):
-        """Read the complete XML into supplier, operation and preview lines.
+        """Read supplier, operation and preview lines.
 
-        Nothing is created on the purchase order. The user confirms the
-        preview after mapping any line the XML could not match.
+        An imported fiscal document already holds the mapped products.
+        Parsing the XML again would miss them: an NFS-e only proposes
+        the company default service. The XML is used when nothing has
+        been imported yet. Nothing is created on the purchase order.
         """
         document.ensure_one()
-        import_wizard = self._import_wizard_from_document(document)
-        partner = document.partner_id or import_wizard.issuer_partner_id
-        if "partner_id" in import_wizard._fields and import_wizard.partner_id:
-            partner = partner or import_wizard.partner_id
+        fiscal = document.fiscal_document_id
+        partner = (fiscal.partner_id if fiscal else False) or document.partner_id
+        lines = self._lines_from_fiscal_document(document)
+        if not lines:
+            import_wizard = self._import_wizard_from_document(document)
+            partner = partner or import_wizard.issuer_partner_id
+            if "partner_id" in import_wizard._fields and import_wizard.partner_id:
+                partner = partner or import_wizard.partner_id
+            lines = self._lines_from_import_wizard(import_wizard)
         operation = document.company_id.purchase_fiscal_operation_id
-        lines = self._lines_from_import_wizard(import_wizard)
         return {
             "dfe_document_id": document.id,
             "partner_id": partner.id,
             "fiscal_operation_id": operation.id,
             "line_ids": [Command.create(line) for line in lines],
         }
+
+    @api.model
+    def _lines_from_fiscal_document(self, document):
+        """Preview lines from the fiscal document already imported.
+
+        The product chosen or created at import time lives on these
+        lines. A later XML parse does not repeat that mapping.
+        """
+        fiscal = document.fiscal_document_id
+        if not fiscal or not fiscal.fiscal_line_ids:
+            return []
+        lines = []
+        for line in fiscal.fiscal_line_ids:
+            product = line.product_id
+            uom = line.uom_id or product.uom_po_id
+            lines.append(
+                {
+                    "name": line.name
+                    or (product.display_name if product else _("Item")),
+                    "product_id": product.id,
+                    "quantity": line.quantity or 0.0,
+                    "price_unit": line.price_unit or 0.0,
+                    "uom_id": uom.id,
+                }
+            )
+        return lines
 
     @api.model
     def _import_wizard_from_document(self, document):

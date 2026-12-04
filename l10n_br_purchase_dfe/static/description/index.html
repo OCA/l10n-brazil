@@ -404,11 +404,13 @@ Only for development or testing purpose, do not use in production.
 <tt class="docutils literal">l10n_br_fiscal_dfe</tt> estão instalados. Quem gera o pedido precisa do
 grupo de compras.</p>
 <p>Abra um documento autorizado, com o XML completo, e use <strong>Purchase
-Order</strong>. A prévia não grava nada. Uma linha sem produto correspondente
+Order</strong>. A prévia não grava nada. Se o documento fiscal já foi
+importado, as linhas e o produto mapeado vêm dele. Sem documento
+importado, as linhas vêm do XML. Uma linha sem produto correspondente
 fica na prévia para o usuário escolher o produto antes de confirmar.
 Confirmar cria um pedido de compra em rascunho, com o preço e a
-descrição do XML, e abre esse pedido. A utilização do documento passa a
-<strong>Linked</strong>.</p>
+descrição da linha, e abre esse pedido. A utilização do documento passa
+a <strong>Linked</strong>.</p>
 <p>Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para <strong>Available</strong>.</p>
 <p>O botão não gera pedido quando a origem cancelou ou denegou o documento,
