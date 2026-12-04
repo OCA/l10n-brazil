@@ -7,11 +7,13 @@ from unittest import mock
 from xsdata.formats.dataclass.transports import DefaultTransport
 
 from odoo import fields
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from .test_nfe_dfe import response_sucesso_multiplos
 
 
+@tagged("post_install", "-at_install")
 class TestDfeBannerData(TransactionCase):
     @classmethod
     def setUpClass(cls):

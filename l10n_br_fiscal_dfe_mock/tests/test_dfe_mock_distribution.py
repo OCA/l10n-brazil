@@ -10,6 +10,7 @@ from lxml import etree
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from ..models.res_company import MockDfeClient
@@ -33,6 +34,7 @@ DFE_DISTRIBUTION = (
 )
 
 
+@tagged("post_install", "-at_install")
 class TestDfeMockDistribution(TransactionCase):
     """Tests for the mock DF-e distribution processor on res.company."""
 

@@ -1,9 +1,10 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestNfseExportedService(TransactionCase):
     """The DPS declares how the ISSQN falls on the service.
 

@@ -1,11 +1,12 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import PROCESSADOR_NENHUM
 
 
+@tagged("post_install", "-at_install")
 class TestDocumentCorrectionMessage(TransactionCase):
     def test_chatter_does_not_claim_the_letter_was_registered(self):
         """The tax authority may still refuse a letter that was requested."""
