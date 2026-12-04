@@ -1,0 +1,258 @@
+# Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+
+from odoo import Command, _, api, fields, models
+from odoo.exceptions import UserError
+
+
+class DfePurchaseWizard(models.TransientModel):
+    _name = "l10n_br_fiscal_dfe.purchase.wizard"
+    _description = "Generate a purchase order from a DF-e document"
+
+    dfe_document_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal_dfe.document",
+        required=True,
+        readonly=True,
+    )
+    company_id = fields.Many2one(
+        related="dfe_document_id.company_id",
+    )
+    currency_id = fields.Many2one(
+        related="dfe_document_id.currency_id",
+    )
+    partner_id = fields.Many2one(
+        comodel_name="res.partner",
+        string="Supplier",
+        required=True,
+    )
+    fiscal_operation_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal.operation",
+        string="Fiscal Operation",
+        domain="[('state', '=', 'approved'), "
+        "('fiscal_type', 'in', ('purchase', 'other', 'purchase_refund'))]",
+    )
+    amount_total = fields.Monetary(
+        related="dfe_document_id.document_amount",
+        string="Document Total",
+    )
+    line_ids = fields.One2many(
+        comodel_name="l10n_br_fiscal_dfe.purchase.wizard.line",
+        inverse_name="wizard_id",
+        string="Lines",
+    )
+    warning = fields.Char(compute="_compute_warning")
+
+    @api.depends("line_ids.product_id", "line_ids.name", "partner_id")
+    def _compute_warning(self):
+        for wizard in self:
+            missing = wizard.line_ids.filtered(lambda line: not line.product_id)
+            if not wizard.partner_id:
+                wizard.warning = _(
+                    "Match the supplier before generating the purchase order."
+                )
+            elif missing:
+                wizard.warning = _("Map a product for: %(names)s") % {
+                    "names": ", ".join(missing.mapped("name"))
+                }
+            else:
+                wizard.warning = False
+
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        document_id = res.get("dfe_document_id") or self.env.context.get(
+            "default_dfe_document_id"
+        )
+        if not document_id:
+            return res
+        document = self.env["l10n_br_fiscal_dfe.document"].browse(document_id)
+        res.update(self._values_from_document(document))
+        return res
+
+    @api.model
+    def _values_from_document(self, document):
+        """Read the complete XML into supplier, operation and preview lines.
+
+        Nothing is created on the purchase order. The user confirms the
+        preview after mapping any line the XML could not match.
+        """
+        document.ensure_one()
+        import_wizard = self._import_wizard_from_document(document)
+        partner = document.partner_id or import_wizard.issuer_partner_id
+        if "partner_id" in import_wizard._fields and import_wizard.partner_id:
+            partner = partner or import_wizard.partner_id
+        operation = document.company_id.purchase_fiscal_operation_id
+        lines = self._lines_from_import_wizard(import_wizard)
+        return {
+            "dfe_document_id": document.id,
+            "partner_id": partner.id,
+            "fiscal_operation_id": operation.id,
+            "line_ids": [Command.create(line) for line in lines],
+        }
+
+    @api.model
+    def _import_wizard_from_document(self, document):
+        complete = document.dfe_ids.filtered(
+            lambda item: item.document_type_dfe == "complete"
+        )[:1]
+        if not complete or not complete.attachment_id:
+            raise UserError(
+                _(
+                    "You can only generate a purchase order when the "
+                    "DF-e is completed."
+                )
+            )
+        file_data = complete.attachment_id.with_context(bin_size=False).datas
+        wizard = (
+            self.env["l10n_br_fiscal.document.import.wizard"]
+            .with_company(document.company_id)
+            .create(
+                {
+                    "file": file_data,
+                    "company_id": document.company_id.id,
+                }
+            )
+        )
+        wizard._fill_wizard_from_binding()
+        return wizard
+
+    @api.model
+    def _lines_from_import_wizard(self, wizard):
+        if wizard.document_type == "55" and "imported_products_ids" in wizard._fields:
+            return [
+                self._line_from_nfe_product(product)
+                for product in wizard.imported_products_ids
+            ]
+        if "product_id" in wizard._fields:
+            product = wizard.product_id
+            return [
+                {
+                    "name": product.display_name if product else _("Service"),
+                    "product_id": product.id,
+                    "quantity": 1.0,
+                    "price_unit": wizard.amount_total or 0.0,
+                    "uom_id": product.uom_po_id.id if product else False,
+                }
+            ]
+        return []
+
+    @api.model
+    def _line_from_nfe_product(self, product):
+        uom = product.uom_internal or product.product_id.uom_po_id
+        return {
+            "name": product.product_name
+            or product.product_id.display_name
+            or _("Item"),
+            "product_id": product.product_id.id,
+            "quantity": product.quantity_com or 0.0,
+            "price_unit": product.price_unit_com or 0.0,
+            "uom_id": uom.id,
+        }
+
+    def action_confirm(self):
+        """Create one draft purchase order and open it.
+
+        A second confirmation reopens the order already linked to the
+        document instead of creating another one.
+        """
+        self.ensure_one()
+        document = self.dfe_document_id
+        orders = document._open_purchase_orders()
+        if orders:
+            return document._action_open_purchase_orders(orders)
+        reason = document._get_purchase_block_reason()
+        if reason:
+            raise UserError(reason)
+        if not self.partner_id:
+            raise UserError(
+                _("Match the supplier before generating the purchase order.")
+            )
+        if not self.line_ids:
+            raise UserError(_("This document has no line to purchase."))
+        missing = self.line_ids.filtered(lambda line: not line.product_id)
+        if missing:
+            raise UserError(
+                _("Map a product for: %(names)s")
+                % {"names": ", ".join(missing.mapped("name"))}
+            )
+        order = self._create_purchase_order()
+        return document._action_open_purchase_orders(order)
+
+    def _create_purchase_order(self):
+        self.ensure_one()
+        document = self.dfe_document_id
+        order = (
+            self.env["purchase.order"]
+            .with_company(self.company_id)
+            .create(self._purchase_order_values())
+        )
+        for order_line, wizard_line in zip(
+            order.order_line, self.line_ids, strict=True
+        ):
+            # The purchase compute replaces the XML price with the seller
+            # price or the cost while the line is being created. Put the
+            # XML price and description back once that compute has run.
+            order_line.write(
+                {
+                    "price_unit": wizard_line.price_unit,
+                    "name": wizard_line.name,
+                }
+            )
+        order.origin = document.access_key
+        return order
+
+    def _purchase_order_values(self):
+        self.ensure_one()
+        document = self.dfe_document_id
+        return {
+            "partner_id": self.partner_id.id,
+            "company_id": self.company_id.id,
+            "currency_id": self.currency_id.id,
+            "fiscal_operation_id": self.fiscal_operation_id.id,
+            "dfe_document_id": document.id,
+            "partner_ref": document.document_number or document.access_key,
+            "origin": document.access_key,
+            "order_line": [
+                Command.create(self._purchase_line_values(line))
+                for line in self.line_ids
+            ],
+        }
+
+    def _purchase_line_values(self, line):
+        uom = line.uom_id or line.product_id.uom_po_id
+        return {
+            "product_id": line.product_id.id,
+            "name": line.name or line.product_id.display_name,
+            "product_qty": line.quantity,
+            "price_unit": line.price_unit,
+            "product_uom": uom.id,
+            "fiscal_operation_id": self.fiscal_operation_id.id,
+            "date_planned": fields.Datetime.now(),
+        }
+
+
+class DfePurchaseWizardLine(models.TransientModel):
+    _name = "l10n_br_fiscal_dfe.purchase.wizard.line"
+    _description = "Purchase order line preview from a DF-e document"
+
+    wizard_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal_dfe.purchase.wizard",
+        required=True,
+        ondelete="cascade",
+    )
+    currency_id = fields.Many2one(related="wizard_id.currency_id")
+    product_id = fields.Many2one(
+        comodel_name="product.product",
+        domain="[('purchase_ok', '=', True)]",
+    )
+    name = fields.Char(required=True)
+    quantity = fields.Float(digits="Product Unit of Measure", default=1.0)
+    uom_id = fields.Many2one(comodel_name="uom.uom", string="Unit of Measure")
+    price_unit = fields.Monetary()
+
+    @api.onchange("product_id")
+    def _onchange_product_id(self):
+        if not self.product_id:
+            return
+        self.uom_id = self.uom_id or self.product_id.uom_po_id
+        self.name = self.name or self.product_id.display_name

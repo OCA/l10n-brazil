@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="purchase_order_form_dfe" model="ir.ui.view">
+        <field name="name">purchase.order.form.dfe</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="l10n_br_purchase.l10n_br_purchase_order_form" />
+        <field name="arch" type="xml">
+            <field name="fiscal_operation_id" position="after">
+                <field name="dfe_document_id" readonly="1" />
+            </field>
+        </field>
+    </record>
+</odoo>
