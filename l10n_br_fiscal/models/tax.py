@@ -274,6 +274,13 @@ class Tax(models.Model):
             else:
                 tax.cst_tax_domain = tax.tax_domain
 
+    def copy(self, default=None):
+        # the name is unique, so the copy needs one of its own
+        default = dict(default or {})
+        if "name" not in default:
+            default["name"] = self.name + self.env._(" (Copy)")
+        return super().copy(default)
+
     @api.model
     def cst_from_tax(self, fiscal_operation_type=FISCAL_OUT):
         self.ensure_one()
