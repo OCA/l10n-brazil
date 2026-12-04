@@ -110,39 +110,30 @@ class ImportMatchCandidate(models.Model):
 
     @api.model
     def _register_hook(self):
-        """Rebuild the SQL view once the FULL registry is loaded.
+        """Keep the view in step with the models that are actually installed.
 
-        init() runs with the module's own registry slice only, so the view
-        may be built without the optional purchase/stock branches (their
-        models load after l10n_br_fiscal_edi in the graph).
-        _register_hook runs after the whole registry is ready — the Odoo 16
-        equivalent of a post_init_hook that also fires on module updates
-        (post_init_hook only runs on new installs there).
+        ``init()`` builds the view once, when THIS module is installed or
+        updated, with the module's own registry slice only: a module arriving
+        later (``purchase`` installed after this one — the usual order, since
+        nothing here depends on it) never rebuilds it, so the view keeps the
+        branches of the models that existed at install time and silently
+        returns no candidate for the ones that came after, with no error
+        anywhere. ``_register_hook`` runs once the FULL registry is ready, so
+        rebuilding only when the query changed keeps this to one DDL per
+        change and makes the install order irrelevant. It also fires on module
+        updates, unlike post_init_hook which only runs on new installs.
         """
         res = super()._register_hook()
         try:
+            signature = self._candidate_view_signature()
+            params = self.env["ir.config_parameter"].sudo()
+            if params.get_param(CANDIDATE_VIEW_PARAM) == signature:
+                return res
             self.refresh_view()
+            params.set_param(CANDIDATE_VIEW_PARAM, signature)
         except Exception:
             _logger.exception("could not refresh the match candidate view")
         return res
-
-    def _register_hook(self):
-        """Keep the view in step with the models that are actually installed.
-
-        ``init()`` builds it once, when THIS module is installed or updated.
-        A module arriving later never rebuilds it: with ``purchase`` installed
-        after this one - the usual order, since nothing here depends on it -
-        the view keeps the branches of the models that existed at install time
-        and silently returns no candidate for the ones that came after, with no
-        error anywhere. Rebuilding only when the query changed keeps this to
-        one DDL per change, and makes the install order irrelevant.
-        """
-        signature = self._candidate_view_signature()
-        params = self.env["ir.config_parameter"].sudo()
-        if params.get_param(CANDIDATE_VIEW_PARAM) == signature:
-            return
-        self.refresh_view()
-        params.set_param(CANDIDATE_VIEW_PARAM, signature)
 
     @property
     def _table_query(self):

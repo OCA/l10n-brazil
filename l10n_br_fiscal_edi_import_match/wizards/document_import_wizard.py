@@ -52,17 +52,14 @@ class DocumentImportWizard(models.TransientModel):
             if not wizard.issuer_partner_id:
                 wizard.match_source_available = False
                 continue
+            company = wizard.company_id or wizard.env.company
             wizard.match_source_available = bool(
                 wizard.env["l10n_br_fiscal.document.import.match.candidate"]
-                .sudo()
+                .with_company(company)
                 .search_count(
                     [
                         ("partner_id", "=", wizard.issuer_partner_id.id),
-                        (
-                            "company_id",
-                            "=",
-                            (wizard.company_id or wizard.env.company).id,
-                        ),
+                        ("company_id", "=", company.id),
                     ],
                     limit=1,
                 )
@@ -97,12 +94,37 @@ class DocumentImportWizard(models.TransientModel):
                 )
             seen[line.match_source_id.id] = line
 
+    def _find_existing_document_for_import(self):
+        """The imported document already known by its access key, if any.
+
+        Scoped on the wizard company: a document of another company with the
+        same key must not absorb the import.
+        """
+        key = (self.document_key or "").replace(" ", "")
+        if not key:
+            return self.env["l10n_br_fiscal.document"]
+        return self.env["l10n_br_fiscal.document"].search(
+            [
+                ("document_key", "=", key),
+                ("company_id", "=", (self.company_id or self.env.company).id),
+                ("imported_document", "=", True),
+            ],
+            limit=1,
+        )
+
     def _import_edoc(self):
         self._check_duplicate_match_sources()
+        existing_document = self._find_existing_document_for_import()
         res = super()._import_edoc()
-        # carried into the generic flow so every document importer gets the
-        # match-source reference write-back for free
-        self._propagate_match_source_to_document(self.document_id)
+        if existing_document:
+            # Re-importing a document already known by its key must not
+            # rewrite the origin references it already carries: they may
+            # already have fed a bill or a receipt matching.
+            self._check_existing_document_origin(existing_document)
+        else:
+            # carried into the generic flow so every document importer gets the
+            # match-source reference write-back for free
+            self._propagate_match_source_to_document(self.document_id)
         return res
 
     def _get_match_service(self):
@@ -168,27 +190,13 @@ class DocumentImportWizard(models.TransientModel):
         """One logical candidate, when unique (see the origin engine)."""
         return self._get_match_service()._collapse_candidates(candidates)
 
-    def _propagate_match_source_to_document(self, edoc):
-        """Carry the wizard's match sources onto the fiscal document lines as
-        the canonical (partner_order, partner_order_line) = (PO name, 1-based
-        line position) key.
+    def _matched_origin_references(self, edoc):
+        """Yield the (fiscal line, canonical reference) pairs to stamp.
 
-        Those keys are optional in most document layouts, so most supplier
-        XMLs carry nothing. When the operator (or the auto-preselection)
-        picked a match source, the import synthesizes the key the supplier
-        didn't send: it lands on the fiscal line (l10n_br_fiscal.document.
-        line.mixin fields, available on every document type), flows to the
-        stored related fields on account.move.line (l10n_br_account) and
-        lets stock_picking_bill_matching reconcile the bill against the
-        receipt with no hard dependency between the modules. Service
-        documents (NFSe) and others without stock matching keep the
-        reference as navigation/tracing metadata.
-
-        Document lines without a selected match source are left untouched; a
-        line whose document carried its own xPed / nItemPed but which the
-        operator pointed at another order line gets the operator's reference and
-        a warning in the log — the wizard already shows the contradiction on the
-        line (see ``match_source_conflict``), so it never happens in silence.
+        The reference is the (order name, 1-based position) of the selected
+        match source, truncated to the layout sizes. Both the new-document
+        write-back and the existing-document check go through here so they
+        pair wizard lines and fiscal lines the same way.
         """
         # NB: a product may legitimately appear on several XML lines (the
         # supplier splitting his own invoice, or shipping the same product
@@ -234,6 +242,73 @@ class DocumentImportWizard(models.TransientModel):
                 reference = (source.po_ref, str(source.po_line_no))
             else:
                 continue
+            yield (
+                line,
+                (
+                    (reference[0] or "")[:PARTNER_ORDER_SIZE],
+                    (reference[1] or "")[:PARTNER_ORDER_LINE_SIZE],
+                ),
+            )
+
+    def _check_existing_document_origin(self, edoc):
+        """Refuse a re-import that would rewrite the origin of a known document.
+
+        Only a document created by this import gets its references stamped:
+        on an existing one they may already have fed a bill or a receipt
+        matching. A reference already stored that disagrees with the wizard
+        pick stops the import explicitly instead of being overwritten in
+        silence.
+        """
+        for line, reference in self._matched_origin_references(edoc):
+            current = (
+                (line.partner_order or "").strip(),
+                (line.partner_order_line or "").strip(),
+            )
+            wanted = (reference[0].strip(), reference[1].strip())
+            if current[0] and current != wanted:
+                raise UserError(
+                    _(
+                        "The fiscal document %(document)s already exists and "
+                        "its line for %(product)s is linked to order %(order)s "
+                        "item %(current_item)s; the selected match source "
+                        "points to order %(new_order)s item %(new_item)s. "
+                        "Re-importing does not rewrite the origin of an "
+                        "existing document: clear the match source or correct "
+                        "the reference on the document.",
+                        document=edoc.display_name,
+                        product=(line.product_id.display_name or line.name or ""),
+                        order=current[0],
+                        current_item=current[1] or "?",
+                        new_order=wanted[0],
+                        new_item=wanted[1] or "?",
+                    )
+                )
+
+    def _propagate_match_source_to_document(self, edoc):
+        """Carry the wizard's match sources onto the fiscal document lines as
+        the canonical (partner_order, partner_order_line) = (PO name, 1-based
+        line position) key.
+
+        Those keys are optional in most document layouts, so most supplier
+        XMLs carry nothing. When the operator (or the auto-preselection)
+        picked a match source, the import synthesizes the key the supplier
+        didn't send: it lands on the fiscal line (l10n_br_fiscal.document.
+        line.mixin fields, available on every document type), flows to the
+        stored related fields on account.move.line (l10n_br_account) and
+        lets stock_picking_bill_matching reconcile the bill against the
+        receipt with no hard dependency between the modules. Service
+        documents (NFSe) and others without stock matching keep the
+        reference as navigation/tracing metadata.
+
+        Runs on a document created by this import only (see
+        ``_check_existing_document_origin``). Document lines without a
+        selected match source are left untouched; a line whose document
+        carried its own xPed / nItemPed but which the operator pointed at
+        another order line gets the operator's reference and a warning in the
+        log — the wizard already shows the contradiction on the line (see
+        ``match_source_conflict``), so it never happens in silence.
+        """
+        for line, reference in self._matched_origin_references(edoc):
             if (line.partner_order, line.partner_order_line) not in (
                 (False, False),
                 ("", ""),
@@ -251,5 +326,5 @@ class DocumentImportWizard(models.TransientModel):
                     line.partner_order_line,
                     *reference,
                 )
-            line.partner_order = reference[0][:PARTNER_ORDER_SIZE]
-            line.partner_order_line = reference[1][:PARTNER_ORDER_LINE_SIZE]
+            line.partner_order = reference[0]
+            line.partner_order_line = reference[1]

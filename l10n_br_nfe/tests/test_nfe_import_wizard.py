@@ -685,6 +685,7 @@ class NFeImportWizardTest(TransactionCase):
         self.assertTrue(any("#1" in label for label in labels))
         self.assertTrue(any("#2" in label for label in labels))
 
+    @needs_import_match
     def test_nitemped_ignores_the_sections_of_the_order(self):
         """A section or a note is not an item of the document.
 
@@ -899,7 +900,13 @@ class NFeImportWizardTest(TransactionCase):
         mock.nItemPed = "110349"
         mock.cProd = "DIST-CODE-77"
         mock.cEANTrib = "SEM GTIN"
+        # the line is still resolved for the product mapping...
         self.assertEqual(self.wizard._match_po_line(mock), order.order_line[1])
+        # ...but a supplier code of another vendor is only a suggestion: the
+        # match source is not preselected automatically
+        product = order.order_line[1].product_id
+        self.assertFalse(self.wizard._match_import_candidate(mock, product))
+        self.assertFalse(self.wizard._match_import_candidate(mock, None))
 
     @needs_import_match
     def test_the_candidate_dropdown_keeps_the_po_line_not_its_receipt(self):
@@ -947,6 +954,7 @@ class NFeImportWizardTest(TransactionCase):
         self.assertEqual(candidate.source_type, "po_line")
         self.assertEqual(candidate.id, order.order_line[1].id)
 
+    @needs_import_match
     def test_match_source_stock_move_candidate(self):
         """A standalone incoming picking (no PO, e.g. simples remessa) shows
         up as a match source candidate with a negative (stock.move) id."""
@@ -1234,6 +1242,7 @@ class NFeImportWizardTest(TransactionCase):
             ["1"],
         )
 
+    @needs_import_match
     def test_match_source_candidate_requires_open_quantity(self):
         """A receipt line with nothing left to receive is not proposed as a
         match source (the move is done, so it is no longer open)."""
@@ -1336,6 +1345,135 @@ class NFeImportWizardTest(TransactionCase):
         self.assertTrue(wrong_product)
         with self.assertRaises(ValidationError):
             line.match_source_id = wrong_product
+
+    def _xml_with_destination_cnpj(self, cnpj):
+        return (
+            self.xml_1.decode("utf-8")
+            .replace("<CNPJ>81493979000189</CNPJ>", f"<CNPJ>{cnpj}</CNPJ>")
+            .encode()
+        )
+
+    def test_destination_company_allowed_but_inactive_is_selected(self):
+        """The destination CNPJ selects an allowed company even when it is not
+        active in the company switcher: the import must not stay in the
+        active company."""
+        main_company = self.env.ref("base.main_company")
+        dest_company = self.env["res.company"].create(
+            {
+                "name": "Destination Allowed Inactive",
+                "vat": "11.222.333/0001-81",
+                "currency_id": main_company.currency_id.id,
+            }
+        )
+        self.env.user.write({"company_ids": [Command.link(dest_company.id)]})
+        xml = self._xml_with_destination_cnpj("11222333000181")
+        wizard = (
+            self.env["l10n_br_fiscal.document.import.wizard"]
+            .with_context(allowed_company_ids=[main_company.id])
+            .create(
+                {
+                    "company_id": main_company.id,
+                    "file": base64.b64encode(xml),
+                }
+            )
+        )
+        wizard._onchange_file()
+        self.assertEqual(wizard.company_id, dest_company)
+        self.assertTrue(wizard.imported_products_ids)
+        self.assertEqual(wizard.imported_products_ids.company_id, dest_company)
+
+    def test_destination_cnpj_of_two_companies_stops_the_import(self):
+        """Two of our companies sharing the destination CNPJ: refuse to guess."""
+        main_company = self.env.ref("base.main_company")
+        self.env["ir.config_parameter"].sudo().set_param(
+            "l10n_br_base.allow_cnpj_multi_ie", True
+        )
+        for name in ("Duplicate Destination One", "Duplicate Destination Two"):
+            self.env["res.company"].create(
+                {
+                    "name": name,
+                    "vat": "11.222.333/0001-81",
+                    "currency_id": main_company.currency_id.id,
+                }
+            )
+        xml = self._xml_with_destination_cnpj("11222333000181")
+        with self.assertRaises(UserError):
+            self._prepare_wizard(xml)
+
+    def test_destination_company_not_allowed_stops_the_import(self):
+        """A document addressed to a company the user has no access to must
+        not be imported silently in the active company."""
+        main_company = self.env.ref("base.main_company")
+        self.env["res.company"].create(
+            {
+                "name": "Destination Not Allowed",
+                "vat": "11.222.333/0001-81",
+                "currency_id": main_company.currency_id.id,
+            }
+        )
+        user = self.env["res.users"].create(
+            {
+                "name": "Importer Not Allowed",
+                "login": "importer_not_allowed_company",
+                "company_id": main_company.id,
+                "company_ids": [Command.set([main_company.id])],
+                "groups_id": [
+                    Command.set(
+                        [
+                            self.env.ref("base.group_user").id,
+                            self.env.ref("l10n_br_fiscal.group_manager").id,
+                            self.env.ref("l10n_br_nfe.group_manager").id,
+                        ]
+                    )
+                ],
+            }
+        )
+        xml = self._xml_with_destination_cnpj("11222333000181")
+        wizard = (
+            self.env["l10n_br_fiscal.document.import.wizard"]
+            .with_user(user)
+            .create(
+                {
+                    "company_id": main_company.id,
+                    "file": base64.b64encode(xml),
+                }
+            )
+        )
+        with self.assertRaises(UserError):
+            wizard._onchange_file()
+
+    @needs_import_match
+    def test_reimport_does_not_rewrite_the_origin_of_an_existing_document(self):
+        """Re-importing a known access key must not overwrite the origin
+        reference of an existing fiscal document."""
+        supplier = self._create_xml_issuer_supplier()
+        product = self._get_xml_product()
+        self._create_confirmed_po(supplier, [product, product])
+        self.env.flush_all()
+        sources = self.env["l10n_br_fiscal.document.import.match.candidate"].search(
+            [
+                ("source_type", "=", "po_line"),
+                ("partner_id", "=", supplier.id),
+                ("product_id", "=", product.id),
+            ],
+            order="line_no",
+        )
+        self.assertEqual(len(sources), 2)
+
+        self._prepare_wizard(self.xml_1)
+        self.wizard.imported_products_ids.match_source_id = sources[0]
+        self.wizard.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
+        _binding, edoc = self.wizard._import_edoc()
+        self.assertEqual(edoc.fiscal_line_ids.partner_order_line, "1")
+
+        # same XML again, the operator picks the other order line
+        self._prepare_wizard(self.xml_1)
+        self.assertEqual(self.wizard.document_id, edoc)
+        self.wizard.imported_products_ids.match_source_id = sources[1]
+        self.wizard.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
+        with self.assertRaises(UserError):
+            self.wizard._import_edoc()
+        self.assertEqual(edoc.fiscal_line_ids.partner_order_line, "1")
 
     def test_find_fiscal_operation_compares_the_operation_direction(self):
         """The lookup compares the in/out direction of the operation (its
