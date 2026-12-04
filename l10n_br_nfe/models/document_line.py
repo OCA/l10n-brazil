@@ -7,16 +7,21 @@ import sys
 from enum import Enum
 
 from odoo import _, api, fields
+from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
+    CFOP_DESTINATION_EXPORT,
     CFOP_DESTINATION_EXTERNAL,
     EDOC_PURPOSE_COMPLEMENTAR,
     EDOC_PURPOSE_DEVOLUCAO,
     FINAL_CUSTOMER_NO,
+    FISCAL_OUT,
 )
 from odoo.addons.l10n_br_fiscal.constants.icms import ICMS_CST, ICMS_SN_CST
 from odoo.addons.l10n_br_fiscal.tools import remove_non_ascii_characters
 from odoo.addons.spec_driven_model.models import spec_models
+
+from .document import CFOP_INDIRECT_EXPORT
 
 _logger = logging.getLogger(__name__)
 
@@ -165,6 +170,16 @@ class NFeLine(spec_models.StackedModel):
     nfe40_EXTIPI = fields.Char(related="ncm_id.exception")
 
     nfe40_CFOP = fields.Char(related="cfop_id.code")
+
+    show_export_detail = fields.Boolean(compute="_compute_show_export_detail")
+
+    @api.depends("cfop_id")
+    def _compute_show_export_detail(self):
+        for line in self:
+            cfop = line.cfop_id
+            line.show_export_detail = cfop.destination == CFOP_DESTINATION_EXPORT and (
+                cfop.type_in_out == FISCAL_OUT or cfop.code in CFOP_INDIRECT_EXPORT
+            )
 
     nfe40_uCom = fields.Char(related="uom_id.code")
 
@@ -560,6 +575,19 @@ class NFeLine(spec_models.StackedModel):
         if "nfe40_ICMSST" in xsd_fields:
             xsd_fields.remove("nfe40_ICMSST")
 
+        if not self.nfe40_choice_icms:
+            raise UserError(
+                _(
+                    "The line %(line)s has no ICMS CST, so its ICMS group "
+                    "cannot be built. Review the tax definition of the fiscal "
+                    "operation for the CFOP %(cfop)s."
+                )
+                % {
+                    "line": self.name or self.product_id.display_name,
+                    "cfop": self.cfop_id.code or "",
+                }
+            )
+
         xsd_fields = [self.nfe40_choice_icms]
         icms_tag = (
             self.nfe40_choice_icms.replace("nfe40_", "")
@@ -716,13 +744,23 @@ class NFeLine(spec_models.StackedModel):
     # Grupo P. Imposto de Importação
     ################################
 
-    # vBC TODO
-
     nfe40_vDespAdu = fields.Monetary(related="ii_customhouse_charges")
 
     nfe40_vII = fields.Monetary(related="ii_value")
 
     nfe40_vIOF = fields.Monetary(related="ii_iof_value", string="vIOF")
+
+    def _export_fields_nfe_40_ii(self, xsd_fields, class_obj, export_dict):
+        export_dict["vBC"] = self.ii_base
+
+    def _ii_percent_from_values(self, tax_binding, odoo_attrs):
+        base = float(getattr(tax_binding, "vBC", 0.0) or 0.0)
+        if not base:
+            return None
+        value = float(getattr(tax_binding, "vII", 0.0) or 0.0)
+        percent = round(value * 100 / base, 2)
+        odoo_attrs["ii_percent"] = percent
+        return percent
 
     ###############
     # NF-e tag: PIS
@@ -1413,6 +1451,8 @@ class NFeLine(spec_models.StackedModel):
         percent = map_binding_attr(
             f"p{kind.upper().replace('ST', '')}", f"{kind}_percent"
         )
+        if kind == "ii" and not percent:
+            percent = self._ii_percent_from_values(tax_binding, odoo_attrs)
         if kind in ("icms", "icmsufdest"):
             map_binding_attr("modBC", "icms_base_type")
             icms_percent_red = map_binding_attr("pRedBC", "icms_reduction")

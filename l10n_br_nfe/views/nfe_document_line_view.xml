@@ -12,6 +12,19 @@
                     context="{'form_view_ref': 'l10n_br_nfe.nfe_di_form', 'list_view_ref': 'l10n_br_nfe.nfe_di_tree'}"
                 />
             </page>
+            <page name="import_declaration" position="after">
+                <page
+                    name="export_detail"
+                    string="Export Detail"
+                    invisible="not show_export_detail"
+                >
+                    <field name="show_export_detail" invisible="1" />
+                    <field
+                        name="nfe40_detExport"
+                        context="{'form_view_ref': 'l10n_br_nfe.nfe_detexport_form', 'tree_view_ref': 'l10n_br_nfe.nfe_detexport_tree'}"
+                    />
+                </page>
+            </page>
         </field>
     </record>
 </odoo>
