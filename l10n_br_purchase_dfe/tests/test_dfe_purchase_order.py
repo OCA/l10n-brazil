@@ -256,6 +256,151 @@ class TestDfePurchaseOrder(TransactionCase):
             1,
         )
 
+    def test_the_purchase_order_keeps_the_dfe_tax_rates(self):
+        document_type = self.env.ref(
+            "l10n_br_fiscal.document_55", raise_if_not_found=False
+        )
+        issqn = self.env.ref("l10n_br_fiscal.tax_issqn_2", raise_if_not_found=False)
+        if not document_type or not issqn:
+            self.skipTest("fiscal tax data is not installed")
+        key = _nfe_access_key(ISSUER_CNPJ, "91004")
+        inbox = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": key,
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": "1",
+                "document_number": "91004",
+            }
+        )
+        operation = self.env.ref("l10n_br_fiscal.fo_compras", raise_if_not_found=False)
+        if operation:
+            self.company.purchase_fiscal_operation_id = operation
+        fiscal = self.env["l10n_br_fiscal.document"].create(
+            {
+                "company_id": self.company.id,
+                "document_type_id": document_type.id,
+                "document_serie": "1",
+                "document_number": "91004",
+                "document_key": key,
+                "issuer": "partner",
+                "partner_id": self.partner.id,
+                "fiscal_operation_id": operation.id if operation else False,
+                "imported_document": True,
+                "fiscal_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "Imported service",
+                            "quantity": 1.0,
+                            "price_unit": 17682.31,
+                            "fiscal_operation_id": operation.id if operation else False,
+                        }
+                    )
+                ],
+            }
+        )
+        fiscal.fiscal_line_ids.write(
+            {
+                "price_unit": 17682.31,
+                "fiscal_tax_ids": [Command.set(issqn.ids)],
+            }
+        )
+        self.assertEqual(fiscal.fiscal_line_ids.fiscal_tax_ids, issqn)
+        move = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": self.partner.id,
+                "company_id": self.company.id,
+                "fiscal_document_id": fiscal.id,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "Imported service",
+                            "quantity": 1.0,
+                            "price_unit": 17682.31,
+                            "fiscal_document_line_id": fiscal.fiscal_line_ids.id,
+                        }
+                    )
+                ],
+            }
+        )
+        self.assertEqual(move.fiscal_document_id, fiscal)
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
+            {
+                "company_id": self.company.id,
+                "document_key": key,
+                "issuer_cnpj": "31.282.204/0001-96",
+            }
+        )
+        action = wizard.action_import_purchase_order()
+        order = self.env["purchase.order"].browse(action["res_id"])
+        self.assertEqual(order.dfe_document_id, inbox)
+        self.assertEqual(order.order_line.fiscal_tax_ids, issqn)
+        self.assertAlmostEqual(order.order_line.price_unit, 17682.31)
+
+    def test_the_generated_order_keeps_the_dfe_tax_rates(self):
+        document_type = self.env.ref(
+            "l10n_br_fiscal.document_55", raise_if_not_found=False
+        )
+        issqn = self.env.ref("l10n_br_fiscal.tax_issqn_2", raise_if_not_found=False)
+        if not document_type or not issqn:
+            self.skipTest("fiscal tax data is not installed")
+        key = _nfe_access_key(ISSUER_CNPJ, "91005")
+        inbox = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": key,
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": "1",
+                "document_number": "91005",
+                "partner_id": self.partner.id,
+            }
+        )
+        operation = self.env.ref("l10n_br_fiscal.fo_compras", raise_if_not_found=False)
+        if operation:
+            self.company.purchase_fiscal_operation_id = operation
+        fiscal = self.env["l10n_br_fiscal.document"].create(
+            {
+                "company_id": self.company.id,
+                "document_type_id": document_type.id,
+                "document_serie": "1",
+                "document_number": "91005",
+                "document_key": key,
+                "issuer": "partner",
+                "partner_id": self.partner.id,
+                "fiscal_operation_id": operation.id if operation else False,
+                "imported_document": True,
+                "fiscal_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "Imported service",
+                            "quantity": 1.0,
+                            "price_unit": 17682.31,
+                            "fiscal_operation_id": operation.id if operation else False,
+                        }
+                    )
+                ],
+            }
+        )
+        fiscal.fiscal_line_ids.write(
+            {
+                "price_unit": 17682.31,
+                "fiscal_tax_ids": [Command.set(issqn.ids)],
+            }
+        )
+        wizard = (
+            self.env["l10n_br_fiscal_dfe.purchase.wizard"]
+            .with_context(default_dfe_document_id=inbox.id)
+            .create({})
+        )
+        action = wizard.action_confirm()
+        order = self.env["purchase.order"].browse(action["res_id"])
+        self.assertEqual(order.order_line.fiscal_tax_ids, issqn)
+        self.assertAlmostEqual(order.order_line.price_unit, 17682.31)
+
     def test_confirm_refuses_a_line_without_a_product(self):
         wizard = self._wizard()
         wizard.line_ids.product_id = False

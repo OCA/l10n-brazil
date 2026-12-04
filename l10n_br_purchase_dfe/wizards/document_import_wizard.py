@@ -120,19 +120,31 @@ class DocumentImportWizard(models.TransientModel):
             )
         )
         for order_line, invoice_line in zip(order.order_line, lines, strict=True):
-            # The purchase compute replaces the XML price while the line
-            # is created. Put the bill price and description back, then
-            # link the two lines.
+            # The purchase compute replaces the XML price and maps the
+            # operation taxes while the line is created. Put the bill
+            # price, description and DF-e taxes back, then link the lines.
             order_line.write(
                 {
                     "price_unit": invoice_line.price_unit,
                     "name": invoice_line.name,
                 }
             )
+            order_line._apply_dfe_fiscal_taxes(self._dfe_fiscal_taxes(invoice_line))
             invoice_line.purchase_line_id = order_line
         if not move.invoice_origin:
             move.invoice_origin = order.name
         return order
+
+    def _dfe_fiscal_taxes(self, invoice_line):
+        """Taxes the bill shows for this DF-e line.
+
+        The imported fiscal line is the source. The invoice line is the
+        same set when the bill was created from that document.
+        """
+        fiscal_line = invoice_line.fiscal_document_line_id
+        if fiscal_line and fiscal_line.fiscal_tax_ids:
+            return fiscal_line.fiscal_tax_ids
+        return invoice_line.fiscal_tax_ids
 
     def _purchase_line_vals(self, invoice_line, operation):
         uom = invoice_line.product_uom_id or invoice_line.product_id.uom_po_id

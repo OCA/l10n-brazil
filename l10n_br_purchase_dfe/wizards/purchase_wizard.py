@@ -218,6 +218,7 @@ class DfePurchaseWizard(models.TransientModel):
             .with_company(self.company_id)
             .create(self._purchase_order_values())
         )
+        fiscal_lines = document.fiscal_document_id.fiscal_line_ids
         for order_line, wizard_line in zip(
             order.order_line, self.line_ids, strict=True
         ):
@@ -230,6 +231,11 @@ class DfePurchaseWizard(models.TransientModel):
                     "name": wizard_line.name,
                 }
             )
+        if len(fiscal_lines) == len(order.order_line):
+            for order_line, fiscal_line in zip(
+                order.order_line, fiscal_lines, strict=True
+            ):
+                order_line._apply_dfe_fiscal_taxes(fiscal_line.fiscal_tax_ids)
         order.origin = document.access_key
         return order
 

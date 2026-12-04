@@ -373,3 +373,27 @@ class PurchaseOrder(models.Model):
         return self.order_line.filtered(
             lambda line: not line.display_type and line.product_id and matches(line)
         )
+
+
+class PurchaseOrderLine(models.Model):
+    _inherit = "purchase.order.line"
+
+    def _apply_dfe_fiscal_taxes(self, fiscal_taxes):
+        """Keep the rates parsed from the DF-e.
+
+        Creating the line maps the fiscal operation, so a service picks
+        the product taxes (ISSQN 5% and the federal ones) instead of the
+        rate in the XML. The vendor bill keeps the XML rate because the
+        document is imported. Put the same taxes back once that mapping
+        has run, the same way the XML price is restored.
+        """
+        self.ensure_one()
+        if not fiscal_taxes:
+            return
+        self.fiscal_tax_ids = fiscal_taxes
+        if self.fiscal_operation_line_id:
+            self.taxes_id = fiscal_taxes.account_taxes(
+                user_type="purchase",
+                fiscal_operation=self.fiscal_operation_id,
+                company=self.company_id,
+            )
