@@ -19,7 +19,16 @@
                     type="object"
                     icon="fa-shopping-cart"
                     groups="purchase.group_purchase_user"
-                    invisible="purchase_block_reason and not purchase_order_id"
+                    invisible="(purchase_block_reason and not purchase_order_id) or (purchase_link_order_id and not purchase_order_id)"
+                />
+                <button
+                    name="action_generate_purchase_order"
+                    string="Link Purchase Order"
+                    type="object"
+                    icon="fa-link"
+                    class="oe_highlight"
+                    groups="purchase.group_purchase_user"
+                    invisible="not purchase_link_order_id or purchase_order_id or purchase_block_reason"
                 />
             </button>
             <xpath expr="//sheet" position="before">
@@ -30,6 +39,16 @@
                     invisible="not purchase_block_reason"
                 >
                     <field name="purchase_block_reason" nolabel="1" />
+                </div>
+                <div
+                    class="alert alert-info mb-0"
+                    role="status"
+                    groups="purchase.group_purchase_user"
+                    invisible="not purchase_link_order_id or purchase_order_id"
+                >
+                    This document refers to
+                    <field name="purchase_link_order_id" nolabel="1" class="fw-bold" />
+                    . Link it instead of creating another purchase order.
                 </div>
             </xpath>
             <field name="fiscal_document_id" position="after">

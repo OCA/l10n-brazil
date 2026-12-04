@@ -31,6 +31,9 @@ class DocumentImportWizard(models.TransientModel):
             reason = inbox._get_purchase_block_reason()
             if reason:
                 raise UserError(reason)
+            cited = inbox._action_for_cited_purchase_orders()
+            if cited:
+                return cited
         fiscal_document = self._fiscal_document_for_purchase()
         move = self._vendor_bill_for_purchase(fiscal_document)
         order = self._create_purchase_order_from_bill(move, fiscal_document, inbox)

@@ -87,6 +87,27 @@
         </field>
     </record>
 
+    <record id="purchase_order_dfe_link_list" model="ir.ui.view">
+        <field name="name">purchase.order.dfe.link.list</field>
+        <field name="model">purchase.order</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" edit="false">
+                <field name="name" />
+                <field name="partner_id" />
+                <field name="partner_ref" />
+                <field name="date_order" />
+                <field name="state" />
+                <button
+                    name="action_link_dfe_document"
+                    type="object"
+                    string="Link Purchase Order"
+                    icon="fa-link"
+                    groups="purchase.group_purchase_user"
+                />
+            </list>
+        </field>
+    </record>
+
     <record id="l10n_br_fiscal_dfe_document_purchase_candidate_list" model="ir.ui.view">
         <field name="name">l10n_br_fiscal_dfe.document.purchase.candidate.list</field>
         <field name="model">l10n_br_fiscal_dfe.document</field>

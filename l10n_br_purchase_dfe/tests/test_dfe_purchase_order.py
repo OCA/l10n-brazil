@@ -1273,6 +1273,127 @@ class TestDfePurchaseOrder(TransactionCase):
                 self.company.nfse_import_product_id.id,
             )
 
+    def _inbox_citing(self, partner, number, *names):
+        body = "".join(f"<xPed>{name}</xPed>" for name in names)
+        return self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, number),
+            partner,
+            number,
+            content=f"<nfe><det><prod>{body}</prod></det></nfe>".encode(),
+        )
+
+    def test_an_xped_links_the_existing_purchase_order(self):
+        supplier = self._supplier()
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        document = self._inbox_citing(supplier, "94001", order.name)
+        self.assertEqual(document.purchase_link_order_id, order)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(
+            {
+                "dfe_document_id": document.id,
+                "partner_id": supplier.id,
+                "fiscal_operation_id": False,
+                "line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product.id,
+                            "name": "Linked service",
+                            "quantity": 1.0,
+                            "price_unit": 80.0,
+                        },
+                    )
+                ],
+            }
+        )
+        action = wizard.action_confirm()
+        self.assertEqual(action["res_model"], "purchase.order")
+        self.assertEqual(action["res_id"], order.id)
+        self.assertEqual(order.dfe_document_id, document)
+        self.assertEqual(document.utilization, "linked")
+        self.assertEqual(
+            self.env["purchase.order"].search_count(
+                [("dfe_document_id", "=", document.id)]
+            ),
+            1,
+        )
+        again = document.action_generate_purchase_order()
+        self.assertEqual(again["res_id"], order.id)
+
+    def test_the_import_links_the_cited_order_before_creating_a_bill(self):
+        supplier = self._supplier()
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        document = self._inbox_citing(supplier, "94002", order.name)
+        fiscal_before = self.env["l10n_br_fiscal.document"].search_count(
+            [("document_key", "=", document.access_key)]
+        )
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
+            {
+                "company_id": self.company.id,
+                "document_key": document.access_key,
+            }
+        )
+        action = wizard.action_import_purchase_order()
+        self.assertEqual(action["res_id"], order.id)
+        self.assertEqual(order.dfe_document_id, document)
+        self.assertEqual(
+            self.env["l10n_br_fiscal.document"].search_count(
+                [("document_key", "=", document.access_key)]
+            ),
+            fiscal_before,
+        )
+
+    def test_several_cited_orders_open_a_choice_and_link_nothing(self):
+        supplier = self._supplier()
+        first = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        second = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        document = self._inbox_citing(supplier, "94003", first.name, second.name)
+        self.assertFalse(document.purchase_link_order_id)
+        action = document.action_generate_purchase_order()
+        self.assertEqual(action["res_model"], "purchase.order")
+        self.assertEqual(action["view_mode"], "list")
+        self.assertEqual(set(action["domain"][0][2]), {first.id, second.id})
+        self.assertFalse(first.dfe_document_id)
+        self.assertFalse(second.dfe_document_id)
+        linked = first.with_context(
+            link_dfe_document_id=document.id
+        ).action_link_dfe_document()
+        self.assertEqual(linked["res_id"], first.id)
+        self.assertEqual(first.dfe_document_id, document)
+        self.assertFalse(second.dfe_document_id)
+
+    def test_a_document_without_xped_still_opens_the_import_wizard(self):
+        supplier = self._supplier()
+        document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "94004"),
+            supplier,
+            "94004",
+        )
+        action = document.action_generate_purchase_order()
+        self.assertEqual(action["res_model"], "l10n_br_fiscal.document.import.wizard")
+        self.assertFalse(document.purchase_order_id)
+
+    def test_a_cancelled_or_taken_order_is_not_linked_from_xped(self):
+        supplier = self._supplier()
+        cancelled = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        cancelled.button_cancel()
+        document = self._inbox_citing(supplier, "94005", cancelled.name)
+        action = document.action_generate_purchase_order()
+        self.assertEqual(action["res_model"], "l10n_br_fiscal.document.import.wizard")
+        self.assertFalse(cancelled.dfe_document_id)
+
+        taken = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        other = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "94006"),
+            supplier,
+            "94006",
+        )
+        taken.dfe_document_id = other
+        cited = self._inbox_citing(supplier, "94007", taken.name)
+        action = cited.action_generate_purchase_order()
+        self.assertEqual(action["res_model"], "l10n_br_fiscal.document.import.wizard")
+        self.assertEqual(taken.dfe_document_id, other)
+
     def test_several_open_orders_open_the_list(self):
         supplier = self._supplier()
         document = self._inbox(

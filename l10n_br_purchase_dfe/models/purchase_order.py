@@ -144,6 +144,18 @@ class PurchaseOrder(models.Model):
             == digits
         )
 
+    def action_link_dfe_document(self):
+        """Link the inbox document from the xPed choice list to this order."""
+        self.ensure_one()
+        document = self.env["l10n_br_fiscal_dfe.document"].browse(
+            self.env.context.get("link_dfe_document_id")
+        )
+        if not document:
+            raise UserError(_("Open the DF-e document to link this purchase order."))
+        if self not in document._purchase_orders_cited_by_xml():
+            raise UserError(_("This purchase order is not referenced by the DF-e."))
+        return document._link_cited_purchase_order(self)
+
     def action_import_dfe_bill(self, document):
         """Import the vendor bill of an inbox document onto this order.
 

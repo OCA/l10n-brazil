@@ -1,6 +1,8 @@
 # Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+import base64
+
 from lxml import etree
 
 from odoo import _, api, fields, models
@@ -24,6 +26,13 @@ class DfeDocument(models.Model):
         compute="_compute_purchase_block_reason",
         help="Why this document cannot generate a purchase order. "
         "Empty when generation can proceed.",
+    )
+    purchase_link_order_id = fields.Many2one(
+        comodel_name="purchase.order",
+        compute="_compute_purchase_link_order_id",
+        string="Cited Purchase Order",
+        help="Open purchase order of this supplier cited by a single xPed "
+        "in the complete XML. Empty when none or several match.",
     )
     dfe_bill_block_reason = fields.Char(
         compute="_compute_dfe_bill_block_reason",
@@ -63,6 +72,19 @@ class DfeDocument(models.Model):
     def _compute_purchase_block_reason(self):
         for record in self:
             record.purchase_block_reason = record._get_purchase_block_reason()
+
+    @api.depends(
+        "partner_id",
+        "company_id",
+        "dfe_ids.document_type_dfe",
+        "dfe_ids.attachment_id",
+        "purchase_order_ids.state",
+        "purchase_order_ids.dfe_document_id",
+    )
+    def _compute_purchase_link_order_id(self):
+        for record in self:
+            cited = record._purchase_orders_cited_by_xml()
+            record.purchase_link_order_id = cited if len(cited) == 1 else False
 
     @api.depends("purchase_order_ids.state")
     def _compute_utilization(self):
@@ -228,12 +250,109 @@ class DfeDocument(models.Model):
             action["domain"] = [("id", "in", orders.ids)]
         return action
 
+    def _xped_values(self):
+        """Buyer order references (``xPed``) in the complete XML.
+
+        A local-name lookup keeps this module independent of the NF-e
+        parser. An NFS-e without that tag, or a file that is not XML,
+        returns nothing and the usual purchase order is created.
+        """
+        self.ensure_one()
+        complete = self.dfe_ids.filtered(
+            lambda item: item.document_type_dfe == "complete"
+        )[:1]
+        attachment = complete.attachment_id
+        if not attachment:
+            return []
+        raw = attachment.with_context(bin_size=False).datas
+        if not raw:
+            return []
+        try:
+            root = etree.fromstring(base64.b64decode(raw))
+        except (etree.XMLSyntaxError, ValueError):
+            return []
+        values = []
+        for node in root.xpath("//*[local-name()='xPed']"):
+            text = (node.text or "").strip()
+            if text and text not in values:
+                values.append(text)
+        return values
+
+    def _purchase_orders_cited_by_xml(self):
+        """Open orders of this supplier cited by ``xPed``.
+
+        The same three keys used to match a bill line apply here: the
+        order name, the vendor reference and the line partner order.
+        A cancelled order, or one already linked to another inbox
+        document, is left out.
+        """
+        self.ensure_one()
+        refs = self._xped_values()
+        if not refs or not self.partner_id:
+            return self.env["purchase.order"]
+        ref_domain = ["|", ("name", "in", refs), ("partner_ref", "in", refs)]
+        if "partner_order" in self.env["purchase.order.line"]._fields:
+            ref_domain = ["|", ("order_line.partner_order", "in", refs), *ref_domain]
+        orders = self.env["purchase.order"].search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("partner_id", "=", self.partner_id.id),
+                ("state", "!=", "cancel"),
+                *ref_domain,
+            ]
+        )
+        return orders.filtered(
+            lambda order: not order.dfe_document_id or order.dfe_document_id == self
+        )
+
+    def _link_cited_purchase_order(self, order):
+        """Attach this document to ``order`` and open it.
+
+        Linking does not import the vendor bill. That stays on the
+        confirmed purchase order.
+        """
+        self.ensure_one()
+        order.ensure_one()
+        order.dfe_document_id = self
+        return self._action_open_purchase_orders(order)
+
+    def _action_choose_cited_purchase_order(self, orders):
+        """Open the cited orders so the user can link one of them."""
+        self.ensure_one()
+        view = self.env.ref("l10n_br_purchase_dfe.purchase_order_dfe_link_list")
+        return {
+            "name": _("Link Purchase Order"),
+            "type": "ir.actions.act_window",
+            "res_model": "purchase.order",
+            "view_mode": "list",
+            "views": [(view.id, "list")],
+            "domain": [("id", "in", orders.ids)],
+            "target": "current",
+            "context": {"link_dfe_document_id": self.id},
+        }
+
+    def _action_for_cited_purchase_orders(self):
+        """Link one cited order, or ask when several match.
+
+        Returns False when the XML does not cite an open order, so the
+        caller creates a purchase order as usual.
+        """
+        self.ensure_one()
+        cited = self._purchase_orders_cited_by_xml()
+        if len(cited) == 1:
+            return self._link_cited_purchase_order(cited)
+        if len(cited) > 1:
+            return self._action_choose_cited_purchase_order(cited)
+        return False
+
     def action_generate_purchase_order(self):
         """Open the import wizard, or the purchase order already generated.
 
         The wizard is the same one that imports the fiscal document and the
         vendor bill. Import Purchase Order creates the three records. A
-        second call reopens the order that is still in use.
+        second call reopens the order that is still in use. An ``xPed``
+        that cites one open order of this supplier links that order
+        instead of creating another.
         """
         self.ensure_one()
         orders = self._open_purchase_orders()
@@ -252,6 +371,9 @@ class DfeDocument(models.Model):
                     "DF-e is completed."
                 )
             )
+        cited = self._action_for_cited_purchase_orders()
+        if cited:
+            return cited
         context = {
             "default_file": complete.attachment_id.with_context(bin_size=False).datas,
             "default_company_id": self.company_id.id,

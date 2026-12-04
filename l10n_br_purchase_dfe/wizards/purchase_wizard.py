@@ -195,6 +195,9 @@ class DfePurchaseWizard(models.TransientModel):
         reason = document._get_purchase_block_reason()
         if reason:
             raise UserError(reason)
+        cited = document._action_for_cited_purchase_orders()
+        if cited:
+            return cited
         if not self.partner_id:
             raise UserError(
                 _("Match the supplier before generating the purchase order.")

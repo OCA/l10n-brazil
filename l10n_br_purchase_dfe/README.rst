@@ -89,6 +89,18 @@ linhas que sobraram.
 Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para **Available**.
 
+Quando o XML completo traz um ``xPed`` de um pedido aberto do mesmo
+fornecedor e da mesma empresa, o botão do formulário passa a **Link
+Purchase Order**. Ele grava o documento nesse pedido, a utilização fica
+**Linked** e o formulário do pedido abre. Nenhum pedido novo é criado e
+a fatura não é importada nesse clique. O pedido pode estar em rascunho;
+a faixa do pedido continua pedindo a confirmação antes de **Import
+Vendor Bill**. Vários pedidos citados abrem uma lista só deles, e o
+vínculo só é gravado no pedido escolhido. Sem ``xPed``, ou sem pedido
+correspondente, o botão continua **Purchase Order** e cria um pedido
+novo. Pedido cancelado, ou já vinculado a outro documento da caixa, fica
+de fora.
+
 O botão **Purchase Order** fica oculto, sem criar pedido, quando a
 origem cancelou ou denegou o documento, quando uma fatura de fornecedor
 já está lançada, ou quando a manifestação da NF-e é desconhecimento ou
