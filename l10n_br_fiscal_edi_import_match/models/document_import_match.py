@@ -215,6 +215,47 @@ class DocumentImportMatch(models.AbstractModel):
             or self._match_line_single(lines, product)
         )
 
+    @api.model
+    def po_lines_of_reference(self, order, xped, item):
+        """Purchase order lines of ``order`` the document reference designates.
+
+        Public entry point for the modules that resolve a received document
+        against the orders the company already has — the DF-e inbox, an
+        integration, a queue worker — instead of reimplementing the
+        xPed / nItemPed reading: ``xped`` has to designate ``order`` (its name
+        or its partner reference, exact or on the digits the suppliers
+        actually print) and ``item`` is the 1-based position of the line among
+        the order lines, sections and notes excluded.
+
+        An empty recordset means the reference designates no line here, not
+        that the order is wrong: knowing the order is the caller's business.
+
+        Soft dependency on purchase, like the rest of the engine: ``None``
+        when it is not installed.
+        """
+        pol_model = self.env.get("purchase.order.line")
+        if pol_model is None:
+            return None
+        xped = (xped or "").strip()
+        item = (item or "").strip()
+        if not order or not xped or not item:
+            return pol_model.browse()
+        refs = {(order.name or "").strip(), (order.partner_ref or "").strip()}
+        refs.discard("")
+        digits = self._normalize_order_ref(xped)
+        if xped not in refs and not (
+            digits
+            and any(self._normalize_order_ref(ref).endswith(digits) for ref in refs)
+        ):
+            return pol_model.browse()
+        if not is_item_position(item):
+            return pol_model.browse()
+        lines = order.order_line.filtered(lambda line: not line.display_type)
+        position = int(item)
+        if not 1 <= position <= len(lines):
+            return pol_model.browse()
+        return lines[position - 1]
+
     @staticmethod
     def _match_line_by_supplier_code(lines, xml_product):
         """The line whose product the supplier's own code designates, if unique.

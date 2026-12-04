@@ -169,3 +169,33 @@ class ImportMatchTest(TransactionCase):
         self.assertFalse(
             candidate.filtered(lambda candidate: candidate.source_type == "po_line")
         )
+
+    def test_po_lines_of_reference_serves_another_entry_point(self):
+        """The rule is available without the wizard, for the DF-e inbox.
+
+        A module that resolves a received document on its own side asks one
+        order at a time which line the reference designates: the spellings the
+        supplier prints are accepted, a section does not consume a position,
+        and a reference of another order designates nothing here.
+        """
+        order = self._create_order(
+            "ACME/OC/26/40796", [self.product_a, self.product_b], section=True
+        )
+        items = self._items(order)
+        self.assertEqual(len(items), 2)
+
+        # the order name and its partner reference both designate the order
+        self.assertEqual(
+            self.service.po_lines_of_reference(order, order.name, "2"), items[1]
+        )
+        self.assertEqual(
+            self.service.po_lines_of_reference(order, order.partner_ref, "1"), items[0]
+        )
+        # the supplier prints the buyer reference without its prefix
+        self.assertEqual(
+            self.service.po_lines_of_reference(order, "26/40796", "2"), items[1]
+        )
+        # a reference of another order designates no line of this one
+        self.assertFalse(self.service.po_lines_of_reference(order, "OTHER/99", "1"))
+        # and neither does a position beyond the items
+        self.assertFalse(self.service.po_lines_of_reference(order, order.name, "3"))
