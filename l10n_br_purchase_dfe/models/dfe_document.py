@@ -23,6 +23,11 @@ class DfeDocument(models.Model):
         help="Why this document cannot generate a purchase order. "
         "Empty when generation can proceed.",
     )
+    dfe_bill_block_reason = fields.Char(
+        compute="_compute_dfe_bill_block_reason",
+        help="Why this document cannot be imported as a vendor bill on a "
+        "purchase order. Empty when the import can proceed.",
+    )
     utilization = fields.Selection(
         selection_add=[("linked", "Linked")],
         help="Available while the document is still authorized at the "
@@ -50,6 +55,68 @@ class DfeDocument(models.Model):
     @api.depends("purchase_order_ids.state")
     def _compute_utilization(self):
         return super()._compute_utilization()
+
+    @api.depends(
+        "document_state",
+        "access_key",
+        "company_id",
+        "fiscal_document_id",
+        "purchase_order_ids.state",
+        "dfe_ids.document_type_dfe",
+        "dfe_ids.attachment_id",
+    )
+    def _compute_dfe_bill_block_reason(self):
+        order = self.env["purchase.order"].browse(
+            self.env.context.get("dfe_purchase_order_id")
+        )[:1]
+        for record in self:
+            record.dfe_bill_block_reason = record._get_dfe_bill_block_reason(order)
+
+    def _get_dfe_bill_block_reason(self, order=None):
+        """Return why this document cannot become a vendor bill of ``order``.
+
+        A link to ``order`` itself is not a block: importing again reuses
+        the bill. A link to another open purchase order is.
+        """
+        self.ensure_one()
+        state = self.document_state
+        if state == "3":
+            return _("This document was cancelled at the source.")
+        if state == "2":
+            return _("This document was denied at the source.")
+        if state and state != "1":
+            return _("Only an authorized document can be imported.")
+        if not self._has_complete_xml():
+            return _("You can only import a vendor bill when the DF-e is completed.")
+        document = self._same_company_fiscal_document()
+        utilization_from_bills = getattr(document, "dfe_utilization_from_bills", None)
+        if document and utilization_from_bills and utilization_from_bills() == "posted":
+            return _("This document is already posted on a vendor bill.")
+        if "manifestation_status" in self._fields and self.manifestation_status in (
+            "desconhecido",
+            "nao_realizado",
+        ):
+            return _(
+                "This document cannot be imported because the recipient rejected it."
+            )
+        orders = self._open_purchase_orders()
+        if order:
+            orders = orders - order
+        if orders:
+            return _("This document is already linked to %(order)s.") % {
+                "order": orders[:1].display_name
+            }
+        return False
+
+    def action_import_vendor_bill_for_purchase(self):
+        """Import this document as the vendor bill of the purchase order."""
+        self.ensure_one()
+        order = self.env["purchase.order"].browse(
+            self.env.context.get("purchase_order_id")
+        )
+        if not order:
+            raise UserError(_("Open the purchase order to import this vendor bill."))
+        return order.action_import_dfe_bill(self)
 
     def _open_purchase_orders(self):
         """Purchase orders generated from this document that are still in use."""

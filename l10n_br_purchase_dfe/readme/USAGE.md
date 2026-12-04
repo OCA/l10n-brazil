@@ -16,6 +16,17 @@ Se a fatura já existir em rascunho, o botão não cria outra: o pedido
 sai das linhas dessa fatura, inclusive o produto. Uma fatura já
 lançada não gera pedido.
 
+No pedido de compra ainda sem fatura, a página **DF-e** lista as NF-e
+e NFS-e daquele fornecedor. Bloqueadas aparecem com o motivo e sem
+botão. Havendo um único documento elegível, ele fica destacado. Abrir
+a lista não grava nada.
+
+**Import Vendor Bill** exige o pedido confirmado. A fatura nasce do
+XML, ou reaproveita o rascunho já importado, e liga a linha do pedido
+quando o alvo é único: `xPed` e `nItemPed`, ou um único produto dos
+dois lados. Valor parecido não casa. Linha sem par fica sem vínculo, e
+o pedido avisa as linhas que sobraram.
+
 Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para **Available**.
 

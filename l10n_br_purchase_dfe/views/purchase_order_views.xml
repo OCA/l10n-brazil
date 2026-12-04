@@ -11,7 +11,46 @@
         <field name="arch" type="xml">
             <field name="fiscal_operation_id" position="after">
                 <field name="dfe_document_id" readonly="1" />
+                <field name="dfe_preselected_id" invisible="1" />
             </field>
+            <xpath expr="//page[@name='products']" position="after">
+                <page
+                    string="DF-e"
+                    name="dfe_candidates"
+                    invisible="not partner_id or state == 'cancel' or invoice_status == 'invoiced'"
+                >
+                    <field name="dfe_line_warning" invisible="not dfe_line_warning" />
+                    <field
+                        name="dfe_candidate_ids"
+                        nolabel="1"
+                        context="{'dfe_purchase_order_id': id}"
+                    >
+                        <list
+                            create="false"
+                            delete="false"
+                            edit="false"
+                            decoration-info="not dfe_bill_block_reason and id == parent.dfe_preselected_id"
+                        >
+                            <field name="fiscal_type" />
+                            <field name="document_number" />
+                            <field name="document_emission_date" />
+                            <field name="document_amount" />
+                            <field name="currency_id" column_invisible="1" />
+                            <field name="utilization" />
+                            <field name="dfe_bill_block_reason" />
+                            <button
+                                name="action_import_vendor_bill_for_purchase"
+                                type="object"
+                                string="Import Vendor Bill"
+                                icon="fa-file-text-o"
+                                groups="purchase.group_purchase_user"
+                                invisible="dfe_bill_block_reason or parent.state not in ('purchase', 'done')"
+                                context="{'purchase_order_id': parent.id}"
+                            />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
         </field>
     </record>
 </odoo>

@@ -3,7 +3,7 @@
 
 import base64
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
@@ -309,3 +309,366 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(wizard.line_ids.quantity, 1.0)
         self.assertEqual(wizard.line_ids.price_unit, 140.0)
         self.assertIn("Cabinet with Doors", wizard.line_ids.name)
+
+    def _supplier(self):
+        return self.env["res.partner"].create(
+            {
+                "name": "Candidate supplier",
+                "vat": "59.594.315/0001-57",
+                "country_id": self.env.ref("base.br").id,
+                "is_company": True,
+            }
+        )
+
+    def _inbox(self, key, partner, number, state="1", vat=None):
+        document = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": key,
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": state,
+                "document_number": number,
+                "vat": vat,
+            }
+        )
+        if partner and document.partner_id != partner:
+            document.partner_id = partner
+        attachment = self.env["ir.attachment"].create(
+            {
+                "name": f"{number}.xml",
+                "datas": base64.b64encode(b"<nfe/>"),
+                "mimetype": "application/xml",
+            }
+        )
+        self.env["l10n_br_fiscal_dfe.dfe"].create(
+            {
+                "dfe_document_id": document.id,
+                "access_key": key,
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_type_dfe": "complete",
+                "attachment_id": attachment.id,
+                "nsu": number,
+            }
+        )
+        return document
+
+    def _purchase_order(self, partner, lines, confirm=False):
+        self.company.purchase_fiscal_operation_id = False
+        order = (
+            self.env["purchase.order"]
+            .with_company(self.company)
+            .create(
+                {
+                    "partner_id": partner.id,
+                    "company_id": self.company.id,
+                    "fiscal_operation_id": False,
+                    "order_line": [Command.create(line) for line in lines],
+                }
+            )
+        )
+        if confirm:
+            order.button_confirm()
+        return order
+
+    def _purchase_line(self, product, price=80.0, xped=None, item=None):
+        values = {
+            "product_id": product.id,
+            "name": product.display_name,
+            "product_qty": 1.0,
+            "price_unit": price,
+            "product_uom": product.uom_po_id.id,
+            "date_planned": fields.Datetime.now(),
+            "fiscal_operation_id": False,
+        }
+        if xped:
+            values["partner_order"] = xped
+        if item:
+            values["partner_order_line"] = item
+        return values
+
+    def _fiscal_document(self, key, partner, number, lines):
+        document_type = self.env.ref(
+            "l10n_br_fiscal.document_55", raise_if_not_found=False
+        )
+        if not document_type:
+            self.skipTest("fiscal document data is not installed")
+        operation = self.company.purchase_fiscal_operation_id or self.env.ref(
+            "l10n_br_fiscal.fo_compras"
+        )
+        fiscal = self.env["l10n_br_fiscal.document"].create(
+            {
+                "company_id": self.company.id,
+                "document_type_id": document_type.id,
+                "document_serie": "1",
+                "document_number": number,
+                "document_key": key,
+                "issuer": "partner",
+                "partner_id": partner.id,
+                "document_date": fields.Date.today(),
+                "fiscal_operation_id": operation.id,
+                "imported_document": True,
+                "fiscal_line_ids": [
+                    Command.create(dict(line, fiscal_operation_id=operation.id))
+                    for line in lines
+                ],
+            }
+        )
+        for line, values in zip(fiscal.fiscal_line_ids, lines, strict=True):
+            line.price_unit = values["price_unit"]
+        return fiscal
+
+    def test_the_purchase_order_lists_the_supplier_documents(self):
+        supplier = self._supplier()
+        other = self.env["res.partner"].create(
+            {
+                "name": "Other supplier",
+                "is_company": True,
+                "country_id": self.env.ref("base.br").id,
+            }
+        )
+        key = "352001595943150001575500100000009120000001"
+        own = self._inbox(key, supplier, "92001")
+        cancelled = self._inbox(
+            "352001595943150001575500100000009120000002",
+            supplier,
+            "92002",
+            state="3",
+        )
+        foreign = self._inbox(
+            "352001999999999999995500100000009120000003",
+            other,
+            "92003",
+        )
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        candidates = order.dfe_candidate_ids
+        self.assertIn(own, candidates)
+        self.assertIn(cancelled, candidates)
+        self.assertNotIn(foreign, candidates)
+        self.assertTrue(cancelled.dfe_bill_block_reason)
+        self.assertFalse(own.dfe_bill_block_reason)
+        self.assertEqual(order.dfe_preselected_id, own)
+        linked = self._inbox(
+            "352001595943150001575500100000009120000004",
+            supplier,
+            "92004",
+        )
+        self._purchase_order(
+            supplier, [self._purchase_line(self.product)]
+        ).dfe_document_id = linked
+        order.invalidate_recordset(["dfe_candidate_ids", "dfe_preselected_id"])
+        self.assertIn(linked, order.dfe_candidate_ids)
+        self.assertTrue(linked.dfe_bill_block_reason)
+        self.assertEqual(order.dfe_preselected_id, own)
+        by_vat = self._inbox(
+            "352001000000000000005500100000009120000005",
+            False,
+            "92005",
+            vat="59.594.315/0001-57",
+        )
+        order.invalidate_recordset(["dfe_candidate_ids", "dfe_preselected_id"])
+        self.assertFalse(by_vat.partner_id)
+        self.assertIn(by_vat, order.dfe_candidate_ids)
+        self.assertFalse(order.dfe_preselected_id)
+
+    def test_a_draft_purchase_order_does_not_import_the_bill(self):
+        supplier = self._supplier()
+        key = "352001595943150001575500100000009120000011"
+        document = self._inbox(key, supplier, "92011")
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        with self.assertRaisesRegex(
+            UserError, "Confirm the purchase order before importing"
+        ):
+            order.with_context(lang="en_US").action_import_dfe_bill(document)
+        self.assertFalse(order.dfe_document_id)
+
+    def test_a_posted_or_cancelled_document_is_not_eligible(self):
+        supplier = self._supplier()
+        cancelled = self._inbox(
+            "352001595943150001575500100000009120000051",
+            supplier,
+            "92051",
+            state="3",
+        )
+        posted_key = "352001595943150001575500100000009120000052"
+        posted = self._inbox(posted_key, supplier, "92052")
+        fiscal = self._fiscal_document(
+            posted_key,
+            supplier,
+            "92052",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "Posted service",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        move = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": supplier.id,
+                "company_id": self.company.id,
+                "fiscal_document_id": fiscal.id,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "Posted service",
+                            "quantity": 1.0,
+                            "price_unit": 80.0,
+                        }
+                    )
+                ],
+            }
+        )
+        self.env.cr.execute(
+            "UPDATE account_move SET state = 'posted' WHERE id = %s", (move.id,)
+        )
+        move.invalidate_recordset()
+        order = self._purchase_order(
+            supplier, [self._purchase_line(self.product)], confirm=True
+        )
+        self.assertIn(cancelled, order.dfe_candidate_ids)
+        self.assertIn(posted, order.dfe_candidate_ids)
+        self.assertTrue(cancelled.dfe_bill_block_reason)
+        self.assertTrue(posted.dfe_bill_block_reason)
+        self.assertFalse(order.dfe_preselected_id)
+        with self.assertRaises(UserError):
+            order.action_import_dfe_bill(cancelled)
+        with self.assertRaises(UserError):
+            order.action_import_dfe_bill(posted)
+        self.assertFalse(order.dfe_document_id)
+
+    def test_import_links_the_unique_product_and_does_not_duplicate_the_bill(self):
+        supplier = self._supplier()
+        key = "352001595943150001575500100000009120000021"
+        document = self._inbox(key, supplier, "92021")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92021",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "Imported service",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier, [self._purchase_line(self.product)], confirm=True
+        )
+        order.action_import_dfe_bill(document)
+        self.assertEqual(order.dfe_document_id, document)
+        bill = self.env["account.move"].search(
+            [
+                ("fiscal_document_id.document_key", "=", key),
+                ("state", "!=", "cancel"),
+            ]
+        )
+        self.assertEqual(len(bill), 1)
+        self.assertEqual(bill.invoice_line_ids.purchase_line_id, order.order_line)
+        self.assertFalse(order.dfe_line_warning)
+        order.invalidate_recordset(["dfe_candidate_ids", "dfe_preselected_id"])
+        self.assertFalse(
+            document.with_context(dfe_purchase_order_id=order.id).dfe_bill_block_reason
+        )
+        other = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        self.assertIn(document, other.dfe_candidate_ids)
+        self.assertTrue(document.dfe_bill_block_reason)
+        self.assertNotEqual(other.dfe_preselected_id, document)
+        order.action_import_dfe_bill(document)
+        self.assertEqual(
+            self.env["account.move"].search_count(
+                [
+                    ("fiscal_document_id.document_key", "=", key),
+                    ("state", "!=", "cancel"),
+                ]
+            ),
+            1,
+        )
+
+    def test_an_ambiguous_product_stays_unlinked(self):
+        supplier = self._supplier()
+        key = "352001595943150001575500100000009120000031"
+        document = self._inbox(key, supplier, "92031")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92031",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "First",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                },
+                {
+                    "product_id": self.product.id,
+                    "name": "Second",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                },
+            ],
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product, price=80.0),
+                self._purchase_line(self.product, price=90.0),
+            ],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        self.assertFalse(bill.invoice_line_ids.purchase_line_id)
+        self.assertTrue(order.dfe_line_warning)
+
+    def test_xped_links_only_the_referenced_line(self):
+        supplier = self._supplier()
+        other = self.env["product.product"].create(
+            {
+                "name": "Other inbox item",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = "352001595943150001575500100000009120000041"
+        document = self._inbox(key, supplier, "92041")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92041",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "Referenced",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                    "partner_order": "PO-41",
+                    "partner_order_line": "2",
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product, xped="PO-41", item="1"),
+                self._purchase_line(other, price=50.0, xped="PO-41", item="2"),
+            ],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        referenced = order.order_line.filtered(
+            lambda line: line.partner_order_line == "2"
+        )
+        self.assertEqual(bill.invoice_line_ids.purchase_line_id, referenced)
+        self.assertTrue(order.dfe_line_warning)
