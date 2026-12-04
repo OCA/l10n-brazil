@@ -218,30 +218,68 @@ class DfePurchaseWizard(models.TransientModel):
             .with_company(self.company_id)
             .create(self._purchase_order_values())
         )
-        fiscal_lines = document.fiscal_document_id.fiscal_line_ids
-        for order_line, wizard_line in zip(
-            order.order_line, self.line_ids, strict=True
+        for order_line, wizard_line, taxes in zip(
+            order.order_line,
+            self.line_ids,
+            self._purchase_line_taxes(),
+            strict=True,
         ):
             # The purchase compute replaces the XML price with the seller
             # price or the cost while the line is being created. Put the
-            # XML price and description back once that compute has run.
+            # XML price, description and taxes back once that compute has run.
             order_line.write(
                 {
                     "price_unit": wizard_line.price_unit,
                     "name": wizard_line.name,
                 }
             )
-        if len(fiscal_lines) == len(order.order_line):
-            for order_line, fiscal_line in zip(
-                order.order_line, fiscal_lines, strict=True
-            ):
-                order_line._apply_dfe_fiscal_taxes(fiscal_line.fiscal_tax_ids)
+            order_line._apply_dfe_fiscal_taxes(taxes)
         order.origin = document.access_key
         return order
+
+    def _purchase_line_taxes(self):
+        """Taxes of each preview line, from the fiscal document or the XML.
+
+        A fiscal line already imported keeps the taxes written on it.
+        Generating the order before that document exists reads the same
+        rates from the complete XML. An empty set leaves the operation
+        taxes in place.
+        """
+        self.ensure_one()
+        fiscal_lines = self.dfe_document_id.fiscal_document_id.fiscal_line_ids
+        fiscal_ready = bool(fiscal_lines) and len(fiscal_lines) == len(self.line_ids)
+        parsed = (
+            []
+            if fiscal_ready and all(line.fiscal_tax_ids for line in fiscal_lines)
+            else self._taxes_parsed_from_xml()
+        )
+        taxes = []
+        for index, _line in enumerate(self.line_ids):
+            fiscal_line = fiscal_lines[index] if fiscal_ready else False
+            if fiscal_line and fiscal_line.fiscal_tax_ids:
+                taxes.append(fiscal_line.fiscal_tax_ids)
+            elif index < len(parsed):
+                taxes.append(parsed[index])
+            else:
+                taxes.append(self.env["l10n_br_fiscal.tax"])
+        return taxes
+
+    def _taxes_parsed_from_xml(self):
+        """One tax recordset per preview line, parsed from the complete XML."""
+        self.ensure_one()
+        try:
+            wizard = self._import_wizard_from_document(self.dfe_document_id)
+            parsed = wizard._dfe_purchase_line_taxes()
+        except UserError:
+            return []
+        if len(parsed) != len(self.line_ids):
+            return []
+        return parsed
 
     def _purchase_order_values(self):
         self.ensure_one()
         document = self.dfe_document_id
+        ordered_on = document.document_emission_date or fields.Datetime.now()
         return {
             "partner_id": self.partner_id.id,
             "company_id": self.company_id.id,
@@ -250,13 +288,14 @@ class DfePurchaseWizard(models.TransientModel):
             "dfe_document_id": document.id,
             "partner_ref": document.document_number or document.access_key,
             "origin": document.access_key,
+            "date_order": ordered_on,
             "order_line": [
-                Command.create(self._purchase_line_values(line))
+                Command.create(self._purchase_line_values(line, ordered_on))
                 for line in self.line_ids
             ],
         }
 
-    def _purchase_line_values(self, line):
+    def _purchase_line_values(self, line, ordered_on):
         uom = line.uom_id or line.product_id.uom_po_id
         return {
             "product_id": line.product_id.id,
@@ -265,7 +304,7 @@ class DfePurchaseWizard(models.TransientModel):
             "price_unit": line.price_unit,
             "product_uom": uom.id,
             "fiscal_operation_id": self.fiscal_operation_id.id,
-            "date_planned": fields.Datetime.now(),
+            "date_planned": ordered_on,
         }
 
 

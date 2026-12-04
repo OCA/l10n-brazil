@@ -30,6 +30,49 @@ def _nfe_access_key(cnpj, number, random_code="00000001"):
     return body + str(check)
 
 
+def _service_nfse_xml(access_key):
+    """National NFS-e whose ISS rate is 2%, with no fiscal document yet."""
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infNFSe Id="NFS{access_key}">
+    <nNFSe>91006</nNFSe>
+    <dhProc>2026-03-15T12:00:00-03:00</dhProc>
+    <cLocIncid>3550308</cLocIncid>
+    <emit>
+      <CNPJ>{ISSUER_CNPJ}</CNPJ>
+      <xNome>DF-e Supplier</xNome>
+    </emit>
+    <valores>
+      <vBC>20.00</vBC>
+      <pAliqAplic>2.00</pAliqAplic>
+      <vISSQN>0.40</vISSQN>
+      <vLiq>20.00</vLiq>
+    </valores>
+    <DPS>
+      <infDPS>
+        <dhEmi>2026-03-15T12:00:00-03:00</dhEmi>
+        <serie>1</serie>
+        <nDPS>91006</nDPS>
+        <prest>
+          <CNPJ>{ISSUER_CNPJ}</CNPJ>
+          <xNome>DF-e Supplier</xNome>
+        </prest>
+        <serv>
+          <cServ>
+            <cTribNac>010101</cTribNac>
+            <xDescServ>Consulting</xDescServ>
+          </cServ>
+        </serv>
+        <valores>
+          <vServPrest><vServ>20.00</vServ></vServPrest>
+        </valores>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>
+""".encode()
+
+
 @tagged("post_install", "-at_install")
 class TestDfePurchaseOrder(TransactionCase):
     @classmethod
@@ -327,6 +370,9 @@ class TestDfePurchaseOrder(TransactionCase):
             }
         )
         self.assertEqual(move.fiscal_document_id, fiscal)
+        emission = fields.Datetime.to_datetime("2026-03-15 15:00:00")
+        inbox.document_emission_date = emission
+        fiscal.document_date = fields.Datetime.to_datetime("2026-01-01 08:00:00")
         wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
             {
                 "company_id": self.company.id,
@@ -337,6 +383,8 @@ class TestDfePurchaseOrder(TransactionCase):
         action = wizard.action_import_purchase_order()
         order = self.env["purchase.order"].browse(action["res_id"])
         self.assertEqual(order.dfe_document_id, inbox)
+        self.assertEqual(order.date_order, emission)
+        self.assertEqual(order.order_line.date_planned, emission)
         self.assertEqual(order.order_line.fiscal_tax_ids, issqn)
         self.assertAlmostEqual(order.order_line.price_unit, 17682.31)
 
@@ -400,6 +448,96 @@ class TestDfePurchaseOrder(TransactionCase):
         order = self.env["purchase.order"].browse(action["res_id"])
         self.assertEqual(order.order_line.fiscal_tax_ids, issqn)
         self.assertAlmostEqual(order.order_line.price_unit, 17682.31)
+
+    def test_the_purchase_order_uses_the_document_emission_date(self):
+        emission = fields.Datetime.to_datetime("2026-03-15 15:00:00")
+        self.document.document_emission_date = emission
+        order = self.env["purchase.order"].browse(
+            self._wizard().action_confirm()["res_id"]
+        )
+        self.assertEqual(order.date_order, emission)
+        self.assertEqual(order.order_line.date_planned, emission)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_the_generated_order_keeps_the_xml_tax_without_a_fiscal_document(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        issqn = self.env.ref("l10n_br_fiscal.tax_issqn_2", raise_if_not_found=False)
+        if not hasattr(import_wizard, "_nfse_tax_vals") or not issqn:
+            self.skipTest("national NFS-e import is not installed")
+        if "nfse_import_product_id" not in self.company._fields:
+            self.skipTest("national NFS-e import is not installed")
+        service = self.env["product.product"].create(
+            {
+                "name": "XML service",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        self.company.nfse_import_product_id = service
+        operation = self.env.ref("l10n_br_fiscal.fo_compras", raise_if_not_found=False)
+        if operation:
+            self.company.purchase_fiscal_operation_id = operation
+        emission = fields.Datetime.to_datetime("2026-03-15 15:00:00")
+        document = self._inbox(
+            "8" * 50,
+            self.partner,
+            "91006",
+            content=_service_nfse_xml("8" * 50),
+        )
+        document.document_emission_date = emission
+        self.assertFalse(document.fiscal_document_id)
+        wizard = (
+            self.env["l10n_br_fiscal_dfe.purchase.wizard"]
+            .with_context(default_dfe_document_id=document.id)
+            .create({})
+        )
+        self.assertEqual(len(wizard.line_ids), 1)
+        self.assertEqual(wizard.line_ids.product_id, service)
+        if not wizard.partner_id:
+            wizard.partner_id = self.partner
+        action = wizard.action_confirm()
+        order = self.env["purchase.order"].browse(action["res_id"])
+        self.assertFalse(document.fiscal_document_id)
+        self.assertEqual(order.date_order, emission)
+        self.assertEqual(order.order_line.date_planned, emission)
+        self.assertEqual(order.order_line.fiscal_tax_ids, issqn)
+        self.assertAlmostEqual(order.order_line.price_unit, 20.0)
+
+    def test_an_nfe_preview_keeps_the_icms_rate(self):
+        if "l10n_br_nfe.import_xml.products" not in self.env:
+            self.skipTest("l10n_br_nfe is not installed")
+        icms = self.env.ref("l10n_br_fiscal.tax_icms_18", raise_if_not_found=False)
+        document_type = self.env.ref(
+            "l10n_br_fiscal.document_55", raise_if_not_found=False
+        )
+        if not icms or not document_type:
+            self.skipTest("fiscal tax data is not installed")
+        bare = self.env["l10n_br_fiscal.document.import.wizard"].new({})
+        self.assertEqual(bare._dfe_purchase_line_taxes(), [])
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
+            {
+                "company_id": self.company.id,
+                "document_type_id": document_type.id,
+            }
+        )
+        self.assertEqual(wizard.document_type, "55")
+        self.assertEqual(wizard._dfe_purchase_line_taxes(), [])
+        self.assertEqual(wizard._percent_amount(""), 0.0)
+        self.assertEqual(wizard._percent_amount("nope"), 0.0)
+        self.assertEqual(wizard._percent_amount("18,5"), 18.5)
+        self.env["l10n_br_nfe.import_xml.products"].create(
+            {
+                "import_xml_id": wizard.id,
+                "icms_percent": "18.00",
+                "ipi_percent": "0",
+            }
+        )
+        parsed = wizard._dfe_purchase_line_taxes()
+        self.assertEqual(parsed, [icms])
+        linked = wizard._taxes_from_commands(
+            [Command.link(icms.id), Command.set(icms.ids)]
+        )
+        self.assertEqual(linked, icms)
 
     def test_confirm_refuses_a_line_without_a_product(self):
         wizard = self._wizard()
@@ -1295,6 +1433,8 @@ class TestDfePurchaseOrder(TransactionCase):
                 }
             ],
         )
+        emission = fields.Datetime.to_datetime("2026-02-02 10:00:00")
+        fiscal.document_date = emission
         move = self.env["account.move"].create(
             {
                 "move_type": "in_invoice",
@@ -1325,6 +1465,8 @@ class TestDfePurchaseOrder(TransactionCase):
         action = wizard.action_import_purchase_order()
         order = self.env["purchase.order"].browse(action["res_id"])
         self.assertEqual(order.order_line.product_id, self.product)
+        self.assertEqual(order.date_order, emission)
+        self.assertEqual(order.order_line.date_planned, emission)
         self.assertEqual(move.invoice_origin, "already-set")
         self.assertEqual(action["view_mode"], "form")
 

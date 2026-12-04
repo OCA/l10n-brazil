@@ -99,6 +99,7 @@ class DocumentImportWizard(models.TransientModel):
         operation = move.fiscal_operation_id
         if operation.fiscal_type not in ("purchase", "other", "purchase_refund"):
             operation = move.company_id.purchase_fiscal_operation_id
+        ordered_on = self._purchase_order_date(inbox, fiscal_document)
         order = (
             self.env["purchase.order"]
             .with_company(move.company_id)
@@ -112,8 +113,11 @@ class DocumentImportWizard(models.TransientModel):
                     "partner_ref": fiscal_document.document_number
                     or fiscal_document.document_key,
                     "origin": fiscal_document.document_key,
+                    "date_order": ordered_on,
                     "order_line": [
-                        Command.create(self._purchase_line_vals(line, operation))
+                        Command.create(
+                            self._purchase_line_vals(line, operation, ordered_on)
+                        )
                         for line in lines
                     ],
                 }
@@ -146,7 +150,19 @@ class DocumentImportWizard(models.TransientModel):
             return fiscal_line.fiscal_tax_ids
         return invoice_line.fiscal_tax_ids
 
-    def _purchase_line_vals(self, invoice_line, operation):
+    def _purchase_order_date(self, inbox, fiscal_document):
+        """Date the order from the DF-e emission date.
+
+        The inbox carries the emission datetime of the distributed
+        document. A bill imported without that inbox uses the fiscal
+        document date. An empty date keeps today.
+        """
+        ordered_on = inbox.document_emission_date if inbox else False
+        if not ordered_on and fiscal_document:
+            ordered_on = fiscal_document.document_date
+        return ordered_on or fields.Datetime.now()
+
+    def _purchase_line_vals(self, invoice_line, operation, ordered_on):
         uom = invoice_line.product_uom_id or invoice_line.product_id.uom_po_id
         return {
             "product_id": invoice_line.product_id.id,
@@ -155,8 +171,74 @@ class DocumentImportWizard(models.TransientModel):
             "price_unit": invoice_line.price_unit,
             "product_uom": uom.id,
             "fiscal_operation_id": operation.id,
-            "date_planned": fields.Datetime.now(),
+            "date_planned": ordered_on,
         }
+
+    def _dfe_purchase_line_taxes(self):
+        """Tax recordsets in the same order as the purchase preview lines.
+
+        NFS-e reuses the national import matcher. NF-e only stores the
+        ICMS and IPI percents on the preview product, so those are the
+        rates that can be kept before a fiscal document exists.
+        """
+        self.ensure_one()
+        if (
+            self.document_type == "55"
+            and "imported_products_ids" in self._fields
+            and self.imported_products_ids
+        ):
+            return [
+                self._taxes_from_nfe_product(product)
+                for product in self.imported_products_ids
+            ]
+        if self.document_type == "SE" and self.file and hasattr(self, "_nfse_tax_vals"):
+            return [self._taxes_from_nfse_binding(self._parse_file())]
+        return []
+
+    def _taxes_from_nfse_binding(self, binding):
+        commands = self._nfse_tax_vals(binding).get("fiscal_tax_ids") or []
+        return self._taxes_from_commands(commands)
+
+    def _taxes_from_nfe_product(self, product):
+        taxes = self.env["l10n_br_fiscal.tax"]
+        pairs = (
+            ("l10n_br_fiscal.tax_group_icms", product.icms_percent),
+            ("l10n_br_fiscal.tax_group_ipi", product.ipi_percent),
+        )
+        for xmlid, percent in pairs:
+            taxes |= self._tax_by_group_percent(xmlid, self._percent_amount(percent))
+        return taxes
+
+    def _taxes_from_commands(self, commands):
+        tax_ids = []
+        for command in commands:
+            if command[0] == Command.SET:
+                tax_ids.extend(command[2])
+            elif command[0] == Command.LINK:
+                tax_ids.append(command[1])
+        return self.env["l10n_br_fiscal.tax"].browse(tax_ids)
+
+    def _tax_by_group_percent(self, xmlid, percent):
+        group = self.env.ref(xmlid, raise_if_not_found=False)
+        if not group or not percent:
+            return self.env["l10n_br_fiscal.tax"]
+        return self.env["l10n_br_fiscal.tax"].search(
+            [
+                ("tax_group_id", "=", group.id),
+                ("percent_amount", "=", percent),
+                ("percent_reduction", "=", 0.0),
+            ],
+            limit=1,
+        )
+
+    @staticmethod
+    def _percent_amount(value):
+        if value in (None, False, ""):
+            return 0.0
+        try:
+            return float(str(value).replace(",", "."))
+        except ValueError:
+            return 0.0
 
     def _action_open_purchase_order(self, order):
         action = self.env["ir.actions.act_window"]._for_xml_id("purchase.purchase_rfq")
