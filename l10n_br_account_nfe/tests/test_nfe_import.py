@@ -6,11 +6,12 @@ import os
 
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import Form, TransactionCase
+from odoo.tests import Form, TransactionCase, tagged
 
 from odoo.addons import l10n_br_account_nfe
 
 
+@tagged("post_install", "-at_install")
 class NFeImportTest(TransactionCase):
     @classmethod
     def setUpClass(cls):

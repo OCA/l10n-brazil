@@ -2,7 +2,7 @@
 # @author Magno Costa <magno.costa@akretion.com.br>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo.tests import Form
+from odoo.tests import Form, tagged
 
 from odoo.addons.stock_picking_invoicing.tests.tools import (
     create_with_form_inv_onshipping,
@@ -12,6 +12,7 @@ from odoo.addons.stock_picking_invoicing.tests.tools import (
 from .common import TestBrPickingInvoicingCommon
 
 
+@tagged("post_install", "-at_install")
 class InvoicingPickingTest(TestBrPickingInvoicingCommon):
     """Test invoicing picking"""
 

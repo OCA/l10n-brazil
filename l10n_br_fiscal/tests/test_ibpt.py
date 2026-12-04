@@ -10,7 +10,7 @@ from decorator import decorate
 from erpbrasil.base import misc
 
 from odoo import Command
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import config as odooconfig
 
 from odoo.addons.l10n_br_fiscal.models.ibpt import (
@@ -162,6 +162,7 @@ class TestIbpt(TransactionCase):
         return product
 
 
+@tagged("post_install", "-at_install")
 class TestIbptRequestTimeout(TransactionCase):
     def setUp(self):
         super().setUp()

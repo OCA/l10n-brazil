@@ -4,11 +4,12 @@
 from datetime import datetime
 from unittest import mock
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import EVENT_ENV_HML
 
 
+@tagged("post_install", "-at_install")
 class CTeDocumentTest(TransactionCase):
     @classmethod
     def setUpClass(cls):

@@ -3,9 +3,10 @@
 
 from lxml import html
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestPurchaseReport(TransactionCase):
     def test_report_fiscal_layout(self):
         """The printed order lists the fiscal taxes and its summary closes on

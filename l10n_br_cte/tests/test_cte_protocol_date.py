@@ -5,9 +5,10 @@ from datetime import datetime
 from types import SimpleNamespace
 from unittest import mock
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestCTeProtocolDate(TransactionCase):
     """The date of the answer carries the local time with an offset.
 

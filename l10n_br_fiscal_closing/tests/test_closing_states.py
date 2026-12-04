@@ -1,7 +1,7 @@
 # Copyright (C) 2026  KMEE INFORMATICA LTDA
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_EDOC_AUTORIZADA,
@@ -13,6 +13,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
 from odoo.addons.l10n_br_fiscal_closing.models.closing import SITUACAO_EDOC
 
 
+@tagged("post_install", "-at_install")
 class TestClosingStates(TransactionCase):
     def test_closing_exported_states(self):
         """The fiscal closing exports the documents the tax authority knows.

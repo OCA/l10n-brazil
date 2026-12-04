@@ -1,9 +1,11 @@
 # Copyright (C) 2026 KMEE
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 
+@tagged("post_install", "-at_install")
 class TestDeliveryNFeTransporta(TransactionCase):
     """NT 2021.004 rule X03-30: no <transporta> group with modFrete 9."""
 

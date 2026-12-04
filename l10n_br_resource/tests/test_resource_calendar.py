@@ -4,8 +4,10 @@
 import odoo.tests.common as test_common
 from odoo import fields
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 
 
+@tagged("post_install", "-at_install")
 class TestResourceCalendar(test_common.SingleTransactionCase):
     def setUp(self):
         super().setUp()

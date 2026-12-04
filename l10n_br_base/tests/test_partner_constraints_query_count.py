@@ -1,7 +1,7 @@
 # Copyright (C) 2026 - KMEE (<https://kmee.com.br>)
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
 def _cnpj(root):
@@ -16,6 +16,7 @@ def _cnpj(root):
     return "".join(str(d) for d in digits)
 
 
+@tagged("post_install", "-at_install")
 class PartnerConstraintsQueryCountTest(TransactionCase):
     @classmethod
     def setUpClass(cls):

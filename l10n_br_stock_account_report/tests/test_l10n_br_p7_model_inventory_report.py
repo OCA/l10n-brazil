@@ -5,9 +5,10 @@
 from datetime import timedelta
 
 from odoo import fields
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class L10nBRP7ModelInventoryReportTest(TransactionCase):
     """Test Brazilian P7 Model Inventory Report"""
 
@@ -48,6 +49,7 @@ class L10nBRP7ModelInventoryReportTest(TransactionCase):
         wizard.print_report()
 
 
+@tagged("post_install", "-at_install")
 class L10nBRP7ModelInventoryReportValueTest(TransactionCase):
     """Valor unitario e total do inventario P7 na data do relatorio."""
 

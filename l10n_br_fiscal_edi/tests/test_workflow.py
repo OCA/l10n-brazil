@@ -8,7 +8,7 @@ from erpbrasil.base.fiscal.edoc import ChaveEdoc
 
 from odoo import fields
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_STATE_CANCEL,
@@ -37,6 +37,7 @@ def _key_for_month(year_month):
     ).chave
 
 
+@tagged("post_install", "-at_install")
 class TestWorkflow(TransactionCase):
     @classmethod
     def setUpClass(cls):

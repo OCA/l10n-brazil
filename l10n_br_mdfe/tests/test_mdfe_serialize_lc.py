@@ -2,11 +2,14 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 import logging
 
+from odoo.tests import tagged
+
 from .test_mdfe_serialize import TestMDFeSerialize
 
 _logger = logging.getLogger(__name__)
 
 
+@tagged("post_install", "-at_install")
 class TestMDFeExportLC(TestMDFeSerialize):
     @classmethod
     def setUpClass(cls):

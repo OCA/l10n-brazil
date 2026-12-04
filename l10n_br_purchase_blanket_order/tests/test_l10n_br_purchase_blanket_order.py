@@ -5,11 +5,13 @@ from datetime import date, timedelta
 
 from odoo.exceptions import UserError
 from odoo.fields import Command
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.l10n_br_fiscal.tests.tools import assert_line_edit_mode_follows_group
 
 
+@tagged("post_install", "-at_install")
 class L10nBrPurchaseBlanketOrderTest(TransactionCase):
     @classmethod
     def setUpClass(cls):

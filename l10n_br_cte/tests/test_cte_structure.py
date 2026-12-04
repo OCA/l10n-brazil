@@ -3,11 +3,12 @@
 
 from io import StringIO
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.spec_driven_model.models.spec_models import SpecModel
 
 
+@tagged("post_install", "-at_install")
 class CTeStructure(TransactionCase):
     @classmethod
     def get_stacked_tree(cls, klass):

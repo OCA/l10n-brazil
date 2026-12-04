@@ -8,6 +8,7 @@ from ..constants.fiscal import FINAL_CUSTOMER_NO, FINAL_CUSTOMER_YES, TAX_DOMAIN
 from .tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 @tagged("icms")
 class TestICMSRegulation(TransactionCase):
     @classmethod

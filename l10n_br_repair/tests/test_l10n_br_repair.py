@@ -3,7 +3,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 from odoo import Command
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     CFOP_DESTINATION_EXTERNAL,
@@ -13,6 +13,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
 )
 
 
+@tagged("post_install", "-at_install")
 class TestL10nBrRepair(TransactionCase):
     @classmethod
     def setUpClass(cls):

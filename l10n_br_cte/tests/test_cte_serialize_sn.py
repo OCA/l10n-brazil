@@ -2,11 +2,14 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 import logging
 
+from odoo.tests import tagged
+
 from .test_cte_serialize import TestCTeSerialize
 
 _logger = logging.getLogger(__name__)
 
 
+@tagged("post_install", "-at_install")
 class TestCTeExportSN(TestCTeSerialize):
     @classmethod
     def setUpClass(cls):

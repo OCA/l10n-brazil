@@ -8,9 +8,10 @@ import nfelib
 from nfelib.mdfe.bindings.v3_0.mdfe_v3_00 import Tmdfe
 
 from odoo.models import NewId
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class MDFeImportTest(TransactionCase):
     def test_import_in_mdfe_dry_run(self):
         res_items = (

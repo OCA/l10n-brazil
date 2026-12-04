@@ -15,6 +15,7 @@ from nfelib.nfse.bindings.v1_0.nfse_v1_01 import Nfse
 
 from odoo import fields
 from odoo.exceptions import UserError, ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.l10n_br_nfse_dfe.models.dfe_document import (
@@ -68,6 +69,7 @@ def _pkcs12_bytes(password=b"secret"):
     )
 
 
+@tagged("post_install", "-at_install")
 class TestNfseXmlEdges(TransactionCase):
     def test_nfe_xml_is_not_an_nfse(self):
         """An NF-e XML is left to the NF-e import.
@@ -144,6 +146,7 @@ class TestNfseXmlEdges(TransactionCase):
         self.assertTrue(is_cancel_event(event["event_type"]))
 
 
+@tagged("post_install", "-at_install")
 class TestNfseDfeCoverage(TransactionCase):
     @classmethod
     def setUpClass(cls):

@@ -3,9 +3,11 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 from odoo.exceptions import ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 
+@tagged("post_install", "-at_install")
 class TestPartnerFiscalProfile(TransactionCase):
     def test_create_other_default_type(self):
         default_type = self.env["l10n_br_fiscal.partner.profile"].search(
