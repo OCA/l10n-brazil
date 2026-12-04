@@ -342,9 +342,9 @@ class ICMSRegulation(models.Model):
                 operation_line.fiscal_operation_type == FISCAL_OUT
                 or self._is_partner_state_origin(operation_line)
                 and partner.country_id == company.country_id
+                or operation_line.fiscal_operation_id.fiscal_type == "return_in"
+                and operation_line.fiscal_operation_type == FISCAL_IN
             )
-            or operation_line.fiscal_operation_id.fiscal_type == "return_in"
-            and operation_line.fiscal_operation_type == FISCAL_IN
         ):
             icms_taxes |= self.icms_imported_tax_id
         else:
