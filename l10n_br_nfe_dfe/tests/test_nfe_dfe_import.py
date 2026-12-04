@@ -10,6 +10,7 @@ from unittest import mock
 from xsdata.formats.dataclass.transports import DefaultTransport
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
@@ -23,6 +24,7 @@ def _bytes(string):
     return string.encode("utf-8") if isinstance(string, str) else string
 
 
+@tagged("post_install", "-at_install")
 class TestNFeDFe(TransactionCase):
     @classmethod
     def setUpClass(cls):

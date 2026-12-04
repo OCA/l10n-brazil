@@ -3,9 +3,10 @@
 from lxml import html
 
 from odoo import Command
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestRepairReport(TransactionCase):
     def test_report_fiscal_layout(self):
         """The printed repair order carries the fiscal data of the customer

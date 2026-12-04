@@ -5,6 +5,7 @@
 from unittest import mock
 
 from odoo.exceptions import ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
@@ -69,6 +70,7 @@ class _FakeProcessor:
         return self._get("operacao_nao_realizada")
 
 
+@tagged("post_install", "-at_install")
 class TestNFeMDE(TransactionCase):
     @classmethod
     def setUpClass(cls):

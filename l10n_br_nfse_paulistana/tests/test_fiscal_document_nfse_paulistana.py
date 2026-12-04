@@ -10,6 +10,7 @@ from unittest.mock import patch
 from xmldiff import main
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tools import config
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -26,6 +27,7 @@ from ... import l10n_br_nfse_paulistana
 _logger = logging.getLogger(__name__)
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalDocumentNFSePaulistana(TestFiscalDocumentNFSeCommon):
     @classmethod
     def setUpClass(cls):
@@ -187,6 +189,19 @@ class TestFiscalDocumentNFSePaulistana(TestFiscalDocumentNFSeCommon):
         )
         self.assertIsNone(rps.cPaisPrestacao)
         self.assertEqual(rps.NBS, self.nbs_id.code_unmasked)
+
+    def test_serialize_cpaisprestacao_tomador_exterior(self):
+        """cLocPrestacao XOR cPaisPrestacao (xs:choice): tomador no exterior."""
+        self._confirm_nfse_same_state()
+        self.nfse_same_state.partner_id.country_id = self.env.ref("base.us")
+
+        serialized = self.nfse_same_state.serialize_nfse_paulistana()
+        rps = serialized.RPS[0]
+
+        self.assertIsNone(rps.cLocPrestacao)
+        self.assertEqual(
+            rps.cPaisPrestacao, self.nfse_same_state.partner_id.country_id.code
+        )
 
     def test_assinatura_rps_bytes(self):
         """Assinatura v03: retorna bytes ASCII e inscrição com 12 dígitos."""

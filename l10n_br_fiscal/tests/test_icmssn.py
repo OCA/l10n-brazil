@@ -1,9 +1,11 @@
 # Copyright 2023 Engenere - Antônio S. Pereira Neto <neto@engenere.one>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 
+@tagged("post_install", "-at_install")
 class TestICMSSN(TransactionCase):
     @classmethod
     def setUpClass(cls):

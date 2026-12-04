@@ -14,6 +14,13 @@ NFSE_LOTE_SIZE = 50
 NFSE_MAX_PAGES = 20
 NFSE_ACCESS_KEY_SIZE = 50
 
+# DPS ``prest/regTrib/opSimpNac`` -> partner ``tax_framework``.
+NFSE_SIMPLES_OPTION_TAX_FRAMEWORK = {
+    "1": "3",  # Não optante -> Regime Normal
+    "2": "4",  # MEI
+    "3": "1",  # ME/EPP -> Simples Nacional
+}
+
 NFSE_NOTE_TYPES = {"NFSE", "NFS-E"}
 # Distributed, but not a service invoice and not an event of one.
 NFSE_SKIP_DOCUMENT_TYPES = {"DPS", "CNC", "NENHUM"}

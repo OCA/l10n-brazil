@@ -24,6 +24,11 @@ msgid "'%s' % (object.document_key)"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.actions.report,print_report_name:l10n_br_nfe.report_danfe_etiqueta
+msgid "'Etiqueta %s' % (object.document_key)"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__nfe_40_di__nfe40_tpViaTransp__1
 msgid "1 - Maritima"
 msgstr ""
@@ -412,6 +417,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__margin_bottom
 msgid "Bottom margin in mm."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_margin_bottom
+msgid "Bottom margin of the label in mm."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1367,6 +1377,11 @@ msgid "DANFE Profiles"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.actions.report,name:l10n_br_nfe.report_danfe_etiqueta
+msgid "DANFE Simplificado - Etiqueta"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document__danfe_layout__3
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfe_danfe_layout__3
 msgid "DANFE Simplificado;"
@@ -1761,6 +1776,21 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_product_additional_info
 msgid "Display Product Additional Info"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.danfe_profile_form
+msgid "Display the Delivery Address"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.danfe_profile_form
+msgid "Display the Items"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.danfe_profile_form
+msgid "Display the Total"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2313,6 +2343,11 @@ msgstr ""
 msgid ""
 "Guias De Trânsito de produtos agropecurários animais, vegetais e de origem "
 "florestal."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_paper_height
+msgid "Height of the label paper in mm."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3128,6 +3163,56 @@ msgid "Justificativa da entrada"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_margin_bottom
+msgid "Label Bottom Margin"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_display_delivery_address
+msgid "Label Displays the Delivery Address"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_display_items
+msgid "Label Displays the Items"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_display_total
+msgid "Label Displays the Total"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_margin_left
+msgid "Label Left Margin"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.danfe_profile_form
+msgid "Label Margins (mm)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_paper_height
+msgid "Label Paper Height"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_paper_width
+msgid "Label Paper Width"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_margin_right
+msgid "Label Right Margin"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_margin_top
+msgid "Label Top Margin"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__write_uid
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__write_uid
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__write_uid
@@ -3158,6 +3243,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__margin_left
 msgid "Left margin in mm."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_margin_left
+msgid "Left margin of the label in mm."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4120,6 +4210,16 @@ msgid "PL_005d - 11/08/09 - validação do Id"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.danfe_profile_form
+msgid "Paper Height (mm)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.danfe_profile_form
+msgid "Paper Width (mm)"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_document_form_inherit
 msgid "Parcelas"
 msgstr ""
@@ -4394,6 +4494,19 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_display_delivery_address
+msgid ""
+"Print the delivery address in the label: the address of the recipient, or "
+"the one of the delivery group (entrega) when the NF-e has one."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_display_items
+msgid ""
+"Print the list of products in the label, as far as they fit in the page."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_partner_order
 msgid ""
 "Print the partner's order number and item (xPed and nItemPed) in the product"
@@ -4405,6 +4518,13 @@ msgstr ""
 msgid ""
 "Print the product additional information (infAdProd) in the product "
 "description."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_display_total
+msgid ""
+"Print the total amount of the NF-e in the label. Optional since the NT "
+"2020.004 v1.10."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4761,6 +4881,11 @@ msgid "Right margin in mm."
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_margin_right
+msgid "Right margin of the label in mm."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_pis_cofins
 msgid "Select whether PIS and COFINS should be displayed in DANFE."
 msgstr ""
@@ -4840,6 +4965,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_UF
 msgid "Sigla da Unidade da Federação"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.danfe_profile_form
+msgid "Simplified DANFE - Label"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4970,6 +5100,14 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_supplement__nfe40_qrCode
 msgid "Texto com o QR-Code impresso no DANFE NFC-e"
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/danfe_profile.py:0
+msgid ""
+"The DANFE Simplificado - Etiqueta requires paper at least %(width)s mm wide "
+"(NT 2020.004)."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5167,6 +5305,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__margin_top
 msgid "Top margin in mm."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_margin_top
+msgid "Top margin of the label in mm."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -6255,6 +6398,13 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_paper_width
+msgid ""
+"Width of the label paper in mm. The NT 2020.004 requires at least 55 mm; 100"
+" x 150 mm is the usual shipping label format."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_recipient_manifestation_event_wizard
 msgid "Wizard to manifest"
 msgstr ""
@@ -6277,6 +6427,12 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__product_code
 msgid "XML Product Code"
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/report/ir_actions_report.py:0
+msgid "You can only print a DANFE Simplificado - Etiqueta of a NFe(55)."
 msgstr ""
 
 #. module: l10n_br_nfe

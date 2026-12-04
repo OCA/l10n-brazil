@@ -6,7 +6,7 @@ import io
 import zipfile
 
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal_fci.constants import (
     FCI_FIELD_SEPARATOR,
@@ -18,6 +18,7 @@ from odoo.addons.l10n_br_fiscal_fci.tools import compute_import_content, format_
 FCI_CODE = "D1B1EAD4-5AEF-4648-A5E3-A5EB391B19BB"
 
 
+@tagged("post_install", "-at_install")
 class TestFCI(TransactionCase):
     @classmethod
     def setUpClass(cls):

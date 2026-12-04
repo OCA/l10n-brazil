@@ -69,10 +69,6 @@ class CNABLine(models.Model):
 
     batch_id = fields.Many2one(comodel_name="l10n_br_cnab.batch", ondelete="cascade")
 
-    cnab_structure_id = fields.Many2one(
-        comodel_name="l10n_br_cnab.structure", ondelete="cascade", required=True
-    )
-
     @api.model
     def _selection_target_model(self):
         return [

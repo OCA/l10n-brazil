@@ -1427,15 +1427,6 @@ class CTe(spec_models.StackedModel):
     # Framework Spec model's methods
     ################################
 
-    @api.model
-    def _prepare_import_dict(
-        self, values, model=None, parent_dict=None, defaults_model=None
-    ):
-        return {
-            **super()._prepare_import_dict(values, model, parent_dict, defaults_model),
-            "imported_document": True,
-        }
-
     def _export_toma4_field(self, xsd_field):
         """The "Outros" service taker (toma4) is identified by partner_id."""
         partner = self.partner_id
@@ -1867,11 +1858,7 @@ class CTe(spec_models.StackedModel):
         self.ensure_one()
         processador = self._edoc_processor()
 
-        numeros = self.event_ids.filtered(
-            lambda e: e.type == "14" and e.state == "done"
-        ).mapped("sequence")
-
-        sequence = str(int(max(numeros)) + 1) if numeros else "1"
+        sequence = self._next_correction_sequence()
 
         evento = processador.carta_correcao(
             chave=self.document_key,

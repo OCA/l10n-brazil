@@ -152,6 +152,11 @@ msgid "Autorização de Uso"
 msgstr "Autorização de uso"
 
 #. module: l10n_br_fiscal_edi
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi.field_l10n_br_fiscal_event__can_print
+msgid "Can Print"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi.document_cancel_wizard_form
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi.document_correction_wizard_form
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi.invalidate_number_wizard
@@ -272,6 +277,18 @@ msgid "Correction Reason"
 msgstr "Motivo da correção"
 
 #. module: l10n_br_fiscal_edi
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi/models/document.py:0
+msgid "Correction letter refused"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi/models/document.py:0
+msgid "Correction letter registered"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi.document_form
 msgid "Corrections"
 msgstr "Correções"
@@ -337,6 +354,11 @@ msgstr "Distribuição DF-e"
 #: model:ir.actions.report,name:l10n_br_fiscal_edi.action_report_document_event
 msgid "Document Event"
 msgstr "Evento do documento"
+
+#. module: l10n_br_fiscal_edi
+#: model:ir.model,name:l10n_br_fiscal_edi.model_report_l10n_br_fiscal_edi_main_report_document_event
+msgid "Document Event Report"
+msgstr ""
 
 #. module: l10n_br_fiscal_edi
 #: model:ir.model.fields,field_description:l10n_br_fiscal_edi.field_l10n_br_fiscal_document_cancel_wizard__document_key
@@ -635,6 +657,13 @@ msgid "Message"
 msgstr "Mensagem"
 
 #. module: l10n_br_fiscal_edi
+#: model:ir.model.fields,help:l10n_br_fiscal_edi.field_l10n_br_fiscal_document_correction_wizard__justification
+msgid ""
+"NF-e: 15 to 1000 characters; line breaks, tabs, repeated spaces and "
+"typographic punctuation are normalized before sending."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi
 #. odoo-python
 #: code:addons/l10n_br_fiscal_edi/models/document.py:0
 msgid "No PDF file generated!"
@@ -688,6 +717,13 @@ msgid ""
 msgstr ""
 "O Odoo ajuda você a acompanhar facilmente todas as atividades\n"
 "            relacionadas a uma operação fiscal."
+
+#. module: l10n_br_fiscal_edi
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi/models/document_event.py:0
+msgid ""
+"Only a correction letter registered by the tax authority can be printed."
+msgstr ""
 
 #. module: l10n_br_fiscal_edi
 #: model:ir.model.fields,field_description:l10n_br_fiscal_edi.field_l10n_br_fiscal_document__original_xml_file_id
@@ -827,6 +863,28 @@ msgstr "Situação consultada na SEFAZ"
 #. odoo-python
 #: code:addons/l10n_br_fiscal_edi/models/document.py:0
 msgid ""
+"The correction text has characters that the tax authority does not accept: %"
+"(chars)s. Replace them and try again."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi/models/document.py:0
+msgid ""
+"The correction text must have at least %(min)s characters (it has %(size)s)."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi/models/document.py:0
+msgid ""
+"The correction text must have at most %(max)s characters (it has %(size)s)."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi/models/document.py:0
+msgid ""
 "The document XML does not comply with its schema, so it cannot be "
 "transmitted. Set the document back to draft, fix the data and confirm it "
 "again.\n"
@@ -845,6 +903,13 @@ msgstr ""
 msgid "The field 'Issuer' is required for brazilian electronic documents!"
 msgstr ""
 "O campo 'Emissor' é obrigatório para documentos eletrônicos brasileiros!"
+
+#. module: l10n_br_fiscal_edi
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi/models/document.py:0
+msgid ""
+"The maximum of %(max)s correction letters for this document was reached."
+msgstr ""
 
 #. module: l10n_br_fiscal_edi
 #. odoo-python

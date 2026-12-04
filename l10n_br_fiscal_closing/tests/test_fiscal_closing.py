@@ -2,14 +2,19 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 import base64
+import io
 import os
 import tempfile
 import zipfile
 
+from dateutil.relativedelta import relativedelta
+
+from odoo import fields
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     EVENT_ENV_PROD,
+    SITUACAO_EDOC_INUTILIZADA,
 )
 from odoo.addons.l10n_br_fiscal_edi.constants.fiscal import (
     DOCUMENT_STATE_AUTHORIZED,
@@ -23,19 +28,54 @@ class TestFiscalClosing(TransactionCase):
 
         cls.nfe_export = cls.env.ref("l10n_br_fiscal.demo_nfe_export")
         cls.nfe_export.action_document_confirm()
+        cls.company = cls.nfe_export.company_id
         cls.closing_all = cls.env["l10n_br_fiscal.closing"].create(
             {
                 "export_type": "all",
+                "company_id": cls.company.id,
             }
         )
 
+        local_date = cls.closing_all._local_date(cls.nfe_export.date_in_out)
         cls.closing_period = cls.env["l10n_br_fiscal.closing"].create(
             {
                 "export_type": "period",
-                "year": str(cls.nfe_export.date_in_out.year),
-                "month": str(cls.nfe_export.date_in_out.month),
+                "company_id": cls.company.id,
+                "year": str(local_date.year),
+                "month": str(local_date.month),
             }
         )
+
+    def _new_document(self, **vals):
+        return self.env["l10n_br_fiscal.document"].create(
+            dict(
+                {
+                    "company_id": self.company.id,
+                    "document_type_id": self.nfe_export.document_type_id.id,
+                    "document_serie_id": self.nfe_export.document_serie_id.id,
+                    "fiscal_operation_type": "out",
+                },
+                **vals,
+            )
+        )
+
+    def _done_event(self, document, name):
+        event = document.event_ids.create_event_save_xml(
+            company_id=self.company,
+            environment=EVENT_ENV_PROD,
+            event_type="0",
+            xml_file="<x/>",
+            document_id=document,
+        )
+        event.set_done("135", name, fields.Datetime.now(), "1", "<x/>")
+        return event
+
+    def _zip_names(self, closing):
+        closing.action_export()
+        with zipfile.ZipFile(
+            io.BytesIO(base64.b64decode(closing.zip_file))
+        ) as zip_file:
+            return zip_file.namelist()
 
     def test_event_to_fiscal_close(self):
         """Test Fiscal Close Export"""
@@ -131,3 +171,86 @@ class TestFiscalClosing(TransactionCase):
         self.assertTrue(
             zip_file_period.namelist(), "Zip File for period export documents is empty"
         )
+
+    def test_refused_correction_letter_is_not_exported(self):
+        """Only the answer of a registered letter goes to the accountant.
+
+        A refused letter reuses the number of the registered one, so it would
+        also overwrite its protocol file.
+        """
+        self.nfe_export.state_edoc = DOCUMENT_STATE_AUTHORIZED
+        for status_code, content in (("135", "<registered/>"), ("573", "<refused/>")):
+            event = self.nfe_export.event_ids.create_event_save_xml(
+                company_id=self.nfe_export.company_id,
+                environment=EVENT_ENV_PROD,
+                event_type="14",
+                xml_file="<evento/>",
+                document_id=self.nfe_export,
+                sequence="1",
+                justification="Correction text for the test",
+            )
+            event.set_done(status_code, "mocked", False, "1", content)
+        self.closing_all.action_export()
+        with zipfile.ZipFile(
+            io.BytesIO(base64.b64decode(self.closing_all.zip_file))
+        ) as zip_file:
+            exported = [zip_file.read(name) for name in zip_file.namelist()]
+        self.assertIn(b"<registered/>", exported)
+        self.assertNotIn(b"<refused/>", exported)
+
+    def test_attachment_name_cannot_leave_its_folder(self):
+        document = self._new_document(
+            issuer="partner",
+            partner_id=self.nfe_export.partner_id.id,
+            state_edoc=DOCUMENT_STATE_AUTHORIZED,
+            date_in_out=fields.Datetime.now(),
+            document_date=fields.Datetime.now() - relativedelta(months=2),
+        )
+        self.env["ir.attachment"].create(
+            {
+                "name": "../../evil.xml",
+                "raw": b"<x/>",
+                "res_model": document._name,
+                "res_id": document.id,
+            }
+        )
+        names = self._zip_names(self.closing_all)
+        month = self.closing_all._local_date(document.date_in_out).strftime("%m-%Y")
+        self.assertTrue(
+            any(
+                f"/{month}/" in name and name.endswith("/..-..-evil.xml")
+                for name in names
+            )
+        )
+        self.assertFalse([name for name in names if ".." in name.split("/")])
+
+    def test_period_exports_invalidated_numbers_and_late_cancellations(self):
+        invalidated = self._new_document(
+            document_number="9001", state_edoc=SITUACAO_EDOC_INUTILIZADA
+        )
+        invalidated.invalidate_event_id = self._done_event(invalidated, "invalidated")
+
+        period = self.closing_period._date_range()[0] - relativedelta(days=1)
+        previous = self.closing_period.copy(
+            {"month": str(period.month), "year": str(period.year)}
+        )
+        cancelled = self._new_document(
+            document_number="9002",
+            close_id=previous.id,
+            state_edoc=DOCUMENT_STATE_AUTHORIZED,
+            date_in_out=fields.Datetime.now() - relativedelta(months=1),
+        )
+        cancelled.cancel_event_id = self._done_event(cancelled, "cancelled")
+        without_files = self._new_document(
+            document_number="9003",
+            state_edoc=DOCUMENT_STATE_AUTHORIZED,
+            date_in_out=fields.Datetime.now(),
+        )
+
+        names = self._zip_names(self.closing_period)
+        self.assertTrue([name for name in names if "/invalidate_numbers/" in name])
+        cancel_file = cancelled.cancel_event_id.file_response_id.name
+        self.assertTrue([name for name in names if name.endswith(cancel_file)])
+        self.assertEqual(invalidated.close_id, self.closing_period)
+        self.assertEqual(cancelled.close_id, previous)
+        self.assertFalse(without_files.close_id)

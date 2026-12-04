@@ -2,11 +2,13 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from .test_mdfe_serialize import TestMDFeSerialize
 
 
+@tagged("post_install", "-at_install")
 class TestDamdfeGeneration(TransactionCase):
     def test_generate_damdfe_brazil_fiscal_report(self):
         mdfe = self.env.ref("l10n_br_mdfe.demo_mdfe_lc_modal_rodoviario")

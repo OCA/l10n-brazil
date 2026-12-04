@@ -105,12 +105,6 @@ class MDFe(spec_models.StackedModel):
     )
 
     mdfe_environment = fields.Selection(
-        string="MDF-e Environment",
-        related="company_id.mdfe_environment",
-        readonly=False,
-    )
-
-    mdfe_environment = fields.Selection(
         selection=MDFE_ENVIRONMENTS,
         string="Environment",
         copy=False,
@@ -786,14 +780,6 @@ class MDFe(spec_models.StackedModel):
     ################################
 
     @api.model
-    def _prepare_import_dict(
-        self, values, model=None, parent_dict=None, defaults_model=None
-    ):
-        return {
-            **super()._prepare_import_dict(values, model, parent_dict, defaults_model),
-            "imported_document": True,
-        }
-
     def _prepare_import_dict(
         self, values, model=None, parent_dict=None, defaults_model=None
     ):

@@ -125,6 +125,9 @@
                             <page string="CTE">
                                 <field name="document_cte_ids" readonly="1" />
                             </page>
+                            <page string="MDFe">
+                                <field name="document_mdfe_ids" readonly="1" />
+                            </page>
                         </notebook>
                     </group>
                 </sheet>

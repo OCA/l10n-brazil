@@ -3,9 +3,10 @@
 
 from lxml import etree
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestStockMoveFiscalReport(TransactionCase):
     def test_search_view_filters(self):
         view = self.env.ref("l10n_br_stock_account.stock_move_fiscal_report_search")

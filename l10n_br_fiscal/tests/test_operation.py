@@ -5,9 +5,11 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 
+@tagged("post_install", "-at_install")
 class TestOperation(TransactionCase):
     def test_copy(self):
         """Test Operation copy()"""
@@ -317,6 +319,7 @@ class TestOperation(TransactionCase):
         )
 
 
+@tagged("post_install", "-at_install")
 class TestOperationLinePisCofins(TransactionCase):
     """PIS/COFINS mapping from the NCM, with the company regime as fallback."""
 

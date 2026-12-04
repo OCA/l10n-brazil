@@ -305,6 +305,79 @@ class TestNfseImport(TransactionCase):
         self.assertEqual(partner.phone, "1133334444")
         self.assertEqual(partner.email, "provider@example.com")
 
+    def _rich_wizard(self, **values):
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
+            {
+                "company_id": self.company.id,
+                "file": base64.b64encode(_rich_nfse_xml()),
+                **values,
+            }
+        )
+        wizard._onchange_file()
+        return wizard
+
+    def test_preview_shows_the_xml_taker_without_blocking(self):
+        wizard = self._rich_wizard()
+        self.assertEqual(wizard.destination_cnpj, "33.445.566/0001-86")
+        self.assertEqual(wizard.destination_name, "Taker Construcoes LTDA")
+        self.assertNotEqual(wizard.destination_partner_id, self.company.partner_id)
+        _binding, document = wizard._create_edoc_from_file()
+        self.assertTrue(document)
+
+    def test_import_maps_identification_and_classification(self):
+        indicator = self.env["l10n_br_fiscal.operation.indicator"].search(
+            [("code", "=", "020101")], limit=1
+        )
+        self.assertTrue(indicator, "Operation indicator 020101 must be loaded")
+        taxation_code = self.env["l10n_br_fiscal.national.taxation.code"].create(
+            {"code": "070202", "name": "Test national taxation code"}
+        )
+        product = self.env["product.product"].create(
+            {"name": "Manually chosen service", "type": "service"}
+        )
+        wizard = self._rich_wizard()
+        self.assertFalse(wizard.partner_id, "The provider must be created")
+        wizard.product_id = product
+        _binding, document = wizard._create_edoc_from_file()
+        self.assertEqual(document.nfse_environment, "1")
+        self.assertEqual(document.ind_final, "1")
+        self.assertEqual(document.civil_construction_code, "CNO-9876")
+        self.assertTrue(document.original_xml_file_id)
+        self.assertEqual(document.original_xml_file_id.res_id, document.id)
+        line = document.fiscal_line_ids
+        self.assertEqual(line.product_id, product)
+        self.assertEqual(line.name, "Preliminary renovation services")
+        self.assertEqual(line.operation_indicator_id, indicator)
+        self.assertEqual(line.national_taxation_code_id, taxation_code)
+        self.assertEqual(document.partner_id.tax_framework, "1")
+        self.assertTrue(document.partner_id.fiscal_profile_id.is_company)
+        self.assertEqual(document.partner_id.fiscal_profile_id.tax_framework, "1")
+        # No state registration in the NFS-e: never a contributor of ICMS.
+        self.assertEqual(document.partner_id.ind_ie_dest, "9")
+
+    def test_auto_created_product_gets_the_operation_indicator(self):
+        indicator = self.env["l10n_br_fiscal.operation.indicator"].search(
+            [("code", "=", "020101")], limit=1
+        )
+        wizard = self._rich_wizard(allow_product_creation=True)
+        self.assertFalse(wizard.product_id)
+        _binding, document = wizard._create_edoc_from_file()
+        line = document.fiscal_line_ids
+        product = line.product_id
+        self.assertEqual(product.name, "Preliminary renovation services")
+        self.assertEqual(product.operation_indicator_id, indicator)
+        self.assertEqual(line.uom_id, product.uom_po_id)
+        self.assertFalse(self.company.nfse_import_product_id)
+
+    def test_without_creation_no_product_is_created(self):
+        products_before = self.env["product.product"].search_count([])
+        wizard = self._rich_wizard()
+        self.assertFalse(wizard.allow_product_creation)
+        self.assertFalse(wizard.product_id)
+        _binding, document = wizard._create_edoc_from_file()
+        self.assertFalse(document.fiscal_line_ids.product_id)
+        self.assertEqual(self.env["product.product"].search_count([]), products_before)
+
     def test_default_import_product_fills_the_wizard(self):
         product = self.env["product.product"].create(
             {"name": "Imported NFS-e service", "type": "service"}
@@ -314,6 +387,73 @@ class TestNfseImport(TransactionCase):
         self.assertEqual(wizard.product_id, product)
         _binding, document = wizard._create_edoc_from_file()
         self.assertEqual(document.fiscal_line_ids.product_id, product)
+
+
+def _rich_nfse_xml():
+    """National NFS-e shaped like a real inbound construction note.
+
+    The taker is not the importing company, the note is from production,
+    the provider is a new ME/EPP and the DPS carries cIndOp, indFinal and
+    the construction code.
+    """
+    key = "4" * 50
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infNFSe Id="NFS{key}">
+    <nNFSe>24</nNFSe>
+    <cLocIncid>3205309</cLocIncid>
+    <dhProc>2026-11-26T16:55:59-03:00</dhProc>
+    <emit>
+      <CNPJ>11222333000181</CNPJ>
+      <xNome>Rich Provider Construcoes LTDA</xNome>
+    </emit>
+    <valores>
+      <vBC>20970.00</vBC>
+      <pAliqAplic>5.00</pAliqAplic>
+      <vISSQN>1048.50</vISSQN>
+      <vLiq>20970.00</vLiq>
+    </valores>
+    <DPS>
+      <infDPS>
+        <tpAmb>1</tpAmb>
+        <dhEmi>2026-11-26T16:55:59-03:00</dhEmi>
+        <serie>70000</serie>
+        <nDPS>59</nDPS>
+        <prest>
+          <CNPJ>11222333000181</CNPJ>
+          <regTrib><opSimpNac>3</opSimpNac><regEspTrib>0</regEspTrib></regTrib>
+        </prest>
+        <toma>
+          <CNPJ>33445566000186</CNPJ>
+          <xNome>Taker Construcoes LTDA</xNome>
+        </toma>
+        <serv>
+          <cServ>
+            <cTribNac>070202</cTribNac>
+            <xDescServ>Preliminary renovation services</xDescServ>
+            <cNBS>101011100</cNBS>
+          </cServ>
+          <obra><cObra>CNO-9876</cObra></obra>
+        </serv>
+        <valores>
+          <vServPrest><vServ>20970.00</vServ></vServPrest>
+          <trib>
+            <tribMun><tribISSQN>1</tribISSQN><tpRetISSQN>1</tpRetISSQN></tribMun>
+          </trib>
+        </valores>
+        <IBSCBS>
+          <finNFSe>0</finNFSe>
+          <indFinal>1</indFinal>
+          <cIndOp>020101</cIndOp>
+          <indDest>0</indDest>
+          <valores><trib><gIBSCBS><CST>000</CST>
+            <cClassTrib>000001</cClassTrib></gIBSCBS></trib></valores>
+        </IBSCBS>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>
+""".encode()
 
 
 def _reform_nfse_xml(nt009_layout=False):
