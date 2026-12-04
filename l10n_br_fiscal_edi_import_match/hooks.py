@@ -3,7 +3,9 @@
 
 import logging
 
-from odoo import SUPERUSER_ID, api
+from odoo import SUPERUSER_ID, api, tools
+
+from .wizards.document_import_match_candidate import CANDIDATE_VIEW_PARAM
 
 _logger = logging.getLogger(__name__)
 
@@ -15,3 +17,20 @@ def post_init_hook(cr, registry):
     # full registry.
     env = api.Environment(cr, SUPERUSER_ID, {})
     env["l10n_br_fiscal.document.import.match.candidate"].refresh_view()
+
+
+def uninstall_hook(cr, registry):
+    # The SQL view references optional purchase/stock tables: leaving it
+    # behind after uninstall would make those tables impossible to drop and
+    # keep an orphan dependency in the database.
+    env = api.Environment(cr, SUPERUSER_ID, {})
+    candidate_model = env.get("l10n_br_fiscal.document.import.match.candidate")
+    table = (
+        candidate_model._table
+        if candidate_model is not None
+        else "l10n_br_fiscal_document_import_match_candidate"
+    )
+    tools.drop_view_if_exists(cr, table)
+    env["ir.config_parameter"].sudo().search(
+        [("key", "=", CANDIDATE_VIEW_PARAM)]
+    ).unlink()

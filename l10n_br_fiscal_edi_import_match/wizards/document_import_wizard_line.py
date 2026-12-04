@@ -30,6 +30,35 @@ def is_item_position(value):
     return 1 <= position <= ITEM_POSITION_MAX
 
 
+def reference_matches_digits(reference, digits):
+    """True when the digits of ``reference`` designate ``digits``.
+
+    Exact equality of the normalized digits comes first. Otherwise a trailing
+    sequence of whole digit groups of the reference has to join into
+    ``digits``: ``ACME/OC/26/40795`` matches ``40795`` (its last group) and
+    ``26/40795``, but ``ACME/OC/26/140795`` does not match ``40795`` even
+    though its normalized digits end with them — an order whose reference
+    merely ends with the same number is a different order.
+    """
+    if not reference or not isinstance(reference, str) or not digits:
+        return False
+    ref_digits = re.sub(r"\D", "", reference)
+    if not ref_digits:
+        return False
+    target = digits.lstrip("0") or "0"
+    if (ref_digits.lstrip("0") or "0") == target:
+        return True
+    joined = ""
+    for group in reversed(re.findall(r"\d+", reference)):
+        joined = group + joined
+        joined_digits = joined.lstrip("0") or "0"
+        if joined_digits == target:
+            return True
+        if len(joined_digits) > len(target):
+            return False
+    return False
+
+
 class DocumentImportWizardLine(models.TransientModel):
     """Generic match-source fields for the fiscal document import wizard
     line. Each specialized importer (NFe, CTe, NFSe...) inherits the
@@ -115,8 +144,8 @@ class DocumentImportWizardLine(models.TransientModel):
         if not order_digits or not document_digits:
             return False
         if not (
-            order_digits.endswith(document_digits)
-            or document_digits.endswith(order_digits)
+            reference_matches_digits(order, document_digits)
+            or reference_matches_digits(self.document_partner_order, order_digits)
         ):
             return True
         document_line = (self.document_partner_order_line or "").strip()
@@ -129,9 +158,7 @@ class DocumentImportWizardLine(models.TransientModel):
 
     @api.depends("product_id", "issuer_partner_id", "company_id")
     def _compute_match_source_product_matched(self):
-        candidate_model = self.env[
-            "l10n_br_fiscal.document.import.match.candidate"
-        ].sudo()
+        candidate_model = self.env["l10n_br_fiscal.document.import.match.candidate"]
         # the candidate model is a raw SQL view: flush pending ORM writes
         # (the line's product may just have been set by the operator or by
         # the auto-preselection) before querying it.
@@ -141,15 +168,18 @@ class DocumentImportWizardLine(models.TransientModel):
             if not line.product_id or not line.issuer_partner_id:
                 line.match_source_product_matched = False
                 continue
-            key = (line.issuer_partner_id.id, line.company_id.id)
+            company = line.company_id or line.env.company
+            key = (line.issuer_partner_id.id, company.id)
             if key not in matched_by_key:
                 matched_by_key[key] = set(
-                    candidate_model.search(
+                    candidate_model.with_company(company)
+                    .search(
                         [
                             ("partner_id", "=", key[0]),
                             ("company_id", "=", key[1]),
                         ]
-                    ).mapped("product_id.id")
+                    )
+                    .mapped("product_id.id")
                 )
             line.match_source_product_matched = (
                 line.product_id.id in matched_by_key[key]
