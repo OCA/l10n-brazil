@@ -59,6 +59,34 @@
                         />
                     </group>
                 </group>
+                <!-- The lines read from the file. Declared here, on the base
+                     wizard, because the lines belong to
+                     l10n_br_fiscal.document.import.wizard.line: the module that
+                     fills them (l10n_br_nfe today) only has to create the
+                     records, and the module that decorates them
+                     (l10n_br_fiscal_edi_import_match) has a generic table to
+                     inherit instead of one living in a document layout. -->
+                <group
+                    id="imported_lines"
+                    col="4"
+                    attrs="{'invisible': [('imported_products_ids', '=', [])]}"
+                >
+                    <separator string="Imported Lines" colspan="4" />
+                    <!-- The table is the only content of the group and has to
+                         span the whole dialog: col="1" sizes the cell to 100%
+                         and the single column template replaces the label |
+                         value grid of an inner group, so anything added above
+                         the table sits above it instead of stealing the left
+                         column. -->
+                    <group
+                        colspan="4"
+                        id="imported_products"
+                        col="1"
+                        style="grid-template-columns: minmax(0, 1fr);"
+                    >
+                        <field name="imported_products_ids" nolabel="1" />
+                    </group>
+                </group>
                 <footer>
                     <button
                         name="action_import_and_open_document"
@@ -71,4 +99,39 @@
             </form>
         </field>
     </record>
+
+    <!-- The table of the lines read from the file. It is the default tree of
+         the wizard line model, so any document type that fills those lines is
+         shown with the same columns. -->
+    <record id="document_import_wizard_line_tree" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal.document.import.wizard.line.tree</field>
+        <field name="model">l10n_br_fiscal.document.import.wizard.line</field>
+        <field name="arch" type="xml">
+            <tree editable="top">
+                <field
+                    name="product_id"
+                    options="{'no_quick_create': True, 'no_create': True}"
+                    domain="[('purchase_ok', '=', True)]"
+                />
+                <field name="product_name" readonly="1" />
+                <field name="product_code" readonly="1" />
+                <field name="uom_internal" />
+                <field name="uom_conversion_factor" />
+                <field name="ncm_xml" readonly="1" />
+                <field name="ncm_internal" readonly="1" />
+                <field name="cfop_xml" readonly="1" />
+                <field name="new_cfop_id" />
+                <field
+                    name="cfop_warning"
+                    readonly="1"
+                    decoration-warning="cfop_warning != False"
+                />
+                <field name="quantity_com" readonly="1" />
+                <field name="uom_com" readonly="1" />
+                <field name="price_unit_com" readonly="1" />
+                <field name="total" readonly="1" />
+            </tree>
+        </field>
+    </record>
+
 </odoo>

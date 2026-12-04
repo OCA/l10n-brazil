@@ -16,3 +16,5 @@ from . import document_line
 from . import account_incoterms
 from . import ir_model_data
 from . import account_journal
+from . import res_company
+from . import res_config_settings
