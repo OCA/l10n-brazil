@@ -4,12 +4,13 @@
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import DOCUMENT_STATE_CANCEL
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalDocumentSerie(TransactionCase):
     @classmethod
     def setUpClass(cls):

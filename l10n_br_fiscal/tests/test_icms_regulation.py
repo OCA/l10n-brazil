@@ -7,6 +7,7 @@ from odoo.tests import TransactionCase, tagged
 from ..constants.fiscal import FINAL_CUSTOMER_NO, FINAL_CUSTOMER_YES, TAX_DOMAIN_ICMS
 
 
+@tagged("post_install", "-at_install")
 @tagged("icms")
 class TestICMSRegulation(TransactionCase):
     @classmethod

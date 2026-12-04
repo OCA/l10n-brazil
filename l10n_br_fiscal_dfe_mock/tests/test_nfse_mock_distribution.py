@@ -4,6 +4,7 @@
 from unittest import mock
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.l10n_br_nfse_dfe.services.nfse_xml import (
@@ -12,6 +13,7 @@ from odoo.addons.l10n_br_nfse_dfe.services.nfse_xml import (
 )
 
 
+@tagged("post_install", "-at_install")
 class TestNfseMockDistribution(TransactionCase):
     """The NFS-e side of the mock: the pool, the ADN answer and the inbox."""
 

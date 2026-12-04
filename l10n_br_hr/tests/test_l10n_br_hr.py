@@ -2,9 +2,10 @@ import importlib.util
 
 from odoo.exceptions import ValidationError
 from odoo.modules.module import get_resource_path
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestL10nBr(TransactionCase):
     @classmethod
     def setUpClass(cls):

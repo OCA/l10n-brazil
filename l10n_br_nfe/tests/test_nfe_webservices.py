@@ -7,6 +7,7 @@ import logging
 from unittest import mock
 
 from odoo.fields import Datetime
+from odoo.tests import tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_EDOC_A_ENVIAR,
@@ -22,6 +23,7 @@ from .test_nfe_serialize import TestNFeExport
 _logger = logging.getLogger(__name__)
 
 
+@tagged("post_install", "-at_install")
 class TestNFeWebServices(TestNFeExport):
     @classmethod
     def setUpClass(cls):

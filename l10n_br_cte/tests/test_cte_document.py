@@ -3,9 +3,10 @@
 
 from datetime import datetime
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class CTeDocumentTest(TransactionCase):
     @classmethod
     def setUpClass(cls):

@@ -3,7 +3,7 @@
 
 from unittest.mock import patch
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import DOCUMENT_STATE_CANCEL
 from odoo.addons.l10n_br_fiscal_edi.constants.fiscal import (
@@ -24,6 +24,7 @@ def fake_after_document_authorize(self):
     )
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalNotification(TransactionCase):
     @classmethod
     def setUpClass(cls):

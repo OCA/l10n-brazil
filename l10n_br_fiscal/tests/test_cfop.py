@@ -1,7 +1,7 @@
 # Copyright (C) 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 # Incoming CFOPs whose official name states where the goods are headed. The
 # destination decides whether the input tax may be credited (own use blocks
@@ -60,6 +60,7 @@ NOT_AN_ACQUISITION = {
 }
 
 
+@tagged("post_install", "-at_install")
 class TestCfopTypeMove(TransactionCase):
     """The CFOP already carries the destination of the goods in type_move."""
 

@@ -3,6 +3,7 @@
 
 from unittest import mock
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from ..models.nfe_md_event import _build_mde_result, _MockMDeProcessor
@@ -26,6 +27,7 @@ SAMPLE_RES_NFE = (
 ACCESS_KEY = "35260210588201000105550010000001231000001230"
 
 
+@tagged("post_install", "-at_install")
 class TestMockMDeProcessor(TransactionCase):
     """Tests for _MockMDeProcessor and _build_mde_result."""
 
@@ -59,6 +61,7 @@ class TestMockMDeProcessor(TransactionCase):
         self.assertEqual(result.resposta.retEvento[0].infEvento.cStat, "135")
 
 
+@tagged("post_install", "-at_install")
 class TestNfeMdEventMock(TransactionCase):
     """Tests for the l10n_br_nfe.md_event mock overrides."""
 

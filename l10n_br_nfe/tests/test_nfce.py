@@ -10,6 +10,7 @@ from lxml import html
 
 from odoo import Command
 from odoo.fields import Datetime
+from odoo.tests import tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     AUTORIZADO,
@@ -25,6 +26,7 @@ from .mock_utils import nfe_mock
 from .test_nfe_serialize import TestNFeExport
 
 
+@tagged("at_install", "-post_install")
 class TestNFCe(TestNFeExport):
     @classmethod
     def setUpClass(cls):

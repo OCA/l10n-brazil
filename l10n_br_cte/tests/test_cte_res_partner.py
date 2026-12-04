@@ -4,9 +4,10 @@
 from erpbrasil.base.fiscal import cnpj_cpf
 from erpbrasil.base.misc import format_zipcode
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestCTeResPartner(TransactionCase):
     @classmethod
     def setUpClass(cls):

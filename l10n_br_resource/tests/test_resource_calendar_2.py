@@ -1,8 +1,9 @@
 from datetime import date, datetime
 
-from odoo.tests import common
+from odoo.tests import common, tagged
 
 
+@tagged("post_install", "-at_install")
 class TestResourceCalendar(common.TransactionCase):
     def setUp(self):
         super().setUp()

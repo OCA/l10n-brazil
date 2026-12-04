@@ -3,13 +3,14 @@
 
 from unittest.mock import patch
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import float_compare
 
 from ..constants.fiscal import FINAL_CUSTOMER_NO, FINAL_CUSTOMER_YES
 from ..constants.icms import ICMS_ORIGIN_DEFAULT
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalTax(TransactionCase):
     def _check_compute_taxes_result(self, test_result, compute_result, currency):
         for tax_domain in test_result["taxes"]:
