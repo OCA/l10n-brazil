@@ -1861,6 +1861,11 @@ msgid "CNPJ"
 msgstr "CNPJ"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_base_document_layout__vat_formatted_cnpj
+msgid "CNPJ or CPF formatted with proper punctuation and special characters"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_related__cnpj_cpf
 msgid "CNPJ/CPF"
 msgstr "CNPJ/CPF"
@@ -2404,6 +2409,11 @@ msgid "City Taxation Codes"
 msgstr "Códigos de tributação do município"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_base_document_layout__city_id
+msgid "City of Address"
+msgstr "Cidade do Endereço"
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_base_wizard_mixin__document_type
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_cest__code
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_cfop__code
@@ -2531,6 +2541,11 @@ msgid "Company"
 msgstr "Empresa"
 
 #. module: l10n_br_fiscal
+#: model:ir.model,name:l10n_br_fiscal.model_base_document_layout
+msgid "Company Document Layout"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__report_company_fiscal_data
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_config_settings__report_company_fiscal_data
 msgid "Company Fiscal Data"
@@ -2542,6 +2557,7 @@ msgid "Company ST State Tax Number"
 msgstr "Inscrição estadual do substituto tributário da empresa"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_base_document_layout__report_tax_framework
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_operation_line__company_tax_framework
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__report_tax_framework
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_config_settings__report_tax_framework
@@ -3235,6 +3251,11 @@ msgid "Display Name"
 msgstr "Nome exibido"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_base_document_layout__district
+msgid "District"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__public_entity_type__3
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_partner_profile__public_entity_type__3
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_partner__public_entity_type__3
@@ -3684,6 +3705,11 @@ msgstr "FRASCO"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_import_wizard__issuer_name
 msgid "Fantasia"
 msgstr "Nome fantasia"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_base_document_layout__state_id
+msgid "Fed. State"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_tax_group__tax_scope__federal
@@ -6734,6 +6760,7 @@ msgid "Legal Basis"
 msgstr "Base legal"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_base_document_layout__legal_name
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document__partner_legal_name
 msgid "Legal Name"
 msgstr "Razão Social"
@@ -9699,6 +9726,11 @@ msgid "Stock Moves?"
 msgstr "Movimentação de estoque?"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_base_document_layout__street
+msgid "Street"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_service_type__withholding_possible
 msgid "Subject to withholding tax"
 msgstr "Sujeito a retenção de impostos"
@@ -10081,6 +10113,7 @@ msgid "Tax Domain"
 msgstr "Domínio tributário"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_base_document_layout__tax_framework
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_line__tax_framework
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_partner_profile__tax_framework
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__tax_framework
@@ -10950,6 +10983,7 @@ msgid "Used in NFe"
 msgstr "Usado em NF-e"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_base_document_layout__legal_name
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document__partner_legal_name
 msgid "Used in fiscal documents"
 msgstr "Usado em documentos fiscais"
@@ -10963,6 +10997,11 @@ msgstr "Usuário"
 #: model:uom.uom,name:l10n_br_fiscal.UOM_VASILHAME
 msgid "VASILHAME"
 msgstr "VASILHAME"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_base_document_layout__vat_formatted_cnpj
+msgid "VAT Formatted (Brazil)"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:uom.uom,name:l10n_br_fiscal.UOM_VIDRO
@@ -11265,6 +11304,11 @@ msgstr "Primeiro, você deve selecionar um tipo de operação."
 #: code:addons/l10n_br_fiscal/models/operation_line.py:0
 msgid "You need to set a default fiscal document in your company!"
 msgstr "Você precisa definir um documento fiscal padrão na sua empresa!"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_base_document_layout__zip
+msgid "Zip"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_base_wizard_mixin__state__confirm
@@ -12493,9 +12537,6 @@ msgstr "PIS RET"
 #~ "                </body>\n"
 #~ "                </html>\n"
 #~ "            "
-
-#~ msgid "City of Address"
-#~ msgstr "Cidade do Endereço"
 
 #~ msgid "Followers (Channels)"
 #~ msgstr "Seguidores (Canais)"
