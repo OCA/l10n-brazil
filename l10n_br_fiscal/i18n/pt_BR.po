@@ -1521,6 +1521,11 @@ msgid "Approved"
 msgstr "Aprovado"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_credit_type__02
+msgid "Apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__transport_modal__03
 msgid "Aquaviário"
 msgstr ""
@@ -3134,6 +3139,11 @@ msgstr "Denegado"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_uom_uom__description
 msgid "Description"
 msgstr "Descrição"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_debit_type__08
+msgid "Desenquadramento do Simples Nacional"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_line__ii_customhouse_charges
@@ -7131,6 +7141,7 @@ msgstr ""
 "Normal\" e o cálculo do lucro para Presumido.</small>"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_credit_type__01
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_debit_type__04
 msgid "Multa e juros"
 msgstr ""
@@ -7652,11 +7663,6 @@ msgstr "Numeração inutilizada"
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__stock_picking__ind_final__0
 msgid "Não"
 msgstr "Não"
-
-#. module: l10n_br_fiscal
-#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_credit_type__00
-msgid "Não Implementado"
-msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__contract_line__issqn_eligibility__2
@@ -8274,6 +8280,11 @@ msgid "POTE"
 msgstr "POTE"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_debit_type__06
+msgid "Pagamento antecipado"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_cest__segment__14
 msgid "Papéis, plásticos, produtos cerâmicos e vidros"
 msgstr "Papéis, plásticos, produtos cerâmicos e vidros"
@@ -8536,6 +8547,11 @@ msgstr "Redução percentual"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_line__p_devol
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_line_mixin__p_devol
 msgid "Percentual de mercadoria devolvida"
+msgstr ""
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_debit_type__07
+msgid "Perda em estoque (Perecimento, Perda, Furto, Roubo)"
 msgstr ""
 
 #. module: l10n_br_fiscal
@@ -9134,6 +9150,11 @@ msgid "Redução"
 msgstr "Redução"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_credit_type__04
+msgid "Redução de valores"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_comment__object_id
 msgid "Reference"
 msgstr "Referência"
@@ -9252,6 +9273,18 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.document_fiscal_line_mixin_form
 msgid "Retenções"
 msgstr "Retenções"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_credit_type__06
+msgid "Retorno por recusa parcial na entrega"
+msgstr ""
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_credit_type__03
+msgid ""
+"Retorno por recusa total na entrega ou por não localização do destinatário "
+"na tentativa de entrega"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_cfop__cfop_return_id
@@ -10870,8 +10903,9 @@ msgstr ""
 "quaisquer descontos."
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_credit_type__05
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_debit_type__05
-msgid "Transferência de crédito de sucessão"
+msgid "Transferência de crédito na sucessão"
 msgstr ""
 
 #. module: l10n_br_fiscal
