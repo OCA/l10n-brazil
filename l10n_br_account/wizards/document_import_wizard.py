@@ -2,7 +2,10 @@
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 
+import base64
 import logging
+
+from lxml import etree
 
 from odoo import fields, models
 from odoo.exceptions import UserError
@@ -63,6 +66,21 @@ class DocumentImportWizard(models.TransientModel):
         if reason:
             raise UserError(reason)
 
+    def _get_issue_date(self):
+        """Day of issue as written in the file.
+
+        dhEmi keeps the offset of the issuer, so its date is the fiscal day
+        whatever the timezone of the issuer and of the user.
+        """
+        if not self.file:
+            return False
+        parser = etree.XMLParser(resolve_entities=False)
+        root = etree.fromstring(base64.b64decode(self.file), parser)
+        issued = root.find(".//{*}dhEmi")
+        if issued is None or not issued.text:
+            return False
+        return fields.Date.to_date(issued.text.strip()[:10])
+
     def action_import_and_open_move(self):
         """
         This is the import wizard confirmation action that will
@@ -80,6 +98,7 @@ class DocumentImportWizard(models.TransientModel):
             .import_fiscal_document(
                 fiscal_document,
                 move_type=move_type,
+                invoice_date=self._get_issue_date(),
             )
             .id
         )
