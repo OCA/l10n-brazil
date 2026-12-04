@@ -156,6 +156,87 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(wizard.line_ids.quantity, 1.0)
         self.assertEqual(wizard.line_ids.price_unit, 11464.32)
 
+    def test_import_purchase_order_reuses_the_bill_product(self):
+        document_type = self.env.ref(
+            "l10n_br_fiscal.document_55", raise_if_not_found=False
+        )
+        if not document_type:
+            self.skipTest("fiscal document data is not installed")
+        key = "35200131282204000196550010000000912062777171"
+        inbox = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": key,
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": "1",
+                "document_number": "91003",
+            }
+        )
+        fiscal = self.env["l10n_br_fiscal.document"].create(
+            {
+                "company_id": self.company.id,
+                "document_type_id": document_type.id,
+                "document_serie": "1",
+                "document_number": "91003",
+                "document_key": key,
+                "issuer": "partner",
+                "partner_id": self.partner.id,
+                "imported_document": True,
+                "fiscal_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "Imported service",
+                            "quantity": 1.0,
+                            "price_unit": 80.0,
+                        }
+                    )
+                ],
+            }
+        )
+        fiscal.fiscal_line_ids.price_unit = 80.0
+        move = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": self.partner.id,
+                "company_id": self.company.id,
+                "fiscal_document_id": fiscal.id,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "Imported service",
+                            "quantity": 1.0,
+                            "price_unit": 80.0,
+                        }
+                    )
+                ],
+            }
+        )
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
+            {
+                "company_id": self.company.id,
+                "document_key": key,
+                "issuer_cnpj": "31.282.204/0001-96",
+            }
+        )
+        # Keep the purchase order on the commercial price. The company
+        # purchase operation is not what this test is checking.
+        self.company.purchase_fiscal_operation_id = False
+        action = wizard.action_import_purchase_order()
+        order = self.env["purchase.order"].browse(action["res_id"])
+        self.assertEqual(order.dfe_document_id, inbox)
+        self.assertEqual(order.partner_id, self.partner)
+        self.assertEqual(order.order_line.product_id, self.product)
+        self.assertEqual(order.order_line.price_unit, 80.0)
+        self.assertEqual(move.invoice_line_ids.purchase_line_id, order.order_line)
+        self.assertEqual(
+            self.env["account.move"].search_count(
+                [("fiscal_document_id", "=", fiscal.id), ("state", "!=", "cancel")]
+            ),
+            1,
+        )
+
     def test_confirm_refuses_a_line_without_a_product(self):
         wizard = self._wizard()
         wizard.line_ids.product_id = False

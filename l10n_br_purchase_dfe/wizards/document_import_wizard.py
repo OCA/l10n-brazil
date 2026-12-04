@@ -1,0 +1,153 @@
+# Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+
+from odoo import Command, _, fields, models
+from odoo.exceptions import UserError
+
+
+class DocumentImportWizard(models.TransientModel):
+    _inherit = "l10n_br_fiscal.document.import.wizard"
+
+    def action_import_purchase_order(self):
+        """Create the purchase order, the vendor bill and the fiscal document.
+
+        The bill is created the same way as Import Account Move, so the
+        fiscal document comes from the XML. The purchase order is linked
+        to that bill. A draft bill already imported is reused. A second
+        call opens the purchase order already linked to the inbox.
+        """
+        self.ensure_one()
+        if self.issuer_cnpj and self.fiscal_operation_type == "out":
+            raise UserError(
+                _("A purchase order can only be imported for an incoming document.")
+            )
+        if self.file and not (self.document_key or "").replace(" ", ""):
+            self._onchange_file()
+        inbox = self._purchase_inbox()
+        if inbox:
+            orders = inbox._open_purchase_orders()
+            if orders:
+                return inbox._action_open_purchase_orders(orders)
+            reason = inbox._get_purchase_block_reason()
+            if reason:
+                raise UserError(reason)
+        fiscal_document = self._fiscal_document_for_purchase()
+        move = self._vendor_bill_for_purchase(fiscal_document)
+        order = self._create_purchase_order_from_bill(move, fiscal_document, inbox)
+        if inbox:
+            return inbox._action_open_purchase_orders(order)
+        return self._action_open_purchase_order(order)
+
+    def _fiscal_document_for_purchase(self):
+        """Reuse the imported fiscal document, or create it from the XML.
+
+        Parsing again is only needed when the document does not exist yet.
+        An existing document already holds the mapped product.
+        """
+        key = (self.document_key or "").replace(" ", "")
+        if key:
+            self._find_existing_document()
+        if self.document_id:
+            return self.document_id
+        _binding, document = self._import_edoc()
+        return document
+
+    def _purchase_inbox(self):
+        key = (self.document_key or "").replace(" ", "")
+        if not key:
+            return self.env["l10n_br_fiscal_dfe.document"]
+        return self.env["l10n_br_fiscal_dfe.document"].search(
+            [
+                ("access_key", "=", key),
+                ("company_id", "=", self.company_id.id),
+            ],
+            limit=1,
+        )
+
+    def _vendor_bill_for_purchase(self, fiscal_document):
+        """Return the draft vendor bill, creating it from the XML when missing."""
+        bills = fiscal_document.move_ids.filtered(
+            lambda move: move.move_type in ("in_invoice", "in_refund")
+            and move.state != "cancel"
+            and move.company_id == fiscal_document.company_id
+        )
+        posted = bills.filtered(lambda move: move.state == "posted")
+        if posted:
+            raise UserError(fiscal_document._vendor_bill_import_block_reason())
+        if bills:
+            return bills[:1]
+        fiscal_document._check_document_import()
+        move_form = self.env["account.move"].import_fiscal_document(
+            fiscal_document,
+            move_type="in_invoice",
+        )
+        return self.env["account.move"].browse(move_form.id)
+
+    def _create_purchase_order_from_bill(self, move, fiscal_document, inbox):
+        lines = move.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        missing = lines.filtered(lambda line: not line.product_id)
+        if not lines or missing:
+            names = ", ".join(line.name or _("Item") for line in missing) or _("Item")
+            raise UserError(_("Map a product for: %(names)s") % {"names": names})
+        operation = move.fiscal_operation_id
+        if operation.fiscal_type not in ("purchase", "other", "purchase_refund"):
+            operation = move.company_id.purchase_fiscal_operation_id
+        order = (
+            self.env["purchase.order"]
+            .with_company(move.company_id)
+            .create(
+                {
+                    "partner_id": move.partner_id.id,
+                    "company_id": move.company_id.id,
+                    "currency_id": move.currency_id.id,
+                    "fiscal_operation_id": operation.id,
+                    "dfe_document_id": inbox.id,
+                    "partner_ref": fiscal_document.document_number
+                    or fiscal_document.document_key,
+                    "origin": fiscal_document.document_key,
+                    "order_line": [
+                        Command.create(self._purchase_line_vals(line, operation))
+                        for line in lines
+                    ],
+                }
+            )
+        )
+        for order_line, invoice_line in zip(order.order_line, lines, strict=True):
+            # The purchase compute replaces the XML price while the line
+            # is created. Put the bill price and description back, then
+            # link the two lines.
+            order_line.write(
+                {
+                    "price_unit": invoice_line.price_unit,
+                    "name": invoice_line.name,
+                }
+            )
+            invoice_line.purchase_line_id = order_line
+        if not move.invoice_origin:
+            move.invoice_origin = order.name
+        return order
+
+    def _purchase_line_vals(self, invoice_line, operation):
+        uom = invoice_line.product_uom_id or invoice_line.product_id.uom_po_id
+        return {
+            "product_id": invoice_line.product_id.id,
+            "name": invoice_line.name or invoice_line.product_id.display_name,
+            "product_qty": invoice_line.quantity,
+            "price_unit": invoice_line.price_unit,
+            "product_uom": uom.id,
+            "fiscal_operation_id": operation.id,
+            "date_planned": fields.Datetime.now(),
+        }
+
+    def _action_open_purchase_order(self, order):
+        action = self.env["ir.actions.act_window"]._for_xml_id("purchase.purchase_rfq")
+        action.update(
+            {
+                "view_mode": "form",
+                "res_id": order.id,
+                "views": [(False, "form")],
+            }
+        )
+        return action

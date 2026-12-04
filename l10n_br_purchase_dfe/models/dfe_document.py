@@ -60,8 +60,8 @@ class DfeDocument(models.Model):
         """Return why this inbox document cannot generate a purchase order.
 
         A cancelled or denied source, a posted vendor bill and a blocking
-        manifestation stop the action. A draft bill does not: the order is
-        the link, and the bill comes later.
+        manifestation stop the action. A draft bill does not: the purchase
+        order is created from that bill.
         """
         self.ensure_one()
         state = self.document_state
@@ -110,10 +110,11 @@ class DfeDocument(models.Model):
         return action
 
     def action_generate_purchase_order(self):
-        """Open the purchase order already generated, or the preview.
+        """Open the import wizard, or the purchase order already generated.
 
-        The preview does not create the order. Confirming it does. A second
-        call reopens the order that is still in use.
+        The wizard is the same one that imports the fiscal document and the
+        vendor bill. Import Purchase Order creates the three records. A
+        second call reopens the order that is still in use.
         """
         self.ensure_one()
         orders = self._open_purchase_orders()
@@ -132,11 +133,21 @@ class DfeDocument(models.Model):
                     "DF-e is completed."
                 )
             )
+        context = {
+            "default_file": complete.attachment_id.with_context(bin_size=False).datas,
+            "default_company_id": self.company_id.id,
+        }
+        company = self.company_id
+        if (
+            "nfse_import_product_id" in company._fields
+            and company.nfse_import_product_id
+        ):
+            context["default_product_id"] = company.nfse_import_product_id.id
         return {
-            "name": _("Purchase Order"),
+            "name": _("Import XML"),
             "type": "ir.actions.act_window",
-            "res_model": "l10n_br_fiscal_dfe.purchase.wizard",
+            "res_model": "l10n_br_fiscal.document.import.wizard",
             "view_mode": "form",
             "target": "new",
-            "context": {"default_dfe_document_id": self.id},
+            "context": context,
         }

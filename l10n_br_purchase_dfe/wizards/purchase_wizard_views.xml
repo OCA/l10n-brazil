@@ -46,4 +46,23 @@
             </form>
         </field>
     </record>
+
+    <record id="document_import_wizard_form_purchase" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal.document.import.wizard.form.purchase</field>
+        <field name="model">l10n_br_fiscal.document.import.wizard</field>
+        <field name="inherit_id" ref="l10n_br_account.document_import_wizard_form" />
+        <field name="arch" type="xml">
+            <button name="action_import_and_open_move" position="after">
+                <field name="fiscal_operation_type" invisible="1" />
+                <button
+                    name="action_import_purchase_order"
+                    string="Import Purchase Order"
+                    type="object"
+                    class="btn-primary"
+                    groups="purchase.group_purchase_user"
+                    invisible="fiscal_operation_type != 'in'"
+                />
+            </button>
+        </field>
+    </record>
 </odoo>

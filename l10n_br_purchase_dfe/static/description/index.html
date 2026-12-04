@@ -375,10 +375,10 @@ ul.auto-toc {
 !! source digest: sha256:333caf61c64ef48203b88555e6cd844d2361e875ce328fad9dd3eab427a6eb18
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
 <p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Alpha" src="https://img.shields.io/badge/maturity-Alpha-red.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/OCA/l10n-brazil/tree/18.0/l10n_br_purchase_dfe"><img alt="OCA/l10n-brazil" src="https://img.shields.io/badge/github-OCA%2Fl10n--brazil-lightgray.png?logo=github" /></a> <a class="reference external image-reference" href="https://translation.odoo-community.org/projects/l10n-brazil-18-0/l10n-brazil-18-0-l10n_br_purchase_dfe"><img alt="Translate me on Weblate" src="https://img.shields.io/badge/weblate-Translate%20me-F47D42.png" /></a> <a class="reference external image-reference" href="https://runboat.odoo-community.org/builds?repo=OCA/l10n-brazil&amp;target_branch=18.0"><img alt="Try me on Runboat" src="https://img.shields.io/badge/runboat-Try%20me-875A7B.png" /></a></p>
-<p>Gera um pedido de compra em rascunho a partir de um documento da caixa
-de DF-e. A prévia mostra o fornecedor, a operação fiscal de compra e as
-linhas lidas do XML nacional. Confirmar cria o pedido e marca a
-utilização como Linked. O documento não fica escriturado neste passo.</p>
+<p>Gera um pedido de compra em rascunho a partir do XML nacional, no mesmo
+assistente que importa o documento fiscal e a fatura. <strong>Import Purchase
+Order</strong> cria o pedido, a fatura de fornecedor e o documento fiscal. A
+fatura fica em rascunho: o documento não fica escriturado neste passo.</p>
 <div class="admonition important">
 <p class="first admonition-title">Important</p>
 <p class="last">This is an alpha version, the data model and design can change at any time without warning.
@@ -403,14 +403,17 @@ Only for development or testing purpose, do not use in production.
 <p>O módulo instala sozinho quando <tt class="docutils literal">l10n_br_purchase</tt> e
 <tt class="docutils literal">l10n_br_fiscal_dfe</tt> estão instalados. Quem gera o pedido precisa do
 grupo de compras.</p>
-<p>Abra um documento autorizado, com o XML completo, e use <strong>Purchase
-Order</strong>. A prévia não grava nada. Se o documento fiscal já foi
-importado, as linhas e o produto mapeado vêm dele. Sem documento
-importado, as linhas vêm do XML. Uma linha sem produto correspondente
-fica na prévia para o usuário escolher o produto antes de confirmar.
-Confirmar cria um pedido de compra em rascunho, com o preço e a
-descrição da linha, e abre esse pedido. A utilização do documento passa
-a <strong>Linked</strong>.</p>
+<p>Abra um documento autorizado, com o XML completo, e use <strong>Import</strong> ou
+<strong>Purchase Order</strong>. Os dois abrem o assistente de importação do XML.
+Além de <strong>Import Fiscal Document</strong> e <strong>Import Account Move</strong>, o
+assistente tem <strong>Import Purchase Order</strong>.</p>
+<p>Mapeie o produto nessa tela (grade da NF-e ou produto de serviço da
+NFS-e). <strong>Import Purchase Order</strong> cria o pedido de compra em rascunho, a
+fatura de fornecedor em rascunho e o documento fiscal, com o produto
+mapeado. A utilização do documento na caixa passa a <strong>Linked</strong>.</p>
+<p>Se a fatura já existir em rascunho, o botão não cria outra: o pedido sai
+das linhas dessa fatura, inclusive o produto. Uma fatura já lançada não
+gera pedido.</p>
 <p>Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para <strong>Available</strong>.</p>
 <p>O botão não gera pedido quando a origem cancelou ou denegou o documento,

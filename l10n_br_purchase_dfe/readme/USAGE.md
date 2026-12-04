@@ -2,14 +2,19 @@ O módulo instala sozinho quando `l10n_br_purchase` e
 `l10n_br_fiscal_dfe` estão instalados. Quem gera o pedido precisa do
 grupo de compras.
 
-Abra um documento autorizado, com o XML completo, e use **Purchase
-Order**. A prévia não grava nada. Se o documento fiscal já foi
-importado, as linhas e o produto mapeado vêm dele. Sem documento
-importado, as linhas vêm do XML. Uma linha sem produto correspondente
-fica na prévia para o usuário escolher o produto antes de confirmar.
-Confirmar cria um pedido de compra em rascunho, com o preço e a
-descrição da linha, e abre esse pedido. A utilização do documento passa
-a **Linked**.
+Abra um documento autorizado, com o XML completo, e use **Import** ou
+**Purchase Order**. Os dois abrem o assistente de importação do XML.
+Além de **Import Fiscal Document** e **Import Account Move**, o
+assistente tem **Import Purchase Order**.
+
+Mapeie o produto nessa tela (grade da NF-e ou produto de serviço da
+NFS-e). **Import Purchase Order** cria o pedido de compra em rascunho,
+a fatura de fornecedor em rascunho e o documento fiscal, com o produto
+mapeado. A utilização do documento na caixa passa a **Linked**.
+
+Se a fatura já existir em rascunho, o botão não cria outra: o pedido
+sai das linhas dessa fatura, inclusive o produto. Uma fatura já
+lançada não gera pedido.
 
 Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para **Available**.
