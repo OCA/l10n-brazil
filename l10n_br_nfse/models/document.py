@@ -18,6 +18,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     MODELO_FISCAL_NFSE,
     PROCESSADOR_OCA,
     SITUACAO_EDOC_AUTORIZADA,
+    SITUACAO_EDOC_CANCELADA,
     TAX_FRAMEWORK_SIMPLES_ALL,
 )
 
@@ -112,7 +113,8 @@ class Document(models.Model):
             raise UserError(
                 self.env._(
                     "The NFS-e %(document)s is linked to more than one invoice: "
-                    "replace it from the invoice to be corrected.",
+                    "duplicate the invoice to be corrected and fill Replaces "
+                    "NFS-e in its Fiscal Details.",
                     document=self.display_name,
                 )
             )
@@ -148,6 +150,19 @@ class Document(models.Model):
             "target": "current",
         }
 
+    def _nfse_check_replaceable(self):
+        """Run before sending the substitution the checks that would fail
+        when cancelling the old invoice, once the provider has accepted it."""
+        self.ensure_one()
+        old = self.nfse_replaced_document_id
+        if not old or "move_ids" not in old._fields:
+            return
+        moves = old.move_ids.filtered(lambda move: move.state == "posted")
+        if moves:
+            moves._check_fiscal_lock_dates()
+            moves.line_ids._check_tax_lock_date()
+            moves._check_draftable()
+
     def _nfse_mark_replaced(self, sent_xml, answer_xml):
         """Cancel the replaced NFS-e (and its invoice) after the provider
         accepted the substitution, without calling the provider again."""
@@ -155,13 +170,31 @@ class Document(models.Model):
         old = self.nfse_replaced_document_id
         if not old or old.state_edoc != SITUACAO_EDOC_AUTORIZADA:
             return
-        old.with_context(nfse_replaced_xml=(sent_xml, answer_xml))._document_cancel(
-            self.env._("Replaced by the NFS-e %(number)s", number=self.document_number)
+        old = old.with_context(
+            nfse_replaced_xml=(sent_xml, answer_xml, self.authorization_protocol)
         )
+        reason = self.env._(
+            "Replaced by the NFS-e %(number)s", number=self.document_number
+        )
+        try:
+            with self.env.cr.savepoint():
+                old._document_cancel(reason)
+        except UserError as error:
+            # the provider already replaced it: an error here would roll back
+            # the authorization of the new NFS-e, so only the invoice is kept
+            old.cancel_reason = reason
+            old._change_state(SITUACAO_EDOC_CANCELADA)
+            old.message_post(
+                body=self.env._(
+                    "The NFS-e was replaced, but its invoice could not be "
+                    "cancelled: %(error)s",
+                    error=error,
+                )
+            )
 
     def _nfse_replaced_event(self):
         self.ensure_one()
-        sent, answer = self.env.context["nfse_replaced_xml"]
+        sent, answer, protocol = self.env.context["nfse_replaced_xml"]
         self.cancel_event_id = self.event_ids.create_event_save_xml(
             company_id=self.company_id,
             environment=(
@@ -175,7 +208,7 @@ class Document(models.Model):
             status_code=4,
             response=self.cancel_reason,
             protocol_date=fields.Datetime.now(),
-            protocol_number=self.verify_code,
+            protocol_number=protocol,
             file_response_xml=answer,
         )
 
