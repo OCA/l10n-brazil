@@ -140,25 +140,39 @@ class ResPartner(spec_models.SpecModel):
         for rec in self:
             rec.nfse10_NIF = rec.vat if rec._nfse10_is_abroad() else False
 
-    def _export_field(self, xsd_field, class_obj, field_spec, export_value=None):
-        if self._nfse10_is_abroad():
-            # The leiaute asks for number and district even abroad, where many
-            # addresses have neither: "S/N" says there is no number and the
-            # district falls back to the city.
-            if xsd_field == "nfse10_nro" and not self.street_number:
-                return "S/N"
-            if xsd_field == "nfse10_xBairro" and not self.district:
-                return self.city
-        return super()._export_field(xsd_field, class_obj, field_spec, export_value)
+    def _export_value_nfse10_nro(self, class_obj, field_spec, export_value=None):
+        # The leiaute asks for a number abroad, where many addresses have
+        # none: "S/N" says there is no number.
+        if self._nfse10_is_abroad() and not self.street_number:
+            return "S/N"
 
-    def _export_many2one(self, field_name, xsd_required, class_obj=None):
-        if field_name in ("nfse10_endNac", "nfse10_endExt") and not self[field_name]:
-            # endNac and endExt are a choice: only the one the partner fills
+    def _export_value_nfse10_xBairro(self, class_obj, field_spec, export_value=None):
+        # The leiaute asks for a district abroad too, where many addresses
+        # have none: the city stands in.
+        if self._nfse10_is_abroad() and not self.district:
+            return self.city
+
+    def _export_m2o_nfse10_end(self, xsd_required, class_obj):
+        # Extract flattened address fields from self when exporting <end>
+        return self._build_binding(
+            class_name=class_obj._fields["nfse10_end"].comodel_name,
+            field_name="nfse10_end",
+        )
+
+    def _export_m2o_nfse10_endNac(self, xsd_required, class_obj):
+        # endNac and endExt are a choice: only the one the partner fills
+        if not self.nfse10_endNac:
             return False
-        if field_name in ("nfse10_end", "nfse10_endNac", "nfse10_endExt"):
-            # Extract flattened address fields from self when exporting <end>
-            return self._build_binding(
-                class_name=class_obj._fields[field_name].comodel_name,
-                field_name=field_name,
-            )
-        return super()._export_many2one(field_name, xsd_required, class_obj)
+        return self._build_binding(
+            class_name=class_obj._fields["nfse10_endNac"].comodel_name,
+            field_name="nfse10_endNac",
+        )
+
+    def _export_m2o_nfse10_endExt(self, xsd_required, class_obj):
+        # A taker abroad is declared with endExt, never with endNac
+        if not self.nfse10_endExt:
+            return False
+        return self._build_binding(
+            class_name=class_obj._fields["nfse10_endExt"].comodel_name,
+            field_name="nfse10_endExt",
+        )
