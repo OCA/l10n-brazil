@@ -504,7 +504,10 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         percentages (a company outside the Simples Nacional) must not appear
         next to pTotTribSN and vice versa.
         """
-        if not field_name.startswith(f"{self._spec_prefix()}_"):
+        # the prefix of this module, not the one of the leiaute being exported:
+        # while a NF-e, CT-e or MDF-e is serialized the active prefix is
+        # theirs, and their own overrides must handle their fields
+        if not field_name.startswith("nfse10_"):
             return super()._export_many2one(field_name, xsd_required, class_obj)
         if field_name == "nfse10_pTotTrib" and not self.nfse10_pTotTribFed:
             return False
