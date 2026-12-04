@@ -4,6 +4,11 @@
 
 from odoo import api, fields
 
+from odoo.addons.l10n_br_fiscal.constants.fiscal import (
+    SIMPLES_IBS_CBS_REGIME_REGULAR,
+    TAX_FRAMEWORK_SIMPLES,
+    TAX_FRAMEWORK_SIMPLES_EX,
+)
 from odoo.addons.spec_driven_model.models import spec_models
 
 from ..constants.nfe import (
@@ -35,6 +40,7 @@ class ResCompany(spec_models.SpecModel):
     nfe40_IE = fields.Char(related="partner_id.nfe40_IE")
     nfe40_fone = fields.Char(related="partner_id.nfe40_fone")
     nfe40_CRT = fields.Selection(related="tax_framework")
+    nfe40_tpRegimeIBSCBS = fields.Selection(compute="_compute_nfe40_tpRegimeIBSCBS")
 
     nfe40_enderEmit = fields.Many2one(
         comodel_name="res.partner",
@@ -177,6 +183,19 @@ class ResCompany(spec_models.SpecModel):
         # the NFC-e QR Code takes the CSC id without leading zeros
         token = self.nfce_csc_token
         return str(int(token)) if token and token.isdecimal() else token
+
+    @api.depends("tax_framework", "simples_ibs_cbs_regime")
+    def _compute_nfe40_tpRegimeIBSCBS(self):
+        # the tag only exists for the Simples Nacional company (CRT 1 or 2)
+        # that opted for the regular regime of IBS and CBS; the values of the
+        # pending Simples Nacional option (2, 3 and 4) are not handled
+        for company in self:
+            is_regular = (
+                company.tax_framework
+                in (TAX_FRAMEWORK_SIMPLES, TAX_FRAMEWORK_SIMPLES_EX)
+                and company.simples_ibs_cbs_regime == SIMPLES_IBS_CBS_REGIME_REGULAR
+            )
+            company.nfe40_tpRegimeIBSCBS = "1" if is_regular else False
 
     def _compute_nfe_data(self):
         # compute because a simple related field makes the match_record fail
