@@ -305,6 +305,22 @@ class FiscalDocumentMixin(models.AbstractModel):
 
             doc.update(values)
 
+    def _get_fiscal_total_without_rtc_dependencies(self):
+        if self._abstract:
+            return ["fiscal_amount_total"]
+        lines_field = self._get_fiscal_lines_field_name()
+        return ["fiscal_amount_total", f"{lines_field}.amount_rtc_not_included"]
+
+    @api.depends(lambda self: self._get_fiscal_total_without_rtc_dependencies())
+    def _compute_fiscal_total_without_rtc(self):
+        """Take out of the fiscal total the IBS and the CBS that each line
+        stored as charged on top of its price when its taxes were computed."""
+        for doc in self:
+            # _get_amount_lines may give lines of more than one model, as a list
+            doc.fiscal_total_without_rtc = doc.fiscal_amount_total - sum(
+                line.amount_rtc_not_included for line in doc._get_amount_lines()
+            )
+
     def _get_fiscal_partner(self):
         """
         Hook method to determine the fiscal partner for the document.
@@ -779,6 +795,20 @@ class FiscalDocumentMixin(models.AbstractModel):
     fiscal_amount_total = fields.Monetary(
         compute="_compute_fiscal_amount",
         store=True,
+    )
+
+    # Not named fiscal_amount_*: those are the stored amounts that
+    # _compute_fiscal_amount sums from the lines
+    fiscal_total_without_rtc = fields.Monetary(
+        string="Fiscal Total without RTC Taxes",
+        compute="_compute_fiscal_total_without_rtc",
+        help="Total of the document without the taxes of the consumption tax "
+        "reform (RTC, 'Reforma Tributária do Consumo': the IBS and the CBS) "
+        "charged on top of the price. It is the vNF of the NF-e; the fiscal "
+        "total, which has them, is its vNFTot.\n"
+        "Example: an item of 1,000.00 with 113.00 of IBS and CBS charged on "
+        "top of the price gives 1,000.00 here and 1,113.00 in the fiscal "
+        "total.",
     )
 
     amount_tax_withholding = fields.Monetary(

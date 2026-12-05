@@ -4194,6 +4194,12 @@ msgid "Fiscal Taxes"
 msgstr ""
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document__fiscal_total_without_rtc
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_mixin__fiscal_total_without_rtc
+msgid "Fiscal Total without RTC Taxes"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__report_fiscal_totals
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_config_settings__report_fiscal_totals
 msgid "Fiscal Totals Summary"
@@ -9382,6 +9388,12 @@ msgid "RPS Number"
 msgstr ""
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_line__amount_rtc_not_included
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_line_mixin__amount_rtc_not_included
+msgid "RTC Taxes not Included in Price"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_simplified_tax__current_range_id
 msgid "Range"
 msgstr ""
@@ -10914,6 +10926,14 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document_line__amount_rtc_not_included
+#: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document_line_mixin__amount_rtc_not_included
+msgid ""
+"Taxes of the consumption tax reform (RTC, 'Reforma Tributária do Consumo': the IBS and the CBS) that this line charges on top of its price; zero while they are included in the price. It keeps the amount of when the taxes of the line were computed: a later change in the tax groups does not change it.\n"
+"Example: a line with 10.40 of IPI and 2.70 of IBS and CBS, all charged on top of the price, has 13.10 of taxes not included in the price and 2.70 here."
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document__company_id
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document__partner_id
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document__partner_shipping_id
@@ -11201,6 +11221,14 @@ msgstr ""
 msgid ""
 "Total before the withholdings, like the vNF of the NF-e. The final amount of"
 " the line, after the withholdings, is its fiscal_amount_total."
+msgstr ""
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document__fiscal_total_without_rtc
+#: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document_mixin__fiscal_total_without_rtc
+msgid ""
+"Total of the document without the taxes of the consumption tax reform (RTC, 'Reforma Tributária do Consumo': the IBS and the CBS) charged on top of the price. It is the vNF of the NF-e; the fiscal total, which has them, is its vNFTot.\n"
+"Example: an item of 1,000.00 with 113.00 of IBS and CBS charged on top of the price gives 1,000.00 here and 1,113.00 in the fiscal total."
 msgstr ""
 
 #. module: l10n_br_fiscal
