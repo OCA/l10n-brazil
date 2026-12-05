@@ -372,6 +372,7 @@ class TestWorkflow(TransactionCase):
         doc.document_date = past
         doc.action_document_send()
         self.assertEqual(doc.document_date, past)
+
     def test_back2draft_refused_when_cancelled_in_sefaz(self):
         """A company document whose cancellation is registered in SEFAZ
         cannot go back to draft."""
