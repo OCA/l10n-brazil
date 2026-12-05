@@ -384,8 +384,8 @@ msgstr ""
 #: code:addons/l10n_br_purchase_blanket_order/wizards/create_purchase_orders.py:0
 #, python-format
 msgid ""
-"Can not create Purchase Order from Blanket Order lines with different fiscal"
-" operations"
+"Can not create Purchase Order from Blanket Order lines with different fiscal "
+"operations"
 msgstr ""
 
 #. module: l10n_br_purchase_blanket_order
@@ -715,7 +715,7 @@ msgid "ICMS Effective Base"
 msgstr ""
 
 #. module: l10n_br_purchase_blanket_order
-#: model:ir.model.fields,field_description:l10n_br_purchase_blanket_order.field_purchase_blanket_order_line__icms_destination_percent
+#: model:ir.model.fields,field_description:l10n_br_purchase_blanket_order.field_purchase_blanket_order_line__icms_origin_percent
 msgid "ICMS External %"
 msgstr ""
 
@@ -753,7 +753,7 @@ msgid "ICMS FCP Value"
 msgstr ""
 
 #. module: l10n_br_purchase_blanket_order
-#: model:ir.model.fields,field_description:l10n_br_purchase_blanket_order.field_purchase_blanket_order_line__icms_origin_percent
+#: model:ir.model.fields,field_description:l10n_br_purchase_blanket_order.field_purchase_blanket_order_line__icms_destination_percent
 msgid "ICMS Internal %"
 msgstr ""
 
@@ -1675,8 +1675,8 @@ msgstr ""
 #. module: l10n_br_purchase_blanket_order
 #: model:ir.model.fields,help:l10n_br_purchase_blanket_order.field_purchase_blanket_order__partner_shippering_id
 msgid ""
-"The partner responsible for delivering the cargo to the carrier, if not done"
-" directly by the sender. This field is primarily used when issuing the CT-e."
+"The partner responsible for delivering the cargo to the carrier, if not done "
+"directly by the sender. This field is primarily used when issuing the CT-e."
 msgstr ""
 
 #. module: l10n_br_purchase_blanket_order
