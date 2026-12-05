@@ -9,7 +9,7 @@
     "development_status": "Beta",
     "external_dependencies": {
         "python": [
-            "nfelib>=3.3.0",
+            "nfelib>=3.3.1",
             "brazilfiscalreport",
             "erpbrasil.assinatura",
             "requests",
