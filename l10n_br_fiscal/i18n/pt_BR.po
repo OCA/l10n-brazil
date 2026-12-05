@@ -4479,11 +4479,11 @@ msgstr "Aqui você pode criar NFS-es"
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_res_company__simples_ibs_cbs_regime
 msgid ""
-"How a Simples Nacional company assesses IBS and CBS: within the DAS or under"
-" the regular regime (half-yearly option)."
+"How a Simples Nacional company assesses IBS and CBS: within the DAS or under "
+"the regular regime (half-yearly option)."
 msgstr ""
-"Como a empresa do Simples Nacional apura o IBS e a CBS: por dentro do DAS ou"
-" pelo regime regular (opção semestral)."
+"Como a empresa do Simples Nacional apura o IBS e a CBS: por dentro do DAS ou "
+"pelo regime regular (opção semestral)."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
