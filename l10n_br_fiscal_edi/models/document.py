@@ -552,7 +552,30 @@ class Document(models.Model):
             self._document_number()
 
     def _document_check(self):
+        self._check_difal_destination_rate()
         return True
+
+    def _check_difal_destination_rate(self):
+        """The DIFAL is not computed without an internal ICMS rule of the
+        destination state in force on the document date."""
+        for record in self.filtered(
+            lambda d: d.issuer == DOCUMENT_ISSUER_COMPANY and not d.imported_document
+        ):
+            lines = record.fiscal_line_ids.filtered(
+                lambda line: line.icms_sharing_percent
+                and not line.icms_destination_percent
+            )
+            if lines:
+                raise UserError(
+                    _(
+                        "There is no internal ICMS rule of %(state)s in force on "
+                        "the document date, so the DIFAL was not computed for: "
+                        "%(lines)s. Register it in the ICMS regulation and "
+                        "compute the taxes again.",
+                        state=record.partner_id.state_id.name,
+                        lines=", ".join(lines.mapped("name")),
+                    )
+                )
 
     def _copy_operation_comments(self):
         """Copy the default comments of the fiscal operation to the document
