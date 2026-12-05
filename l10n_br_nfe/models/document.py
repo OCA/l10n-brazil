@@ -65,6 +65,7 @@ from odoo.addons.spec_driven_model.models import spec_models
 
 from ..constants.nfe import (
     FISCAL_PAYMENT_MODE,
+    LOTE_EVENTO_PROCESSADO,
     NFCE_DANFE_LAYOUTS,
     NFE_CREDIT_NOTE_TAX_CLASSIFICATION,
     NFE_CREDIT_NOTE_TYPES_NO_REFERENCE,
@@ -91,10 +92,6 @@ SITUACAO_EDOC_A_ENVIAR = DOCUMENT_STATE_OPEN
 
 PRODUCT_CODE_FISCAL_DOCUMENT_TYPES = ["55", "01"]
 NFE_XML_NAMESPACE = {"nfe": "http://www.portalfiscal.inf.br/nfe"}
-
-# CC-e event justification boundaries, as validated by the SEFAZ web services.
-NFE_CORRECTION_LENGTH_MIN = 15
-NFE_CORRECTION_LENGTH_MAX = 1000
 
 _logger = logging.getLogger(__name__)
 
@@ -577,7 +574,17 @@ class NFe(spec_models.StackedModel):
 
     nfe40_vICMS = fields.Monetary(related="amount_icms_value")
 
-    # <vICMSDeson>0.00</vICMSDeson> TODO
+    # Must match the sum of the items that carry the ICMS relief (vICMSDeson)
+    nfe40_vICMSDeson = fields.Monetary(compute="_compute_nfe40_vICMSDeson")
+
+    @api.depends("fiscal_line_ids.icms_relief_id", "fiscal_line_ids.icms_relief_value")
+    def _compute_nfe40_vICMSDeson(self):
+        for doc in self:
+            doc.nfe40_vICMSDeson = sum(
+                line.icms_relief_value
+                for line in doc.fiscal_line_ids
+                if line.icms_relief_id
+            )
 
     nfe40_vFCPUFDest = fields.Monetary(related="amount_icmsfcp_value")
 
@@ -983,7 +990,10 @@ class NFe(spec_models.StackedModel):
         denormalized inner attribute has been set.
         """
         self.ensure_one()
-        if field_name in self._get_stacking_points().keys():
+        if (
+            field_name.startswith("nfe40_")
+            and field_name in self._get_stacking_points()
+        ):
             if field_name == "nfe40_ISSQNtot" and not any(
                 t == "issqn"
                 for t in self.nfe40_det.mapped("product_id.tax_icms_or_issqn")
@@ -1547,6 +1557,20 @@ class NFe(spec_models.StackedModel):
             )
             self._validate_xml(signed_xml)
         return result
+
+    def _before_document_send(self):
+        # A schema validation failure at confirm time is stored in
+        # ``xml_error_message`` and the base guard raises on it. When the
+        # document is corrected afterwards that stored outcome is stale and the
+        # guard would keep blocking an already valid document, forcing a manual
+        # back-to-draft/confirm. Re-export only the documents that carry a
+        # stored error, so their validation is refreshed before the guard in
+        # ``super()`` decides. Documents without a stored error (the normal,
+        # asynchronous-receipt and contingency send paths) are left untouched.
+        for record in self.filtered(filter_processador_edoc_nfe):
+            if record.xml_error_message:
+                record._document_export()
+        return super()._before_document_send()
 
     def _nfe_update_status_and_save_data(self, process):
         """
@@ -2223,37 +2247,28 @@ class NFe(spec_models.StackedModel):
         result = super()._document_correction(justificative)
         online_event = self.filtered(filter_processador_edoc_nfe)
         if online_event:
-            online_event._nfe_correction(justificative)
+            return online_event._nfe_correction(justificative) or result
         return result
 
-    def _nfe_correction(self, justificative):
+    def action_document_correction(self):
         self.ensure_one()
-        justificative = (justificative or "").strip()
-        length = len(justificative)
-        if not NFE_CORRECTION_LENGTH_MIN <= length <= NFE_CORRECTION_LENGTH_MAX:
+        if self.document_type_id.code == MODELO_FISCAL_NFCE:
             raise UserError(
-                _(
-                    "The correction letter (CC-e) justification must have between "
-                    "%(min)s and %(max)s characters, but it has %(length)s."
-                )
-                % {
-                    "min": NFE_CORRECTION_LENGTH_MIN,
-                    "max": NFE_CORRECTION_LENGTH_MAX,
-                    "length": length,
-                }
+                _("The correction letter is not allowed for NFC-e documents.")
             )
+        return super().action_document_correction()
+
+    def _nfe_correction(self, justificative):
+        # A refusal is recorded, not raised: a rollback would lose the sent XML.
+        self.ensure_one()
+        justificative = self._normalize_correction_text(justificative)
+        sequence = self._next_correction_sequence()
         processador = self._edoc_processor()
-
-        numeros = self.event_ids.filtered(
-            lambda e: e.type == "14" and e.state == "done"
-        ).mapped("sequence")
-
-        sequence = str(int(max(numeros)) + 1) if numeros else "1"
 
         evento = processador.carta_correcao(
             chave=self.document_key,
             sequencia=sequence,
-            justificativa=justificative.replace("\n", "\\n"),
+            justificativa=justificative,
         )
         processo = processador.enviar_lote_evento(lista_eventos=[evento])
         # Gravamos o arquivo no disco e no filestore ASAP.
@@ -2268,25 +2283,62 @@ class NFe(spec_models.StackedModel):
             sequence=sequence,
             justification=justificative,
         )
-        for retevento in processo.resposta.retEvento:
-            if not retevento.infEvento.chNFe == self.document_key:
-                continue
+        file_response_xml = processo.retorno.content.decode("utf-8")
+        resposta = processo.resposta
 
-            if retevento.infEvento.cStat not in EVENTO_RECEBIDO:
-                mensagem = "Erro na carta de correção"
-                mensagem += "\nCódigo: " + retevento.infEvento.cStat
-                mensagem += "\nMotivo: " + retevento.infEvento.xMotivo
-                raise UserError(mensagem)
-
-            event_id.set_done(
-                status_code=retevento.infEvento.cStat,
-                response=retevento.infEvento.xMotivo,
-                protocol_date=tax_authority_date_to_utc(
-                    retevento.infEvento.dhRegEvento
+        retevento = None
+        if resposta.cStat == LOTE_EVENTO_PROCESSADO:
+            retevento = next(
+                (
+                    ret
+                    for ret in resposta.retEvento or []
+                    if ret.infEvento.chNFe == self.document_key
                 ),
-                protocol_number=retevento.infEvento.nProt,
-                file_response_xml=processo.retorno.content.decode("utf-8"),
+                None,
             )
+
+        if retevento is None:
+            # batch refused or no answer for this document: use the batch cStat
+            status_code, response = resposta.cStat, resposta.xMotivo
+            protocol_date = protocol_number = False
+        else:
+            info = retevento.infEvento
+            status_code, response = info.cStat, info.xMotivo
+            protocol_number = info.nProt or False
+            protocol_date = (
+                tax_authority_date_to_utc(info.dhRegEvento)
+                if info.dhRegEvento
+                else False
+            )
+
+        event_id.set_done(
+            status_code=status_code,
+            response=response,
+            protocol_date=protocol_date,
+            protocol_number=protocol_number,
+            file_response_xml=file_response_xml,
+        )
+
+        if retevento is not None and status_code in EVENTO_RECEBIDO:
+            return self._correction_notification(
+                True,
+                _(
+                    "Sequence %(sequence)s, protocol %(protocol)s: %(response)s",
+                    sequence=sequence,
+                    protocol=protocol_number,
+                    response=response,
+                ),
+            )
+
+        message = _(
+            "Correction letter %(sequence)s refused. Code: %(code)s. "
+            "Reason: %(response)s",
+            sequence=sequence,
+            code=status_code,
+            response=response,
+        )
+        self.message_post(body=message)
+        return self._correction_notification(False, message)
 
     def _update_nfce_for_offline_contingency(self):
         self.write(

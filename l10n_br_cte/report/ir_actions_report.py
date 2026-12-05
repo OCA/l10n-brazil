@@ -14,12 +14,14 @@ class IrActionsReport(models.Model):
     _inherit = "ir.actions.report"
 
     def _render_qweb_html(self, report_ref, res_ids, data=None):
-        if report_ref == "main_template_dacte":
+        report_name = getattr(report_ref, "report_name", report_ref)
+        if report_name == "main_template_dacte":
             return
         return super()._render_qweb_html(report_ref, res_ids, data=data)
 
     def _render_qweb_pdf(self, report_ref, res_ids, data=None):
-        if report_ref not in ["main_template_dacte"]:
+        report_name = getattr(report_ref, "report_name", report_ref)
+        if report_name not in ["main_template_dacte"]:
             return super()._render_qweb_pdf(report_ref, res_ids, data=data)
 
         cte = self.env["l10n_br_fiscal.document"].search([("id", "in", res_ids)])
