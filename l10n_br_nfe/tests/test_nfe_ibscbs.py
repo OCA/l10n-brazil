@@ -685,3 +685,104 @@ class TestNFeIBSCBSFiscalOperation(TransactionCase):
         """Test vItem is exported for every line of such a document"""
         det = self._build_det_binding()
         self.assertEqual(det.vItem, f"{self.line.fiscal_amount_total:.2f}")
+
+
+@tagged("post_install", "-at_install")
+class TestNFeVNFTaxOnTopOfPrice(TransactionCase):
+    """Test vNF when the fiscal engine charges the IBS and the CBS on top of
+    the price, the classification being the default one of the company"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
+
+        cls.company = cls.env.ref("base.main_company")
+        cls.fiscal_operation = cls.env.ref("l10n_br_fiscal.fo_venda")
+        cls.tax_classification = cls.env.ref("l10n_br_fiscal.tax_classification_000001")
+        cls.company.tax_classification_id = cls.tax_classification
+
+        cls.partner = cls.env["res.partner"].create(
+            {
+                "name": "Test Partner",
+                "is_company": True,
+                "cnpj_cpf": "65910976000147",
+            }
+        )
+        cls.product = cls.env["product.product"].create(
+            {
+                "name": "Test Product",
+                "default_code": "TEST001",
+                "list_price": 100.0,
+                "fiscal_type": "00",
+            }
+        )
+        cls.document = cls.env["l10n_br_fiscal.document"].create(
+            {
+                "company_id": cls.company.id,
+                "partner_id": cls.partner.id,
+                "fiscal_operation_type": "out",
+                "fiscal_operation_id": cls.fiscal_operation.id,
+                "document_type_id": cls.env.ref("l10n_br_fiscal.document_55").id,
+            }
+        )
+
+    def _charge_on_top_of_price(self, taxes):
+        taxes.mapped("tax_group_id").write({"tax_include": False})
+
+    def _create_line(self):
+        line = self.env["l10n_br_fiscal.document.line"].create(
+            {
+                "document_id": self.document.id,
+                "product_id": self.product.id,
+                "fiscal_operation_id": self.fiscal_operation.id,
+                "quantity": 1.0,
+                "price_unit": 100.0,
+            }
+        )
+        self.assertEqual(line.tax_classification_id, self.tax_classification)
+        self.assertGreater(line.ibs_value, 0.0)
+        self.assertGreater(line.cbs_value, 0.0)
+        return line
+
+    def _build_total_binding(self):
+        return self.document._build_binding(
+            spec_schema="nfe", spec_version="40", class_name="nfe.40.total"
+        )
+
+    def test_vnf_without_ibs_and_cbs(self):
+        """Test vNF leaves the IBS and the CBS out; vItem and vNFTot carry them"""
+        self._charge_on_top_of_price(
+            self.tax_classification.tax_ibs_id | self.tax_classification.tax_cbs_id
+        )
+        line = self._create_line()
+
+        det = line._build_binding(
+            spec_schema="nfe", spec_version="40", class_name="nfe.40.det"
+        )
+        total = self._build_total_binding()
+        self.assertEqual(det.vItem, total.vNFTot)
+        self.assertEqual(total.vNFTot, f"{self.document.fiscal_amount_total:.2f}")
+        self.assertEqual(
+            Decimal(total.ICMSTot.vNF),
+            Decimal(total.vNFTot) - Decimal(f"{line.ibs_value + line.cbs_value:.2f}"),
+        )
+
+    def test_vnf_keeps_the_tax_included_in_price(self):
+        """Test only the tax charged on top of the price leaves vNF"""
+        self._charge_on_top_of_price(self.tax_classification.tax_cbs_id)
+        line = self._create_line()
+
+        total = self._build_total_binding()
+        self.assertEqual(total.vNFTot, f"{self.document.fiscal_amount_total:.2f}")
+        self.assertEqual(
+            Decimal(total.ICMSTot.vNF),
+            Decimal(total.vNFTot) - Decimal(f"{line.cbs_value:.2f}"),
+        )
+
+    def test_vnf_equals_vnftot_with_taxes_included_in_price(self):
+        """Test vNF is the whole total while both taxes are in the price"""
+        self._create_line()
+
+        total = self._build_total_binding()
+        self.assertEqual(total.ICMSTot.vNF, total.vNFTot)
