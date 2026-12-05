@@ -272,7 +272,7 @@ class AccountMoveLine(models.Model):
         # base or not depending on which company the user has selected.
         operation = self.move_id.fiscal_operation_id.with_company(self.company_id)
         if self.cfop_id and not self.cfop_id.finance_move:
-            if operation.deductible_taxes:
+            if not self.tax_ids:
                 return 0
             # When there is no financial amount but there are non
             # dectutible taxes, then we should take the total tax
