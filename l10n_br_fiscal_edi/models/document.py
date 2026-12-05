@@ -309,7 +309,12 @@ class Document(models.Model):
                     )
                 )
             else:
-                ChaveEdoc(chave=record.document_key, validar=True)
+                record._check_key_layout()
+
+    def _check_key_layout(self):
+        """Validate the layout of the key; the duplicate search runs before it."""
+        self.ensure_one()
+        ChaveEdoc(chave=self.document_key, validar=True)
 
     # -------------------------------------------------------------------------
     # State Machine Logic
