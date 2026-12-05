@@ -9087,17 +9087,6 @@ msgstr ""
 
 #. module: l10n_br_account
 #. odoo-python
-#: code:addons/l10n_br_account/models/account_move.py:0
-#, python-format
-msgid ""
-"You can't set this document number: {} to draft because this document is "
-"cancelled in SEFAZ"
-msgstr ""
-"Você não pode definir este número de documento: {} para rascunho pois este "
-"documento está cancelado no SEFAZ"
-
-#. module: l10n_br_account
-#. odoo-python
 #: code:addons/l10n_br_account/models/document.py:0
 #, python-format
 msgid "You cannot delete a fiscal document which is not in draft state!"
@@ -9447,6 +9436,14 @@ msgid ""
 "versão do aplicativo utilizado no processo de\n"
 "emissão"
 msgstr ""
+
+#, python-format
+#~ msgid ""
+#~ "You can't set this document number: {} to draft because this document is "
+#~ "cancelled in SEFAZ"
+#~ msgstr ""
+#~ "Você não pode definir este número de documento: {} para rascunho pois "
+#~ "este documento está cancelado no SEFAZ"
 
 #~ msgid "All Documents"
 #~ msgstr "Todos os Documentos"
