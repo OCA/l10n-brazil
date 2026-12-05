@@ -793,106 +793,106 @@ class MDFe(spec_models.StackedModel):
             )
         return res
 
-    def _export_many2one(self, field_name, xsd_required, class_obj=None):
-        if field_name == "mdfe30_prodPred":
-            if self.mdfe30_prodPred.mdfe30_infLotacao:
-                self.mdfe30_prodPred.mdfe30_infLotacao.unlink()
+    def _export_m2o_mdfe30_prodPred(self, xsd_required, class_obj):
+        # TODO: this preparation mutates the database during the
+        # serialization (unlink/create of the lotacao records and a
+        # cross field validation); it should move to a _prepare_ step
+        # called before the export instead of living in an export hook.
+        if self.mdfe30_prodPred.mdfe30_infLotacao:
+            self.mdfe30_prodPred.mdfe30_infLotacao.unlink()
 
-            cte_ids = self.mdfe30_infMunDescarga.mapped("cte_ids")
-            nfe_ids = self.mdfe30_infMunDescarga.mapped("nfe_ids")
-            mdfe_ids = self.mdfe30_infMunDescarga.mapped("mdfe_ids")
+        cte_ids = self.mdfe30_infMunDescarga.mapped("cte_ids")
+        nfe_ids = self.mdfe30_infMunDescarga.mapped("nfe_ids")
+        mdfe_ids = self.mdfe30_infMunDescarga.mapped("mdfe_ids")
 
-            total_dfe = len(cte_ids) + len(nfe_ids) + len(mdfe_ids)
-            if total_dfe != 1:
-                self.mdfe30_prodPred.mdfe30_NCM = False
+        total_dfe = len(cte_ids) + len(nfe_ids) + len(mdfe_ids)
+        if total_dfe != 1:
+            self.mdfe30_prodPred.mdfe30_NCM = False
 
-            elif total_dfe == 1 and not self.mdfe30_infPag:
-                raise UserError(
-                    _(
-                        "Payment information (infPag) "
-                        "must be provided when the MDF-e contains "
-                        "only one DF-e (full load)."
-                    )
+        elif total_dfe == 1 and not self.mdfe30_infPag:
+            raise UserError(
+                _(
+                    "Payment information (infPag) "
+                    "must be provided when the MDF-e contains "
+                    "only one DF-e (full load)."
+                )
+            )
+
+        cep_carrega, cep_descarrega = None, None
+
+        if len(cte_ids) == 1 or len(nfe_ids) == 1 or len(mdfe_ids) == 1:
+            cte_doc = cte_ids and cte_ids[0].document_related_id
+            nfe_doc = nfe_ids and nfe_ids[0].document_related_id
+            mdfe_doc = mdfe_ids and mdfe_ids[0].document_related_id
+
+            if cte_doc:
+                cep_carrega = (
+                    cte_doc.cte40_rem.zip if hasattr(cte_doc, "cte40_rem") else None
+                )
+                cep_descarrega = (
+                    cte_doc.cte40_dest.zip if hasattr(cte_doc, "cte40_dest") else None
                 )
 
-            cep_carrega, cep_descarrega = None, None
+            elif nfe_doc:
+                cep_carrega = (
+                    nfe_doc.nfe40_enderEmit.zip
+                    if hasattr(nfe_doc, "nfe40_enderEmit")
+                    else None
+                )
+                cep_descarrega = (
+                    nfe_doc.nfe40_enderDest.zip
+                    if hasattr(nfe_doc, "nfe40_enderDest")
+                    else None
+                )
+            elif mdfe_doc:
+                cep_carrega = mdfe_doc.mdfe30_emit.zip
+                cep_descarrega = mdfe_doc.mdfe30_emit.zip
 
-            if len(cte_ids) == 1 or len(nfe_ids) == 1 or len(mdfe_ids) == 1:
-                cte_doc = cte_ids and cte_ids[0].document_related_id
-                nfe_doc = nfe_ids and nfe_ids[0].document_related_id
-                mdfe_doc = mdfe_ids and mdfe_ids[0].document_related_id
+            # Caso não tenha documentos relacionados ou campos específicos
+            if not cep_carrega or not cep_descarrega:
+                cep_carrega = self.mdfe30_emit.zip
+                cep_descarrega = self.mdfe30_emit.zip
 
-                if cte_doc:
-                    cep_carrega = (
-                        cte_doc.cte40_rem.zip if hasattr(cte_doc, "cte40_rem") else None
-                    )
-                    cep_descarrega = (
-                        cte_doc.cte40_dest.zip
-                        if hasattr(cte_doc, "cte40_dest")
-                        else None
-                    )
+        local_carrega = (
+            self.env["l10n_br_mdfe.product.lotacao.local"]
+            .sudo()
+            .create(
+                {
+                    "local_type": "CEP",
+                    "mdfe30_CEP": punctuation_rm(cep_carrega),
+                }
+            )
+        )
 
-                elif nfe_doc:
-                    cep_carrega = (
-                        nfe_doc.nfe40_enderEmit.zip
-                        if hasattr(nfe_doc, "nfe40_enderEmit")
-                        else None
-                    )
-                    cep_descarrega = (
-                        nfe_doc.nfe40_enderDest.zip
-                        if hasattr(nfe_doc, "nfe40_enderDest")
-                        else None
-                    )
-                elif mdfe_doc:
-                    cep_carrega = mdfe_doc.mdfe30_emit.zip
-                    cep_descarrega = mdfe_doc.mdfe30_emit.zip
+        local_descarrega = (
+            self.env["l10n_br_mdfe.product.lotacao.local"]
+            .sudo()
+            .create(
+                {
+                    "local_type": "CEP",
+                    "mdfe30_CEP": punctuation_rm(cep_descarrega),
+                }
+            )
+        )
 
-                # Caso não tenha documentos relacionados ou campos específicos
-                if not cep_carrega or not cep_descarrega:
-                    cep_carrega = self.mdfe30_emit.zip
-                    cep_descarrega = self.mdfe30_emit.zip
-
-            local_carrega = (
-                self.env["l10n_br_mdfe.product.lotacao.local"]
+        if cep_carrega and cep_descarrega:
+            self.mdfe30_prodPred.mdfe30_infLotacao = (
+                self.env["l10n_br_mdfe.product.lotacao"]
                 .sudo()
                 .create(
                     {
-                        "local_type": "CEP",
-                        "mdfe30_CEP": punctuation_rm(cep_carrega),
+                        "product_id": self.mdfe30_prodPred.id,
+                        "mdfe30_infLocalCarrega": local_carrega.id,
+                        "mdfe30_infLocalDescarrega": local_descarrega.id,
                     }
                 )
             )
+        return None
 
-            local_descarrega = (
-                self.env["l10n_br_mdfe.product.lotacao.local"]
-                .sudo()
-                .create(
-                    {
-                        "local_type": "CEP",
-                        "mdfe30_CEP": punctuation_rm(cep_descarrega),
-                    }
-                )
-            )
-
-            if cep_carrega and cep_descarrega:
-                self.mdfe30_prodPred.mdfe30_infLotacao = (
-                    self.env["l10n_br_mdfe.product.lotacao"]
-                    .sudo()
-                    .create(
-                        {
-                            "product_id": self.mdfe30_prodPred.id,
-                            "mdfe30_infLocalCarrega": local_carrega.id,
-                            "mdfe30_infLocalDescarrega": local_descarrega.id,
-                        }
-                    )
-                )
-
-        elif field_name == "mdfe30_infModal":
-            return self._build_binding(
-                class_name=class_obj._fields[field_name].comodel_name
-            )
-
-        return super()._export_many2one(field_name, xsd_required, class_obj)
+    def _export_m2o_mdfe30_infModal(self, xsd_required, class_obj):
+        return self._build_binding(
+            class_name=class_obj._fields["mdfe30_infModal"].comodel_name
+        )
 
     def _get_mdfe_modal_to_build(self, module):
         modal_by_binding_module = {

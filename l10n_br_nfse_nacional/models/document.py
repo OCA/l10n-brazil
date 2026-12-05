@@ -38,7 +38,6 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_EDOC_REJEITADA,
 )
 from odoo.addons.spec_driven_model.models import spec_models
-from odoo.addons.spec_driven_model.models.spec_export import SpecMixinExport
 
 from ..constants.nfse_nacional import (
     ADN_BASE_URL,
@@ -489,31 +488,22 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 rec.nfse10_dhEmi = False
                 rec.nfse10_dCompet = False
 
-    def _export_many2one(self, field_name, xsd_required, class_obj=None):
-        """Export the DPS groups with the generic stacking algorithm.
+    def _export_m2o_nfse10_pTotTrib(self, xsd_required, class_obj):
+        """The only conditional member of the DPS totTrib xs:choice.
 
-        The other Brazilian DPS modules stack their own leiaute on the same
-        l10n_br_fiscal.document model, so their _export_many2one overrides
-        sit in the same MRO: l10n_br_nfe drops every non required stacked
-        group whose denormalized fields are all empty. The DPS always
-        declares vDescCondIncond and tribFed (piscofins included) even when
-        they hold no value, so the nfse fields are exported here with the
-        generic implementation instead of being pruned by a sibling module.
+        The pTotTrib percentages (a company outside the Simples Nacional)
+        must not appear next to pTotTribSN and vice versa.
 
-        The totTrib xs:choice is the only conditional member: the pTotTrib
-        percentages (a company outside the Simples Nacional) must not appear
-        next to pTotTribSN and vice versa.
+        The DPS always declares vDescCondIncond and tribFed (piscofins
+        included) even when they hold no value: those stacked groups have
+        no _export_m2o_ hook, so they are exported with the generic
+        stacking algorithm and can no longer be pruned by a sibling module
+        override of _export_many2one (the l10n_br_nfe override used to drop
+        them when installed along this module).
         """
-        # the prefix of this module, not the one of the leiaute being exported:
-        # while a NF-e, CT-e or MDF-e is serialized the active prefix is
-        # theirs, and their own overrides must handle their fields
-        if not field_name.startswith("nfse10_"):
-            return super()._export_many2one(field_name, xsd_required, class_obj)
-        if field_name == "nfse10_pTotTrib" and not self.nfse10_pTotTribFed:
+        if not self.nfse10_pTotTribFed:
             return False
-        return SpecMixinExport._export_many2one(
-            self, field_name, xsd_required, class_obj
-        )
+        return None
 
     ##########################
     # NFS-e tag: IBSCBS

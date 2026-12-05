@@ -105,11 +105,16 @@ class ResPartner(spec_models.SpecModel):
         for rec in self:
             rec.nfse10_NIF = rec.vat if rec._nfse10_is_abroad() else False
 
-    def _export_many2one(self, field_name, xsd_required, class_obj=None):
-        if field_name in ("nfse10_end", "nfse10_endNac"):
-            # Extract flattened address fields from self when exporting <end>
-            return self._build_binding(
-                class_name=class_obj._fields[field_name].comodel_name,
-                field_name=field_name,
-            )
-        return super()._export_many2one(field_name, xsd_required, class_obj)
+    def _export_m2o_nfse10_end(self, xsd_required, class_obj):
+        # Extract flattened address fields from self when exporting <end>
+        return self._build_binding(
+            class_name=class_obj._fields["nfse10_end"].comodel_name,
+            field_name="nfse10_end",
+        )
+
+    def _export_m2o_nfse10_endNac(self, xsd_required, class_obj):
+        # Extract flattened address fields from self when exporting <endNac>
+        return self._build_binding(
+            class_name=class_obj._fields["nfse10_endNac"].comodel_name,
+            field_name="nfse10_endNac",
+        )
