@@ -27,4 +27,6 @@ from . import (
     test_catalog_importacao,
     test_catalog_importacao_especiais,
     test_fiscal_validity,
+    test_catalog_consignacao,
+    test_regime,
 )
