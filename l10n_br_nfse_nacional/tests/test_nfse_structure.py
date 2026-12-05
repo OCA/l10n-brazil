@@ -63,11 +63,12 @@ class NfseStructure(TransactionCase):
         """The stacked tree is the documented one: the DPS is one service."""
         tree, visited = self.get_stacked_tree(self.env["l10n_br_fiscal.document"])
         self.assertEqual(tree, L10nBrFiscalDocument.NFSE_TREE)
-        self.assertEqual(len(visited), 13)  # all the stacked classes
+        self.assertEqual(len(visited), 14)  # all the stacked classes
 
     def test_doc_stacking_points(self):
         doc_keys = [
             "nfse10_cServ",
+            "nfse10_comExt",
             "nfse10_locPrest",
             "nfse10_pTotTrib",
             "nfse10_piscofins",
