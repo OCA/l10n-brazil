@@ -21,6 +21,9 @@ ignore = [
     "SIM117",  # multiple-with-statements
 ]
 extend-safe-fixes = ["UP008"]
+extend-ignore = [
+    "RUF012",  # mutable-class-default
+]
 exclude = ["setup/*"]
 
 [format]
