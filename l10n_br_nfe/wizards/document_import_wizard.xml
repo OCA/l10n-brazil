@@ -20,7 +20,7 @@
                 <group
                     id='xml_product_lines'
                     col="4"
-                    attrs="{ 'invisible': [ '|', ('file', '=', False), ('document_id', '!=', False), ] }"
+                    attrs="{ 'invisible': [ '|', '|', ('file', '=', False), ('document_id', '!=', False), ('document_type', '!=', '55'), ] }"
                 >
                     <separator string="NFe XML Products" colspan="4" />
                     <group

@@ -99,13 +99,16 @@ class Certificate(models.Model):
             name = False
             file_name = False
             if cert.file and cert.password:
-                name = "{} - {} - {} - Valid: {}".format(
+                name = "{} - {} - {} - {}".format(
                     cert.type and cert.type.upper() or "",
                     cert.subtype and cert.subtype.upper() or "",
                     cert.owner_name or "",
-                    format_date(self.env, cert.date_expiration.date())
-                    if cert.date_expiration
-                    else "",
+                    _(
+                        "Valid: %s",
+                        format_date(self.env, cert.date_expiration.date())
+                        if cert.date_expiration
+                        else "",
+                    ),
                 )
                 file_name = name + ".p12"
 

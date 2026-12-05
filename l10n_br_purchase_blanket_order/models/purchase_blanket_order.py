@@ -65,6 +65,16 @@ class PurchaseBlanketOrder(models.Model):
             order._compute_amount()
 
     @api.model
+    def _get_view_cache_key(self, view_id=None, view_type="form", **options):
+        """Separate cached views whose fiscal line edit mode differs."""
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        return key + (
+            self.env.company.country_id.code == "BR",
+            self.env.user.has_group("l10n_br_purchase.group_line_fiscal_detail"),
+            bool(self.env.context.get("force_line_fiscal_detail")),
+        )
+
+    @api.model
     def _get_view(self, view_id=None, view_type="form", **options):
         arch, view = super()._get_view(view_id, view_type, **options)
         if self.env.company.country_id.code != "BR":
@@ -76,7 +86,7 @@ class PurchaseBlanketOrder(models.Model):
             self.user_has_groups("l10n_br_purchase.group_line_fiscal_detail")
             or self.env.context.get("force_line_fiscal_detail")
         ):
-            for sub_tree_node in arch.xpath("//field[@name='order_line']/tree"):
+            for sub_tree_node in arch.xpath("//field[@name='line_ids']/tree"):
                 sub_tree_node.attrib["editable"] = ""
 
         return arch, view

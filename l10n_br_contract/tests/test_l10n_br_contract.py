@@ -528,3 +528,19 @@ class TestL10nBrContract(TransactionCase):
                     "The products of the Fiscal Document does not"
                     " correspond with the expected",
                 )
+
+    def test_get_view_cache_follows_company_country(self):
+        """A foreign company must not get the cached Brazilian form view."""
+        foreign = self.env["res.company"].create(
+            {"name": "Foreign company", "country_id": self.env.ref("base.us").id}
+        )
+        brazilian = self.env.ref("l10n_br_base.empresa_lucro_presumido")
+        self.env["ir.ui.view"].clear_caches()
+        archs = [
+            self.env["contract.contract"]
+            .with_company(company)
+            .get_view(view_type="form")["arch"]
+            for company in (brazilian, foreign)
+        ]
+        self.assertIn('name="icms_cst_id"', archs[0])
+        self.assertNotIn('name="icms_cst_id"', archs[1])

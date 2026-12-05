@@ -6,7 +6,8 @@ from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.osv.expression import AND
 
 from ..constants.fiscal import (
@@ -175,5 +176,7 @@ class Comment(models.Model):
         return " - ".join(comments)
 
     def action_test_message(self):
+        if not self.object_id:
+            raise UserError(_("Select a reference document to test the message."))
         vals = {"user": self.env.user, "ctx": self._context, "doc": self.object_id}
         self.test_comment = self.compute_message(vals)
