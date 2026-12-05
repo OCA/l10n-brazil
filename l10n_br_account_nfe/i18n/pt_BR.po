@@ -68,8 +68,8 @@ msgstr "13 - Vale Combustível"
 
 #. module: l10n_br_account_nfe
 #: model:ir.model.fields.selection,name:l10n_br_account_nfe.selection__account_payment_mode__fiscal_payment_mode__14
-msgid "14 - Duplicata Mercanti"
-msgstr "14 - Duplicata Mercanti"
+msgid "14 - Duplicata Mercantil"
+msgstr ""
 
 #. module: l10n_br_account_nfe
 #: model:ir.model.fields.selection,name:l10n_br_account_nfe.selection__account_payment_mode__fiscal_payment_mode__15
@@ -234,6 +234,9 @@ msgstr "Condição de pagamento: 30/60/90"
 #: model:ir.model,name:l10n_br_account_nfe.model_ir_actions_report
 msgid "Report Action"
 msgstr "Relatar ação"
+
+#~ msgid "14 - Duplicata Mercanti"
+#~ msgstr "14 - Duplicata Mercanti"
 
 #~ msgid "Fiscal Document"
 #~ msgstr "Documento Fiscal"
