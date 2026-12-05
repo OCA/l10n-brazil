@@ -226,6 +226,10 @@ class Document(models.Model):
             self.fiscal_line_ids[0].issqn_fg_city_id.state_id
             or self.company_id.partner_id.state_id
         )
+        # Approximate tax burden (Lei 12.741/2012) from the IBPT table by NBS,
+        # for the layouts that declare IBPT as the source. The layouts without
+        # that source use the burden computed from the line taxes instead, see
+        # l10n_br_fiscal.document.line._nfse_approximate_tax_burden_from_taxes.
         nbs_id = self.fiscal_line_ids[0].nbs_id
         tax_estimate = nbs_id.tax_estimate_ids.filtered(
             lambda x: x.state_id == state_id
@@ -279,20 +283,6 @@ class Document(models.Model):
             "codigo_nbs": self.fiscal_line_ids[0].nbs_id.code,
             "codigo_nbs_unmasked": self.fiscal_line_ids[0].nbs_id.code_unmasked,
             "consumidor_final": self.ind_final,
-            "codigo_indicador_operacao": self.fiscal_line_ids[
-                0
-            ].operation_indicator_id.code,
-            "ibs_cbs_classificacao_tributaria": self.fiscal_line_ids[
-                0
-            ].tax_classification_id.code,
-            "ibs_cbs_situacao_tributaria": self.fiscal_line_ids[0].cbs_cst_code,
-            "ibs_cbs_base_calculo": ibs_cbs_base_calculo,
-            "ibs_uf_aliquota": ibs_uf_aliquota if ibs_uf_aliquota else None,
-            "ibs_mun_aliquota": 0.0,
-            "cbs_aliquota": cbs_aliquota if cbs_aliquota else None,
-            "ibs_uf_valor": ibs_uf_valor if ibs_uf_valor else None,
-            "ibs_mun_valor": 0.0,
-            "cbs_valor": cbs_valor if cbs_valor else None,
             "situacao_tributaria_pis": situacao_tributaria_pis,
             "situacao_tributaria_cofins": situacao_tributaria_cofins,
             "base_calculo_pis": round(base_calculo_pis, 2),
@@ -318,6 +308,31 @@ class Document(models.Model):
             ),
         }
 
+        # The IBSCBS group follows the rule of the layouts that build the DPS
+        # (_nfse_export_ibscbs): without cClassTrib, CST and cIndOp the group is
+        # invalid, so none of its keys is sent to the provider.
+        ibscbs = self._nfse_export_ibscbs()
+        line = self._nfse_ibscbs_line()
+        result.update(
+            {
+                "codigo_indicador_operacao": (
+                    line.operation_indicator_id.code if ibscbs else None
+                ),
+                "ibs_cbs_classificacao_tributaria": (
+                    line.tax_classification_id.code if ibscbs else None
+                ),
+                "ibs_cbs_situacao_tributaria": (
+                    line._nfse_ibscbs_cst_code() if ibscbs else None
+                ),
+                "ibs_cbs_base_calculo": ibs_cbs_base_calculo if ibscbs else None,
+                "ibs_uf_aliquota": (ibs_uf_aliquota or None) if ibscbs else None,
+                "ibs_mun_aliquota": 0.0 if ibscbs else None,
+                "cbs_aliquota": (cbs_aliquota or None) if ibscbs else None,
+                "ibs_uf_valor": (ibs_uf_valor or None) if ibscbs else None,
+                "ibs_mun_valor": 0.0 if ibscbs else None,
+                "cbs_valor": (cbs_valor or None) if ibscbs else None,
+            }
+        )
         result.update(self.company_id._prepare_company_service())
 
         return result
@@ -372,6 +387,57 @@ class Document(models.Model):
             "customer_additional_data": self.customer_additional_data,
             "fiscal_additional_data": self.fiscal_additional_data,
         }
+
+    # -------------------------------------------------------------------------
+    # IBS/CBS group (tax reform), shared by the NFS-e layouts
+    # -------------------------------------------------------------------------
+
+    def _nfse_ibscbs_line(self):
+        """Return the line the IBSCBS group of the NFS-e is built from.
+
+        A NFS-e declares a single service, so the data of the group comes from
+        the first line, the same one exported for the service and its values.
+        """
+        self.ensure_one()
+        return self.fiscal_line_ids[:1]
+
+    def _nfse_export_ibscbs(self):
+        """Return True when the NFS-e must carry the IBSCBS group.
+
+        Like the NF-e IBSCBS group, the NFS-e one is exported as soon as the
+        line carries the data of the tax reform: the cClassTrib classification
+        plus the CST and the cIndOp operation indicator, both mandatory in the
+        group.
+
+        A line carrying the cClassTrib but missing one of the two other data
+        would produce an invalid group. A NFS-e without the group is still a
+        valid document, so the group is skipped rather than blocking the
+        emission, but the reason is logged: nothing else tells the user why
+        the group left the document.
+        """
+        self.ensure_one()
+        line = self._nfse_ibscbs_line()
+        if not line.tax_classification_id:
+            return False
+        if line._nfse_ibscbs_complete():
+            return True
+        missing = [
+            label
+            for value, label in (
+                (line.operation_indicator_id, "cIndOp"),
+                (line.ibs_cst_id or line.cbs_cst_id, "CST"),
+            )
+            if not value
+        ]
+        _logger.warning(
+            "NFS-e %s: line %s carries the RTC classification %s but no %s, "
+            "so the document is exported without the IBSCBS group.",
+            self.display_name,
+            line.display_name,
+            line.tax_classification_id.code,
+            " and no ".join(missing),
+        )
+        return False
 
     def _convert_binding_value_to_odoo(self, binding_type, object_filed, value):
         if value is None:

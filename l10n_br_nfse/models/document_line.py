@@ -8,6 +8,8 @@ from lxml import etree
 
 from odoo import api, fields, models
 
+from odoo.addons.l10n_br_fiscal.constants.fiscal import TAX_FRAMEWORK_SIMPLES_ALL
+
 _logger = logging.getLogger(__name__)
 
 
@@ -65,7 +67,69 @@ class DocumentLine(models.Model):
                 )
         return arch, view
 
+    def _nfse_approximate_tax_burden_from_taxes(self):
+        """Approximate tax burden of the service (Lei 12.741/2012), computed
+        from the taxes of the line.
+
+        This is what the pTotTrib group of the DPS needs on the layouts that do
+        not declare the IBPT table as the source of the figures. The IBPT
+        estimate by NBS, which the layouts declaring that source send, stays in
+        the ``percentual_total_tributos_*`` keys of
+        ``l10n_br_fiscal.document._prepare_dados_servico``: the two figures can
+        differ for the same document.
+
+        The two regimes are exclusive, so only the keys of the regime of the
+        company carry a value, the others are 0.0. A company of the Simples
+        Nacional informs the percentage of its range. The others inform the
+        federal, state and municipal percentages: the federal one adds the
+        withheld IRPJ, CSLL and INSS to PIS and COFINS, the municipal one is the
+        ISSQN and a service has no state tax.
+        """
+        self.ensure_one()
+        company = self.company_id
+        if company.tax_framework in TAX_FRAMEWORK_SIMPLES_ALL:
+            return {
+                "simples": True,
+                "simples_percent": company.simplified_tax_range_id.total_tax_percent,
+                "federal_percent": 0.0,
+                "state_percent": 0.0,
+                "municipal_percent": 0.0,
+            }
+        return {
+            "simples": False,
+            "simples_percent": 0.0,
+            "federal_percent": sum(
+                self[fname] or 0.0
+                for fname in (
+                    "pis_percent",
+                    "cofins_percent",
+                    "irpj_percent",
+                    "csll_percent",
+                    "inss_percent",
+                )
+            ),
+            "state_percent": 0.0,
+            "municipal_percent": self.issqn_percent or 0.0,
+        }
+
+    def _nfse_ibscbs_complete(self):
+        """Whether the line carries the data of the IBSCBS group of the NFS-e:
+        the cClassTrib classification, the CST and the cIndOp operation
+        indicator, all mandatory in the group."""
+        self.ensure_one()
+        return bool(
+            self.tax_classification_id
+            and self.operation_indicator_id
+            and (self.ibs_cst_id or self.cbs_cst_id)
+        )
+
+    def _nfse_ibscbs_cst_code(self):
+        """CST of the IBSCBS group: the IBS one, else the CBS one."""
+        self.ensure_one()
+        return (self.ibs_cst_id or self.cbs_cst_id).code
+
     def _prepare_line_service(self):
+        ibscbs = self._nfse_ibscbs_complete()
         return {
             "valor_servicos": round(self.price_gross, 2),
             "valor_deducoes": round(self.fiscal_deductions_value, 2),
@@ -96,10 +160,16 @@ class DocumentLine(models.Model):
             "codigo_cnae": misc.punctuation_rm(self.cnae_id.code) or None,
             "codigo_nbs": self.nbs_id.code or "",
             "codigo_nbs_unmasked": self.nbs_id.code_unmasked or "",
-            "codigo_indicador_operacao": self.operation_indicator_id.code or "",
-            "ibs_cbs_classificacao_tributaria": self.tax_classification_id.code
-            or "000000",
-            "ibs_cbs_situacao_tributaria": self.ibs_cst_code or "000",
+            # no default code: an incomplete IBSCBS group is invalid
+            "codigo_indicador_operacao": (
+                self.operation_indicator_id.code if ibscbs else None
+            ),
+            "ibs_cbs_classificacao_tributaria": (
+                self.tax_classification_id.code if ibscbs else None
+            ),
+            "ibs_cbs_situacao_tributaria": (
+                self._nfse_ibscbs_cst_code() if ibscbs else None
+            ),
             "ibs_cbs_base_calculo": round(self.cbs_base, 2) or round(self.ibs_base, 2),
             "valor_desconto_incondicionado": round(self.discount_value, 2),
             "ibs_uf_aliquota": round(self.ibs_percent, 2) if self.ibs_percent else None,
