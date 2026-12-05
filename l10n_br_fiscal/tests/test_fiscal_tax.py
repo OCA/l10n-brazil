@@ -527,6 +527,7 @@ class TestFiscalTax(TransactionCase):
             tax = self.env.ref(f"l10n_br_fiscal.{xmlid}")
             self.assertEqual(tax.revenue_code, "5952")
             self.assertNotIn("(", tax.name)
+
     def test_compute_taxes_withholding_waiver(self):
         """IRRF of R$ 10,00 or less is not withheld (dispensa legal).
 
