@@ -16,6 +16,7 @@ msgstr ""
 #. module: l10n_br_fiscal
 #. odoo-python
 #: code:addons/l10n_br_fiscal/models/operation.py:0
+#: code:addons/l10n_br_fiscal/models/tax.py:0
 #, python-format
 msgid " (Copy)"
 msgstr ""
