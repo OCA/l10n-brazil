@@ -574,6 +574,10 @@ class Tax(models.Model):
 
             difal_value = icms_dest_value - icms_origin_value
 
+            # Without a destination internal rule there is no DIFAL to charge
+            if not icms_tax_difal:
+                difal_icms_base = difal_value = 0.00
+
             # Difal - Sharing Percent
             date_year = fields.Date.today().year
 
