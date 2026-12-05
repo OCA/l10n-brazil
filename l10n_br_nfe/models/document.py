@@ -92,6 +92,10 @@ SITUACAO_EDOC_A_ENVIAR = DOCUMENT_STATE_OPEN
 PRODUCT_CODE_FISCAL_DOCUMENT_TYPES = ["55", "01"]
 NFE_XML_NAMESPACE = {"nfe": "http://www.portalfiscal.inf.br/nfe"}
 
+# Emission years with the IBS split in half between the state and the
+# municipality (LC 214/2025 art. 344)
+NFE_IBS_HALF_MUNICIPAL_YEARS = (2027, 2028)
+
 # CC-e event justification boundaries, as validated by the SEFAZ web services.
 NFE_CORRECTION_LENGTH_MIN = 15
 NFE_CORRECTION_LENGTH_MAX = 1000
@@ -748,7 +752,31 @@ class NFe(spec_models.StackedModel):
         compute="_compute_nfe40_IBSCBSTot_fields",
     )
 
+    def _nfe_ibs_municipal_share(self):
+        """Share of the IBS that the NF-e informs as the municipal one.
+
+        The fiscal engine computes a single IBS, with the state and the
+        municipal rates added up, while the NF-e informs them apart
+        (gIBSUF and gIBSMun). Until 2026 the whole IBS is the state one
+        (0.1%, LC 214/2025 art. 343); in 2027 and 2028 it is half each
+        (0.05% + 0.05%, art. 344). The SEFAZ checks both rates against the
+        year of the emission date (NT 2025.002, rules UB18-10 and UB37-10).
+
+        From 2029 on each state and each municipality sets its own rate:
+        the split is no longer a fixed share and it has to come from the
+        fiscal engine.
+        """
+        self.ensure_one()
+        # the year the SEFAZ reads is the one of the exported dhEmi
+        emission_date = fields.Datetime.context_timestamp(
+            self, self.document_date or fields.Datetime.now()
+        )
+        if emission_date.year in NFE_IBS_HALF_MUNICIPAL_YEARS:
+            return 0.5
+        return 0.0
+
     @api.depends(
+        "document_date",
         "fiscal_line_ids.ibs_base",
         "fiscal_line_ids.cbs_base",
         "fiscal_line_ids.ibs_value",
@@ -783,10 +811,13 @@ class NFe(spec_models.StackedModel):
             total_ibs_value = sum(record.fiscal_line_ids.mapped("ibs_value"))
             total_cbs_value = sum(record.fiscal_line_ids.mapped("cbs_value"))
 
-            # Calculate IBS UF and Municipal (simplified)
-            # In a complete implementation, these should be calculated separately
-            total_ibs_uf = total_ibs_value  # Simplified
-            total_ibs_mun = 0.0  # Simplified
+            # The totals must be the sum of what each item exports (rules
+            # W41-10 and W46-10): splitting the total itself could round
+            # differently from the items
+            total_ibs_mun = sum(
+                line._nfe_ibs_municipal_value() for line in record.fiscal_line_ids
+            )
+            total_ibs_uf = total_ibs_value - total_ibs_mun
 
             record.nfe40_vBCIBSCBS = total_ibs_base
             record.nfe40_vIBS = total_ibs_value
