@@ -7,6 +7,7 @@ from odoo.tests.common import TransactionCase
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     PROCESSADOR_NENHUM,
     PROCESSADOR_OCA,
+    TAX_FRAMEWORK_NORMAL,
 )
 
 from ..models.document import filter_processador_edoc_nfse
@@ -228,3 +229,117 @@ class TestFiscalDocumentNFSeCommon(TransactionCase):
             service_data["percentual_total_tributos_municipais"],
             "Should be the same as tax_estimate.municipal_taxes",
         )
+
+    def test_the_exported_service_is_not_declared_as_immune(self):
+        """``tribISSQN`` is 1 taxable, 2 export, 3 no incidence, 4 immunity.
+
+        The map sent 4 (export) as 3 and 5 (immunity) as 2, so an exported
+        service was declared as no incidence and an immune one as an export.
+        """
+        fiscal_document = self.nfse_same_state
+        fiscal_line = fiscal_document.fiscal_line_ids[0]
+
+        fiscal_line.issqn_eligibility = "4"
+        self.assertEqual(
+            fiscal_document._prepare_dados_servico()["codigo_tributacao_iss"], "2"
+        )
+
+        fiscal_line.issqn_eligibility = "5"
+        self.assertEqual(
+            fiscal_document._prepare_dados_servico()["codigo_tributacao_iss"], "4"
+        )
+
+        fiscal_line.issqn_eligibility = "2"
+        self.assertEqual(
+            fiscal_document._prepare_dados_servico()["codigo_tributacao_iss"], "3"
+        )
+
+        fiscal_line.issqn_eligibility = "1"
+        self.assertEqual(
+            fiscal_document._prepare_dados_servico()["codigo_tributacao_iss"], "1"
+        )
+
+    def test_export_ibscbs_needs_the_cst_and_the_operation_indicator(self):
+        """The IBSCBS group goes out only with cClassTrib, CST and cIndOp; a line
+        with the classification alone skips the group and logs why."""
+        document = self.nfse_same_state
+        line = document.fiscal_line_ids[0]
+        line.tax_classification_id = False
+        self.assertFalse(document._nfse_export_ibscbs())
+
+        line.tax_classification_id = self.env.ref(
+            "l10n_br_fiscal.tax_classification_000001"
+        )
+        line.ibs_cst_id = False
+        line.cbs_cst_id = False
+        line.operation_indicator_id = False
+        with self.assertLogs("odoo.addons.l10n_br_nfse.models.document", "WARNING"):
+            self.assertFalse(document._nfse_export_ibscbs())
+
+        line.ibs_cst_id = self.env.ref("l10n_br_fiscal.cst_ibs_000")
+        line.operation_indicator_id = self.env.ref(
+            "l10n_br_fiscal.operation_indicator_030101"
+        )
+        self.assertTrue(document._nfse_export_ibscbs())
+
+    def test_approximate_tax_burden_from_taxes_by_regime(self):
+        """Only the keys of the regime of the company carry a value."""
+        line = self.nfse_same_state.fiscal_line_ids[0]
+        burden = line._nfse_approximate_tax_burden_from_taxes()
+        self.assertTrue(burden["simples"])
+        self.assertEqual(
+            burden["simples_percent"],
+            self.company.simplified_tax_range_id.total_tax_percent,
+        )
+        self.assertEqual(burden["federal_percent"], 0.0)
+        self.assertEqual(burden["state_percent"], 0.0)
+        self.assertEqual(burden["municipal_percent"], 0.0)
+
+        self.company.tax_framework = TAX_FRAMEWORK_NORMAL
+        burden = line._nfse_approximate_tax_burden_from_taxes()
+        self.assertFalse(burden["simples"])
+        self.assertEqual(burden["simples_percent"], 0.0)
+        self.assertEqual(
+            burden["federal_percent"],
+            sum(
+                line[fname]
+                for fname in (
+                    "pis_percent",
+                    "cofins_percent",
+                    "irpj_percent",
+                    "csll_percent",
+                    "inss_percent",
+                )
+            ),
+        )
+        self.assertEqual(burden["state_percent"], 0.0)
+        self.assertEqual(burden["municipal_percent"], line.issqn_percent)
+
+    def test_provider_payload_follows_the_ibscbs_group_rule(self):
+        """The service data sent to the providers (FocusNFE) carries the IBSCBS
+        keys only when the group can be exported, with the CST of the rule."""
+        document = self.nfse_same_state
+        line = document.fiscal_line_ids[0]
+        keys = (
+            "codigo_indicador_operacao",
+            "ibs_cbs_classificacao_tributaria",
+            "ibs_cbs_situacao_tributaria",
+            "ibs_cbs_base_calculo",
+        )
+        line.tax_classification_id = False
+        service = document._prepare_dados_servico()
+        for key in keys:
+            self.assertIsNone(service[key], key)
+
+        line.tax_classification_id = self.env.ref(
+            "l10n_br_fiscal.tax_classification_000001"
+        )
+        line.ibs_cst_id = self.env.ref("l10n_br_fiscal.cst_ibs_000")
+        line.operation_indicator_id = self.env.ref(
+            "l10n_br_fiscal.operation_indicator_030101"
+        )
+        service = document._prepare_dados_servico()
+        self.assertEqual(service["codigo_indicador_operacao"], "030101")
+        self.assertEqual(service["ibs_cbs_classificacao_tributaria"], "000001")
+        self.assertEqual(service["ibs_cbs_situacao_tributaria"], "000")
+        self.assertIsNotNone(service["ibs_cbs_base_calculo"])
