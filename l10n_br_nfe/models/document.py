@@ -660,7 +660,9 @@ class NFe(spec_models.StackedModel):
         related="amount_other_value",
     )
 
-    nfe40_vNF = fields.Monetary(related="fiscal_amount_total")
+    # vNF has no IBS nor CBS (NT 2025.002, rule W16-10); the total with the
+    # ones charged on top of the price goes in vNFTot (NT 2026.008)
+    nfe40_vNF = fields.Monetary(related="fiscal_total_without_ibs_cbs")
 
     nfe40_vTotTrib = fields.Monetary(related="amount_estimate_tax")
 

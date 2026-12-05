@@ -304,6 +304,29 @@ class FiscalDocumentMixin(models.AbstractModel):
 
             doc.update(values)
 
+    @api.depends(
+        # the lines the other totals come from, whatever fields hold them
+        lambda self: ["fiscal_amount_total"]
+        + self._get_fiscal_amount_field_dependencies()
+    )
+    def _compute_fiscal_total_without_ibs_cbs(self):
+        """Total of the document without the IBS and the CBS.
+
+        The tax reform keeps two totals in a fiscal document: the one without
+        the IBS and the CBS (vNF in the NF-e, vTPrest in the CT-e) and the one
+        with them (vNFTot, vTotDFe). fiscal_amount_total has every tax charged
+        on top of the price, so it is the second one whenever the IBS and the
+        CBS are not included in the price.
+        """
+        # _get_amount_lines may give lines of more than one model, as a list
+        line_mixin = self.env["l10n_br_fiscal.document.line.mixin"]
+        tax_groups = line_mixin._tax_groups_by_domain()
+        for doc in self:
+            doc.fiscal_total_without_ibs_cbs = doc.fiscal_amount_total - sum(
+                line._get_ibs_cbs_amount_not_included(tax_groups)
+                for line in doc._get_amount_lines()
+            )
+
     def _get_fiscal_partner(self):
         """
         Hook method to determine the fiscal partner for the document.
@@ -778,6 +801,15 @@ class FiscalDocumentMixin(models.AbstractModel):
     fiscal_amount_total = fields.Monetary(
         compute="_compute_fiscal_amount",
         store=True,
+    )
+
+    # Not named fiscal_amount_*: those are the stored amounts that
+    # _compute_fiscal_amount sums from the lines
+    fiscal_total_without_ibs_cbs = fields.Monetary(
+        string="Fiscal Total without IBS/CBS",
+        compute="_compute_fiscal_total_without_ibs_cbs",
+        help="Total of the document without the IBS and the CBS that are "
+        "charged on top of the price.",
     )
 
     amount_tax_withholding = fields.Monetary(
