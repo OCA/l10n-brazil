@@ -673,12 +673,14 @@ msgstr ""
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__nfse10_NIF
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_NIF
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_NIF
 msgid "Número de Identificação Fiscal fornecido"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_company__nfse10_NIF
 #: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_partner__nfse10_NIF
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_users__nfse10_NIF
 msgid ""
 "Número de Identificação Fiscal fornecido por órgão de administração "
 "tributária no exterior"
@@ -825,6 +827,18 @@ msgstr ""
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields.selection,name:l10n_br_nfse_nacional.selection__res_company__provedor_nfse__nacional
 msgid "Sefin Nacional (ADN)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__nfse_nacional_send_im
+msgid "Send the IM (municipal registration)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_company__nfse_nacional_send_im
+msgid ""
+"Send the provider municipal registration (prest/IM) in the DPS.\n"
+"Only enable it when the issuer's municipality has complementary information registered in the CNC NFS-e: otherwise the ADN rejects the DPS with E0120."
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
