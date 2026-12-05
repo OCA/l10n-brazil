@@ -45,6 +45,7 @@ from ..constants.nfse_nacional import (
     DANFSE_NACIONAL_TEMPLATE,
     NFSE_NACIONAL_CANCEL_EVENT,
     NFSE_NACIONAL_CANCEL_OFICIO_EVENT,
+    NFSE_NACIONAL_SUSPENSION_TYPES,
     PROVEDOR_NFSE_NACIONAL,
 )
 from ..transport.adn_rest import AdnRestClient
@@ -95,7 +96,10 @@ NFSE_NACIONAL_FEDERAL_RATE_FIELDS = (
     "csll_percent",
     "inss_percent",
 )
-NFSE_NACIONAL_RATE_FIELDS = NFSE_NACIONAL_FEDERAL_RATE_FIELDS + ("issqn_percent",)
+NFSE_NACIONAL_RATE_FIELDS = NFSE_NACIONAL_FEDERAL_RATE_FIELDS + (
+    "issqn_percent",
+    "issqn_reduction",  # BM/pRedBCBM
+)
 
 # The code the DPS cannot leave empty: two blank values there are a difference
 # like any other, while an optional code a line simply does not inform is not.
@@ -414,8 +418,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         self._prepare_nfse10_tot_trib(amounts)
 
     def _prepare_nfse10_trib_mun(self, codes, amounts):
-        # issqn_eligibility defaults to "2" (Não incidência) and is rarely set,
-        # so only its explicit export and immunity values are taken from it.
+        # Only the export and immunity values of issqn_eligibility set tribISSQN.
         # Non-incidence (such as the rental of movable goods, STF SV 31) comes
         # from the ISSQN NT tax of the fiscal operation.
         self.nfse10_tribISSQN = codes["tribISSQN"]
@@ -425,6 +428,44 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         # E0625 (rate informed without ISSQN withholding), so it is left out.
         self.nfse10_pAliq = False
         self.nfse10_tpRetISSQN = "2" if amounts["issqn_wh_value"] > 0 else "1"
+
+    def _export_tag_nfse_10_exigsusp(self, xsd_fields, class_obj, export_dict):
+        line = self._nfse10_service_line()
+        suspension = NFSE_NACIONAL_SUSPENSION_TYPES.get(line.issqn_eligibility)
+        # E0585: the suspension is only declared for a taxable service
+        if not suspension or self.nfse10_tribISSQN != "1":
+            return
+        process = self.company_id.nfse_suspension_process
+        if not process:
+            raise UserError(
+                _(
+                    "The ISSQN of %(line)s is suspended: inform the suspension "
+                    "process in the company %(company)s.",
+                    line=line.name,
+                    company=self.company_id.name,
+                )
+            )
+        export_dict.update(tpSusp=suspension, nProcesso=process)
+
+    def _export_tag_nfse_10_bm(self, xsd_fields, class_obj, export_dict):
+        code = self._nfse10_service_line().city_taxation_code_id
+        company = self.company_id
+        # E0533, E0534 and E0535: taxable service, provider not MEI, no special regime
+        if (
+            not code.nfse_benefit_code
+            or self.nfse10_tribISSQN != "1"
+            or company.nfse10_opSimpNac == "2"
+            or (company.nfse10_regEspTrib or "0") != "0"
+        ):
+            return
+        export_dict["nBM"] = code.nfse_benefit_code
+        amounts = self._nfse10_service_amounts()
+        reduction = amounts["issqn_reduction"]
+        if code.nfse_benefit_type == "2" and reduction:
+            export_dict["pRedBCBM"] = f"{reduction:.2f}"
+        elif code.nfse_benefit_type == "3" and reduction:
+            base = amounts["price_gross"] - amounts["discount_value"]
+            export_dict["vRedBCBM"] = f"{base * reduction / 100:.2f}"
 
     def _prepare_nfse10_piscofins(self, codes, amounts):
         self.nfse10_CST = codes["PIS/COFINS CST"]
