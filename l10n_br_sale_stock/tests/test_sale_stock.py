@@ -165,3 +165,32 @@ class TestSaleStock(TestBrPickingInvoicingCommon):
         # Change shipping partner after confirmation
         so.partner_shipping_id = self.partner_addr_ak2.id
         self.assertEqual(so.partner_shipping_id, picking.partner_id)
+
+    def test_move_keeps_operation_line_of_sale_line(self):
+        """The delivery keeps the operation line chosen on the order line,
+        not the one the partner and the product would give."""
+        so = self._create_sale_order(
+            lines=[
+                Command.create(
+                    {
+                        "product_id": self.storable_product.id,
+                        "product_uom_qty": 1,
+                        "price_unit": 100.0,
+                        "fiscal_operation_id": self.fo_venda.id,
+                    }
+                ),
+            ],
+        )
+        line = so.order_line
+        chosen = self.fo_venda.line_ids.filtered(
+            lambda ln: (
+                ln.state == "approved"
+                and ln != line.fiscal_operation_line_id
+                and ln.cfop_internal_id != line.cfop_id
+            )
+        )[:1]
+        line.fiscal_operation_line_id = chosen
+        so.action_confirm()
+        move = so.picking_ids.move_ids
+        self.assertEqual(move.fiscal_operation_line_id, chosen)
+        self.assertEqual(move.cfop_id, line.cfop_id)
