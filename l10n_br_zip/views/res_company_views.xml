@@ -10,10 +10,17 @@
             </field>
             <field name="street" position="before">
                 <field name="zip" placeholder="ZIP" class="o_address_zip oe_inline" />
+                <field
+                    name="zip_search_trigger"
+                    widget="boolean_icon"
+                    options="{'icon': 'fa-search'}"
+                    nolabel="1"
+                    invisible="id or country_id != %(base.br)d"
+                />
                 <button
                     name="zip_search"
                     type="object"
-                    invisible="country_id != %(base.br)d"
+                    invisible="not id or country_id != %(base.br)d"
                     class="btn-sm btn-link mb4 fa fa-search oe_edit_only oe_inline"
                     aria-label="Pesquisar CEP"
                     title="Pesquisar CEP"

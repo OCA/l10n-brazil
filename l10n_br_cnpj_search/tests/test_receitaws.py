@@ -6,7 +6,7 @@
 from unittest import mock
 
 from odoo.exceptions import ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.l10n_br_cnpj_search.tests.common import (
     MOCK_REQUESTS_GET,
@@ -64,6 +64,27 @@ class TestReceitaWS(TestCnpjCommon):
         self.assertEqual(kilian.city, "Campina Grande")
         self.assertEqual(kilian.equity_capital, 3000)
         self.assertEqual(kilian.cnae_main_id.code, "4751-2/01")
+
+    def test_receita_ws_unsaved_partner(self):
+        with (
+            mock.patch(
+                MOCK_REQUESTS_GET,
+                return_value=mock.Mock(status_code=200),
+            ),
+            mock.patch(
+                "odoo.addons.l10n_br_cnpj_search.models.cnpj_webservice.CNPJWebservice.validate",
+                return_value=self.mocked_response_ws_1,
+            ),
+        ):
+            partner_form = Form(self.model)
+            partner_form.country_id = self.env.ref("base.br")
+            partner_form.vat_formatted_cnpj = "44.356.113/0001-08"
+            partner_form.cnpj_search_trigger = True
+
+        self.assertEqual(partner_form.name, "Kilian Macedo Melcher 08777131460")
+        self.assertEqual(partner_form.vat, "44356113000108")
+        self.assertEqual(partner_form.company_type, "company")
+        self.assertEqual(partner_form.city_id.name, "Campina Grande")
 
     def test_receita_ws_fail(self):
         with (
