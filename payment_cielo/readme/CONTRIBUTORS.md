@@ -1,0 +1,5 @@
+- [KMEE](https://www.kmee.com.br):
+  - Luis Felipe Mileo \<mileo@kmee.com.br\>
+  - Diego Paradeda \<diego.paradeda@kmee.com.br\>
+  - Bruno Corredato Botti \<bruno.botti@kmee.com.br\>
+  - Renato Lima \<renato.lima@akretion.com.br\>
