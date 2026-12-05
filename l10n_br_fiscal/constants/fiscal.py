@@ -252,6 +252,21 @@ CFOP_DESTINATION_INTERNAL = "1"
 CFOP_DESTINATION_EXTERNAL = "2"
 CFOP_DESTINATION_EXPORT = "3"
 
+# NT 2016.001, rule I14-10: besides the export itself, these CFOP also have
+# the uTrib checked against the foreign trade table of the NCM.
+CFOP_LINKED_TO_EXPORT = (
+    "1501",
+    "2501",
+    "5501",
+    "5502",
+    "5504",
+    "5505",
+    "6501",
+    "6502",
+    "6504",
+    "6505",
+)
+
 
 CEST_SEGMENT = [
     ("01", "Autopeças"),
