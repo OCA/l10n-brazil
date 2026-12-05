@@ -490,6 +490,11 @@ class TestSpecModel(TransactionCase):
                 "the hook leaked a concrete class after raising; the next "
                 "registry build would crash with an inconsistent MRO (#4668)",
             )
+            self.assertFalse(
+                hasattr(registry, "_poxsd_register_hook_loaded"),
+                "the hook kept its load key after raising; a later call would "
+                "return early instead of building and reflecting again",
+            )
         finally:
             module_to_models["spec_driven_model"] = saved_module_classes
             registry.ready = ready
@@ -610,13 +615,52 @@ class TestSpecModel(TransactionCase):
         mixin = self.env["spec.mixin.poxsd"]
         registry.__dict__.pop("_poxsd_register_hook_loaded", None)
         try:
-            mixin._register_hook()
-            self.assertTrue(table_exists(cr, "poxsd_10_comment"))
+            with self.assertRaises(RuntimeError):
+                with cr.savepoint(flush=False):
+                    mixin._register_hook()  # reflects inside the savepoint
+                    self.assertTrue(table_exists(cr, "poxsd_10_comment"))
+                    model_class = registry["poxsd.10.comment"]
+                    raise RuntimeError("roll the reflection back")
+            self.assertFalse(table_exists(cr, "poxsd_10_comment"))
 
-            # what the rollback of that transaction leaves behind
-            cr.execute("DROP TABLE poxsd_10_comment CASCADE")
-            mixin._register_hook()
+            mixin._register_hook()  # what Odoo does once the modules are loaded
             self.assertTrue(table_exists(cr, "poxsd_10_comment"))
+            self.assertIs(
+                registry["poxsd.10.comment"],
+                model_class,
+                "the hook built the remaining model class a second time (#4668)",
+            )
+        finally:
+            registry.__dict__.pop("_poxsd_register_hook_loaded", None)
+
+    def test_hook_recreates_the_access_rules_alone(self):
+        """The access rules can be rolled back while the tables come back:
+        Registry.check_tables_exist() recreates the tables of a rolled back
+        reflection (SpecModel.init) without its ir.model.access rows. The hook
+        must restore the rules, or the remaining models stay unreachable for
+        every user but the superuser."""
+        registry = self.env.registry
+        mixin = self.env["spec.mixin.poxsd"]
+        model = self.env["ir.model"]._get("poxsd.10.comment")
+        Access = self.env["ir.model.access"]
+        registry.__dict__.pop("_poxsd_register_hook_loaded", None)
+        try:
+            mixin._register_hook()
+            access = Access.search([("model_id", "=", model.id)])
+            self.assertTrue(access, "sanity: the reflection created access rules")
+            names = sorted(access.mapped("name"))
+            access.unlink()
+
+            # the next module's init_models() recreated the tables and cleared
+            # the reflect_again flag of the guard: only the rules are missing
+            registry._poxsd_register_hook_loaded["reflect_again"] = False
+
+            mixin._register_hook()
+            self.assertEqual(
+                sorted(Access.search([("model_id", "=", model.id)]).mapped("name")),
+                names,
+                "the hook left the remaining models without access rules",
+            )
         finally:
             registry.__dict__.pop("_poxsd_register_hook_loaded", None)
 
@@ -812,3 +856,43 @@ class TestSpecModel(TransactionCase):
         access_data = []
         mixin._auto_fill_access_data(self.env, "spec_driven_model", access_data)
         self.assertEqual([row[0] for row in access_data], ["access_spec_mixin_manager"])
+
+    def test_register_hook_runs_for_every_stacked_schema(self):
+        """The hook also runs for the schemas the MRO does not resolve to."""
+        from ..models.spec_mixin import SpecMixin
+        from .fake_other_schema.fake_purchase_order import PurchaseOrder
+
+        self.loader.update_registry((PurchaseOrder,))
+        order = self.env["fake.purchase.order"]
+        self.assertEqual(order._spec_prefix(), "otherxsd10")
+
+        prefixes = []
+        with patch.object(
+            SpecMixin,
+            "_register_remaining_schema_models_hook",
+            autospec=True,
+            side_effect=lambda rec: prefixes.append(rec._spec_prefix()),
+        ):
+            order._register_hook()
+            self.assertEqual(prefixes, ["otherxsd10", "poxsd10"])
+
+            prefixes.clear()
+            order.with_context(spec_schema="poxsd", spec_version="10")._register_hook()
+            self.assertEqual(prefixes, ["poxsd10"])
+
+    def test_access_group_falls_back_to_a_dependency(self):
+        mixin = type(self.env["spec.mixin"])
+        # spec_driven_model has no group: base, its dependency, has group_user
+        self.assertEqual(
+            mixin._spec_access_group(self.env, "spec_driven_model", "user"),
+            "base.group_user",
+        )
+        # no module in the chain has group_manager
+        self.assertEqual(
+            mixin._spec_access_group(self.env, "spec_driven_model", "manager"),
+            "base.group_system",
+        )
+        access_data = []
+        mixin._auto_fill_access_data(self.env, "spec_driven_model", access_data)
+        for row in access_data:
+            self.assertTrue(self.env.ref(row[3], raise_if_not_found=False), row)
