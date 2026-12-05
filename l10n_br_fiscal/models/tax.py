@@ -2,7 +2,7 @@
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 from odoo import _, api, fields, models
-from odoo.tools import float_is_zero
+from odoo.tools import float_compare, float_is_zero
 
 from ..constants.fiscal import (
     CFOP_DESTINATION_EXPORT,
@@ -20,15 +20,15 @@ from ..constants.fiscal import (
     TAX_DOMAIN_CBS,
     TAX_DOMAIN_IBS,
     TAX_DOMAIN_ICMS,
+    TAX_DOMAIN_ICMS_FCP,
     TAX_DOMAIN_ICMS_ST,
 )
 from ..constants.icms import (
     ICMS_BASE_TYPE,
     ICMS_BASE_TYPE_DEFAULT,
     ICMS_CST_RELIEF,
-    ICMS_DIFAL_DOUBLE_BASE,
+    ICMS_DIFAL_INSIDE_BASE,
     ICMS_DIFAL_PARTITION,
-    ICMS_DIFAL_UNIQUE_BASE,
     ICMS_ORIGIN_TAX_IMPORTED,
     ICMS_SN_CST_WITH_CREDIT,
     ICMS_ST_BASE_TYPE,
@@ -71,6 +71,8 @@ ICMS_ST_BASE_TYPE_REL = {
     "3": TAX_BASE_TYPE_VALUE,
     "4": TAX_BASE_TYPE_PERCENT,
     "5": TAX_BASE_TYPE_VALUE,
+    # the operation value without margin: a percent base with no MVA
+    "6": TAX_BASE_TYPE_PERCENT,
 }
 
 
@@ -180,6 +182,21 @@ class Tax(models.Model):
     )
 
     uot_id = fields.Many2one(comodel_name="uom.uom", string="Tax UoM")
+
+    withholding_min_value = fields.Float(
+        string="Minimum Withholding Value",
+        digits="Fiscal Tax Value",
+        default=0.00,
+        help="Legal waiver of withholding (dispensa de retenção): when the "
+        "value computed for this withholding tax is equal or lower than this "
+        "amount, the tax is not withheld. For instance R$ 10,00 for the IRRF "
+        "on professional services, per art. 67 of Lei 9.430/1996 and "
+        "Solução de Consulta COSIT 258/2024.\n"
+        "Kept empty (0,00) means no waiver. It applies to the value computed "
+        "for one document line: the Brazilian law sets the limit per payment "
+        "or credit event, which the fiscal engine cannot know when it "
+        "computes the document.",
+    )
 
     tax_group_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.tax.group",
@@ -507,11 +524,11 @@ class Tax(models.Model):
         tax_dict.update(self._compute_tax(tax, taxes_dict, **kwargs))
         tax_dict.update({"icms_base_type": tax.icms_base_type})
 
-        # DIFAL
-        # TODO
-        # and operation_line.ind_final == FINAL_CUSTOMER_YES):
+        # DIFAL: only for non-taxpayers, a taxpayer recipient pays its own
+        # DIFAL (LC 87/1996, art. 4, par. 2)
         if (
             cfop
+            and company.icms_regulation_id
             and cfop.destination == CFOP_DESTINATION_EXTERNAL
             and partner.ind_ie_dest == NFE_IND_IE_DEST_9
             and tax_dict.get("tax_value")
@@ -534,13 +551,9 @@ class Tax(models.Model):
                 ind_final,
                 kwargs.get("reference_date"),
             )
-            icmsfcp_tax_difal = taxes_dict.get("icmsfcp", {})
 
             # Difal - Origin Percent
             icms_origin_perc = tax_dict.get("percent_amount")
-
-            # Difal - Origin Value
-            icms_origin_value = tax_dict.get("tax_value")
 
             # Difal - Destination Percent
             icms_dest_perc = 0.00
@@ -548,31 +561,22 @@ class Tax(models.Model):
                 icms_dest_perc = icms_tax_difal[0].percent_amount
 
             # Difal - FCP Percent
-            icmsfcp_perc = 0.00
-            if icmsfcp_tax_difal:
-                icmsfcp_perc = icmsfcp_tax_difal.get("percent_amount")
+            # FCP is computed after ICMS, so its rate is read from the tax itself
+            icmsfcp_tax = self.filtered(lambda t: t.tax_domain == TAX_DOMAIN_ICMS_FCP)
+            icmsfcp_perc = icmsfcp_tax[:1].percent_amount
 
-            # Difal - Base
-            icms_base = tax_dict.get("base")
-            difal_icms_base = 0.00
-
-            # Difal - ICMS Dest Value
-            icms_dest_value = currency.round(icms_base * (icms_dest_perc / 100))
-
-            if partner.state_id.code in ICMS_DIFAL_UNIQUE_BASE:
-                difal_icms_base = icms_base
-
-            if partner.state_id.code in ICMS_DIFAL_DOUBLE_BASE:
+            # Difal - Base: the same single base for origin and destination
+            # (LC 87/1996, art. 13, X), grossed up in some states (par. 7)
+            difal_icms_base = tax_dict.get("base")
+            if partner.state_id.code in ICMS_DIFAL_INSIDE_BASE:
                 difal_icms_base = currency.round(
-                    (icms_base - icms_origin_value)
-                    / (1 - ((icms_dest_perc + icmsfcp_perc) / 100))
+                    difal_icms_base / (1 - ((icms_dest_perc + icmsfcp_perc) / 100))
                 )
 
-                icms_dest_value = currency.round(
-                    difal_icms_base * (icms_dest_perc / 100)
-                )
-
-            difal_value = icms_dest_value - icms_origin_value
+            # Difal - Value (Conv. ICMS 236/2021, cl. 2, par. 1)
+            difal_value = currency.round(
+                difal_icms_base * ((icms_dest_perc - icms_origin_perc) / 100)
+            )
 
             # Difal - Sharing Percent
             date_year = fields.Date.today().year
@@ -634,7 +638,7 @@ class Tax(models.Model):
         tax_dict = taxes_dict.get(tax.tax_domain)
         partner = kwargs.get("partner")
         company = kwargs.get("company")
-        icms_cst_id = kwargs.get("icms_cst_id")
+        icms_cst_id = kwargs.get("icms_cst_id") or self.env["l10n_br_fiscal.cst"]
 
         if taxes_dict.get("icms"):
             if company.state_id != partner.state_id:
@@ -997,6 +1001,13 @@ class Tax(models.Model):
 
             tax_domain = taxes[tax.tax_domain]
             tax_value = tax_domain.get("tax_value", 0.00)
+            if (
+                tax_domain["tax_withholding"]
+                and tax_value
+                and tax.withholding_min_value
+                and self._is_withholding_waived(tax, tax_value, **kwargs)
+            ):
+                tax_domain["tax_value"] = tax_value = 0.00
             if tax_domain["tax_withholding"]:
                 result_amounts["amount_withholding"] += tax_value
             else:
@@ -1009,6 +1020,26 @@ class Tax(models.Model):
         result_amounts["estimate_tax"] = self._compute_estimate_taxes(**kwargs)
         result_amounts["taxes"] = taxes
         return result_amounts
+
+    @api.model
+    def _is_withholding_waived(self, tax, tax_value, **kwargs):
+        """Tell if ``tax_value`` falls under the legal withholding waiver of
+        ``tax`` (``withholding_min_value``), i.e. is equal or lower than it.
+
+        The comparison uses the currency rounding, so a value that rounds to
+        the minimum (R$ 10,00) is still waived, as the law says "igual ou
+        inferior".
+        """
+        company = kwargs.get("company") or tax.env.company
+        currency = kwargs.get("currency") or company.currency_id
+        return (
+            float_compare(
+                tax_value,
+                tax.withholding_min_value,
+                precision_rounding=currency.rounding,
+            )
+            <= 0
+        )
 
     @api.depends("icmsst_base_type")
     def _compute_tax_base_type(self):
