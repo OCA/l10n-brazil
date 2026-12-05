@@ -165,6 +165,27 @@ SIMPLIFIED_TAX_ANNEX_INDUSTRY = "l10n_br_fiscal.simplefied_tax_anexo2"
 # (Anexo II do Simples Nacional) embora o CFOP não seja de venda.
 CFOP_INDUSTRIALIZATION_FOR_THIRD_PARTY = ("5124", "5125", "6124", "6125")
 
+# Venda e compra para entrega futura (Convênio SINIEF s/n de 1970, art. 40):
+# o simples faturamento lança o financeiro e a remessa leva a mercadoria.
+CFOP_SIMPLE_BILLING = ("1922", "2922", "5922", "6922")
+CFOP_FUTURE_DELIVERY = (
+    "1116",
+    "1117",
+    "2116",
+    "2117",
+    "5116",
+    "5117",
+    "6116",
+    "6117",
+)
+
+FUTURE_DELIVERY_IPI = [
+    ("billing", "On the simple billing document"),
+    ("delivery", "On the delivery document"),
+]
+
+FUTURE_DELIVERY_IPI_DEFAULT = "billing"
+
 
 PROFIT_CALCULATION = [
     ("real", "Real"),

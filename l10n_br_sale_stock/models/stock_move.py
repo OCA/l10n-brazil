@@ -2,11 +2,21 @@
 # Copyright (C) 2021  Magno Costa - Akretion
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-from odoo import models
+from odoo import fields, models
 
 
 class StockMove(models.Model):
     _inherit = "stock.move"
+
+    def _get_price_unit_invoice(self, inv_type, partner, qty=1):
+        # sale_stock_picking_invoicing invoices a sale move at the price of the
+        # order line, and l10n_br_stock_account at the cost price for outgoing
+        # moves: which one wins depends on the order the modules were loaded.
+        result = super()._get_price_unit_invoice(inv_type, partner, qty)
+        move = fields.first(self)
+        if move.sale_line_id and move.fiscal_operation_id:
+            result = move.sale_line_id.price_unit
+        return result
 
     def _get_new_picking_values(self):
         # IMPORTANTE: a sequencia de update dos dicionarios quando o
