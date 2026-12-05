@@ -1034,26 +1034,46 @@ class NFeLine(spec_models.StackedModel):
         export_dict["vBC"] = self.ibs_base or self.cbs_base
         export_dict["vIBS"] = self.ibs_value
 
+    # The fiscal engine computes a single IBS. The NF-e informs the state
+    # and the municipal ones apart, so the rate and the value of the line
+    # are split here by the share the document sets for its emission date
+
+    def _nfe_ibs_municipal_share(self):
+        self.ensure_one()
+        document = self.document_id
+        return document._nfe_ibs_municipal_share() if document else 0.0
+
+    def _nfe_ibs_municipal_percent(self):
+        return self.ibs_percent * self._nfe_ibs_municipal_share()
+
+    def _nfe_ibs_municipal_value(self):
+        return self.currency_id.round(self.ibs_value * self._nfe_ibs_municipal_share())
+
     def _export_tag_nfe_40_gibsuf(self, xsd_fields, class_obj, export_dict):
-        export_dict["pIBSUF"] = self.ibs_percent
-        export_dict["vIBSUF"] = self.ibs_value
+        export_dict["pIBSUF"] = self.ibs_percent - self._nfe_ibs_municipal_percent()
+        # what is left of the value after the municipal part, so the two
+        # always add up to the vIBS of the item (rule UB54a-10)
+        export_dict["vIBSUF"] = self.ibs_value - self._nfe_ibs_municipal_value()
 
     def _export_tag_nfe_40_gibsuf_gred(self, xsd_fields, class_obj, export_dict):
         """gRed of the gIBSUF group (parent qualified hook: the gRed tag also
         exists inside gCBS with the CBS reduction instead)."""
         if self.ibs_reduction:
+            state_percent = self.ibs_percent - self._nfe_ibs_municipal_percent()
             export_dict["pRedAliq"] = self.ibs_reduction
-            export_dict["pAliqEfet"] = self.ibs_percent * (1 - self.ibs_reduction / 100)
+            export_dict["pAliqEfet"] = state_percent * (1 - self.ibs_reduction / 100)
 
     def _export_tag_nfe_40_gibsmun(self, xsd_fields, class_obj, export_dict):
-        export_dict["pIBSMun"] = "0.0000"
-        export_dict["vIBSMun"] = "0.00"
+        export_dict["pIBSMun"] = self._nfe_ibs_municipal_percent()
+        export_dict["vIBSMun"] = self._nfe_ibs_municipal_value()
 
     def _export_tag_nfe_40_gibsmun_gred(self, xsd_fields, class_obj, export_dict):
         """gRed of the gIBSMun group (parent qualified hook)."""
         if self.ibs_reduction:
             export_dict["pRedAliq"] = self.ibs_reduction
-            export_dict["pAliqEfet"] = "0.0000"
+            export_dict["pAliqEfet"] = self._nfe_ibs_municipal_percent() * (
+                1 - self.ibs_reduction / 100
+            )
 
     def _export_tag_nfe_40_gcbs(self, xsd_fields, class_obj, export_dict):
         export_dict["pCBS"] = self.cbs_percent
