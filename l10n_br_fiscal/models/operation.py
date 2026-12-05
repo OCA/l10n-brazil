@@ -215,7 +215,7 @@ class Operation(models.Model):
 
         return serie
 
-    def _line_domain(self, company, partner, product):
+    def _line_domain(self, company, partner, product, ind_final=None):
         domain = [
             ("fiscal_operation_id", "=", self.id),
             ("fiscal_operation_type", "=", self.fiscal_operation_type),
@@ -258,6 +258,13 @@ class Operation(models.Model):
             ("icms_origin", "=", False),
         ]
 
+        if ind_final:
+            domain += [
+                "|",
+                ("ind_final", "=", ind_final),
+                ("ind_final", "=", False),
+            ]
+
         return domain
 
     def _has_icmsst(self, company, partner, product, reference_date=None):
@@ -283,7 +290,7 @@ class Operation(models.Model):
         if not company:
             company = self.env.company
 
-        domain = self._line_domain(company, partner, product)
+        domain = self._line_domain(company, partner, product, ind_final)
         domain += tools.date_validity_domain(reference_date or fields.Datetime.now())
         lines = self.line_ids.search(domain)
 
@@ -310,6 +317,7 @@ class Operation(models.Model):
                 "product_type",
                 "tax_icms_or_issqn",
                 "icms_origin",
+                "ind_final",
             ]
             return sum(1 for field in fields if getattr(line, field))
 
