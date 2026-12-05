@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo noupdate="1">
-    <!-- 1. NATIONAL TAXATION CODES -->
-    <record id="nat_tax_code_010101" model="l10n_br_fiscal.national.taxation.code">
-        <field name="name">01.01.01</field>
-        <field name="code">010101</field>
-    </record>
-
     <!-- 2. NBS CODES -->
     <record id="nbs_111111111" model="l10n_br_fiscal.nbs">
         <field name="name">111111111</field>
@@ -59,7 +53,10 @@
     <record id="demo_nfse_lc_line" model="l10n_br_fiscal.document.line">
         <field name="document_id" ref="demo_nfse_lc" />
         <field name="name">Teste de NF Nacional com imposto</field>
-        <field name="national_taxation_code_id" ref="nat_tax_code_010101" />
+        <field
+            name="national_taxation_code_id"
+            ref="l10n_br_fiscal.national_taxation_code_010101"
+        />
         <field name="nbs_id" ref="nbs_111111111" />
         <field name="issqn_fg_city_id" ref="l10n_br_base.city_4202404" />
         <field name="price_unit">20.00</field>
@@ -108,7 +105,10 @@
     <record id="demo_nfse_sn_line" model="l10n_br_fiscal.document.line">
         <field name="document_id" ref="demo_nfse_sn" />
         <field name="name">Consultoria em tecnologia da informação</field>
-        <field name="national_taxation_code_id" ref="nat_tax_code_010101" />
+        <field
+            name="national_taxation_code_id"
+            ref="l10n_br_fiscal.national_taxation_code_010101"
+        />
         <field name="issqn_fg_city_id" ref="l10n_br_base.city_1400159" />
         <field name="price_unit">999999999.99</field>
         <field name="quantity">1</field>
