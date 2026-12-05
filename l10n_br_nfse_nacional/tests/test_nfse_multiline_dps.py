@@ -37,7 +37,7 @@ class TestNfseMultilineDps(TransactionCase):
         if not cls.document:
             raise unittest.SkipTest("l10n_br_nfse_nacional demo data is not installed")
         set_provedor_nacional(cls.document)
-        cls.code = cls.env.ref("l10n_br_nfse_nacional.nat_tax_code_010101")
+        cls.code = cls.env.ref("l10n_br_fiscal.national_taxation_code_010101")
         # The national taxation code of the line comes from the product, so the
         # services are declared by their products, like a real invoice does.
         cls.product = cls.env["product.product"].create(
@@ -126,9 +126,7 @@ class TestNfseMultilineDps(TransactionCase):
     def test_lines_with_different_taxation_codes_are_refused(self):
         """Two services cannot be declared as one: the DPS is refused."""
         self._set_concat_lines(True)
-        other_code = self.env["l10n_br_fiscal.national.taxation.code"].create(
-            {"name": "01.07.01", "code": "010701"}
-        )
+        other_code = self.env.ref("l10n_br_fiscal.national_taxation_code_010701")
         other_product = self.env["product.product"].create(
             {
                 "name": "Consultoria em TI",

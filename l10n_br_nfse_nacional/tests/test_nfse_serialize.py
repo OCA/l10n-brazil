@@ -38,7 +38,9 @@ DPS_FIXTURES = {
             "document_number": "2",
         },
         "line": {
-            "national_taxation_code_id": ("l10n_br_nfse_nacional.nat_tax_code_010101"),
+            "national_taxation_code_id": (
+                "l10n_br_fiscal.national_taxation_code_010101"
+            ),
             "nbs_id": "l10n_br_nfse_nacional.nbs_111111111",
             "issqn_fg_city_id": "l10n_br_base.city_4202404",
             "price_unit": 20.0,
@@ -59,7 +61,9 @@ DPS_FIXTURES = {
             "document_number": "6",
         },
         "line": {
-            "national_taxation_code_id": ("l10n_br_nfse_nacional.nat_tax_code_010101"),
+            "national_taxation_code_id": (
+                "l10n_br_fiscal.national_taxation_code_010101"
+            ),
             "issqn_fg_city_id": "l10n_br_base.city_1400159",
             "price_unit": 999999999.99,
             "quantity": 1,
