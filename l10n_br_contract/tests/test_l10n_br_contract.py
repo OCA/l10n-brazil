@@ -4,8 +4,10 @@
 from contextlib import contextmanager
 from unittest.mock import patch
 
+from dateutil.relativedelta import relativedelta
 from lxml import etree
 
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import tagged
@@ -292,6 +294,22 @@ class TestL10nBrContract(TransactionCase):
         )
         self.assertAlmostEqual(move_line.issqn_base, 120.0 * invoiced_qty, places=2)
 
+    def test_contract_discount_reaches_invoice(self):
+        """The contract line discount must survive on the invoice line."""
+        for discount, expected in ((91.64, 48.9), (100.0, 0.0), (0.0, 584.9)):
+            with self.subTest(discount=discount):
+                contract = self._create_contract_with_line(
+                    self.product_service,
+                    price_unit=584.9,
+                    fiscal_operation=self.fo_venda,
+                )
+                contract.contract_line_ids.write(
+                    {"quantity": 1.0, "price_unit": 584.9, "discount": discount}
+                )
+                move_line = contract._recurring_create_invoice().invoice_line_ids
+                self.assertAlmostEqual(move_line.discount, discount, places=2)
+                self.assertAlmostEqual(move_line.price_subtotal, expected, places=2)
+
     def test_prepare_recurring_invoices_without_contract_fiscal_operation(self):
         """Without contract fiscal operation, document_type_id must be cleared."""
         contract = self._create_contract_with_line(
@@ -528,3 +546,26 @@ class TestL10nBrContract(TransactionCase):
                     "The products of the Fiscal Document does not"
                     " correspond with the expected",
                 )
+
+    def test_line_in_its_last_period_is_invoiced(self):
+        """A line whose next period ends after the contract is still invoiced."""
+        today = fields.Date.context_today(self.env["contract.contract"])
+        contract_form = Form(self.env["contract.contract"])
+        contract_form.name = "Contract With A Single Period"
+        contract_form.line_recurrence = True
+        contract_form.partner_id = self.partner
+        with contract_form.contract_line_ids.new() as line:
+            line.product_id = self.product_service
+            line.fiscal_operation_id = self.fo_venda
+            line.price_unit = 100.00
+            line.recurring_rule_type = "monthly"
+            line.recurring_invoicing_type = "pre-paid"
+            line.date_start = today
+            line.date_end = today + relativedelta(days=29)
+        contract = contract_form.save()
+
+        contract.recurring_create_invoice()
+        invoice_lines = contract._get_related_invoices().invoice_line_ids
+        self.assertEqual(
+            contract.contract_line_ids.product_id, invoice_lines.product_id
+        )

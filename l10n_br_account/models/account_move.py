@@ -14,7 +14,6 @@ from odoo.tools import frozendict
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_COMPANY,
     DOCUMENT_ISSUER_PARTNER,
-    DOCUMENT_STATE_CANCEL,
     DOCUMENT_STATE_DRAFT,
     FISCAL_IN_OUT_ALL,
     FISCAL_OUT,
@@ -328,17 +327,21 @@ class AccountMove(models.Model):
                     if is_draft:
                         tax_amount_currency = 0.0
                         untaxed_amount_currency = 0.0
+                        untaxed_amount = 0.0
                         for line in invoice.invoice_line_ids:
                             if line.cfop_id and not line.cfop_id.finance_move:
                                 pass
                             else:
                                 untaxed_amount_currency += line.price_subtotal
-                        untaxed_amount = untaxed_amount_currency
+                                untaxed_amount += invoice.company_currency_id.round(
+                                    line.price_subtotal / line.currency_rate
+                                )
                         tax_amount = tax_amount_currency
                     else:
                         tax_amount_currency = tax_amount = 0.0
                         untaxed_amount_currency = invoice.amount_financial_total * sign
-                        untaxed_amount = invoice.amount_financial_total * sign
+                        # the other lines of the entry in the company currency
+                        untaxed_amount = invoice.amount_total_signed
                     invoice_payment_terms = (
                         invoice.invoice_payment_term_id._compute_terms(
                             date_ref=invoice.invoice_date
@@ -504,19 +507,9 @@ class AccountMove(models.Model):
         return action
 
     def button_draft(self):
+        # The fiscal document refuses back2draft when its cancellation is
+        # registered in SEFAZ
         for move in self.filtered(lambda d: d.document_type_id):
-            if (
-                move.state_edoc == DOCUMENT_STATE_CANCEL
-                and move.document_number
-                and move.issuer == DOCUMENT_ISSUER_COMPANY
-                and move.fiscal_document_id.cancel_event_id
-            ):
-                raise UserError(
-                    _(
-                        "You can't set this document number: {} to draft "
-                        "because this document is cancelled in SEFAZ"
-                    ).format(move.document_number)
-                )
             move.fiscal_document_ids.filtered(
                 lambda d: d.state_edoc != DOCUMENT_STATE_DRAFT
             ).action_document_back2draft()
