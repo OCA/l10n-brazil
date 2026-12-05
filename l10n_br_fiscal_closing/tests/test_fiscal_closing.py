@@ -10,6 +10,7 @@ import zipfile
 from dateutil.relativedelta import relativedelta
 
 from odoo import fields
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -21,12 +22,16 @@ from odoo.addons.l10n_br_fiscal_edi.constants.fiscal import (
 )
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalClosing(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
 
         cls.nfe_export = cls.env.ref("l10n_br_fiscal.demo_nfe_export")
+        # the demo key is from 08/2018; with l10n_br_nfe installed it has to
+        # match the document date, so a new one is generated on confirmation
+        cls.nfe_export.document_key = False
         cls.nfe_export.action_document_confirm()
         cls.company = cls.nfe_export.company_id
         cls.closing_all = cls.env["l10n_br_fiscal.closing"].create(

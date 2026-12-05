@@ -263,6 +263,10 @@ class TestOperation(TransactionCase):
         product.ncm_id = self.env.ref("l10n_br_fiscal.ncm_48191000")
 
         icms_nt = self.env.ref("l10n_br_fiscal.tax_icms_nt")
+        # the demo data pins the same definition to this line
+        pinned = operation_line.tax_definition_ids.filtered("cfop_id")
+        pinned.state = "draft"
+        pinned.unlink()
         self._tax_definition_for_cfop(
             operation_line, self.env.ref("l10n_br_fiscal.cfop_7101"), icms_nt
         )
