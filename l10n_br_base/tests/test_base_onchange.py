@@ -2,7 +2,7 @@
 #   Clément Mombereau <clement.mombereau@akretion.com.br>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, tagged
 
 from .tools import load_fixture_files
 
@@ -69,6 +69,28 @@ class L10nBrBaseOnchangeTest(TransactionCase):
         self.partner_01._onchange_zip()
         self.partner_01._onchange_state()
         self.partner_01._onchange_state_id()
+
+    def test_company_onchange_state_writes_partner_on_save(self):
+        """The partner is only written on save: the user may still discard"""
+        state_sp = self.env.ref("base.state_br_sp")
+        state_rj = self.env.ref("base.state_br_rj")
+        self.env.company.country_id = self.env.ref("base.br")
+        company = self.env["res.company"].create(
+            {
+                "name": "Company Test IE",
+                "state_id": state_sp.id,
+                "l10n_br_ie_code": "932.446.119.086",
+            }
+        )
+        partner = company.partner_id
+        company_form = Form(company)
+        company_form.state_id = state_rj
+        self.assertFalse(company_form.l10n_br_ie_code)
+        self.assertEqual(partner.state_id, state_sp)
+        self.assertEqual(partner.l10n_br_ie_code, "932.446.119.086")
+        company_form.save()
+        self.assertEqual(partner.state_id, state_rj)
+        self.assertFalse(partner.l10n_br_ie_code)
 
     def test_inverse_fields(self):
         self.company_01.l10n_br_im_code = "692015742119"

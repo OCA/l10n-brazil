@@ -110,3 +110,23 @@ class OtherIETest(TransactionCase):
                     ]
                 }
             )
+
+    def test_write_state_and_ie_together(self):
+        """The new state must be checked with the new IE, not with the old one"""
+        state_ba = self.env.ref("base.state_br_ba")
+        self.company.write({"state_id": state_ba.id, "l10n_br_ie_code": "41902653"})
+        self.assertEqual(self.company.partner_id.state_id, state_ba)
+        self.assertEqual(self.company.partner_id.l10n_br_ie_code, "41902653")
+
+    def test_write_state_and_ie_on_new_record(self):
+        """Writing on a new() record must not write the partner in the database"""
+        partner = self.company.partner_id
+        company = self.company_model.new(origin=self.company)
+        company.write(
+            {
+                "state_id": self.env.ref("base.state_br_ba").id,
+                "l10n_br_ie_code": "41902653",
+            }
+        )
+        self.assertEqual(partner.state_id, self.env.ref("base.state_br_sp"))
+        self.assertEqual(partner.l10n_br_ie_code, "932.446.119.086")
