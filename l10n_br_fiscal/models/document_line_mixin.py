@@ -555,9 +555,37 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         groups = self.env["l10n_br_fiscal.tax.group"].search([])
         return {group.tax_domain: group for group in groups}
 
+    def _get_tax_group(self, tax_domain, tax_groups):
+        """Tax group that tells how the tax of this domain enters the totals.
+
+        The lines of an imported document may have the value of a tax without
+        the tax itself, hence the tax group of the tax domain as a fallback.
+        """
+        self.ensure_one()
+        return self[f"{tax_domain}_tax_id"].tax_group_id or tax_groups.get(
+            tax_domain, self.env["l10n_br_fiscal.tax.group"]
+        )
+
+    def _get_ibs_cbs_amount_not_included(self, tax_groups):
+        """IBS and CBS of the line that are charged on top of its price.
+
+        A tax adds to fiscal_amount_total when its tax group is neither a
+        withholding nor included in the price: this is the share of the IBS
+        and the CBS in amount_tax_not_included.
+        """
+        self.ensure_one()
+        amount = 0.0
+        for tax_domain in (TAX_DOMAIN_IBS, TAX_DOMAIN_CBS):
+            tax_value = self[TAX_VALUE_FIELDS[tax_domain]]
+            if not tax_value:
+                continue
+            tax_group = self._get_tax_group(tax_domain, tax_groups)
+            if not tax_group.tax_withholding and not tax_group.tax_include:
+                amount += tax_value
+        return amount
+
     def _update_imported_tax_amounts(self, tax_groups):
         self.ensure_one()
-        empty_group = self.env["l10n_br_fiscal.tax.group"]
         amount_included = amount_not_included = amount_withholding = 0.0
         for tax_field in FISCAL_TAX_ID_FIELDS:
             tax_domain = tax_field[: -len("_tax_id")]
@@ -568,9 +596,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             tax_value = self[TAX_VALUE_FIELDS[tax_domain]]
             if not tax_value:
                 continue
-            tax_group = self[tax_field].tax_group_id or tax_groups.get(
-                tax_domain, empty_group
-            )
+            tax_group = self._get_tax_group(tax_domain, tax_groups)
             if tax_group.tax_withholding:
                 amount_withholding += tax_value
             elif tax_group.tax_include:
