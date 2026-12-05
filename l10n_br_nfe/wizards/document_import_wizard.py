@@ -296,6 +296,9 @@ class DocumentImportWizard(models.TransientModel):
                 # which would overwrite it with the product's list/cost price
                 # (which is 0 when the product is created during import).
                 price_unit = line.price_unit
+                # Same for the qTrib of the XML: the unit and the CFOP set
+                # below would recompute it from the commercial quantity.
+                fiscal_quantity = line.fiscal_quantity
                 line.fiscal_operation_id = self.fiscal_operation_id
                 line.price_unit = price_unit
                 line.uom_id = line.uot_id
@@ -315,6 +318,7 @@ class DocumentImportWizard(models.TransientModel):
                         if not wl.product_id:
                             line.product_id.uom_id = wl.uom_internal
                             line.product_id.uom_po_id = wl.uom_internal
+                line.fiscal_quantity = fiscal_quantity
 
             if not self.partner_id:
                 self.partner_id = edoc.partner_id
