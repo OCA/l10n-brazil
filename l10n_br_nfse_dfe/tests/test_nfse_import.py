@@ -329,9 +329,7 @@ class TestNfseImport(TransactionCase):
             [("code", "=", "020101")], limit=1
         )
         self.assertTrue(indicator, "Operation indicator 020101 must be loaded")
-        taxation_code = self.env["l10n_br_fiscal.national.taxation.code"].create(
-            {"code": "070202", "name": "Test national taxation code"}
-        )
+        taxation_code = self.env.ref("l10n_br_fiscal.national_taxation_code_070202")
         product = self.env["product.product"].create(
             {"name": "Manually chosen service", "type": "service"}
         )
