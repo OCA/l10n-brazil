@@ -89,5 +89,9 @@ class L10nBrPosProductFiscalMap(models.Model):
         for record in self:
             record.ind_final = record.partner_id.ind_final
 
+    def _get_document(self):
+        # The map is not a document line: taxes in force today apply.
+        return self.env["l10n_br_fiscal.document"]
+
     def _get_product_price(self):
         self.price_unit = 1
