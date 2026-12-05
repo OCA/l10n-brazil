@@ -15,6 +15,7 @@ The key behaviors tested:
 """
 
 import logging
+from types import SimpleNamespace
 
 from odoo import Command
 from odoo.tests import TransactionCase, tagged
@@ -429,6 +430,47 @@ class TestTaxComputationEdgeCases(TransactionCase):
         self.assertEqual(
             total_debit, total_credit, "Entry with multiple taxes should balance"
         )
+
+    def test_04_imported_document_taxes(self):
+        """Imported values are shared by repartition factor, and an account.tax
+        without fiscal tax group is matched by its name."""
+        TaxGroup = self.env["account.tax.group"]
+        icms = self.env["account.tax"].create(
+            {
+                "name": "ICMS importado",
+                "amount": 10.0,
+                "tax_group_id": TaxGroup.create(
+                    {
+                        "name": "ICMS importado",
+                        "fiscal_tax_group_id": self.env.ref(
+                            "l10n_br_fiscal.tax_group_icms"
+                        ).id,
+                    }
+                ).id,
+            }
+        )
+        ipi = self.env["account.tax"].create(
+            {
+                "name": "IPI importado",
+                "amount": 5.0,
+                "tax_group_id": TaxGroup.create({"name": "IPI importado"}).id,
+            }
+        )
+        first = icms.invoice_repartition_line_ids.filtered(
+            lambda rep: rep.repartition_type == "tax"
+        )
+        second = first.copy({"factor_percent": 40.0})
+        first.factor_percent = 60.0
+        taxes = [
+            {"id": icms.id, "tax_repartition_line_id": first.id, "amount": 0.0},
+            {"id": icms.id, "tax_repartition_line_id": second.id, "amount": 0.0},
+            {"id": ipi.id, "name": ipi.name, "amount": 0.0},
+        ]
+        fiscal_line = SimpleNamespace(
+            icms_value=100.0, icms_base=1000.0, ipi_value=5.0, ipi_base=100.0
+        )
+        self.env["account.move.line"]._override_taxes_from_import(taxes, fiscal_line, 1)
+        self.assertEqual([round(t["amount"], 2) for t in taxes], [60.0, 40.0, 5.0])
 
 
 @tagged("post_install", "-at_install")
