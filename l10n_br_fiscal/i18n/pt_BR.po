@@ -4522,6 +4522,15 @@ msgid "Here you can create NFS-es"
 msgstr "Aqui você pode criar NFS-es"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_res_company__simples_ibs_cbs_regime
+msgid ""
+"How a Simples Nacional company assesses IBS and CBS: within the DAS or under"
+" the regular regime (half-yearly option)."
+msgstr ""
+"Como a empresa do Simples Nacional apura o IBS e a CBS: por dentro do DAS ou"
+" pelo regime regular (opção semestral)."
+
+#. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 msgid "How it works"
 msgstr "Como funciona"
@@ -4608,6 +4617,11 @@ msgstr "Código CST do IBS"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_report_mixin__ibs_value
 msgid "IBS Value"
 msgstr "Valor do IBS"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__simples_ibs_cbs_regime
+msgid "IBS/CBS Regime"
+msgstr "Regime de IBS/CBS"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.fiscal_res_company_form
@@ -9260,6 +9274,11 @@ msgid "Rejeitada"
 msgstr "Rejeitada"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__simples_ibs_cbs_regime__regular
+msgid "Regular regime (outside the DAS)"
+msgstr "Regime regular (por fora do DAS)"
+
+#. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.ncm_form
 msgid "Related CEST"
 msgstr "CEST relacionado"
@@ -11097,6 +11116,11 @@ msgstr "Unidade"
 #: code:addons/l10n_br_fiscal/models/document.py:0
 msgid "Unidentified Consumer"
 msgstr "Consumidor não identificado"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__simples_ibs_cbs_regime__unified
+msgid "Unified (within the DAS)"
+msgstr "Regime único (por dentro do DAS)"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.constraint,message:l10n_br_fiscal.constraint_uom_uom_unique_code
