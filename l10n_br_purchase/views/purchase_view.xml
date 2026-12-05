@@ -237,6 +237,13 @@
                     readonly="delivery_costs == 'line'"
                     invisible="not fiscal_operation_id"
                 />
+                <field
+                    name="amount_financial_total"
+                    widget="monetary"
+                    string="Total"
+                    options="{'currency_field': 'currency_id'}"
+                    invisible="not fiscal_operation_id"
+                />
             </xpath>
         </field>
     </record>

@@ -1,8 +1,10 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 
+@tagged("post_install", "-at_install")
 class TestNFeAdditionalInfoControlChars(TransactionCase):
     """The NF-e XSD only accepts characters from space (0x20) upward in
     infAdFisco/infCpl; TABs pasted from spreadsheets must be cleaned."""

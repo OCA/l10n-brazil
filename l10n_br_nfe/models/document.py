@@ -38,10 +38,14 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_STATE_DRAFT,
     DOCUMENT_STATE_OPEN,
     EDOC_PURPOSE_AJUSTE,
+    EDOC_PURPOSE_CREDITO,
+    EDOC_PURPOSE_DEBITO,
     EDOC_PURPOSE_DEVOLUCAO,
     EVENT_ENV_HML,
     EVENT_ENV_PROD,
     EVENTO_RECEBIDO,
+    FISCAL_IN,
+    FISCAL_OUT,
     LOTE_PROCESSADO,
     MODELO_FISCAL_NFCE,
     MODELO_FISCAL_NFE,
@@ -62,11 +66,22 @@ from odoo.addons.spec_driven_model.models import spec_models
 
 from ..constants.nfe import (
     FISCAL_PAYMENT_MODE,
+    LOTE_EVENTO_PROCESSADO,
     NFCE_DANFE_LAYOUTS,
+    NFE_CREDIT_NOTE_TAX_CLASSIFICATION,
+    NFE_CREDIT_NOTE_TYPES_NO_REFERENCE,
+    NFE_CREDIT_NOTE_TYPES_ONE_REFERENCE,
+    NFE_CREDIT_NOTE_TYPES_WITH_TAXES,
     NFE_DANFE_LAYOUTS,
+    NFE_DEBIT_NOTE_ADVANCE_PAYMENT,
+    NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS,
+    NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS_2026,
+    NFE_DEBIT_NOTE_TAX_CLASSIFICATION,
+    NFE_DEBIT_NOTE_TYPES_WITH_TAXES,
     NFE_ENVIRONMENTS,
     NFE_PAYMENT_INDICATOR_CASH,
     NFE_PAYMENT_TYPE_NO_PAYMENT,
+    NFE_TAX_GROUP_DOMAINS,
     NFE_TRANSMISSIONS,
     NFE_VERSIONS,
 )
@@ -80,10 +95,6 @@ SITUACAO_EDOC_A_ENVIAR = DOCUMENT_STATE_OPEN
 
 PRODUCT_CODE_FISCAL_DOCUMENT_TYPES = ["55", "01"]
 NFE_XML_NAMESPACE = {"nfe": "http://www.portalfiscal.inf.br/nfe"}
-
-# CC-e event justification boundaries, as validated by the SEFAZ web services.
-NFE_CORRECTION_LENGTH_MIN = 15
-NFE_CORRECTION_LENGTH_MAX = 1000
 
 _logger = logging.getLogger(__name__)
 
@@ -1263,6 +1274,174 @@ class NFe(spec_models.StackedModel):
                     ) from e
         return result
 
+    def _document_check(self):
+        result = super()._document_check()
+        for record in self.filtered(filter_processador_edoc_nfe):
+            record._check_nfe_credit_debit_note()
+        return result
+
+    def _nfe_note_forbidden_tax_groups(self):
+        """Tax groups of the items that the credit or debit note cannot
+        inform: it only informs IBS and CBS (NT 2025.002, rule B25-80)."""
+        self.ensure_one()
+        if self.edoc_purpose not in (EDOC_PURPOSE_CREDITO, EDOC_PURPOSE_DEBITO) or (
+            self.edoc_refund_credit_type in NFE_CREDIT_NOTE_TYPES_WITH_TAXES
+            or self.edoc_refund_debit_type in NFE_DEBIT_NOTE_TYPES_WITH_TAXES
+        ):
+            return set()
+        groups = set(NFE_TAX_GROUP_DOMAINS)
+        if self.edoc_refund_debit_type == NFE_DEBIT_NOTE_ADVANCE_PAYMENT:
+            groups -= set(NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS)
+            if (self.document_date or fields.Datetime.now()).year == 2026:
+                groups -= set(NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS_2026)
+        return groups
+
+    def _check_nfe_credit_debit_note(self):
+        """Check the credit and debit notes as the SEFAZ does (NT 2025.002)."""
+        self.ensure_one()
+        if self.issuer != DOCUMENT_ISSUER_COMPANY:
+            return
+        credit = self.edoc_purpose == EDOC_PURPOSE_CREDITO
+        debit = self.edoc_purpose == EDOC_PURPOSE_DEBITO
+        credit_type = self.edoc_refund_credit_type
+        debit_type = self.edoc_refund_debit_type
+        errors = []
+        if (credit or debit) and self.document_type_id.code != MODELO_FISCAL_NFE:
+            errors.append(
+                self.env._("Only a NF-e (model 55) can be a credit or debit note.")
+            )
+        # B25-110 and B25-120
+        if credit and self.fiscal_operation_type != FISCAL_IN:
+            errors.append(self.env._("A credit note must be an incoming NF-e."))
+        if debit and self.fiscal_operation_type != FISCAL_OUT:
+            errors.append(self.env._("A debit note must be an outgoing NF-e."))
+        # B25.1-10, B25.1-20, B25.2-10 and B25.2-20
+        if credit and not credit_type:
+            errors.append(self.env._("Set the credit note type."))
+        if debit and not debit_type:
+            errors.append(self.env._("Set the debit note type."))
+        if credit_type and not credit:
+            errors.append(self.env._("Only a credit note can have a credit note type."))
+        if debit_type and not debit:
+            errors.append(self.env._("Only a debit note can have a debit note type."))
+        if credit and credit_type:
+            errors += self._check_nfe_credit_note_references()
+        if self.document_type_id.code == MODELO_FISCAL_NFE:
+            errors += self._check_nfe_note_lines()
+        if errors:
+            raise UserError(
+                self.env._(
+                    "NF-e credit or debit note:\n%(errors)s",
+                    errors="\n".join(errors),
+                )
+            )
+
+    def _check_nfe_credit_note_references(self):
+        self.ensure_one()
+        errors = []
+        credit_type = self.edoc_refund_credit_type
+        related = self.document_related_ids
+        # B25.2-30
+        if credit_type == "02" and (
+            (self.document_date or fields.Datetime.now()).year < 2029
+        ):
+            errors.append(
+                self.env._("The credit note type 02 can only be used from 2029.")
+            )
+        # B25-30, B25-40 and B25-65
+        if credit_type in NFE_CREDIT_NOTE_TYPES_ONE_REFERENCE and len(related) != 1:
+            errors.append(
+                self.env._(
+                    "A credit note of type %(type)s must reference exactly one NF-e.",
+                    type=credit_type,
+                )
+            )
+        if credit_type in NFE_CREDIT_NOTE_TYPES_NO_REFERENCE and related:
+            errors.append(
+                self.env._(
+                    "A credit note of type %(type)s cannot reference documents.",
+                    type=credit_type,
+                )
+            )
+        # B25-100: a return (type 03) can also reference a NFC-e
+        models = [MODELO_FISCAL_NFE]
+        if credit_type == "03":
+            models.append(MODELO_FISCAL_NFCE)
+        if related.filtered(lambda r: r.document_type_code not in models):
+            errors.append(
+                self.env._(
+                    "A credit note can only reference NF-e (model 55), or a "
+                    "NFC-e (model 65) when it is a return (type 03)."
+                )
+            )
+        return errors
+
+    def _check_nfe_note_lines(self):
+        """cClassTrib of the note type (rules UB14-60, UB14-70 and UB14-80)
+        and taxes other than IBS and CBS (rule B25-80) on the items."""
+        self.ensure_one()
+        errors = []
+        note = False
+        required_code = False
+        if self.edoc_purpose == EDOC_PURPOSE_CREDITO:
+            note = (EDOC_PURPOSE_CREDITO, self.edoc_refund_credit_type)
+            required_code = NFE_CREDIT_NOTE_TAX_CLASSIFICATION.get(note[1])
+        elif self.edoc_purpose == EDOC_PURPOSE_DEBITO:
+            note = (EDOC_PURPOSE_DEBITO, self.edoc_refund_debit_type)
+            required_code = NFE_DEBIT_NOTE_TAX_CLASSIFICATION.get(note[1])
+        purpose_names = dict(
+            self._fields["edoc_purpose"]._description_selection(self.env)
+        )
+        note_codes = {}
+        for purpose, code_by_type in (
+            (EDOC_PURPOSE_CREDITO, NFE_CREDIT_NOTE_TAX_CLASSIFICATION),
+            (EDOC_PURPOSE_DEBITO, NFE_DEBIT_NOTE_TAX_CLASSIFICATION),
+        ):
+            for note_type, code in code_by_type.items():
+                note_codes.setdefault(code, []).append((purpose, note_type))
+        forbidden_domains = {
+            domain
+            for group in self._nfe_note_forbidden_tax_groups()
+            for domain in NFE_TAX_GROUP_DOMAINS[group]
+        }
+        for line in self.fiscal_line_ids:
+            label = line.name or line.product_id.display_name
+            code = line.tax_classification_id.code
+            if required_code and code != required_code:
+                errors.append(
+                    self.env._(
+                        "%(line)s: the cClassTrib of this note type is %(code)s.",
+                        line=label,
+                        code=required_code,
+                    )
+                )
+            elif code in note_codes and note not in note_codes[code]:
+                errors.append(
+                    self.env._(
+                        "%(line)s: the cClassTrib %(code)s is only accepted in "
+                        "%(notes)s.",
+                        line=label,
+                        code=code,
+                        notes=", ".join(
+                            f"{purpose_names[purpose]} {note_type}"
+                            for purpose, note_type in note_codes[code]
+                        ),
+                    )
+                )
+            taxes = line.fiscal_tax_ids.filtered(
+                lambda tax: tax.tax_domain in forbidden_domains
+            )
+            if taxes:
+                errors.append(
+                    self.env._(
+                        "%(line)s: this note type only informs IBS and CBS, remove "
+                        "%(taxes)s.",
+                        line=label,
+                        taxes=", ".join(taxes.mapped("name")),
+                    )
+                )
+        return errors
+
     def _serialize(self, edocs):
         edocs = super()._serialize(edocs)
         for record in self.filtered(filter_processador_edoc_nfe):
@@ -2096,35 +2275,28 @@ class NFe(spec_models.StackedModel):
         result = super()._document_correction(justificative)
         online_event = self.filtered(filter_processador_edoc_nfe)
         if online_event:
-            online_event._nfe_correction(justificative)
+            return online_event._nfe_correction(justificative) or result
         return result
 
-    def _nfe_correction(self, justificative):
+    def action_document_correction(self):
         self.ensure_one()
-        justificative = (justificative or "").strip()
-        length = len(justificative)
-        if not NFE_CORRECTION_LENGTH_MIN <= length <= NFE_CORRECTION_LENGTH_MAX:
+        if self.document_type_id.code == MODELO_FISCAL_NFCE:
             raise UserError(
-                self.env._(
-                    "The correction letter (CC-e) justification must have between "
-                    "%(min)s and %(max)s characters, but it has %(length)s.",
-                    min=NFE_CORRECTION_LENGTH_MIN,
-                    max=NFE_CORRECTION_LENGTH_MAX,
-                    length=length,
-                )
+                self.env._("The correction letter is not allowed for NFC-e documents.")
             )
+        return super().action_document_correction()
+
+    def _nfe_correction(self, justificative):
+        # A refusal is recorded, not raised: a rollback would lose the sent XML.
+        self.ensure_one()
+        justificative = self._normalize_correction_text(justificative)
+        sequence = self._next_correction_sequence()
         processador = self._edoc_processor()
-
-        numeros = self.event_ids.filtered(
-            lambda e: e.type == "14" and e.state == "done"
-        ).mapped("sequence")
-
-        sequence = str(int(max(numeros)) + 1) if numeros else "1"
 
         event_vals = {
             "chave": self.document_key,
             "sequencia": sequence,
-            "justificativa": justificative.replace("\n", "\\n"),
+            "justificativa": justificative,
         }
         if nfelib_soap_transmission_enabled(self.env):
             event_vals["cnpj_cpf"] = nfelib_issuer_cnpj_cpf(self)
@@ -2142,25 +2314,58 @@ class NFe(spec_models.StackedModel):
             sequence=sequence,
             justification=justificative,
         )
-        for retevento in processo.resposta.retEvento:
-            if not retevento.infEvento.chNFe == self.document_key:
-                continue
+        file_response_xml = processo.retorno.content.decode("utf-8")
+        resposta = processo.resposta
 
-            if retevento.infEvento.cStat not in EVENTO_RECEBIDO:
-                mensagem = "Erro na carta de correção"
-                mensagem += "\nCódigo: " + retevento.infEvento.cStat
-                mensagem += "\nMotivo: " + retevento.infEvento.xMotivo
-                raise UserError(mensagem)
-
-            event_id.set_done(
-                status_code=retevento.infEvento.cStat,
-                response=retevento.infEvento.xMotivo,
-                protocol_date=tax_authority_date_to_utc(
-                    retevento.infEvento.dhRegEvento
+        retevento = None
+        if resposta.cStat == LOTE_EVENTO_PROCESSADO:
+            retevento = next(
+                (
+                    ret
+                    for ret in resposta.retEvento or []
+                    if ret.infEvento.chNFe == self.document_key
                 ),
-                protocol_number=retevento.infEvento.nProt,
-                file_response_xml=processo.retorno.content.decode("utf-8"),
+                None,
             )
+
+        if retevento is None:
+            # batch refused or no answer for this document: use the batch cStat
+            status_code, response = resposta.cStat, resposta.xMotivo
+            protocol_date = protocol_number = False
+        else:
+            info = retevento.infEvento
+            status_code, response = info.cStat, info.xMotivo
+            protocol_number = info.nProt or False
+            protocol_date = tax_authority_date_to_utc(info.dhRegEvento)
+
+        event_id.set_done(
+            status_code=status_code,
+            response=response,
+            protocol_date=protocol_date,
+            protocol_number=protocol_number,
+            file_response_xml=file_response_xml,
+        )
+
+        if retevento is not None and status_code in EVENTO_RECEBIDO:
+            return self._correction_notification(
+                True,
+                self.env._(
+                    "Sequence %(sequence)s, protocol %(protocol)s: %(response)s",
+                    sequence=sequence,
+                    protocol=protocol_number,
+                    response=response,
+                ),
+            )
+
+        message = self.env._(
+            "Correction letter %(sequence)s refused. Code: %(code)s. "
+            "Reason: %(response)s",
+            sequence=sequence,
+            code=status_code,
+            response=response,
+        )
+        self.message_post(body=message)
+        return self._correction_notification(False, message)
 
     def _update_nfce_for_offline_contingency(self):
         self.write(

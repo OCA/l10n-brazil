@@ -2,11 +2,12 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import Command
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from .tools import load_nfe_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestAutXml(TransactionCase):
     @classmethod
     def setUpClass(cls):

@@ -64,6 +64,7 @@ class TestSaleReport(TestSaleCommon):
         )
 
 
+@tagged("post_install", "-at_install")
 class TestSaleReportFiscal(TransactionCase):
     @classmethod
     def setUpClass(cls):

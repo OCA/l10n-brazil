@@ -61,6 +61,10 @@ class AccountMove(models.Model):
         readonly=False,
         index="btree_not_null",
     )
+    fiscal_document_status = fields.Char(
+        string="Fiscal Status",
+        compute="_compute_fiscal_document_status",
+    )
 
     fiscal_document_ids = fields.One2many(
         comodel_name="l10n_br_fiscal.document",
@@ -264,6 +268,19 @@ class AccountMove(models.Model):
         return defaults
 
     @api.model
+    def _get_view_cache_key(self, view_id=None, view_type="form", **options):
+        """Separate cached views whose fiscal line edit mode differs."""
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        is_br = self.env.company.country_id.code == "BR"
+        if view_type != "form" or not is_br:
+            return key + (is_br,)
+        return key + (
+            is_br,
+            self.env.user.has_group("l10n_br_account.group_line_fiscal_detail"),
+            bool(self.env.context.get("force_line_fiscal_detail")),
+        )
+
+    @api.model
     def _get_view(self, view_id=None, view_type="form", **options):
         arch, view = super()._get_view(view_id, view_type, **options)
         if self.env.company.country_id.code != "BR" or view_type != "form":
@@ -310,17 +327,34 @@ class AccountMove(models.Model):
         "fiscal_line_ids.cfop_id",
         "fiscal_line_ids.fiscal_amount_untaxed",
         "fiscal_line_ids.fiscal_amount_tax",
+        "invoice_line_ids.cfop_id",
+        "invoice_line_ids.price_subtotal",
+        "invoice_line_ids.price_total",
     )
     def _compute_amount(self):
         result = super()._compute_amount()
         for move in self.filtered(lambda m: m.fiscal_operation_id):
             sign = -move.direction_sign
-            inv_line_ids = move.line_ids.filtered(
-                lambda line: (
-                    line.display_type == "product"
-                    and (not line.cfop_id or line.cfop_id.finance_move)
-                )
+            is_finance = lambda line: (  # noqa: E731
+                line.display_type == "product"
+                and (not line.cfop_id or line.cfop_id.finance_move)
             )
+            inv_line_ids = move.line_ids.filtered(is_finance)
+            if not inv_line_ids and move.invoice_line_ids:
+                # Odoo 17+ builds the journal items on save: a move not saved
+                # yet has no line_ids and no fiscal document line, so the
+                # totals come from the invoice lines until then (the core
+                # shows them through the tax_totals widget, hidden here).
+                product_lines = move.invoice_line_ids.filtered(is_finance)
+                untaxed = sum(product_lines.mapped("price_subtotal"))
+                total = sum(product_lines.mapped("price_total"))
+                move.amount_untaxed = untaxed
+                move.amount_tax = total - untaxed
+                move.amount_untaxed_signed = sign * untaxed
+                move.amount_untaxed_in_currency_signed = sign * untaxed
+                move.amount_tax_signed = sign * (total - untaxed)
+                move.amount_total = total
+                continue
             move.amount_untaxed = sum(inv_line_ids.mapped("fiscal_amount_untaxed"))
             move.amount_tax = sum(inv_line_ids.mapped("fiscal_amount_tax"))
             move.amount_untaxed_signed = sign * sum(
@@ -336,9 +370,12 @@ class AccountMove(models.Model):
 
         return result
 
+    @api.depends("document_type_id")
     def _compute_l10n_latam_document_type(self):
         """Override to map fiscal document_type_id to l10n_latam_document_type_id.
 
+        Optional compatibility: this module does not depend on
+        l10n_latam_invoice_document; the mapping only runs when it is installed.
         When l10n_latam_invoice_document is installed, it requires
         l10n_latam_document_type_id for posted invoices on journals that use documents.
         This override ensures that when a fiscal document_type_id is set
@@ -360,22 +397,32 @@ class AccountMove(models.Model):
             if current_values[move.id] and not move.l10n_latam_document_type_id:
                 move.l10n_latam_document_type_id = current_values[move.id]
 
-        # Set document type based on fiscal document_type_id.code
+        # The fiscal document_type_id is the source of truth: the upstream compute
+        # picks the first available LATAM type (NF-e), which is wrong for any
+        # other fiscal type (NFS-e, NFC-e...), so the LATAM type follows the
+        # fiscal one while the invoice can still be edited.
         for move in self.filtered(
-            lambda m: m.document_type_id and not m.l10n_latam_document_type_id
+            lambda m: m.document_type_id and m.state == "draft" and not m.posted_before
         ):
             latam_doc_type = self._find_latam_document_type(
                 move.document_type_id, move.company_id
             )
-            if latam_doc_type:
+            if latam_doc_type and move.l10n_latam_document_type_id != latam_doc_type:
                 move.l10n_latam_document_type_id = latam_doc_type
 
     @api.model
     def _find_latam_document_type(self, document_type, company):
+        # A Brazilian company may have another fiscal country (demo data), so
+        # the company country wins when it is BR.
+        country = (
+            company.country_id
+            if company.country_id.code == "BR"
+            else company.account_fiscal_country_id
+        )
         return self.env["l10n_latam.document.type"].search(
             [
                 ("code", "=", document_type.code),
-                ("country_id", "=", company.account_fiscal_country_id.id),
+                ("country_id", "=", country.id),
             ],
             limit=1,
         )
@@ -416,17 +463,21 @@ class AccountMove(models.Model):
                     if is_draft:
                         tax_amount_currency = 0.0
                         untaxed_amount_currency = 0.0
+                        untaxed_amount = 0.0
                         for line in invoice.invoice_line_ids:
                             if line.cfop_id and not line.cfop_id.finance_move:
                                 pass
                             else:
                                 untaxed_amount_currency += line.price_subtotal
-                        untaxed_amount = untaxed_amount_currency
+                                untaxed_amount += invoice.company_currency_id.round(
+                                    line.price_subtotal / line.currency_rate
+                                )
                         tax_amount = tax_amount_currency
                     else:
                         tax_amount_currency = tax_amount = 0.0
                         untaxed_amount_currency = invoice.amount_financial_total * sign
-                        untaxed_amount = invoice.amount_financial_total * sign
+                        # the other lines of the entry in the company currency
+                        untaxed_amount = invoice.amount_total_signed
                     invoice_payment_terms = (
                         invoice.invoice_payment_term_id._compute_terms(
                             date_ref=invoice.invoice_date
@@ -637,14 +688,53 @@ class AccountMove(models.Model):
             action["domain"] = [("id", "in", self.fiscal_document_ids.ids)]
         return action
 
+    @api.depends("fiscal_document_id", "fiscal_document_id.state_edoc")
+    def _compute_fiscal_document_status(self):
+        """Show the fiscal situation on the invoice list.
+
+        A bill with no linked document leaves the column empty.
+        """
+        labels = dict(
+            self.env["l10n_br_fiscal.document"]
+            ._fields["state_edoc"]
+            ._description_selection(self.env)
+        )
+        for move in self:
+            if not move.fiscal_document_id:
+                move.fiscal_document_status = False
+            else:
+                move.fiscal_document_status = labels.get(
+                    move.state_edoc, move.state_edoc or ""
+                )
+
+    def _imported_partner_document_cancelled_at_source(self):
+        """Posted bills whose imported partner document was cancelled."""
+        return self.filtered(
+            lambda move: (
+                move.state == "posted"
+                and move.state_edoc == DOCUMENT_STATE_CANCEL
+                and move.imported_document
+                and move.issuer == DOCUMENT_ISSUER_PARTNER
+            )
+        )
+
     def button_draft(self):
         """Set the move to draft state, handling fiscal documents."""
         if self.env.context.get("in_button_cancel"):
             # Odoo 17 core button_cancel() calls button_draft() to reset posted
-            # moves before cancelling them. The fiscal document has already
-            # been cancelled by action_document_cancel() above, so skip the
-            # back2draft to keep it in 'cancelada' (matching 16.0 behavior).
+            # moves before cancelling them. Skip back2draft so the fiscal
+            # document keeps the state button_cancel left it in: cancelled
+            # when this company issued it, unchanged for an imported supplier
+            # document.
             return super().button_draft()
+        if self._imported_partner_document_cancelled_at_source():
+            raise UserError(
+                self.env._(
+                    "You cannot reset this bill to draft because its fiscal "
+                    "document was cancelled at the source. Settle it with a "
+                    "credit note."
+                )
+            )
         # Process fiscal documents first to sync their state (the fiscal
         # document refuses back2draft when its cancellation is registered in SEFAZ)
         for move in self.filtered(lambda d: d.document_type_id):
@@ -655,6 +745,16 @@ class AccountMove(models.Model):
                 lambda d: d.state_edoc != DOCUMENT_STATE_DRAFT
             ).with_context(in_button_draft=True).action_document_back2draft()
         return super().button_draft()
+
+    def action_register_payment(self):
+        if self._imported_partner_document_cancelled_at_source():
+            raise UserError(
+                self.env._(
+                    "You cannot pay this bill because its fiscal document "
+                    "was cancelled at the source. Settle it with a credit note."
+                )
+            )
+        return super().action_register_payment()
 
     def action_document_send(self):
         for invoice in self.filtered(lambda d: d.document_type_id):

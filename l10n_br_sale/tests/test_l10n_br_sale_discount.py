@@ -3,11 +3,12 @@
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 from odoo import Command
-from odoo.tests import Form, TransactionCase
+from odoo.tests import Form, TransactionCase, tagged
 
 from .tools import load_sale_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class L10nBrSaleDiscount(TransactionCase):
     @classmethod
     def setUpClass(cls):

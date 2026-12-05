@@ -106,6 +106,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         return [
             "_compute_tax_fields",
             "_compute_fiscal_tax_ids",
+            "_compute_tax_classification_id",
             "_compute_product_fiscal_fields",
         ]
 
@@ -247,17 +248,17 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             round_curr = record.currency_id or self.env.ref("base.BRL")
 
             # Total value of products or services
-            record.price_gross = round_curr.round(record.price_unit * record.quantity)
-            record.amount_fiscal = record.price_gross - record.discount_value
+            # not read back from the record: where another method computes
+            # price_gross (sale.order.line), the read would run it too early
+            price_gross = round_curr.round(record.price_unit * record.quantity)
+            record.price_gross = price_gross
+            record.amount_fiscal = price_gross - record.discount_value
             record.fiscal_amount_tax = record.amount_tax_not_included
 
             add_to_amount = sum(record[a] for a in record._add_fields_to_amount())
             rm_to_amount = sum(record[r] for r in record._rm_fields_to_amount())
             record.fiscal_amount_untaxed = (
-                record.price_gross
-                - record.discount_value
-                + add_to_amount
-                - rm_to_amount
+                price_gross - record.discount_value + add_to_amount - rm_to_amount
             )
 
             # Valor do documento (NF)
@@ -275,10 +276,9 @@ class FiscalDocumentLineMixin(models.AbstractModel):
 
             # Valor financeiro
             if (
-                record.fiscal_operation_line_id
-                and record.fiscal_operation_line_id.add_to_amount
-                and (not record.cfop_id or record.cfop_id.finance_move)
-            ):
+                not record.fiscal_operation_line_id
+                or record.fiscal_operation_line_id.add_to_amount
+            ) and (not record.cfop_id or record.cfop_id.finance_move):
                 record.financial_total = record.amount_taxed
                 record.financial_total_gross = (
                     record.financial_total + record.discount_value
@@ -327,6 +327,16 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                     )
                 )
 
+    @api.depends("fiscal_operation_line_id")
+    def _compute_tax_classification_id(self):
+        for line in self:
+            if line.fiscal_operation_line_id:
+                line.tax_classification_id = (
+                    line.fiscal_operation_line_id._get_tax_classification(
+                        line.company_id
+                    )
+                )
+
     @api.depends(
         "partner_id",
         "fiscal_operation_line_id",
@@ -339,12 +349,23 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         "national_taxation_code_id",
         "service_type_id",
         "ind_final",
+        "tax_classification_id",
     )
     def _compute_fiscal_tax_ids(self):
         if self.env.context.get("skip_compute_fiscal_tax_ids"):
             return
         for line in self:
             if line.fiscal_operation_line_id:
+                # compute methods may run in any order: fall back to the
+                # operation-line classification when tax_classification_id
+                # has not been computed yet (it derives from the very same
+                # fiscal_operation_line_id).
+                tax_classification = (
+                    line.tax_classification_id
+                    or line.fiscal_operation_line_id._get_tax_classification(
+                        line._get_company()
+                    )
+                )
                 mapping_result = line.fiscal_operation_line_id.map_fiscal_taxes(
                     company=line._get_company(),
                     partner=line._get_fiscal_partner(),
@@ -357,10 +378,10 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                     national_taxation_code=line.national_taxation_code_id,
                     service_type=line.service_type_id,
                     ind_final=line.ind_final,
+                    tax_classification=tax_classification,
                 )
                 line.cfop_id = mapping_result["cfop"]
                 line.ipi_guideline_id = mapping_result["ipi_guideline"]
-                line.tax_classification_id = mapping_result["tax_classification"]
                 line.icms_tax_benefit_id = mapping_result["icms_tax_benefit_id"]
 
                 if line._is_imported():
@@ -556,6 +577,10 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         amount_included = amount_not_included = amount_withholding = 0.0
         for tax_field in FISCAL_TAX_ID_FIELDS:
             tax_domain = tax_field[: -len("_tax_id")]
+            if tax_domain == TAX_DOMAIN_ICMS_SN:
+                # The Simples Nacional credit is informative only: it is not
+                # a tax charged on the document, so it never changes the totals.
+                continue
             tax_value = self[TAX_VALUE_FIELDS[tax_domain]]
             if not tax_value:
                 continue
@@ -2140,7 +2165,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     # CBS/IBS Tax Classification
     tax_classification_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.tax.classification",
-        compute="_compute_fiscal_tax_ids",
+        compute="_compute_tax_classification_id",
         store=True,
         precompute=True,
         readonly=False,

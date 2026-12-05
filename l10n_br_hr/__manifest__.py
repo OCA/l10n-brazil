@@ -7,10 +7,11 @@
     "category": "Localization",
     "author": "KMEE, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-brazil",
-    "version": "19.0.1.10.0",
+    "version": "19.0.1.11.0",
     "depends": ["hr", "l10n_br_base", "hr_employee_relative"],
     "data": [
         "data/l10n_br_hr.cbo.csv",
+        "data/l10n_br_hr_cbo_obsolete.xml",
         "data/hr_deficiency_data.xml",
         "data/hr_ethnicity_data.xml",
         "security/ir.model.access.csv",

@@ -5,12 +5,13 @@
 import logging
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 
 _logger = logging.getLogger(__name__)
 
 
+@tagged("post_install", "-at_install")
 class OtherIETest(TransactionCase):
     @classmethod
     def setUpClass(cls):

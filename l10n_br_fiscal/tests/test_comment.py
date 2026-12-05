@@ -2,11 +2,13 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 FIXO = "ISENCAO DO ICMS, REGIME ESPECIAL 91092 2020, CONTRATO A-005446"
 
 
+@tagged("post_install", "-at_install")
 class TestComment(TransactionCase):
     def _comment(self, comment):
         return self.env["l10n_br_fiscal.comment"].create(

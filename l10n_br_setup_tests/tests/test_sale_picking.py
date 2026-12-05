@@ -2,9 +2,11 @@
 # @author Antônio S. Pereira Neto <neto@engenere.one>
 
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 
+@tagged("post_install", "-at_install")
 class SalePickingTest(TransactionCase):
     """Tests the creation of picking from the sales order."""
 

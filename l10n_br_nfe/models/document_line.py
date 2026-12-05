@@ -393,6 +393,10 @@ class NFeLine(spec_models.StackedModel):
         if not self.tax_classification_id:
             xsd_fields.remove("nfe40_IBSCBS")
 
+        for tag in self.document_id._nfe_note_forbidden_tax_groups():
+            if tag in xsd_fields:
+                xsd_fields.remove(tag)
+
     ##################################################
     # NF-e tag: ICMS
     # Grupo N01. ICMS Normal e ST
@@ -1591,17 +1595,6 @@ class NFeLine(spec_models.StackedModel):
             percent_reduction,
         )
         return tax
-
-    def _import_ibscbs_attrs(self, value, odoo_attrs):
-        """Import IBSCBS tax attributes from NFe binding."""
-        tax_ids = self.env["l10n_br_fiscal.document.line"]._add_imported_ibscbs_vals(
-            value, odoo_attrs
-        )
-        if tax_ids:
-            # the NFe import framework links m2m fields with raw ids
-            if not odoo_attrs.get("fiscal_tax_ids"):
-                odoo_attrs["fiscal_tax_ids"] = []
-            odoo_attrs["fiscal_tax_ids"].extend(tax_ids)
 
     def _import_ibscbs_attrs(self, value, odoo_attrs):
         """Import IBSCBS tax attributes from NFe binding."""

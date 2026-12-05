@@ -3,12 +3,13 @@
 
 from lxml import etree
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from .common_report_filters import FiscalReportFiltersCase
 from .tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestDocumentLineReport(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -76,6 +77,7 @@ class TestDocumentLineReport(TransactionCase):
         )
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalDocumentSearchFilters(FiscalReportFiltersCase, TransactionCase):
     def test_document_search_filters(self):
         filters = self.assertFiscalFilters(

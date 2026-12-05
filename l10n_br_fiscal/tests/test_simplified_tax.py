@@ -1,11 +1,13 @@
 # Copyright 2026 Engenere - Antônio S. Pereira Neto <neto@engenere.one>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from .tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestSimplifiedTax(TransactionCase):
     @classmethod
     def setUpClass(cls):

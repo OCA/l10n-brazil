@@ -3,11 +3,12 @@
 
 from lxml import html
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from .tools import load_purchase_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestPurchaseReport(TransactionCase):
     @classmethod
     def setUpClass(cls):

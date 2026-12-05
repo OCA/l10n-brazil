@@ -3,11 +3,14 @@
 
 from unittest import mock
 
+from odoo.tests import tagged
+
 from odoo.addons.l10n_br_cnpj_search.tests.common import (
     TestCnpjCommon,
 )
 
 
+@tagged("post_install", "-at_install")
 class TestCRMReceitaws(TestCnpjCommon):
     @classmethod
     def setUpClass(cls):

@@ -14,6 +14,7 @@ except ImportError:
     decorate = None
 
 from odoo import Command, fields
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 _logger = logging.getLogger(__name__)
@@ -95,6 +96,7 @@ def mocked_requests_get(*args, **kwargs):
     )
 
 
+@tagged("post_install", "-at_install")
 class TestCurrencyRateUpdateBCB(TransactionCase):
     @classmethod
     def setUpClass(cls):

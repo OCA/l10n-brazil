@@ -16,6 +16,7 @@ from brazilfiscalreport.danfe import (
 )
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from .tools import load_nfe_fixture_files
@@ -29,6 +30,7 @@ FOOTER_STAMP_LOGO = (
 )
 
 
+@tagged("post_install", "-at_install")
 class TestDanfeGeneration(TransactionCase):
     @classmethod
     def setUpClass(cls):

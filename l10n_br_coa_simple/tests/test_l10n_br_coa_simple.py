@@ -1,10 +1,12 @@
 # Copyright (C) 2020  Renato Lima - Akretion
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
 
+@tagged("post_install", "-at_install")
 class L10nBrSimpleCOA(TransactionCase):
     @classmethod
     def setUpClass(cls):

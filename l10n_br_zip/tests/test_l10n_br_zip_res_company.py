@@ -4,12 +4,14 @@
 
 from unittest import mock
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 _module_ns = "odoo.addons.l10n_br_zip"
 _provider_class = _module_ns + ".models.l10n_br_zip" + ".L10nBrZip"
 
 
+@tagged("post_install", "-at_install")
 class L10nBRZipTest(TransactionCase):
     @classmethod
     def setUpClass(cls):

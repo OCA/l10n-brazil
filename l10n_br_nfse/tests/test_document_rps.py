@@ -1,12 +1,14 @@
 # Copyright 2026 Akretion - Raphaël Valyi <raphael.valyi@akretion.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.l10n_br_base.tests.tools import load_fixture_files
 from odoo.addons.l10n_br_fiscal.tests.tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestDocumentRpsNumber(TransactionCase):
     """The RPS number is the NFS-e numbering, owned by l10n_br_nfse."""
 

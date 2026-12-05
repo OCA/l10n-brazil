@@ -4,9 +4,10 @@
 
 from num2words.lang_PT_BR import Num2Word_PT_BR
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class Num2WordsPTBRTest(TransactionCase):
     @classmethod
     def setUpClass(cls):
