@@ -2989,11 +2989,6 @@ msgid "Informações de Transporte Vazio no Modal Aquaviário MDFe"
 msgstr ""
 
 #. module: l10n_br_mdfe
-#: model:ir.model,name:l10n_br_mdfe.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_mdfe
 #: model:ir.model,name:l10n_br_mdfe.model_l10n_br_mdfe_modal_rodoviario_ciot
 msgid "Informações do CIOT no Modal Rodoviário MDFe"
 msgstr ""
@@ -6015,6 +6010,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:l10n_br_mdfe.selection__l10n_br_mdfe_modal_aquaviario_carregamento__loading_harbor__brtrq
 #: model:ir.model.fields.selection,name:l10n_br_mdfe.selection__l10n_br_mdfe_modal_aquaviario_descarregamento__unloading_harbor__brtrq
 msgid "TARAUACA"
+msgstr ""
+
+#. module: l10n_br_mdfe
+#: model:ir.model,name:l10n_br_mdfe.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_mdfe
