@@ -612,9 +612,11 @@ class TestDocumentEdition(TransactionCase):
         self.assertEqual(line.icms_origin_percent, 7.0)
         self.assertEqual(line.icms_destination_percent, 20.5)
         self.assertEqual(line.icms_destination_value, 13.5)
-        # 100.00 - ICMS 7.00 - DIFAL 13.50 - FCP 2.00 - PIS 0.65 - COFINS 3.00
-        self.assertAlmostEqual(line.ibs_base, 73.85)
-        self.assertAlmostEqual(line.cbs_base, 73.85)
+        # PE charges the FCP on a list of products only
+        self.assertFalse(line.icmsfcp_tax_id)
+        # 100.00 - ICMS 7.00 - DIFAL 13.50 - PIS 0.65 - COFINS 3.00
+        self.assertAlmostEqual(line.ibs_base, 75.85)
+        self.assertAlmostEqual(line.cbs_base, 75.85)
 
     def test_financial_total_without_operation_line(self):
         """A line without operation line adds to the financial total, and one
