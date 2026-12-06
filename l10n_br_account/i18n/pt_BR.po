@@ -199,12 +199,16 @@ msgid "Allow Csll Irpj"
 msgstr "Permitir Csll Irpj"
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_pAliqCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_pAliqCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_pAliqCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_pAliqCofins
 msgid "Alíquota da COFINS"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_pAliqCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_pAliqCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_pAliqCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_pAliqCofins
 msgid "Alíquota da COFINS, relativa à apuração própria (%)."
 msgstr ""
 
@@ -229,12 +233,16 @@ msgid "Alíquota do ISSQN"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_pAliqPis
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_pAliqPis
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_pAliqPis
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_pAliqPis
 msgid "Alíquota do PIS"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_pAliqPis
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_pAliqPis
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_pAliqPis
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_pAliqPis
 msgid "Alíquota do PIS, relativa à apuração própria (%)."
 msgstr ""
 
@@ -1321,12 +1329,16 @@ msgid "Código Fiscal de Operações e Prestações"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_cNBS
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_cNBS
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_cNBS
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_cNBS
 msgid "Código NBS correspondente"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_cNBS
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_cNBS
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_cNBS
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_cNBS
 msgid ""
 "Código NBS correspondente ao serviço prestado, seguindo a versão 2.0, "
 "conforme Anexo B"
@@ -1352,11 +1364,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__mdfe30_cMDF
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__mdfe30_cMDF
 msgid "Código Numérico MDFe"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_cServ
-msgid "Código Serviço"
 msgstr ""
 
 #. module: l10n_br_account
@@ -1460,7 +1467,9 @@ msgid "Código de Regime Tributário (NFe)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_CST
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_CST
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_CST
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_CST
 msgid "Código de Situação Tributária"
 msgstr ""
 
@@ -1514,7 +1523,9 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_CST
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_CST
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_CST
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_CST
 msgid ""
 "Código de Situação Tributária do PIS/COFINS (CST):\n"
 "00 - Nenhum;\n"
@@ -1578,17 +1589,23 @@ msgid "Código de barras da unidade tributável diferente do padrão GTIN"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_cTribMun
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_cTribMun
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_cTribMun
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_cTribMun
 msgid "Código de tributação municipal do ISSQN"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_cTribNac
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_cTribNac
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_cTribNac
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_cTribNac
 msgid "Código de tributação nacional do ISSQN"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_cTribNac
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_cTribNac
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_cTribNac
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_cTribNac
 msgid ""
 "Código de tributação nacional do ISSQN, nos termos da LC 116/2003, conforme "
 "aba MUN.INCID_INFO.SERV. do ANEXO I\n"
@@ -1677,32 +1694,44 @@ msgid "Código do Veículo"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_cLocPrestacao
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_cLocPrestacao
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_cLocPrestacao
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_cLocPrestacao
 msgid "Código do município onde o serviço"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_cLocPrestacao
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_cLocPrestacao
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_cLocPrestacao
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_cLocPrestacao
 msgid "Código do município onde o serviço foi prestado (tabela do IBGE)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_cPaisPrestacao
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_cPaisPrestacao
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_cPaisPrestacao
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_cPaisPrestacao
 msgid "Código do país onde o serviço"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_cPaisPrestacao
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_cPaisPrestacao
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_cPaisPrestacao
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_cPaisPrestacao
 msgid "Código do país onde o serviço foi prestado (Tabela de Países ISO)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_cPaisResult
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_cPaisResult
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_cPaisResult
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_cPaisResult
 msgid "Código do país onde se verficou"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_cPaisResult
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_cPaisResult
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_cPaisResult
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_cPaisResult
 msgid ""
 "Código do país onde se verficou o resultado da prestação do serviço para o "
 "caso de Exportação de Serviço.(Tabela de Países ISO)"
@@ -1759,7 +1788,9 @@ msgid "Código indicador do local da operação de fornecimento"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_cIntContrib
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_cIntContrib
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_cIntContrib
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_cIntContrib
 msgid "Código interno do contribuinte"
 msgstr ""
 
@@ -2115,6 +2146,13 @@ msgid "Declaração de Importação (NT 2011/004)"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse_nacional_concat_lines
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse_nacional_concat_lines
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse_nacional_concat_lines
+msgid "Declare all lines in the DPS"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_l10n_br_fiscal_operation__deductible_taxes
 msgid "Deductible Taxes"
 msgstr "Impostos Dedutíveis"
@@ -2138,12 +2176,9 @@ msgid "Delivery Costs"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vDescCondIncond
-msgid "Descontos"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_xDescServ
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_xDescServ
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_xDescServ
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_xDescServ
 msgid "Descrição completa do serviço prestado"
 msgstr ""
 
@@ -3048,7 +3083,9 @@ msgid "Gross Product/Service Amount"
 msgstr "Valor bruto do produto/serviço"
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_infoCompl
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_infoCompl
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_infoCompl
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_infoCompl
 msgid "Grupo"
 msgstr ""
 
@@ -3160,7 +3197,9 @@ msgid "Grupo de informações"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_infoCompl
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_infoCompl
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_infoCompl
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_infoCompl
 msgid ""
 "Grupo de informações complementares disponível para todos os serviços "
 "prestados"
@@ -3188,12 +3227,6 @@ msgid "Grupo de informações das balsas"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_tribFed
-msgid ""
-"Grupo de informações de outros tributos relacionados ao serviço prestado"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_IBSCBS
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_IBSCBS
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_IBSCBS
@@ -3215,11 +3248,17 @@ msgid "Grupo de informações do  processo referenciado"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_obra
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_obra
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_obra
+msgid "Grupo de informações do DPS relativas (nfse_obra)"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_prest
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_prest
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_obra
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_prest
-msgid "Grupo de informações do DPS relativas"
+msgid "Grupo de informações do DPS relativas (nfse_prest)"
 msgstr ""
 
 #. module: l10n_br_account
@@ -3237,13 +3276,6 @@ msgid "Grupo de informações do DPS relativas ao Prestador de Serviços"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_serv
-#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_serv
-#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_serv
-msgid "Grupo de informações do DPS relativas ao Serviço Prestado"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_toma
 #: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_toma
 #: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_toma
@@ -3251,12 +3283,16 @@ msgid "Grupo de informações do DPS relativas ao Tomador de Serviços"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_atvEvento
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_atvEvento
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_atvEvento
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_atvEvento
 msgid "Grupo de informações do DPS relativas à Evento"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_obra
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_obra
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_obra
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_obra
 msgid "Grupo de informações do DPS relativas à serviço de obra"
 msgstr ""
 
@@ -3307,82 +3343,27 @@ msgid "Grupo de informações dos tributos IBS, CBS e Imposto Seletivo"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_piscofins
-msgid "Grupo de informações dos tributos PIS/COFINS"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_totTrib
-msgid ""
-"Grupo de informações para totais aproximados dos tributos relacionados ao "
-"serviço prestado"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_tribMun
-msgid ""
-"Grupo de informações relacionados ao Imposto Sobre Serviços de Qualquer "
-"Natureza - ISSQN"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_trib
-msgid ""
-"Grupo de informações relacionados aos tributos relacionados ao serviço "
-"prestado"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_comExt
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_comExt
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_comExt
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_comExt
 msgid "Grupo de informações relativas"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_cServ
-msgid "Grupo de informações relativas ao código do serviço prestado"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_locPrest
-msgid "Grupo de informações relativas ao local da prestação do serviço"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vAjusteBC
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_vAjusteBC
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_vAjusteBC
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_vAjusteBC
 msgid ""
 "Grupo de informações relativas ao valores para ajuste dos valores de base de "
 "cálculo"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vDescCondIncond
-msgid ""
-"Grupo de informações relativas aos descontos condicionados e incondicionados"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vServPrest
-msgid "Grupo de informações relativas aos valores do serviço prestado"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_comExt
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_comExt
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_comExt
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_comExt
 msgid ""
 "Grupo de informações relativas à exportação/importação de serviço prestado"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_valores
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_valores
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_valores
-msgid "Grupo de informações relativas à valores"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_valores
-#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_valores
-#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_valores
-msgid "Grupo de informações relativas à valores do serviço prestado"
 msgstr ""
 
 #. module: l10n_br_account
@@ -4091,12 +4072,16 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_tpImunidade
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_tpImunidade
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_tpImunidade
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_tpImunidade
 msgid "Identificação da Imunidade"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_tpImunidade
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_tpImunidade
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_tpImunidade
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_tpImunidade
 msgid ""
 "Identificação da Imunidade do ISSQN – somente para o caso de Imunidade.\n"
 "Tipos de Imunidades:\n"
@@ -4395,12 +4380,16 @@ msgid "Indicador de fornecimento de bem móvel usado: 1-Bem Móvel Usado"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_indTotTrib
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_indTotTrib
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_indTotTrib
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_indTotTrib
 msgid "Indicador de informação de valor total"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_indTotTrib
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_indTotTrib
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_indTotTrib
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_indTotTrib
 msgid ""
 "Indicador de informação de valor total de tributos. Possui valor fixo igual "
 "a zero (indTotTrib=0).\n"
@@ -4639,11 +4628,6 @@ msgid "Informações de compras  (Nota de Empenho, Pedido e Contrato)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model,name:l10n_br_account.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cte40_infQ
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cte40_infQ
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__cte40_infQ
@@ -4826,12 +4810,16 @@ msgid "Informações mais detalhadas do produto (usada na NFF)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_exigSusp
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_exigSusp
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_exigSusp
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_exigSusp
 msgid "Informações para a suspensão"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_exigSusp
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_exigSusp
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_exigSusp
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_exigSusp
 msgid "Informações para a suspensão da Exigibilidade do ISSQN"
 msgstr ""
 
@@ -5095,11 +5083,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__mdfe_loading_city_ids
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__mdfe_loading_city_ids
 msgid "Loading Cities"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_locPrest
-msgid "Local Prestação"
 msgstr ""
 
 #. module: l10n_br_account
@@ -6213,11 +6196,6 @@ msgid "PIS WH Base Type"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_piscofins
-msgid "PIS/COFINS"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_choice_pis
 msgid "PISAliq/PISQtde/PISNT/PISOutr"
 msgstr ""
@@ -6270,11 +6248,6 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__payment_term_number
 msgid "Payment Term Number"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_pTotTrib
-msgid "Percentual Total de Tributos"
 msgstr ""
 
 #. module: l10n_br_account
@@ -6927,6 +6900,15 @@ msgid "Subsequent documents generated?"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse_nacional_concat_lines
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse_nacional_concat_lines
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse_nacional_concat_lines
+msgid ""
+"Sum the values of every fiscal line and concatenate their descriptions in "
+"the DPS. Off: the DPS declares only the first line (legacy behaviour)."
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cte40_serie
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cte40_serie
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__cte40_serie
@@ -6965,6 +6947,11 @@ msgid ""
 "Informar a série do documento fiscal (informar zero se inexistente).\n"
 "Série na faixa [920-969]: Reservada para emissão por contribuinte pessoa "
 "física com inscrição estadual."
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model,name:l10n_br_account.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_account
@@ -7482,12 +7469,16 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_tpRetISSQN
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_tpRetISSQN
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_tpRetISSQN
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_tpRetISSQN
 msgid "Tipo de retencao do ISSQN"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_tpRetISSQN
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_tpRetISSQN
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_tpRetISSQN
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_tpRetISSQN
 msgid ""
 "Tipo de retencao do ISSQN:\n"
 "1 - Não Retido;\n"
@@ -7496,12 +7487,16 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_tpRetPisCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_tpRetPisCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_tpRetPisCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_tpRetPisCofins
 msgid "Tipo de retenção do PIS/COFINS"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_tpRetPisCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_tpRetPisCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_tpRetPisCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_tpRetPisCofins
 msgid ""
 "Tipo de retenção do PIS/COFINS:\n"
 "0 - PIS/COFINS/CSLL Não Retidos;\n"
@@ -7693,11 +7688,6 @@ msgid "Total Base de Calculo IBS/CBS (nfe_vBCIBSCBS)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_totTrib
-msgid "Total Tributos"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__total_weight
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__total_weight
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__total_weight
@@ -7809,22 +7799,23 @@ msgid "Transport Modal"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_trib
-msgid "Tributação"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_tribISSQN
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_tribISSQN
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_tribISSQN
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_tribISSQN
 msgid "Tributação do ISSQN sobre"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_BM
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_BM
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_BM
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_BM
 msgid "Tributação do ISSQN sobre (BM)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_BM
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_BM
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_BM
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_BM
 msgid ""
 "Tributação do ISSQN sobre o serviço prestado:\n"
 "1 - Operação tributável;\n"
@@ -7834,23 +7825,15 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_tribISSQN
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_tribISSQN
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_tribISSQN
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_tribISSQN
 msgid ""
 "Tributação do ISSQN sobre o serviço prestado:\n"
 "1 - Operação tributável;\n"
 "2 - Imunidade;\n"
 "3 - Exportação de serviço;\n"
 "4 - Não Incidência;"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_tribFed
-msgid "Tributos Federais"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_tribMun
-msgid "Tributos Municipais"
 msgstr ""
 
 #. module: l10n_br_account
@@ -8249,12 +8232,16 @@ msgid "Valor da Base de Cálculo do ICMS na UF do destinatário."
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vBCPisCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vBCPisCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vBCPisCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vBCPisCofins
 msgid "Valor da Base de Cálculo do PIS/COFINS"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vBCPisCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_vBCPisCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_vBCPisCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_vBCPisCofins
 msgid ""
 "Valor da Base de Cálculo do PIS/COFINS, relativo à apuração própria (R$)."
 msgstr ""
@@ -8312,12 +8299,16 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_pAliq
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_pAliq
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_pAliq
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_pAliq
 msgid "Valor da alíquota"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_pAliq
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_pAliq
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_pAliq
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_pAliq
 msgid ""
 "Valor da alíquota (%) do serviço prestado relativo ao município sujeito "
 "ativo (município de incidência) do ISSQN.\n"
@@ -8523,22 +8514,30 @@ msgid "Valor do componente"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vCofins
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vCofins
 msgid "Valor do débito"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_vCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_vCofins
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_vCofins
 msgid "Valor do débito de COFINS apuração própria (R$)."
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vPis
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vPis
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vPis
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vPis
 msgid "Valor do débito de PIS apuração própria"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vPis
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_vPis
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_vPis
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_vPis
 msgid "Valor do débito de PIS apuração própria (R$)."
 msgstr ""
 
@@ -8573,32 +8572,44 @@ msgid "Valor líquido total da prestação, sem IBS e CBS (NT CT-e 2026.004)."
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vDescIncond
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vDescIncond
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vDescIncond
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vDescIncond
 msgid "Valor monetário"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vRetCP
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vRetCP
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vRetCP
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vRetCP
 msgid "Valor monetário do CP(R$)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vRetCSLL
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vRetCSLL
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vRetCSLL
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vRetCSLL
 msgid "Valor monetário do CSLL (R$)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vRetIRRF
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vRetIRRF
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vRetIRRF
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vRetIRRF
 msgid "Valor monetário do IRRF (R$)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vDescCond
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vDescCond
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vDescCond
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vDescCond
 msgid "Valor monetário do desconto condicionado"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vDescCond
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_vDescCond
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_vDescCond
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_vDescCond
 msgid ""
 "Valor monetário do desconto condicionado (R$). (Para os códigos de "
 "tributação nacional do subitem 99.03, vDescCond = pCopropriedade x "
@@ -8606,7 +8617,9 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vDescIncond
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_vDescIncond
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_vDescIncond
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_vDescIncond
 msgid ""
 "Valor monetário do desconto incondicionado (R$). (Para os códigos de "
 "tributação nacional do subitem 99.03, vDescIncond = pCopropriedade x "
@@ -8614,34 +8627,46 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vServ
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vServ
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vServ
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vServ
 msgid "Valor monetário do serviço (R$)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vServ
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_vServ
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_vServ
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_vServ
 msgid ""
 "Valor monetário do serviço (R$). (Para os códigos de tributação nacional do "
 "subitem 99.03, vServ = pCopropriedade x vTotOper)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vReceb
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vReceb
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vReceb
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vReceb
 msgid "Valor monetário recebido"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vReceb
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_vReceb
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_vReceb
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_vReceb
 msgid "Valor monetário recebido pelo intermediário do serviço (R$)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vTotTrib
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vTotTrib
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vTotTrib
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vTotTrib
 msgid "Valor monetário total aproximado"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_vTotTrib
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_vTotTrib
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_vTotTrib
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_vTotTrib
 msgid ""
 "Valor monetário total aproximado dos tributos, em conformidade com o artigo "
 "1o da Lei no 12.741/2012"
@@ -8660,42 +8685,47 @@ msgid "Valor outras retenções"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_pTotTribSN
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_pTotTribSN
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_pTotTribSN
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_pTotTribSN
 msgid "Valor percentual aproximado do total"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_pTotTribSN
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_pTotTribSN
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_pTotTribSN
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_pTotTribSN
 msgid ""
 "Valor percentual aproximado do total dos tributos da alíquota do Simples "
 "Nacional (%)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_pTotTribFed
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_pTotTribFed
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_pTotTribFed
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_pTotTribFed
 msgid "Valor percentual total aproximado"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_pTotTribEst
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_pTotTribEst
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_pTotTribEst
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_pTotTribEst
 msgid "Valor percentual total aproximado dos tributos estaduais (%)."
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_pTotTribFed
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_pTotTribFed
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_pTotTribFed
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_pTotTribFed
 msgid "Valor percentual total aproximado dos tributos federais (%)."
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_pTotTribMun
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfse10_pTotTribMun
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfse10_pTotTribMun
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfse10_pTotTribMun
 msgid "Valor percentual total aproximado dos tributos municipais (%)."
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfse10_pTotTrib
-msgid ""
-"Valor percentual total aproximado dos tributos, em conformidade com o artigo "
-"1o da Lei no 12.741/2012"
 msgstr ""
 
 #. module: l10n_br_account
@@ -8923,11 +8953,6 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vServPrest
-msgid "Valores Serviço"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfe40_ISTot
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfe40_ISTot
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfe40_ISTot
@@ -9100,7 +9125,9 @@ msgid "You cannot set a document type when the move has no Fiscal Document!"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_atvEvento
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_atvEvento
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_atvEvento
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_atvEvento
 msgid "atvEvento"
 msgstr ""
 
@@ -9158,13 +9185,6 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_indEscala
 msgid "indEscala"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_infDPS
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_infDPS
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_infDPS
-msgid "infDPS"
 msgstr ""
 
 #. module: l10n_br_account
@@ -9286,12 +9306,16 @@ msgid "pRedBCST"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_pTotTribEst
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_pTotTribEst
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_pTotTribEst
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_pTotTribEst
 msgid "pTotTribEst"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_pTotTribMun
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_pTotTribMun
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_pTotTribMun
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_pTotTribMun
 msgid "pTotTribMun"
 msgstr ""
 
@@ -9326,13 +9350,6 @@ msgid "rastro"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_serv
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_serv
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_serv
-msgid "serv"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_toma
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_toma
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_toma
@@ -9340,7 +9357,9 @@ msgid "toma"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfse10_vAjusteBC
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_vAjusteBC
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_vAjusteBC
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_vAjusteBC
 msgid "vAjusteBC"
 msgstr ""
 
@@ -9412,13 +9431,6 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_vICMSSTRet
 msgid "valor do ICMS ST retido na UF remetente (iv2.0))"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_versao
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_versao
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_versao
-msgid "versao"
 msgstr ""
 
 #. module: l10n_br_account
