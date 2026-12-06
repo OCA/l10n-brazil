@@ -151,6 +151,11 @@ msgid "Last Query"
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_nbs_code
+msgid "NBS"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
 #: model:ir.model.fields.selection,name:l10n_br_nfse_dfe.selection__dfe_specific_search_wizard__fiscal_type__nfse
 #: model:ir.model.fields.selection,name:l10n_br_nfse_dfe.selection__l10n_br_fiscal_dfe_dfe__fiscal_type__nfse
 #: model:ir.model.fields.selection,name:l10n_br_nfse_dfe.selection__l10n_br_fiscal_dfe_distribution_log__fiscal_type__nfse
@@ -251,6 +256,11 @@ msgid "NFS-e item without a 50-digit access key was skipped."
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_service_code
+msgid "National Taxation Code"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse_dfe.nfse_dfe_res_company_form
 msgid "Next Query"
 msgstr ""
@@ -306,6 +316,11 @@ msgid "Service"
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_service_description
+msgid "Service Description"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__product_id
 msgid "Service Product"
 msgstr ""
@@ -354,6 +369,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_nfse_dfe/models/res_company.py:0
 msgid "The e-CNPJ certificate could not be read."
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,help:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_service_description
+msgid ""
+"The national DPS declares a single service. When the issuer joined several "
+"lines, their descriptions are in this text."
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
