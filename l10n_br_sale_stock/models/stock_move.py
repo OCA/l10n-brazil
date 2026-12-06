@@ -8,6 +8,19 @@ from odoo import models
 class StockMove(models.Model):
     _inherit = "stock.move"
 
+    def _compute_fiscal_operation_line_id(self):
+        # Assigning the move to a picking recomputes its partner, and with it
+        # the operation line: keep the one of the order line.
+        result = super()._compute_fiscal_operation_line_id()
+        for move in self:
+            sale_line = move.sale_line_id
+            if (
+                sale_line.fiscal_operation_line_id
+                and sale_line.fiscal_operation_id == move.fiscal_operation_id
+            ):
+                move.fiscal_operation_line_id = sale_line.fiscal_operation_line_id
+        return result
+
     def _get_new_picking_values(self):
         # IMPORTANTE: a sequencia de update dos dicionarios quando o
         # partner_shipping_id é diferente, o metodo do fiscal está
