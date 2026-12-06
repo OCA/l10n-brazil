@@ -517,6 +517,26 @@ msgid "Alíquota do PIS ST (em reais)"
 msgstr "Alíquota do PIS ST (em reais)"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gcbssn__nfe40_pCBSSN
+msgid "Alíquota efetiva da CBS para os Optantes"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gcbssn__nfe40_pCBSSN
+msgid "Alíquota efetiva da CBS para os Optantes do Simples"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibssn__nfe40_pIBSSN
+msgid "Alíquota efetiva do IBS para os Optantes"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gibssn__nfe40_pIBSSN
+msgid "Alíquota efetiva do IBS para os Optantes do Simples"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsufdest__nfe40_pICMSInter
 msgid "Alíquota interestadual das UF envolvidas"
 msgstr "Alíquota interestadual das UF envolvidas"
@@ -748,6 +768,18 @@ msgid "CNPJ Destinatário"
 msgstr "CNPJ do destinatário"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_CNPJBasePSP
+msgid "CNPJ base da instituição financeira"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_CNPJBasePSP
+msgid ""
+"CNPJ base da instituição financeira ou de pagamento\n"
+"Informar zeros não significativos"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_card__nfe40_CNPJ
 msgid "CNPJ da instituição de pagamento"
 msgstr "CNPJ da instituição de pagamento"
@@ -828,6 +860,18 @@ msgid ""
 msgstr ""
 "CNPJ do produtor da mercadoria, quando diferente do emitente. Somente para "
 "os casos de exportação direta ou indireta."
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_CNPJReceb
+msgid "CNPJ do recebedor do pagamento"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_CNPJReceb
+msgid ""
+"CNPJ do recebedor do pagamento\n"
+"Informar zeros não significativos"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_transporta__nfe40_CNPJ
@@ -1247,7 +1291,8 @@ msgstr "Contingência SVC - RS"
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_ide__nfe40_tpEmis__9
 msgid "Contingência off-line da NFC-e e da NF-e com DANFE Simplificado Tipo 2."
-msgstr "Contingência off-line da NFC-e e da NF-e com DANFE simplificado tipo 2."
+msgstr ""
+"Contingência off-line da NFC-e e da NF-e com DANFE simplificado tipo 2."
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__l10n_br_fiscal_document__nfe40_modFrete__2
@@ -1271,6 +1316,39 @@ msgstr "Contratação do Frete por conta do destinatário (FOB)"
 #: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_dest__nfe40_indIEDest__1
 msgid "Contribuinte ICMSpagamento à vista"
 msgstr "Contribuinte ICMS"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_emit__nfe40_tpRegimeIBSCBS__2
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__res_company__nfe40_tpRegimeIBSCBS__2
+msgid ""
+"Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='1-Simples "
+"Nacional' sem regime regular do IBS e da CBS"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_emit__nfe40_tpRegimeIBSCBS__3
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__res_company__nfe40_tpRegimeIBSCBS__3
+msgid ""
+"Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='2-Simples "
+"Nacional, excesso sublimite de receita bruta' sem regime regular do IBS e da "
+"CBS"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_emit__nfe40_tpRegimeIBSCBS__4
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__res_company__nfe40_tpRegimeIBSCBS__4
+msgid ""
+"Contribuinte do Regime Normal (CRT=3) com opção pendente pelo Simples "
+"Nacional (CRT=1 ou 2), com regime regular do IBS e da CBS."
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_emit__nfe40_tpRegimeIBSCBS__1
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__res_company__nfe40_tpRegimeIBSCBS__1
+msgid ""
+"Contribuinte do Simples Nacional (CRT=1 ou 2) com opção pelo regime regular "
+"do IBS e da CBS"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_dest__nfe40_indIEDest__2
@@ -1757,17 +1835,15 @@ msgid ""
 "Tributada no Mercado Interno\n"
 "52 - Operação com Direito a Crédito - Vinculada Exclusivamente a Receita de\n"
 "Exportação\n"
-"53 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas e "
-"Não-\n"
-"Tributadas no Mercado Interno\n"
+"53 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas e\n"
+"Não-Tributadas no Mercado Interno\n"
 "54 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas no\n"
 "Mercado Interno e de Exportação\n"
 "55 - Operação com Direito a Crédito - Vinculada a Receitas Não-Tributadas "
 "no\n"
 "Mercado Interno e de Exportação\n"
-"56 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas e "
-"Não-\n"
-"Tributadas no Mercado Interno, e de Exportação\n"
+"56 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas e\n"
+"Não-Tributadas no Mercado Interno, e de Exportação\n"
 "60 - Crédito Presumido - Operação de Aquisição Vinculada Exclusivamente a\n"
 "Receita Tributada no Mercado Interno\n"
 "61 - Crédito Presumido - Operação de Aquisição Vinculada Exclusivamente a\n"
@@ -1780,8 +1856,8 @@ msgid ""
 "64 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas "
 "Tributadas\n"
 "no Mercado Interno e de Exportação\n"
-"65 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas Não-\n"
-"Tributadas no Mercado Interno e de Exportação\n"
+"65 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas\n"
+"Não-Tributadas no Mercado Interno e de Exportação\n"
 "66 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas "
 "Tributadas\n"
 "e Não-Tributadas no Mercado Interno, e de Exportação\n"
@@ -1795,52 +1871,6 @@ msgid ""
 "98 - Outras Operações de Entrada\n"
 "99 - Outras Operações."
 msgstr ""
-"Código de situação tributária do COFINS:\n"
-"49 - Outras operações de saída\n"
-"50 - Operação com direito a crédito - Vinculada exclusivamente a receita\n"
-"tributada no mercado interno\n"
-"51 - Operação com direito a crédito - Vinculada exclusivamente a receita "
-"não\n"
-"tributada no mercado interno\n"
-"52 - Operação com direito a crédito - Vinculada exclusivamente a receita de\n"
-"exportação\n"
-"53 - Operação com direito a crédito - Vinculada a receitas tributadas e não-"
-"\n"
-"tributadas no mercado interno\n"
-"54 - Operação com direito a crédito - Vinculada a receitas tributadas no\n"
-"mercado interno e de exportação\n"
-"55 - Operação com direito a crédito - Vinculada a receitas não-tributadas "
-"no\n"
-"mercado interno e de exportação\n"
-"56 - Operação com direito a crédito - Vinculada a receitas tributadas e não-"
-"\n"
-"tributadas no mercado interno, e de exportação\n"
-"60 - Crédito presumido - Operação de aquisição vinculada exclusivamente a\n"
-"receita tributada no mercado interno\n"
-"61 - Crédito presumido - Operação de aquisição vinculada exclusivamente a\n"
-"receita não-tributada no mercado interno\n"
-"62 - Crédito presumido - Operação de aquisição vinculada exclusivamente a\n"
-"receita de exportação\n"
-"63 - Crédito presumido - Operação de aquisição vinculada a receitas "
-"tributadas\n"
-"e não-tributadas no mercado interno\n"
-"64 - Crédito presumido - Operação de aquisição vinculada a receitas "
-"tributadas\n"
-"no mercado interno e de exportação\n"
-"65 - Crédito presumido - Operação de aquisição vinculada a receitas não-\n"
-"tributadas no mercado interno e de exportação\n"
-"66 - Crédito presumido - Operação de aquisição vinculada a receitas "
-"tributadas\n"
-"e não-tributadas no mercado interno, e de exportação\n"
-"67 - Crédito presumido - Outras operações\n"
-"70 - Operação de aquisição sem direito a crédito\n"
-"71 - Operação de aquisição com isenção\n"
-"72 - Operação de aquisição com suspensão\n"
-"73 - Operação de aquisição a alíquota zero\n"
-"74 - Operação de aquisição sem incidência da contribuição\n"
-"75 - Operação de aquisição por substituição tributária\n"
-"98 - Outras operações de entrada\n"
-"99 - Outras operações."
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_cofins__nfe40_COFINSOutr
@@ -2042,6 +2072,28 @@ msgstr ""
 "99 - Outras operações."
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_prod__nfe40_cAtivSN
+msgid "Código de atividade do Simples Nacional"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_prod__nfe40_cAtivSN
+msgid ""
+"Código de atividade do Simples Nacional:\n"
+"01 - Revenda de mercadorias, venda de mercadorias industrializadas pelo "
+"contribuinte - Anexo I.\n"
+"02 - Operações com os demais bens materiais, sem incidência de ICMS – Anexo "
+"I.\n"
+"03 - Venda de mercadorias industrializadas pelo contribuinte, com "
+"industrialização incentivada na Zona Franca de Manaus - Anexo II.\n"
+"04 - Operações com os demais bens materiais, com industrialização "
+"incentivada na Zona Franca de Manaus, sem incidência de ICMS - Anexo II.\n"
+"90 - Operações não Tributáveis.\n"
+"Observação: informar somente quando o emitente for optante do Simples "
+"Nacional ou estiver com opção pendente."
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_comb__nfe40_CODIF
 msgid "Código de autorização / registro"
 msgstr "Código de autorização / registro"
@@ -2132,6 +2184,16 @@ msgid ""
 msgstr ""
 "Código do fabricante estrangeiro (usado nos sistemas internos de informação "
 "do emitente da NF-e)"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_tpMeioPgto
+msgid "Código do meio de pagamento"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_tpMeioPgto
+msgid "Código do meio de pagamento (ver IT DFe 2026.001)"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ide__nfe40_mod
@@ -3545,8 +3607,8 @@ msgid ""
 "§4. Operações com ZFM e ALC. Exemplo 2: Operações com suspensão do tributo."
 msgstr ""
 "Grupo de informações da tributação regular. Informar como seria a tributação "
-"caso não cumprida a condição resolutória/suspensiva. Exemplo 1: Art. 442, §"
-"4. Operações com ZFM e ALC. Exemplo 2: Operações com suspensão do tributo."
+"caso não cumprida a condição resolutória/suspensiva. Exemplo 1: Art. 442, "
+"§4. Operações com ZFM e ALC. Exemplo 2: Operações com suspensão do tributo."
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_ttribnf3e
@@ -3591,8 +3653,24 @@ msgstr "Grupo de informações da tributação do CT-e"
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tcibs__nfe40_gTribCompraGov
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tcibsnfe__nfe40_gTribCompraGov
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfce__nfe40_gTribSN
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfe__nfe40_gTribSN
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribsn__nfe40_gIBSSN
 msgid "Grupo de informações da composição"
 msgstr "Grupo de informações da composição"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_gcbssn
+msgid ""
+"Grupo de informações da composição do valor da CBS para o Simples\n"
+"Nacional"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_ttribsn__nfe40_gCBSSN
+msgid ""
+"Grupo de informações da composição do valor da CBS para o Simples Nacional"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_tcibs__nfe40_gTribCompraGov
@@ -3603,6 +3681,34 @@ msgid ""
 msgstr ""
 "Grupo de informações da composição do valor do IBS e da CBS em compras "
 "governamentais"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_gtribsn
+msgid ""
+"Grupo de informações da composição do valor do IBS e da CBS para o\n"
+"Simples Nacional"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_ttribnfce__nfe40_gTribSN
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_ttribnfe__nfe40_gTribSN
+msgid ""
+"Grupo de informações da composição do valor do IBS e da CBS para o Simples "
+"Nacional"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_gibssn
+msgid ""
+"Grupo de informações da composição do valor do IBS para o Simples\n"
+"Nacional"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_ttribsn__nfe40_gIBSSN
+msgid ""
+"Grupo de informações da composição do valor do IBS para o Simples Nacional"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_tibscbstot
@@ -3750,10 +3856,33 @@ msgstr ""
 "existência de processo aprovado na SUFRAMA."
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tibscbsmonotot__nfe40_gTribSN
+msgid "Grupo de totais da composição do valor"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_tibscbsmonotot__nfe40_gTribSN
+msgid ""
+"Grupo de totais da composição do valor do IBS e da CBS para o Simples "
+"Nacional"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_refecf
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_nfref__nfe40_refECF
 msgid "Grupo do Cupom Fiscal vinculado à NF-e"
 msgstr "Grupo do cupom fiscal vinculado à NF-e"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icms__nfe40_ICMSPrevistoPagtoAntecip
+msgid "Grupo do ICMS Previsto"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_icmsprevistopagtoantecip
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_icms__nfe40_ICMSPrevistoPagtoAntecip
+msgid "Grupo do ICMS Previsto no Pagamento Antecipado"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_origcomb
@@ -3859,6 +3988,17 @@ msgid ""
 msgstr ""
 "Identificador da TAG a ser assinada, a regra de formação do Id é:\n"
 "\"ID\" + tpEvento + chave da NF-e + nSeqEvento"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_idTransacao
+msgid "Identificador da transação financeira"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_idTransacao
+msgid ""
+"Identificador da transação financeira, de acordo com a transação de pagamento"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ide__nfe40_idDest
@@ -4193,7 +4333,8 @@ msgstr "Indicador do tipo de arma de fogo"
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_arma__nfe40_tpArma
 msgid "Indicador do tipo de arma de fogo (0 - Uso permitido; 1 - Uso restrito)"
-msgstr "Indicador do tipo de arma de fogo (0 - Uso permitido; 1 - Uso restrito)"
+msgstr ""
+"Indicador do tipo de arma de fogo (0 - Uso permitido; 1 - Uso restrito)"
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_veicprod__nfe40_VIN
@@ -4368,6 +4509,16 @@ msgstr "Informações complementares de interesse do contribuinte"
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tnfe__nfe40_infNFe
 msgid "Informações da Nota Fiscal eletrônica"
 msgstr "Informações da nota fiscal eletrônica"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_infnfe__nfe40_gPgtoVinc
+msgid "Informações da Vinculação"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_infnfe__nfe40_gPgtoVinc
+msgid "Informações da Vinculação com a Transação de Pagamento"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_infnfe__nfe40_compra
@@ -4806,6 +4957,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gcbsmonoadvalorem_gmonoret__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gcbsmonoadvalorem_gmonoreten__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gcbsmonoadvalorem_gpbiodiferenca__brl_currency_id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gcbssn__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gcred__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibsmonoadrem__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibsmonoadrem_gmonopadrao__brl_currency_id
@@ -4817,11 +4969,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibsmonoadvalorem_gmonoret__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibsmonoadvalorem_gmonoreten__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibsmonoadvalorem_gpbiodiferenca__brl_currency_id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibssn__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gmono__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gpagantecipado__brl_currency_id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gpgto__brl_currency_id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gtribsn__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_guiatransito__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icms__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmspart__brl_currency_id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsprevistopagtoantecip__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsst__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmstot__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsufdest__brl_currency_id
@@ -4916,6 +5072,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tnfeproc__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_total__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tpagref__brl_currency_id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tpgtovinc__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tprocevento__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tprotnfe__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_transp__brl_currency_id
@@ -4938,6 +5095,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfe__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfgas__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribregular__brl_currency_id
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribsn__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tveiculo__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_veicprod__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_vol__brl_currency_id
@@ -5040,6 +5198,11 @@ msgstr "Nfe40 Fordia Cana"
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gcred__nfe40_gCred_prod_id
 msgid "Nfe40 Gcred Prod"
 msgstr "Nfe40 Gcred Prod"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_gPgto_TPgtoVinc_id
+msgid "Nfe40 Gpgto Tpgtovinc"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_lacres__nfe40_lacres_vol_id
@@ -5491,6 +5654,11 @@ msgid "Número dos Lacres"
 msgstr "Número dos lacres"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gpgto__nfe40_nPag
+msgid "Número sequencial do pagamento"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_adi__nfe40_nSeqAdic
 msgid "Número seqüencial do item"
 msgstr "Número sequencial do item"
@@ -5717,6 +5885,27 @@ msgstr "Operação presencial"
 #: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_ide__nfe40_indPres__5
 msgid "Operação presencial, fora do estabelecimento"
 msgstr "Operação presencial, fora do estabelecimento"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__l10n_br_fiscal_document_line__nfe40_cAtivSN__04
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_prod__nfe40_cAtivSN__04
+msgid ""
+"Operações com os demais bens materiais, com industrialização incentivada na "
+"Zona Franca de Manaus, sem incidência de ICMS -Anexo II."
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__l10n_br_fiscal_document_line__nfe40_cAtivSN__02
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_prod__nfe40_cAtivSN__02
+msgid ""
+"Operações com os demais bens materiais, sem incidência de ICMS – Anexo I."
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__l10n_br_fiscal_document_line__nfe40_cAtivSN__90
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_prod__nfe40_cAtivSN__90
+msgid "Operações não Tributáveis."
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_procref__nfe40_indProc
@@ -6780,6 +6969,14 @@ msgid "Retenção de Tributos Federais"
 msgstr "Retenção de tributos federais"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__l10n_br_fiscal_document_line__nfe40_cAtivSN__01
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_prod__nfe40_cAtivSN__01
+msgid ""
+"Revenda de mercadorias, venda de mercadorias industrializadas pelo "
+"contribuinte - Anexo I."
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__l10n_br_fiscal_document_line__nfe40_indEscala__s
 #: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_prod__nfe40_indEscala__s
 msgid "S"
@@ -7154,6 +7351,11 @@ msgid "Tipo Dados do Veículo"
 msgstr "Tipo dados do veículo"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_ttribsn
+msgid "Tipo Detalhamento dos Tributos por Item"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_tdevtrib
 msgid "Tipo Devolução Tributo"
 msgstr "Tipo devolução tributo"
@@ -7172,6 +7374,11 @@ msgstr "Tipo estorno de crédito"
 #: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_tevento
 msgid "Tipo Evento"
 msgstr "Tipo evento"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_tpgtovinc
+msgid "Tipo Informações da Vinculação com a Transação de Pagamento"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_tcredpresibszfm
@@ -7383,6 +7590,26 @@ msgstr "Tipo de nota de crédito"
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ide__nfe40_tpNFDebito
 msgid "Tipo de Nota de Débito"
 msgstr "Tipo de nota de débito"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_emit__nfe40_tpRegimeIBSCBS
+msgid "Tipo de Regime de Apuração do IBS"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_emit__nfe40_tpRegimeIBSCBS
+msgid ""
+"Tipo de Regime de Apuração do IBS e da CBS:\n"
+"1 - Contribuinte do Simples Nacional (CRT=1 ou 2) com opção pelo regime "
+"regular do IBS e da CBS;\n"
+"2 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='1-"
+"Simples Nacional' sem regime regular do IBS e da CBS;\n"
+"3 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='2-"
+"Simples Nacional, excesso sublimite de receita bruta' sem regime regular do "
+"IBS e da CBS;\n"
+"4 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo Simples "
+"Nacional (CRT=1 ou 2), com regime regular do IBS e da CBS."
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_talczfmcbsnfe__nfe40_tpALCZFMCBS
@@ -7653,8 +7880,17 @@ msgstr "Tributada e com cobrança do ICMS por substituição tributária"
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmspart__nfe40_CST
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsst__nfe40_CST
 msgid "Tributação pelo ICMS"
 msgstr "Tributação pelo ICMS"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_icmsst__nfe40_CST
+msgid ""
+"Tributação pelo ICMS\n"
+"41-Não Tributado.\n"
+"60-Cobrado anteriormente por substituição tributária."
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_icmspart__nfe40_CST
@@ -7679,22 +7915,6 @@ msgstr "Tributos incidentes nos produtos"
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_det__nfe40_imposto
 msgid "Tributos incidentes nos produtos ou serviços da NF-e"
 msgstr "Tributos incidentes nos produtos ou serviços da NF-e"
-
-#. module: l10n_br_nfe_spec
-#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsst__nfe40_CST
-msgid "Tributção pelo ICMS"
-msgstr "Tributação pelo ICMS"
-
-#. module: l10n_br_nfe_spec
-#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_icmsst__nfe40_CST
-msgid ""
-"Tributção pelo ICMS\n"
-"41-Não Tributado.\n"
-"60-Cobrado anteriormente por substituição tributária."
-msgstr ""
-"Tributação pelo ICMS\n"
-"41-Não tributado.\n"
-"60-Cobrado anteriormente por substituição tributária."
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_origcomb__nfe40_cUFOrig
@@ -7831,6 +8051,26 @@ msgid "Valor Adicional ao frete para renovação de marinha mercante"
 msgstr "Valor adicional ao frete para renovação de marinha mercante"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_prod__nfe40_vUnComLiq
+msgid "Valor Líquido Unitário do Produto"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_prod__nfe40_vUnComLiq
+msgid "Valor Líquido Unitário do Produto ou Serviço (sem tributos)"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_prod__nfe40_vProdLiq
+msgid "Valor Líquido do Produto ou Serviço"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_prod__nfe40_vProdLiq
+msgid "Valor Líquido do Produto ou Serviço (sem tributos)"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_cana__nfe40_vLiqFor
 msgid "Valor Líquido dos fornecimentos"
 msgstr "Valor líquido dos fornecimentos"
@@ -7866,6 +8106,16 @@ msgid "Valor Total"
 msgstr "Valor Total"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_total__nfe40_vProdLiqTot
+msgid "Valor Total Líquido dos Produtos"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_total__nfe40_vProdLiqTot
+msgid "Valor Total Líquido dos Produtos ou Serviços (sem tributos)"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_issqntot__nfe40_vISSRet
 msgid "Valor Total Retenção ISS"
 msgstr "Valor total retenção ISS"
@@ -7874,6 +8124,16 @@ msgstr "Valor total retenção ISS"
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_avulsa__nfe40_vDAR
 msgid "Valor Total constante no DAR"
 msgstr "Valor total constante no DAR"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gtribsn__nfe40_vCBSSN
+msgid "Valor Total da CBS para os Optantes"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gtribsn__nfe40_vCBSSN
+msgid "Valor Total da CBS para os Optantes do Simples Nacional"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_total__nfe40_vNFTot
@@ -7945,6 +8205,16 @@ msgid "Valor Total do Frete"
 msgstr "Valor total do frete"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gtribsn__nfe40_vIBSSN
+msgid "Valor Total do IBS para os Optantes"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gtribsn__nfe40_vIBSSN
+msgid "Valor Total do IBS para os Optantes do Simples Nacional"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmstot__nfe40_vICMS
 msgid "Valor Total do ICMS"
 msgstr "Valor total do ICMS"
@@ -8006,7 +8276,8 @@ msgstr "Valor total do seguro"
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_issqntot__nfe40_vServ
 msgid "Valor Total dos Serviços sob não-incidência ou não tributados pelo ICMS"
-msgstr "Valor total dos serviços sob não-incidência ou não tributados pelo ICMS"
+msgstr ""
+"Valor total dos serviços sob não-incidência ou não tributados pelo ICMS"
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmstot__nfe40_vProd
@@ -8161,6 +8432,16 @@ msgstr "Valor da CBS monofásica sujeita"
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gcbsmonoadvalorem_gmonoreten__nfe40_vCBSMonoReten
 msgid "Valor da CBS monofásica sujeita à retenção"
 msgstr "Valor da CBS monofásica sujeita à retenção"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gcbssn__nfe40_vCBSSN
+msgid "Valor da CBS para os Optantes"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gcbssn__nfe40_vCBSSN
+msgid "Valor da CBS para os Optantes do Simples Nacional"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gcbsmonoadrem_gmonoret__nfe40_vCBSMonoRet
@@ -8426,6 +8707,16 @@ msgid "Valor do IBS monofásico sujeito à retenção"
 msgstr "Valor do IBS monofásico sujeito à retenção"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibssn__nfe40_vIBSSN
+msgid "Valor do IBS para os Optantes"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_gibssn__nfe40_vIBSSN
+msgid "Valor do IBS para os Optantes do Simples Nacional"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibsmonoadrem_gmonoret__nfe40_vIBSMonoRet
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_gibsmonoadvalorem_gmonoret__nfe40_vIBSMonoRet
 msgid "Valor do IBS retido anteriormente"
@@ -8489,6 +8780,16 @@ msgstr "Valor do ICMS efetivo"
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_icmstot__nfe40_vICMSMonoRet
 msgid "Valor do ICMS monofásico retido anteriormente"
 msgstr "Valor do ICMS monofásico retido anteriormente"
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsprevistopagtoantecip__nfe40_vICMSPrevisto
+msgid "Valor do ICMS que incidirá no momento"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
+#: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_icmsprevistopagtoantecip__nfe40_vICMSPrevisto
+msgid "Valor do ICMS que incidirá no momento do fornecimento futuro"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_icmsst__nfe40_vFCPSTRet
@@ -8684,7 +8985,8 @@ msgstr "Valor que seria devido à CBS"
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,help:l10n_br_nfe_spec.field_nfe_40_ttribcompragov__nfe40_vTribCBS
 msgid "Valor que seria devido a CBS, sem aplicação do Art. 473. da LC 214/2025"
-msgstr "Valor que seria devido à CBS, sem aplicação do art. 473. da LC 214/2025"
+msgstr ""
+"Valor que seria devido à CBS, sem aplicação do art. 473. da LC 214/2025"
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribcompragov__nfe40_vTribIBSUF
@@ -8707,8 +9009,8 @@ msgid ""
 "Valor que seria devido ao município, sem aplicação do Art. 473. da LC "
 "214/2025"
 msgstr ""
-"Valor que seria devido ao município, sem aplicação do art. 473. da LC 214/"
-"2025"
+"Valor que seria devido ao município, sem aplicação do art. 473. da LC "
+"214/2025"
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tibscbsmonotot_gcbs__nfe40_vCBS
@@ -8925,6 +9227,14 @@ msgid "Venda concessionária"
 msgstr "Venda concessionária"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__l10n_br_fiscal_document_line__nfe40_cAtivSN__03
+#: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_prod__nfe40_cAtivSN__03
+msgid ""
+"Venda de mercadorias industrializadas pelo contribuinte, com "
+"industrialização incentivada na Zona Franca de Manaus - Anexo II."
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields.selection,name:l10n_br_nfe_spec.selection__nfe_40_veicprod__nfe40_tpOp__3
 msgid "Venda direta"
 msgstr "Venda direta"
@@ -9121,6 +9431,11 @@ msgid "gAjusteCompet"
 msgstr "gAjusteCompet"
 
 #. module: l10n_br_nfe_spec
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribsn__nfe40_gCBSSN
+msgid "gCBSSN"
+msgstr ""
+
+#. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribbpe__nfe40_gIBSCBS
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribcte__nfe40_gIBSCBS
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnf3e__nfe40_gIBSCBS
@@ -9133,9 +9448,10 @@ msgid "gIBSCBS"
 msgstr "gIBSCBS"
 
 #. module: l10n_br_nfe_spec
-#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_ttribnfce__nfe40_gIBSCBSMono
-msgid "gIBSCBSMono"
-msgstr "gIBSCBSMono"
+#: model:ir.model,name:l10n_br_nfe_spec.model_nfe_40_gpgto
+#: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_tpgtovinc__nfe40_gPgto
+msgid "gPgto"
+msgstr ""
 
 #. module: l10n_br_nfe_spec
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_prod__nfe40_med
@@ -9502,6 +9818,124 @@ msgstr "xTexto"
 #: model:ir.model.fields,field_description:l10n_br_nfe_spec.field_nfe_40_avulsa__nfe40_xOrgao
 msgid "Órgão emitente"
 msgstr "Órgão emitente"
+
+#~ msgid ""
+#~ "Código de Situação Tributária do COFINS:\n"
+#~ "49 - Outras Operações de Saída\n"
+#~ "50 - Operação com Direito a Crédito - Vinculada Exclusivamente a Receita\n"
+#~ "Tributada no Mercado Interno\n"
+#~ "51 - Operação com Direito a Crédito – Vinculada Exclusivamente a Receita "
+#~ "Não\n"
+#~ "Tributada no Mercado Interno\n"
+#~ "52 - Operação com Direito a Crédito - Vinculada Exclusivamente a Receita "
+#~ "de\n"
+#~ "Exportação\n"
+#~ "53 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas e "
+#~ "Não-\n"
+#~ "Tributadas no Mercado Interno\n"
+#~ "54 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas no\n"
+#~ "Mercado Interno e de Exportação\n"
+#~ "55 - Operação com Direito a Crédito - Vinculada a Receitas Não-Tributadas "
+#~ "no\n"
+#~ "Mercado Interno e de Exportação\n"
+#~ "56 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas e "
+#~ "Não-\n"
+#~ "Tributadas no Mercado Interno, e de Exportação\n"
+#~ "60 - Crédito Presumido - Operação de Aquisição Vinculada Exclusivamente "
+#~ "a\n"
+#~ "Receita Tributada no Mercado Interno\n"
+#~ "61 - Crédito Presumido - Operação de Aquisição Vinculada Exclusivamente "
+#~ "a\n"
+#~ "Receita Não-Tributada no Mercado Interno\n"
+#~ "62 - Crédito Presumido - Operação de Aquisição Vinculada Exclusivamente "
+#~ "a\n"
+#~ "Receita de Exportação\n"
+#~ "63 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas "
+#~ "Tributadas\n"
+#~ "e Não-Tributadas no Mercado Interno\n"
+#~ "64 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas "
+#~ "Tributadas\n"
+#~ "no Mercado Interno e de Exportação\n"
+#~ "65 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas Não-\n"
+#~ "Tributadas no Mercado Interno e de Exportação\n"
+#~ "66 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas "
+#~ "Tributadas\n"
+#~ "e Não-Tributadas no Mercado Interno, e de Exportação\n"
+#~ "67 - Crédito Presumido - Outras Operações\n"
+#~ "70 - Operação de Aquisição sem Direito a Crédito\n"
+#~ "71 - Operação de Aquisição com Isenção\n"
+#~ "72 - Operação de Aquisição com Suspensão\n"
+#~ "73 - Operação de Aquisição a Alíquota Zero\n"
+#~ "74 - Operação de Aquisição sem Incidência da Contribuição\n"
+#~ "75 - Operação de Aquisição por Substituição Tributária\n"
+#~ "98 - Outras Operações de Entrada\n"
+#~ "99 - Outras Operações."
+#~ msgstr ""
+#~ "Código de situação tributária do COFINS:\n"
+#~ "49 - Outras operações de saída\n"
+#~ "50 - Operação com direito a crédito - Vinculada exclusivamente a receita\n"
+#~ "tributada no mercado interno\n"
+#~ "51 - Operação com direito a crédito - Vinculada exclusivamente a receita "
+#~ "não\n"
+#~ "tributada no mercado interno\n"
+#~ "52 - Operação com direito a crédito - Vinculada exclusivamente a receita "
+#~ "de\n"
+#~ "exportação\n"
+#~ "53 - Operação com direito a crédito - Vinculada a receitas tributadas e "
+#~ "não-\n"
+#~ "tributadas no mercado interno\n"
+#~ "54 - Operação com direito a crédito - Vinculada a receitas tributadas no\n"
+#~ "mercado interno e de exportação\n"
+#~ "55 - Operação com direito a crédito - Vinculada a receitas não-tributadas "
+#~ "no\n"
+#~ "mercado interno e de exportação\n"
+#~ "56 - Operação com direito a crédito - Vinculada a receitas tributadas e "
+#~ "não-\n"
+#~ "tributadas no mercado interno, e de exportação\n"
+#~ "60 - Crédito presumido - Operação de aquisição vinculada exclusivamente "
+#~ "a\n"
+#~ "receita tributada no mercado interno\n"
+#~ "61 - Crédito presumido - Operação de aquisição vinculada exclusivamente "
+#~ "a\n"
+#~ "receita não-tributada no mercado interno\n"
+#~ "62 - Crédito presumido - Operação de aquisição vinculada exclusivamente "
+#~ "a\n"
+#~ "receita de exportação\n"
+#~ "63 - Crédito presumido - Operação de aquisição vinculada a receitas "
+#~ "tributadas\n"
+#~ "e não-tributadas no mercado interno\n"
+#~ "64 - Crédito presumido - Operação de aquisição vinculada a receitas "
+#~ "tributadas\n"
+#~ "no mercado interno e de exportação\n"
+#~ "65 - Crédito presumido - Operação de aquisição vinculada a receitas não-\n"
+#~ "tributadas no mercado interno e de exportação\n"
+#~ "66 - Crédito presumido - Operação de aquisição vinculada a receitas "
+#~ "tributadas\n"
+#~ "e não-tributadas no mercado interno, e de exportação\n"
+#~ "67 - Crédito presumido - Outras operações\n"
+#~ "70 - Operação de aquisição sem direito a crédito\n"
+#~ "71 - Operação de aquisição com isenção\n"
+#~ "72 - Operação de aquisição com suspensão\n"
+#~ "73 - Operação de aquisição a alíquota zero\n"
+#~ "74 - Operação de aquisição sem incidência da contribuição\n"
+#~ "75 - Operação de aquisição por substituição tributária\n"
+#~ "98 - Outras operações de entrada\n"
+#~ "99 - Outras operações."
+
+#~ msgid "Tributção pelo ICMS"
+#~ msgstr "Tributação pelo ICMS"
+
+#~ msgid ""
+#~ "Tributção pelo ICMS\n"
+#~ "41-Não Tributado.\n"
+#~ "60-Cobrado anteriormente por substituição tributária."
+#~ msgstr ""
+#~ "Tributação pelo ICMS\n"
+#~ "41-Não tributado.\n"
+#~ "60-Cobrado anteriormente por substituição tributária."
+
+#~ msgid "gIBSCBSMono"
+#~ msgstr "gIBSCBSMono"
 
 #~ msgid " Contratação do Frete por conta de terceiros"
 #~ msgstr " Contratação do Frete por conta de terceiros"
