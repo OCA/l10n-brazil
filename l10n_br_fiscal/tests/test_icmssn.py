@@ -102,6 +102,11 @@ class TestICMSSN(TransactionCase):
         mapping_result = {"taxes": {tax_201.tax_domain: tax_201}}
         operation_line._map_icmssn_tax_without_credit(mapping_result, self.partner)
         self.assertEqual(mapping_result["taxes"][tax_201.tax_domain], tax_201)
+        # the tax itself tells which one takes its place
+        self.partner.ind_ie_dest = "9"
+        tax_201.tax_without_credit_id = False
+        operation_line._map_icmssn_tax_without_credit(mapping_result, self.partner)
+        self.assertEqual(mapping_result["taxes"][tax_201.tax_domain], tax_201)
 
     def test_icmssn_range(self):
         """Each line tells the range of the annex it was taxed by."""
