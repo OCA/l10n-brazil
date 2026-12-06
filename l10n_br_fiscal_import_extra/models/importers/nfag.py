@@ -1,35 +1,17 @@
 # Copyright (C) 2026 Akretion (Raphaël Valyi <raphael.valyi@akretion.com.br>)
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-"""NFAg (Nota Fiscal da Água e Saneamento Eletrônica, modelo 75) importer.
-
-Binding structure (nfelib.nfag.bindings.v1_0):
-    Nfag
-      infNFAg
-        ide        (cUF, tpAmb, mod, serie, nNF, cNF, cDV, dhEmi, tpEmis,
-                    nSiteAutoriz, cMunFG, finNFAg, tpFat, verProc, ...)
-        emit       (CNPJ, xNome, enderEmit)
-        dest       (xNome, CNPJ, CPF, enderDest)
-        ligacao    (water connection group)
-        det[]      (nItem; prod, imposto, gTarif[], gProcRef, infAdProd, ...)
-          prod     (indOrigemQtd, gMedicao, cProd, xProd, cClass, tpCategoria,
-                    xCategoria, qEconomias, uMed, qFaturada, vItem,
-                    fatorPoluicao, vProd, vItemLiq, vProdLiq, indDevolucao)
-          imposto  (IBSCBS with CST, cClassTrib; NO ICMS/CFOP in NFAg)
-        total      (vProd, vProdLiq, vRetTribTot, vCOFINS, vPIS, vTFS, vTFU,
-                    vNF, IBSCBSTot, vTotDFe)
-        gFat       (billing group)
-        infAdic    (infAdFisco, infCpl[])
-
-NOTE: NFAg lines carry NO CFOP. The fiscal operation has to be picked in
-the wizard (default to the company purchase operation).
-
-TODO: implement document_vals and line_vals following base.DocumentImporter.
-"""
-
-from .base import DocumentImporter
+"""NFAg (Nota Fiscal da Água e Saneamento Eletrônica, modelo 75) importer."""
 
 from nfelib.nfag.bindings.v1_0 import nfag_v1_00  # noqa: F401
+
+from .base import (
+    DocumentImporter,
+    declared_tax_vals,
+    document_base_vals,
+    line_base_vals,
+    to_date,
+)
 
 
 class NfagImporter(DocumentImporter):
@@ -40,14 +22,36 @@ class NfagImporter(DocumentImporter):
     key_prefix = "NFAG"
     inf_attr = "infNFAg"
 
-    # uMed enum of the NFAg XSD -> Odoo UoM codes (document specific)
-    umed_uom_map = {
-        # "1": "m3", ...
-    }
+    # The XSD only defines the codes, not their business unit descriptions.
+    # TODO: map the NFAg uMed codes when the official unit table is available.
+    umed_uom_map = {}
 
-    # TODO document_vals: ide, emit, dest, ligacao -> utility_contract,
-    # gFat billing fields, total.vNF -> amount_total.
+    @classmethod
+    def document_vals(cls, binding):
+        inf = cls.inf(binding)
+        vals = document_base_vals(binding, cls.inf_attr, cls.key_prefix, "finNFAg")
+        connection = getattr(inf, "ligacao", None)
+        billing = getattr(inf, "gFat", None)
+        vals.update(
+            {
+                "utility_contract": connection
+                and getattr(connection, "idLigacao", None),
+                "billing_competence": billing
+                and getattr(billing, "CompetFat", None),
+                "billing_number": billing and getattr(billing, "nFat", None),
+                "billing_due_date": billing
+                and to_date(getattr(billing, "dVencFat", None)),
+            }
+        )
+        return vals
 
-    # TODO line_vals: iterate inf.det[]; map prod (cProd, xProd, cClass,
-    # uMed, qFaturada, vItem, vProd) and imposto (IBSCBS CST/cClassTrib
-    # kept as raw codes for now).
+    @classmethod
+    def line_vals(cls, binding):
+        lines = []
+        for det in cls.inf(binding).det:
+            vals = line_base_vals(det.prod)
+            # Current NFAg samples only declare IBS/CBS. The helper also
+            # supports layouts that add the regular PIS/COFINS groups.
+            vals.update(declared_tax_vals(det.imposto))
+            lines.append(vals)
+        return lines

@@ -43,6 +43,95 @@ def to_date(value):
     return dt.date() if dt else None
 
 
+def document_base_vals(binding, inf_attr, key_prefix, purpose_tag):
+    """Extract the header fields shared by the utility/telco layouts."""
+    inf = getattr(binding, inf_attr)
+    ide = inf.ide
+    emit = inf.emit
+    dest = inf.dest
+    key = (inf.Id or "").replace(key_prefix, "").strip()
+    purpose = enum_value(getattr(ide, purpose_tag, None))
+    return {
+        "key": key,
+        "document_date": to_datetime(ide.dhEmi),
+        "issuer_doc": emit.CNPJ,
+        "issuer_name": emit.xNome,
+        "issuer_fantasy": getattr(emit, "xFant", None),
+        "dest_doc": getattr(dest, "CNPJ", None) or getattr(dest, "CPF", None),
+        "dest_name": dest.xNome,
+        # These layouts use 0 for a normal document; Odoo uses the NFe code 1.
+        "edoc_purpose": "1" if purpose in (None, "0") else purpose,
+        "amount_total": to_float(inf.total.vNF),
+    }
+
+
+def line_base_vals(prod):
+    """Extract product and commercial values shared by all four layouts."""
+    return {
+        "name": prod.xProd,
+        "product_code": prod.cProd,
+        "cfop_code": getattr(prod, "CFOP", None),
+        "umed_code": enum_value(getattr(prod, "uMed", None)),
+        "quantity": to_float(prod.qFaturada),
+        "price_unit": to_float(prod.vItem),
+        "total": to_float(prod.vProd),
+        "classification_code": prod.cClass,
+    }
+
+
+def declared_tax_vals(imposto):
+    """Map the declared ICMS/PIS/COFINS/withholding values to Odoo names."""
+    vals = {}
+    for tag in ("ICMS00", "ICMS10", "ICMS20", "ICMS40", "ICMS51", "ICMS60", "ICMS90"):
+        icms = getattr(imposto, tag, None)
+        if icms is None:
+            continue
+        vals.update(
+            {
+                "icms_cst_code": enum_value(getattr(icms, "CST", None))
+                or tag[4:],
+                "icms_base": to_float(getattr(icms, "vBC", None)),
+                "icms_percent": to_float(getattr(icms, "pICMS", None)),
+                "icms_value": to_float(getattr(icms, "vICMS", None)),
+                "icms_reduction": to_float(getattr(icms, "pRedBC", None)),
+                "icmsst_base": to_float(getattr(icms, "vBCST", None)),
+                "icmsst_value": to_float(getattr(icms, "vICMSST", None)),
+                "icmsfcp_value": to_float(getattr(icms, "vFCP", None)),
+                "icmsfcpst_value": to_float(getattr(icms, "vFCPST", None)),
+            }
+        )
+        break
+
+    for tag, domain, percent_tag in (
+        ("PIS", "pis", "pPIS"),
+        ("COFINS", "cofins", "pCOFINS"),
+    ):
+        tax = getattr(imposto, tag, None)
+        if tax is None:
+            continue
+        vals.update(
+            {
+                f"{domain}_cst_code": enum_value(getattr(tax, "CST", None)),
+                f"{domain}_base": to_float(getattr(tax, "vBC", None)),
+                f"{domain}_percent": to_float(getattr(tax, percent_tag, None)),
+                f"{domain}_value": to_float(getattr(tax, f"v{tag}", None)),
+            }
+        )
+
+    withheld = getattr(imposto, "retTrib", None)
+    if withheld is not None:
+        vals.update(
+            {
+                "pis_wh_value": to_float(getattr(withheld, "vRetPIS", None)),
+                "cofins_wh_value": to_float(getattr(withheld, "vRetCofins", None)),
+                "csll_wh_value": to_float(getattr(withheld, "vRetCSLL", None)),
+                "irpj_wh_base": to_float(getattr(withheld, "vBCIRRF", None)),
+                "irpj_wh_value": to_float(getattr(withheld, "vIRRF", None)),
+            }
+        )
+    return vals
+
+
 class DocumentImporter:
     """Extraction contract for one utility/telco fiscal document type."""
 

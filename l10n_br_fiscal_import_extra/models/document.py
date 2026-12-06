@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Akretion (Raphaël Valyi <raphael.valyi@akretion.com.br>)
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-from odoo import fields, models
+from odoo import _, fields, models
+from odoo.exceptions import ValidationError
 
 
 class Document(models.Model):
@@ -20,6 +21,16 @@ class Document(models.Model):
     """
 
     _inherit = "l10n_br_fiscal.document"
+
+    def _check_key_layout(self):
+        """Validate utility keys without erpbrasil's unsupported modelos."""
+        utility_types = {"62", "66", "75", "76"}
+        if self.document_type not in utility_types:
+            return super()._check_key_layout()
+        key = (self.document_key or "").replace(" ", "")
+        if len(key) != 44 or not key.isdigit() or key[20:22] != self.document_type:
+            raise ValidationError(_("Invalid utility fiscal document access key."))
+        return None
 
     # Energy documents (NF3e model 66, and SPED C500 records) ----------
 

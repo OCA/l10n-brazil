@@ -1,21 +1,13 @@
 # Copyright (C) 2026 Akretion (Raphaël Valyi <raphael.valyi@akretion.com.br>)
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-"""Import wizard specialization for the extra fiscal documents.
-
-This module only depends on l10n_br_fiscal: it imports the XML as an
-l10n_br_fiscal.document (issuer='partner', imported_document=True,
-state_edoc=em_digitacao), following the pattern validated in
-l10n_br_fiscal/tests/test_document_imported.py (declared tax values
-survive compute untouched thanks to the _is_imported() guard).
-
-When l10n_br_account is ALSO installed, its own wizard extension
-(action_import_and_open_move) works on top of this flow unchanged and
-generates the vendor bill from the imported fiscal document — that is
-the loose coupling; no hard dependency on account here.
-"""
+"""Import wizard specialization for the extra fiscal documents."""
 
 import logging
+from collections import Counter
+
+from erpbrasil.base.fiscal.cnpj_cpf import validar_cnpj, validar_cpf
+from erpbrasil.base.misc import punctuation_rm
 
 from odoo import Command, _, api, models
 from odoo.exceptions import UserError
@@ -24,76 +16,267 @@ from ..models.importers import IMPORTERS
 
 _logger = logging.getLogger(__name__)
 
+_EXTRA_DOCUMENT_FIELDS = (
+    "consumption_class_code",
+    "connection_type",
+    "tension_group_code",
+    "injected_energy",
+    "other_deductions",
+    "amount_untaxed_services",
+    "amount_third_party",
+    "billing_competence",
+    "billing_number",
+    "billing_due_date",
+    "utility_contract",
+)
+
+_DECLARED_TAX_FIELDS = (
+    "icms_base",
+    "icms_percent",
+    "icms_value",
+    "icms_reduction",
+    "icmsst_base",
+    "icmsst_value",
+    "icmsfcp_value",
+    "icmsfcpst_value",
+    "pis_base",
+    "pis_percent",
+    "pis_value",
+    "cofins_base",
+    "cofins_percent",
+    "cofins_value",
+    "pis_wh_value",
+    "cofins_wh_value",
+    "csll_wh_value",
+    "irpj_wh_base",
+    "irpj_wh_value",
+)
+
 
 class DocumentImportWizard(models.TransientModel):
     _inherit = "l10n_br_fiscal.document.import.wizard"
 
     @api.model
     def _detect_binding(self, binding):
-        """Dispatch on the nfelib binding root class name (tag sniffing).
-
-        IMPORTERS maps binding root class names ("Nf3E", "Nfag", ...) to
-        their importer classes. Unknown classes fall back to the other
-        specialized importers (NFe...) through super().
-        """
+        """Dispatch on the nfelib binding root class name."""
         importer = IMPORTERS.get(type(binding).__name__)
         if importer:
             return self._detect_document_type(importer.document_type_code)
         return super()._detect_binding(binding)
 
+    @api.model
+    def _extra_importer(self, binding):
+        return IMPORTERS.get(type(binding).__name__)
+
+    def _extra_search_partner(self, document=None, name=None):
+        """Search partners without rejecting invalid sample CNPJ/CPF numbers."""
+        if document and (validar_cnpj(document) or validar_cpf(document)):
+            return self._search_partner(cnpj=document)
+        return self._search_partner(legal_name=name, name=name)
+
     def _extract_binding_data(self, binding):
-        # TODO: when the binding is handled by an IMPORTERS importer:
-        #   - importer.parse_key(key): set document_key (raw 44 digits),
-        #     document_number/document_serie (strip leading zeros),
-        #     issuer_cnpj, issuer_partner_id via _search_partner (the
-        #     erpbrasil detectar_chave_edoc rejects these modelos, do not
-        #     use it). Follow base wizard conventions: self.document_key
-        #     holds the raw key; _find_existing_document already compares
-        #     with replace(" ", "").
-        #   - _destination_partner_from_binding: dest partner/name/cnpj.
-        #   - amount_total, nat_op (ide has no natOp here; leave empty).
-        #   - fiscal_operation_id: _find_fiscal_operation(most_common_cfop,
-        #     None, self.fiscal_operation_type) when lines have CFOPs;
-        #     NFAg has no CFOP -> leave empty and let the user pick.
-        #   - _create_imported_products_by_xml: generic wizard lines from
-        #     importer.line_vals(binding): match product by supplierinfo
-        #     code then default_code, uom via importer.umed_uom_map then
-        #     _match_uom_by_code fallback.
-        return super()._extract_binding_data(binding)
+        importer = self._extra_importer(binding)
+        if not importer:
+            return super()._extract_binding_data(binding)
+
+        vals = importer.document_vals(binding)
+        key = importer.parse_key(vals["key"])
+        self.document_key = vals["key"]
+        self.document_number = key["number"].lstrip("0") or "0"
+        self.document_serie = key["serie"].lstrip("0") or "0"
+        self.issuer_cnpj = vals["issuer_doc"]
+        self.issuer_legal_name = vals["issuer_name"]
+        self.issuer_name = vals["issuer_fantasy"]
+        self.issuer_partner_id = self._extra_search_partner(
+            vals["issuer_doc"], vals["issuer_name"]
+        )
+        self.partner_id = self.issuer_partner_id
+        self.destination_cnpj = vals["dest_doc"]
+        self.destination_name = vals["dest_name"]
+        self.destination_partner_id = self._extra_search_partner(
+            vals["dest_doc"], vals["dest_name"]
+        )
+        self.amount_total = vals["amount_total"]
+
+        line_vals = importer.line_vals(binding)
+        cfops = [line["cfop_code"] for line in line_vals if line["cfop_code"]]
+        if not self.fiscal_operation_id and cfops:
+            common_cfop = Counter(cfops).most_common(1)[0][0]
+            self.fiscal_operation_id = self._find_fiscal_operation(
+                common_cfop, None, self.fiscal_operation_type
+            )
+        self._create_extra_imported_products(line_vals, importer)
+        return None
+
+    def _match_extra_product(self, line_vals):
+        supplier = self.env["product.supplierinfo"].search(
+            [
+                ("partner_id", "=", self.issuer_partner_id.id),
+                ("product_code", "=", line_vals["product_code"]),
+            ],
+            limit=1,
+        )
+        if supplier:
+            return supplier.product_id or supplier.product_tmpl_id.product_variant_ids[:1]
+        return self.env["product.product"].search(
+            [("default_code", "=", line_vals["product_code"])], limit=1
+        )
+
+    def _match_extra_uom(self, line_vals, importer):
+        xml_code = line_vals["umed_code"]
+        mapped_code = importer.umed_uom_map.get(xml_code)
+        uom = self._match_uom_by_code(mapped_code, xml_code)
+        # The numeric uMed enums are not UNECE codes. Until their official
+        # de-para is configured, Units is a safe and explicit fallback.
+        return uom or self.env.ref("uom.product_uom_unit")
+
+    def _create_extra_imported_products(self, lines_vals, importer):
+        wizard_lines = self.env["l10n_br_fiscal.document.import.wizard.line"]
+        for vals in lines_vals:
+            product = self._match_extra_product(vals)
+            uom = self._match_extra_uom(vals, importer)
+            wizard_lines |= wizard_lines.create(
+                {
+                    "import_xml_id": self.id,
+                    "product_name": vals["name"],
+                    "product_code": vals["product_code"],
+                    "cfop_xml": vals["cfop_code"],
+                    "product_id": product.id,
+                    "uom_internal": uom.id,
+                    "uom_com": vals["umed_code"],
+                    "quantity_com": vals["quantity"],
+                    "price_unit_com": vals["price_unit"],
+                    "total": vals["total"],
+                }
+            )
+        self.imported_products_ids = [Command.set(wizard_lines.ids)]
+
+    def _find_extra_cst(self, code, tax_domain):
+        if not code:
+            return self.env["l10n_br_fiscal.cst"]
+        return self.env["l10n_br_fiscal.cst"].search(
+            [("code", "=", code), ("tax_domain", "=", tax_domain)], limit=1
+        )
+
+    def _prepare_extra_document_line(self, vals, wizard_line):
+        product = wizard_line.product_id
+        if not product and self.allow_product_creation:
+            uom = wizard_line.uom_internal
+            product = self.env["product.product"].create(
+                {
+                    "name": vals["name"],
+                    "default_code": vals["product_code"],
+                    "purchase_ok": True,
+                    "uom_id": uom.id,
+                    "uom_po_id": uom.id,
+                }
+            )
+            wizard_line.product_id = product
+        if not product:
+            raise UserError(
+                _(
+                    "No product matched XML code %(code)s (%(name)s). "
+                    "Map it on the wizard or enable product creation.",
+                    code=vals["product_code"],
+                    name=vals["name"],
+                )
+            )
+
+        cfop_code = self._counterpart_cfop_code(
+            vals["cfop_code"], self.fiscal_operation_type
+        )
+        cfop = self.env["l10n_br_fiscal.cfop"].search(
+            [("code", "=", cfop_code)], limit=1
+        )
+        line_vals = {
+            "name": vals["name"],
+            "product_id": product.id,
+            "uom_id": wizard_line.uom_internal.id,
+            "quantity": vals["quantity"],
+            "price_unit": vals["price_unit"],
+            "classification_code": vals["classification_code"],
+            "cfop_id": cfop.id,
+            "fiscal_operation_type": self.fiscal_operation_type,
+        }
+        for domain in ("icms", "pis", "cofins"):
+            cst = self._find_extra_cst(vals.get(f"{domain}_cst_code"), domain)
+            line_vals[f"{domain}_cst_id"] = cst.id
+        for field_name in _DECLARED_TAX_FIELDS:
+            if field_name in vals:
+                line_vals[field_name] = vals[field_name]
+        return line_vals
 
     def _create_edoc_from_file(self):
-        # TODO: when handled by an IMPORTERS importer:
-        #   - binding = self._parse_file()
-        #   - vals = importer.document_vals(binding) -> create the
-        #     l10n_br_fiscal.document with:
-        #       issuer = "partner" (or "company" if own emission),
-        #       imported_document = True,
-        #       document_type_id, company_id, partner_id (issuer partner),
-        #       fiscal_operation_id = self.fiscal_operation_id,
-        #       document_key/number/serie/date from the key + ide,
-        #       edoc_purpose from the finXXX tag (EDOC_PURPOSE codes),
-        #       the extra fields (consumption_class_code, ...),
-        #       state_edoc stays default (em_digitacao).
-        #   - lines: Command.create with resolved values:
-        #       name, product_id, uom_id, quantity, price_unit,
-        #       cfop_id (search by code, counterpart for inbound via
-        #       _counterpart_cfop_code), icms_cst_id/pis_cst_id/
-        #       cofins_cst_id (search l10n_br_fiscal.cst by code +
-        #       tax_domain), the declared *_base/*_percent/*_value fields,
-        #       classification_code, fiscal_operation_id/
-        #       fiscal_operation_line_id.
-        #     NO fiscal tax m2o matching for now: _update_imported_tax_
-        #     amounts falls back to the tax group of each *_value domain,
-        #     so amounts compute correctly from declared values alone.
-        #   - attach the original XML on original_xml_file_id like
-        #     l10n_br_nfe does.
-        return super()._create_edoc_from_file()
+        binding = self._parse_file()
+        importer = self._extra_importer(binding)
+        if not importer:
+            return super()._create_edoc_from_file()
 
+        if not self.document_type_id:
+            self._detect_binding(binding)
+        vals = importer.document_vals(binding)
+        if not self.issuer_partner_id:
+            self.issuer_partner_id = self._extra_search_partner(
+                vals["issuer_doc"], vals["issuer_name"]
+            )
+        if not self.issuer_partner_id:
+            raise UserError(
+                _("Create or map the issuer partner before importing the document.")
+            )
 
-class DocumentImportWizardLine(models.TransientModel):
-    """Extra fiscal document specialization of the generic import line."""
+        document_vals = {
+            "company_id": self.company_id.id,
+            "document_type_id": self.document_type_id.id,
+            "document_key": vals["key"],
+            "document_number": self.document_number,
+            "document_serie": self.document_serie,
+            "document_date": vals["document_date"],
+            "edoc_purpose": vals["edoc_purpose"],
+            "issuer": "partner",
+            "partner_id": self.issuer_partner_id.id,
+            "imported_document": True,
+            "fiscal_operation_id": self.fiscal_operation_id.id,
+            "fiscal_operation_type": self.fiscal_operation_type or "in",
+        }
+        for field_name in _EXTRA_DOCUMENT_FIELDS:
+            if vals.get(field_name) is not None:
+                document_vals[field_name] = vals[field_name]
 
-    _inherit = "l10n_br_fiscal.document.import.wizard.line"
+        lines_vals = importer.line_vals(binding)
+        if len(self.imported_products_ids) != len(lines_vals):
+            self._create_extra_imported_products(lines_vals, importer)
+        document_vals["fiscal_line_ids"] = [
+            Command.create(self._prepare_extra_document_line(line_vals, wizard_line))
+            for line_vals, wizard_line in zip(
+                lines_vals, self.imported_products_ids, strict=True
+            )
+        ]
+        edoc = self.env["l10n_br_fiscal.document"].create(document_vals)
 
-    # TODO: add fields if needed (utility docs have no uTrib split nor
-    # ICMS/IPI preview taxes — the generic base may be enough).
+        for line in edoc.fiscal_line_ids:
+            # Setting the operation may recompute price_unit from the product.
+            price_unit = line.price_unit
+            line.fiscal_operation_id = self.fiscal_operation_id
+            line.price_unit = price_unit
+
+        self.partner_id = edoc.partner_id
+        self._attach_extra_original_xml(edoc)
+        if self.fiscal_operation_type == "in":
+            self.imported_products_ids._find_or_create_product_supplierinfo()
+        return binding, edoc
+
+    def _attach_extra_original_xml(self, edoc):
+        attachment = self.env["ir.attachment"].create(
+            {
+                "name": f"{edoc.document_type_id.prefix}-{edoc.document_key}.xml",
+                "datas": self.file,
+                "description": _("Original imported fiscal document XML"),
+                "res_model": "l10n_br_fiscal.document",
+                "res_id": edoc.id,
+            }
+        )
+        # original_xml_file_id belongs to l10n_br_fiscal_edi, which is an
+        # optional dependency of this module.
+        if "original_xml_file_id" in edoc._fields:
+            edoc.original_xml_file_id = attachment
+        return attachment
