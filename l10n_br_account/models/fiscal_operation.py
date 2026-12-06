@@ -24,8 +24,12 @@ class Operation(models.Model):
         comodel_name="account.journal",
         string="Account Journal",
         company_dependent=True,
-        domain="[('type', 'in', {'out': ['sale', 'general'], 'in': "
-        "['purchase', 'general'], 'all': ['sale', 'purchase', "
+        domain="[('type', 'in', {'purchase': ['purchase', 'general'], "
+        "'purchase_refund': ['purchase', 'general'], 'return_in': "
+        "['purchase', 'general'], 'sale': ['sale', 'general'], "
+        "'sale_refund': ['sale', 'general'], 'return_out': ['sale', "
+        "'general']}.get(fiscal_type) or {'out': ['sale', 'general'], "
+        "'in': ['purchase', 'general'], 'all': ['sale', 'purchase', "
         "'general']}.get(fiscal_operation_type, []))]",
     )
 
@@ -39,8 +43,10 @@ class Operation(models.Model):
         company_dependent=True,
     )
 
-    def _line_domain(self, company, partner, product):
-        domain = super()._line_domain(company=company, partner=partner, product=product)
+    def _line_domain(self, company, partner, product, ind_final=None):
+        domain = super()._line_domain(
+            company=company, partner=partner, product=product, ind_final=ind_final
+        )
 
         domain += [
             "|",

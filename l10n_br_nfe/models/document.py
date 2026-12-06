@@ -640,7 +640,18 @@ class NFe(spec_models.StackedModel):
             record.nfe40_vICMSUFDest = sum(lines.mapped("icms_destination_value"))
             record.nfe40_vICMSUFRemet = sum(lines.mapped("icms_origin_value"))
 
-    # <vFCP>0.00</vFCP> TODO
+    nfe40_vFCP = fields.Monetary(compute="_compute_nfe40_vFCP")
+
+    @api.depends(
+        "fiscal_line_ids.icmsfcp_percent",
+        "fiscal_line_ids.icmsfcp_value",
+        "fiscal_line_ids.ind_final",
+        "fiscal_line_ids.cfop_destination",
+    )
+    def _compute_nfe40_vFCP(self):
+        for record in self:
+            lines = record.fiscal_line_ids.filtered(lambda line: line._nfe40_has_vFCP())
+            record.nfe40_vFCP = sum(lines.mapped("icmsfcp_value"))
 
     nfe40_vBCST = fields.Monetary(related="amount_icmsst_base")
 
@@ -2485,8 +2496,11 @@ class NFe(spec_models.StackedModel):
                     DEFAULT_SERVER_DATETIME_FORMAT
                 ),
                 "nfe40_xJust": "Sem comunicação com o servidor da Sefaz.",
+                "document_key": False,
             }
         )
+        # The access key carries tpEmis, so it must be rebuilt
+        self._document_number()
 
     def get_nfce_qrcode(self):
         if self.document_type != MODELO_FISCAL_NFCE:
@@ -2603,6 +2617,10 @@ class NFe(spec_models.StackedModel):
             "document_serie": self.document_serie,
             "document_date": date,
             "authorization_protocol": self.authorization_protocol,
+            "authorization_date": self.authorization_date
+            and fields.Datetime.context_timestamp(
+                self, self.authorization_date
+            ).strftime("%d/%m/%Y %H:%M:%S"),
             "document_qrcode": self.get_nfce_qrcode(),
             "system_env": self.nfe40_tpAmb,
             "unformatted_amount_freight_value": self.amount_freight_value,
