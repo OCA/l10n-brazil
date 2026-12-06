@@ -173,6 +173,50 @@ class ValidCreatePIXTest(TransactionCase):
                 pix_vals
             )
 
+    def test_write_several_pix_keys(self):
+        """Writing on several keys at once (e.g. a mass edit) works."""
+        partner = self.env["res.partner"].create({"name": "Pix Partner"})
+        keys = self.res_partner_pix_model.create(
+            [
+                {
+                    "partner_id": partner.id,
+                    "key_type": "cnpj_cpf",
+                    "key": "14.500.536/0001-80",
+                },
+                {
+                    "partner_id": partner.id,
+                    "key_type": "phone",
+                    "key": "(11) 4457-6060",
+                },
+            ]
+        )
+        keys.write({"sequence": 5})
+        self.assertEqual(keys.mapped("sequence"), [5, 5])
+        self.assertEqual(keys.mapped("key"), ["14500536000180", "+551144576060"])
+
+    def test_write_key_on_several_pix_keys(self):
+        """A new key is normalized for each record written."""
+        partner_1 = self.env["res.partner"].create({"name": "Pix Partner 1"})
+        partner_2 = self.env["res.partner"].create({"name": "Pix Partner 2"})
+        keys = self.res_partner_pix_model.create(
+            [
+                {
+                    "partner_id": partner_1.id,
+                    "key_type": "email",
+                    "key": "first@example.com",
+                },
+                {
+                    "partner_id": partner_2.id,
+                    "key_type": "email",
+                    "key": "second@example.com",
+                },
+            ]
+        )
+        keys.write({"key": "Pix.Key@Example.com"})
+        self.assertEqual(
+            keys.mapped("key"), ["pix.key@example.com", "pix.key@example.com"]
+        )
+
     def test_repeated_pix_key(self):
         pix_vals = {
             "partner_id": self.partner_id.id,
