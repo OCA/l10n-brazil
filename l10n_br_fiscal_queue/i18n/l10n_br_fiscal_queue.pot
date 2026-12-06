@@ -19,11 +19,6 @@ msgid "Fiscal Operation"
 msgstr ""
 
 #. module: l10n_br_fiscal_queue
-#: model:ir.model,name:l10n_br_fiscal_queue.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_fiscal_queue
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_queue.selection__l10n_br_fiscal_operation__queue_document_send__send_now
 msgid "Send Immediately"
 msgstr ""
@@ -38,6 +33,11 @@ msgstr ""
 #. module: l10n_br_fiscal_queue
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_queue.selection__l10n_br_fiscal_operation__queue_document_send__with_delay
 msgid "Send Later"
+msgstr ""
+
+#. module: l10n_br_fiscal_queue
+#: model:ir.model,name:l10n_br_fiscal_queue.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_fiscal_queue
