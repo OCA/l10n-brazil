@@ -6154,6 +6154,8 @@ msgid "Valor Total das Deduções"
 msgstr "Valor total das deduções"
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_vFCP
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_vFCP
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCP
 msgid "Valor Total do FCP"
 msgstr "Valor total do FCP"
@@ -6179,6 +6181,8 @@ msgstr ""
 "tributária."
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_account_bank_statement_line__nfe40_vFCP
+#: model:ir.model.fields,help:l10n_br_nfe.field_account_move__nfe40_vFCP
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCP
 msgid "Valor Total do FCP (Fundo de Combate à Pobreza)."
 msgstr "Valor total do FCP (Fundo de Combate à Pobreza)."
