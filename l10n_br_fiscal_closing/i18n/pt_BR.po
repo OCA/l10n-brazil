@@ -302,11 +302,6 @@ msgid "Include PDF files"
 msgstr "Incluir arquivos PDF"
 
 #. module: l10n_br_fiscal_closing
-#: model:ir.model,name:l10n_br_fiscal_closing.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_fiscal_closing
 #: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__message_is_follower
 msgid "Is Follower"
 msgstr "É Seguidor"
@@ -504,6 +499,11 @@ msgstr ""
 "Atrasado: Data definida já passou\n"
 "Hoje: Data de atividade é hoje\n"
 "Planejado: Atividades futuras."
+
+#. module: l10n_br_fiscal_closing
+#: model:ir.model,name:l10n_br_fiscal_closing.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
+msgstr ""
 
 #. module: l10n_br_fiscal_closing
 #: model:ir.model.constraint,message:l10n_br_fiscal_closing.constraint_l10n_br_fiscal_closing_fiscal_closing_unique
