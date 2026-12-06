@@ -3115,6 +3115,19 @@ msgstr ""
 "por Linha ou por Total."
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation_line__additional_values_definition__tax
+msgid "Defined In Tax (Default)"
+msgstr ""
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_operation_line__additional_values_definition
+msgid ""
+"Defined In Tax: use the setting of each tax group. Include or Do not "
+"Include: override it for every tax of the line (freight, insurance and other "
+"costs added to or removed from the base)."
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.document_form
 msgid "Delivery"
 msgstr "Entrega"
@@ -3263,6 +3276,11 @@ msgstr "Nome Exibido"
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_partner__public_entity_type__3
 msgid "Distrito Federal"
 msgstr "Distrito Federal"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation_line__additional_values_definition__do_not_add
+msgid "Do not Include"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document__document_date
@@ -6337,6 +6355,16 @@ msgstr "Imunidade"
 #, python-format
 msgid "In"
 msgstr "Entrada"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation_line__additional_values_definition__add
+msgid "Include"
+msgstr ""
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_operation_line__additional_values_definition
+msgid "Include other values in tax base"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.actions.act_window,name:l10n_br_fiscal.document_in_action
