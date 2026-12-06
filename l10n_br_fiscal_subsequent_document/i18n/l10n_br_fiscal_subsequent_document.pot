@@ -117,11 +117,6 @@ msgid "ID"
 msgstr ""
 
 #. module: l10n_br_fiscal_subsequent_document
-#: model:ir.model,name:l10n_br_fiscal_subsequent_document.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_fiscal_subsequent_document
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_subsequent_document.selection__l10n_br_fiscal_subsequent_operation__generation_situation__inutilizada
 msgid "Inutilizada"
 msgstr ""
@@ -230,6 +225,11 @@ msgstr ""
 #. module: l10n_br_fiscal_subsequent_document
 #: model:ir.model.fields,field_description:l10n_br_fiscal_subsequent_document.field_l10n_br_fiscal_document__document_subsequent_generated
 msgid "Subsequent documents generated?"
+msgstr ""
+
+#. module: l10n_br_fiscal_subsequent_document
+#: model:ir.model,name:l10n_br_fiscal_subsequent_document.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_fiscal_subsequent_document
