@@ -3011,11 +3011,6 @@ msgid "Informações de Seguro da Carga"
 msgstr ""
 
 #. module: l10n_br_cte
-#: model:ir.model,name:l10n_br_cte.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_cte
 #: model:ir.model.fields,field_description:l10n_br_cte.field_cte_40_emidocant__cte40_idDocAnt
 msgid "Informações de identificação"
 msgstr ""
@@ -4942,6 +4937,11 @@ msgstr ""
 #. module: l10n_br_cte
 #: model:ir.model.fields,field_description:l10n_br_cte.field_cte_40_iddocantpap__cte40_subser
 msgid "Série do Documento Fiscal (subser)"
+msgstr ""
+
+#. module: l10n_br_cte
+#: model:ir.model,name:l10n_br_cte.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_cte
