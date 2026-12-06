@@ -74,6 +74,12 @@ msgid "Ano do Modelo"
 msgstr ""
 
 #. module: l10n_br_delivery
+#: model_terms:ir.ui.view,arch_db:l10n_br_delivery.l10n_br_delivery_carrier_vehicle_form
+#: model_terms:ir.ui.view,arch_db:l10n_br_delivery.l10n_br_delivery_carrier_vehicle_search
+msgid "Archived"
+msgstr ""
+
+#. module: l10n_br_delivery
 #: model:ir.model.fields.selection,name:l10n_br_delivery.selection__l10n_br_delivery_carrier_vehicle__type__bau
 msgid "Caminhao Bau"
 msgstr ""
