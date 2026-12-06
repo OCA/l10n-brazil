@@ -138,11 +138,6 @@ msgid "Import NFS-e XML"
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
-#: model:ir.model,name:l10n_br_nfse_dfe.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_nfse_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse_dfe.nfse_dfe_res_company_form
 msgid "Last Query"
 msgstr ""
@@ -334,6 +329,11 @@ msgstr ""
 #. module: l10n_br_nfse_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse_dfe.nfse_dfe_res_company_form
 msgid "Status Code"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
+#: model:ir.model,name:l10n_br_nfse_dfe.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
