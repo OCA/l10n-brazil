@@ -159,11 +159,6 @@ msgid "Indicador da Forma de Pagamento"
 msgstr ""
 
 #. module: l10n_br_account_nfe
-#: model:ir.model,name:l10n_br_account_nfe.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_account_nfe
 #: model:ir.model,name:l10n_br_account_nfe.model_account_move
 msgid "Journal Entry"
 msgstr ""
@@ -225,4 +220,9 @@ msgstr ""
 #. module: l10n_br_account_nfe
 #: model:ir.model,name:l10n_br_account_nfe.model_ir_actions_report
 msgid "Report Action"
+msgstr ""
+
+#. module: l10n_br_account_nfe
+#: model:ir.model,name:l10n_br_account_nfe.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
