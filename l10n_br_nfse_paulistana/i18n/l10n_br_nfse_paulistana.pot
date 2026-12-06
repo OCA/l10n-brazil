@@ -19,11 +19,6 @@ msgid "Companies"
 msgstr ""
 
 #. module: l10n_br_nfse_paulistana
-#: model:ir.model,name:l10n_br_nfse_paulistana.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_nfse_paulistana
 #: model:ir.model.fields,field_description:l10n_br_nfse_paulistana.field_l10n_br_fiscal_document__is_nfse_paulistana
 msgid "Is NFSe Paulistana?"
 msgstr ""
@@ -51,6 +46,11 @@ msgstr ""
 #: code:addons/l10n_br_nfse_paulistana/models/document.py:0
 #, python-format
 msgid "Procesado com Sucesso"
+msgstr ""
+
+#. module: l10n_br_nfse_paulistana
+#: model:ir.model,name:l10n_br_nfse_paulistana.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_nfse_paulistana
