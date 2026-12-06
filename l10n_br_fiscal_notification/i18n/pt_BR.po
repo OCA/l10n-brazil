@@ -24,7 +24,8 @@ msgid ""
 "            <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "                Hello <t t-out=\"object.partner_id.name\"></t>,\n"
 "                <br><br>\n"
-"                The Fiscal Document <t t-out=\"object.document_number\"></t> has changed:\n"
+"                The Fiscal Document <t t-out=\"object.document_number\"></t> "
+"has changed:\n"
 "                <br>\n"
 "                Document Number: <t t-out=\"object.document_number\"></t>\n"
 "                <br>\n"
@@ -32,7 +33,9 @@ msgid ""
 "                <br>\n"
 "                Document Key: <t t-out=\"object.document_key\"></t>\n"
 "                <br>\n"
-"                Document Status: <t t-out=\"dict(object.fields_get('state').get('state').get('selection')).get(object.state, '')\"></t>\n"
+"                Document Status: <t t-"
+"out=\"dict(object.fields_get('state').get('state').get('selection')).get(object.state, "
+"'')\"></t>\n"
 "            </p>\n"
 "        </div>\n"
 "      "
@@ -152,11 +155,6 @@ msgid "ID"
 msgstr ""
 
 #. module: l10n_br_fiscal_notification
-#: model:ir.model,name:l10n_br_fiscal_notification.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_fiscal_notification
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_notification.selection__l10n_br_fiscal_document_email__state_edoc__inutilizada
 msgid "Inutilizada"
 msgstr ""
@@ -237,6 +235,11 @@ msgid "Situação e-doc"
 msgstr ""
 
 #. module: l10n_br_fiscal_notification
+#: model:ir.model,name:l10n_br_fiscal_notification.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
+msgstr ""
+
+#. module: l10n_br_fiscal_notification
 #: model:ir.model.constraint,message:l10n_br_fiscal_notification.constraint_l10n_br_fiscal_document_email_name_company_unique
 msgid "This name is already used by another email definition !"
 msgstr ""
@@ -247,6 +250,6 @@ msgstr ""
 msgid ""
 "{{object.document_type_id.name}}: {{object.document_number}} Serie: "
 "{{object.document_serie}} is: "
-"{{dict(object.fields_get('state').get('state').get('selection')).get(object.state,"
-" '')}}"
+"{{dict(object.fields_get('state').get('state').get('selection')).get(object.state, "
+"'')}}"
 msgstr ""
