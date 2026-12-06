@@ -162,11 +162,6 @@ msgid "Indicador da Forma de Pagamento"
 msgstr "Indicador da Forma de Pagamento"
 
 #. module: l10n_br_account_nfe
-#: model:ir.model,name:l10n_br_account_nfe.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_account_nfe
 #: model:ir.model,name:l10n_br_account_nfe.model_account_move
 msgid "Journal Entry"
 msgstr ""
@@ -234,6 +229,11 @@ msgstr "Condição de pagamento: 30/60/90"
 #: model:ir.model,name:l10n_br_account_nfe.model_ir_actions_report
 msgid "Report Action"
 msgstr "Relatar ação"
+
+#. module: l10n_br_account_nfe
+#: model:ir.model,name:l10n_br_account_nfe.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
+msgstr ""
 
 #~ msgid "14 - Duplicata Mercanti"
 #~ msgstr "14 - Duplicata Mercanti"
