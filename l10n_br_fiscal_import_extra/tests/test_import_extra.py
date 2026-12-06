@@ -29,8 +29,12 @@ class TestImportExtra(TransactionCase):
         cls.issuer_nfag = cls._create_issuer(
             "59594315000157", "Saneamento Exemplo S.A."
         )
+        cls.issuer_nfcom = cls._create_issuer(
+            "06117473000150", "Unimake Solucoes Corporativas"
+        )
         cls.product_energy = cls._create_product("CONSUMO", "Energia")
         cls.product_water = cls._create_product("AGUA", "Água")
+        cls.product_telco = cls._create_product("1", "Telecom")
 
     @classmethod
     def _create_issuer(cls, vat, name):
@@ -50,6 +54,11 @@ class TestImportExtra(TransactionCase):
 
     @classmethod
     def _create_product(cls, code, name):
+        product = cls.env["product.product"].search(
+            [("default_code", "=", code)], limit=1
+        )
+        if product:
+            return product
         return cls.env["product.product"].create(
             {
                 "name": name,
@@ -70,9 +79,10 @@ class TestImportExtra(TransactionCase):
             }
         )
         wizard._onchange_file()
-        if name == "nfag":
-            # NFAg has no CFOP from which to infer the fiscal operation.
+        if name in ("nfag", "nfgas"):
+            # These layouts have no CFOP from which to infer the operation.
             self.assertFalse(wizard.fiscal_operation_id)
+        if not wizard.fiscal_operation_id:
             wizard.fiscal_operation_id = self.operation
         binding, edoc = wizard._import_edoc()
         return wizard, binding, edoc
@@ -87,7 +97,10 @@ class TestImportExtra(TransactionCase):
         self.assertEqual(edoc.document_number, number)
         self.assertEqual(edoc.document_serie, serie)
         self.assertEqual(edoc.company_id, self.company)
-        self.assertEqual(wizard.amount_total, {"66": 23.0, "75": 60.0}[model])
+        self.assertEqual(
+            wizard.amount_total,
+            {"62": 111.54, "66": 23.0, "75": 60.0, "76": 100.0}[model],
+        )
         self.assertGreater(edoc.fiscal_amount_total, 0.0)
         self.assertTrue(
             self.env["ir.attachment"].search(
@@ -164,14 +177,67 @@ class TestImportExtra(TransactionCase):
         self.assertEqual(line.price_unit, 4.0)
         self.assertEqual(line.classification_code, "0100101")
 
-    def test_reimport_is_idempotent(self):
-        _wizard, _binding, nf3e = self._import_fixture("nf3e")
-        _wizard, _binding, nf3e_again = self._import_fixture("nf3e")
-        self.assertEqual(nf3e_again, nf3e)
+    def test_import_nfgas(self):
+        wizard, binding, edoc = self._import_fixture("nfgas")
+        self.assertEqual(type(binding).__name__, "Nfgas")
+        self._assert_common_document(
+            wizard,
+            edoc,
+            "76",
+            "35261159594315000157760010000001231045678913",
+            "123",
+            "1",
+        )
+        self.assertEqual(edoc.partner_id, self.issuer_nfag)
+        self.assertEqual(edoc.fiscal_operation_id, self.operation)
+        self.assertEqual(len(edoc.fiscal_line_ids), 1)
+        line = edoc.fiscal_line_ids
+        self.assertEqual(line.name, "Consumo do mes")
+        self.assertEqual(line.product_id, self.product_energy)
+        self.assertEqual(line.quantity, 20.0)
+        self.assertEqual(line.price_unit, 5.0)
+        self.assertEqual(line.classification_code, "0100101")
+        self.assertEqual(line.icms_cst_id.code, "00")
+        self.assertEqual(line.icms_base, 100.0)
+        self.assertEqual(line.icms_percent, 12.0)
+        self.assertEqual(line.icms_value, 12.0)
 
-        _wizard, _binding, nfag = self._import_fixture("nfag")
-        _wizard, _binding, nfag_again = self._import_fixture("nfag")
-        self.assertEqual(nfag_again, nfag)
+    def test_import_nfcom(self):
+        wizard, binding, edoc = self._import_fixture("nfcom")
+        self.assertEqual(type(binding).__name__, "Nfcom")
+        self._assert_common_document(
+            wizard,
+            edoc,
+            "62",
+            "41250306117473000150620010000001231012345675",
+            "123",
+            "1",
+        )
+        self.assertEqual(edoc.partner_id, self.issuer_nfcom)
+        self.assertEqual(edoc.utility_contract, "123")
+        self.assertEqual(edoc.fiscal_operation_id, self.operation)
+        self.assertEqual(len(edoc.fiscal_line_ids), 1)
+        line = edoc.fiscal_line_ids
+        self.assertEqual(line.name, "teste")
+        self.assertEqual(line.product_id, self.product_telco)
+        self.assertEqual(line.quantity, 1.12)
+        self.assertAlmostEqual(line.price_unit, 1.123, places=2)
+        self.assertEqual(line.classification_code, "1234567")
+        self.assertEqual(line.cfop_id.code, "2101")
+        self.assertEqual(line.icms_cst_id.code, "00")
+        self.assertEqual(line.icms_base, 1.11)
+        self.assertEqual(line.icms_percent, 1.15)
+        self.assertEqual(line.icms_value, 1.17)
+        self.assertEqual(line.pis_cst_id.code, "09")
+        self.assertEqual(line.pis_value, 1587.45)
+        self.assertEqual(line.cofins_cst_id.code, "01")
+        self.assertEqual(line.cofins_value, 11.98)
+
+    def test_reimport_is_idempotent(self):
+        for name in ("nf3e", "nfag", "nfgas", "nfcom"):
+            _wizard, _binding, edoc = self._import_fixture(name)
+            _wizard, _binding, edoc_again = self._import_fixture(name)
+            self.assertEqual(edoc_again, edoc)
 
     def test_import_vendor_bill_when_account_is_installed(self):
         account_move = self.env.get("account.move")

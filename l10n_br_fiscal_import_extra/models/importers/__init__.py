@@ -11,9 +11,13 @@ XML namespace (sniff the binding tag to dispatch).
 
 from . import nf3e
 from . import nfag
+from . import nfcom
+from . import nfgas
 
 # dispatch key: nfelib binding root class name -> importer class
 IMPORTERS = {
     nf3e.Nf3eImporter.root_class_name: nf3e.Nf3eImporter,
     nfag.NfagImporter.root_class_name: nfag.NfagImporter,
+    nfcom.NfcomImporter.root_class_name: nfcom.NfcomImporter,
+    nfgas.NfgasImporter.root_class_name: nfgas.NfgasImporter,
 }
