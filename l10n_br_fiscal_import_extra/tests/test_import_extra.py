@@ -147,6 +147,17 @@ class TestImportExtra(TransactionCase):
         self.assertAlmostEqual(line.icmsfcp_value, 33.40)
         self.assertAlmostEqual(line.pis_value, 4.44)
         self.assertAlmostEqual(line.cofins_value, 33.0)
+        # the matched fiscal tax records (traceability, like the NFe import):
+        # ICMS falls back to the NT tax; the fixture's PIS/COFINS rates (3%,
+        # 5.55%) have no matching demo tax, so those stay empty (same as the
+        # NFe import, which does not create PIS/COFINS taxes either).
+        self.assertEqual(
+            line.icms_tax_id.tax_group_id,
+            self.env.ref("l10n_br_fiscal.tax_group_icms"),
+        )
+        self.assertIn(line.icms_tax_id, line.fiscal_tax_ids)
+        self.assertFalse(line.pis_tax_id)
+        self.assertFalse(line.cofins_tax_id)
         self.assertAlmostEqual(
             edoc.fiscal_amount_total,
             sum(edoc.fiscal_line_ids.mapped("fiscal_amount_total")),
@@ -201,6 +212,10 @@ class TestImportExtra(TransactionCase):
         self.assertEqual(line.icms_base, 100.0)
         self.assertEqual(line.icms_percent, 12.0)
         self.assertEqual(line.icms_value, 12.0)
+        self.assertEqual(
+            line.icms_tax_id.tax_group_id,
+            self.env.ref("l10n_br_fiscal.tax_group_icms"),
+        )
 
     def test_import_nfcom(self):
         wizard, binding, edoc = self._import_fixture("nfcom")

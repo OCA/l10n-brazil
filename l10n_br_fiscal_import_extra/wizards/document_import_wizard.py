@@ -199,13 +199,59 @@ class DocumentImportWizard(models.TransientModel):
             "cfop_id": cfop.id,
             "fiscal_operation_type": self.fiscal_operation_type,
         }
+        fiscal_tax_ids = []
         for domain in ("icms", "pis", "cofins"):
             cst = self._find_extra_cst(vals.get(f"{domain}_cst_code"), domain)
             line_vals[f"{domain}_cst_id"] = cst.id
+            fiscal_tax = self._match_extra_fiscal_tax(vals, domain, cst)
+            if fiscal_tax:
+                line_vals[f"{domain}_tax_id"] = fiscal_tax.id
+                fiscal_tax_ids.append(fiscal_tax.id)
+        if fiscal_tax_ids:
+            line_vals["fiscal_tax_ids"] = [Command.set(fiscal_tax_ids)]
         for field_name in _DECLARED_TAX_FIELDS:
             if field_name in vals:
                 line_vals[field_name] = vals[field_name]
         return line_vals
+
+    def _match_extra_fiscal_tax(self, vals, kind, cst):
+        """Match an existing l10n_br_fiscal.tax for a declared tax.
+
+        Same search strategy as l10n_br_nfe's _import_tax_attrs: tax group +
+        declared percent (+ in-CST + ICMS base reduction), falling back to
+        the "<kind> NT" tax. Unlike NFe imports, no fiscal tax is CREATED
+        here: the declared base/percent/value still books the SPED amounts,
+        and the tax record is only a traceability hint.
+        """
+        tax_group = self.env.ref(
+            f"l10n_br_fiscal.tax_group_{kind}", raise_if_not_found=False
+        )
+        if not tax_group:
+            return self.env["l10n_br_fiscal.tax"]
+        domain = [("tax_group_id", "=", tax_group.id)]
+        percent = vals.get(f"{kind}_percent")
+        if percent:
+            domain.append(("percent_amount", "=", percent))
+        domain_with_cst = None
+        if cst:
+            cst_field = f"cst_{self.fiscal_operation_type or 'in'}_id"
+            domain_with_cst = domain + [(cst_field, "=", cst.id)]
+        tax = self.env["l10n_br_fiscal.tax"]
+        reduction = vals.get("icms_reduction") if kind == "icms" else None
+        if reduction:
+            tax = tax.search(
+                (domain_with_cst or domain) + [("percent_reduction", "=", reduction)],
+                limit=1,
+            )
+        if not tax and domain_with_cst:
+            tax = tax.search(domain_with_cst, limit=1)
+        if not tax:
+            tax = tax.search(domain, limit=1)
+        if not tax:
+            tax = self.env.ref(
+                f"l10n_br_fiscal.tax_{kind}_nt", raise_if_not_found=False
+            )
+        return tax
 
     def _create_edoc_from_file(self):
         binding = self._parse_file()
