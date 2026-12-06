@@ -14,6 +14,7 @@ from ..constants.fiscal import (
     OPERATION_FISCAL_TYPE_DEFAULT,
     OPERATION_STATE,
     OPERATION_STATE_DEFAULT,
+    SIMPLES_IBS_CBS_ACTIVITY,
 )
 
 
@@ -147,6 +148,17 @@ class Operation(models.Model):
         readonly=True,
         states={"draft": [("readonly", False)]},
         tracking=True,
+    )
+
+    simples_ibs_cbs_activity = fields.Selection(
+        selection=SIMPLES_IBS_CBS_ACTIVITY,
+        string="Simples Nacional Activity (IBS/CBS)",
+        readonly=True,
+        states={"draft": [("readonly", False)]},
+        tracking=True,
+        help="Activity code of the Simples Nacional for the IBS and the CBS. "
+        "A Simples Nacional company informs it in each item of its fiscal "
+        "documents.",
     )
 
     state = fields.Selection(

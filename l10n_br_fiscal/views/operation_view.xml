@@ -91,6 +91,7 @@
                             <field name="default_price_unit" />
                             <field name="return_fiscal_operation_id" />
                             <field name="inverse_fiscal_operation_id" />
+                            <field name="simples_ibs_cbs_activity" />
                         </group>
                     </group>
                     <notebook>
