@@ -27,6 +27,7 @@ from erpbrasil.assinatura import misc
 from nfelib.nfe.bindings.v4_0.leiaute_nfe_v4_00 import TnfeProc
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -102,6 +103,7 @@ class RecordingNFeMock(NFeMock):
         return super().custom_send(operacao, *args, **kwargs)
 
 
+@tagged("post_install", "-at_install")
 class TestNFeWorkflowRejection(TestNFeExport):
     """Rejection -> correction -> resend."""
 
@@ -153,6 +155,7 @@ class TestNFeWorkflowRejection(TestNFeExport):
         self.assertEqual(self.nfe.state_edoc, SITUACAO_EDOC_EM_DIGITACAO)
 
 
+@tagged("post_install", "-at_install")
 class TestNFeWorkflowAsync(TestNFeExport):
     """Asynchronous batch transmission and receipt (lot_receipt_number) consult."""
 
@@ -257,6 +260,7 @@ class TestNFeWorkflowAsync(TestNFeExport):
         self.assertEqual(self.nfe.status_code, "303")
 
 
+@tagged("post_install", "-at_install")
 class TestNFeWorkflowXmlValidation(TransactionCase):
     """XML schema validation failure and the recovery path around it."""
 
@@ -342,6 +346,7 @@ class TestNFeWorkflowXmlValidation(TransactionCase):
         self.assertNotIn("CEP", self.document.xml_error_message or "")
 
 
+@tagged("post_install", "-at_install")
 class TestNFCeWorkflowContingency(TestNFeExport):
     """NFC-e off-line contingency and the recovery once SEFAZ is back."""
 
@@ -400,6 +405,7 @@ class TestNFCeWorkflowContingency(TestNFeExport):
         self.assertEqual(self.nfce.nfe_transmission, "9")
 
 
+@tagged("post_install", "-at_install")
 class TestNFeWorkflowImportedDocument(TransactionCase):
     """Third party (imported) documents: guards and shortcuts of the workflow."""
 
@@ -486,6 +492,7 @@ class TestNFeWorkflowImportedDocument(TransactionCase):
         self.assertEqual(self.imported.state_edoc, SITUACAO_EDOC_EM_DIGITACAO)
 
 
+@tagged("post_install", "-at_install")
 class TestNFeWorkflowDenial(TestNFeExport):
     """Denial (denegada) of an own NF-e."""
 
@@ -524,6 +531,7 @@ class TestNFeWorkflowDenial(TestNFeExport):
             self.nfe.action_document_back2draft()
 
 
+@tagged("post_install", "-at_install")
 class TestNFeWorkflowBack2Draft(TestNFeExport):
     """back2draft from every reachable state."""
 
@@ -606,6 +614,7 @@ class TestNFeWorkflowChangeState(TestNFeExport):
         cls.doc_b = cls.nfe_list[1]["nfe"]
 
 
+@tagged("post_install", "-at_install")
 class TestNFeWorkflowSefazSynchronization(TestNFeExport):
     """`nfeConsultaNF` rescuing a document whose state drifted from SEFAZ.
 
