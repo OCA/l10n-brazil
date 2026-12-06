@@ -22,11 +22,6 @@ msgid "Fiscal Operation"
 msgstr ""
 
 #. module: l10n_br_fiscal_queue
-#: model:ir.model,name:l10n_br_fiscal_queue.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_fiscal_queue
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_queue.selection__l10n_br_fiscal_operation__queue_document_send__send_now
 msgid "Send Immediately"
 msgstr "Enviar imediatamente"
@@ -34,13 +29,20 @@ msgstr "Enviar imediatamente"
 #. module: l10n_br_fiscal_queue
 #: model:ir.model.fields,help:l10n_br_fiscal_queue.field_l10n_br_fiscal_operation__queue_document_send
 msgid ""
-"Send Immediately: transmit the fiscal document to SEFAZ in the same transaction (synchronous).\n"
-"Send Later: enqueue the transmission as a queue_job, so the SEFAZ round trip does not block the user request."
+"Send Immediately: transmit the fiscal document to SEFAZ in the same "
+"transaction (synchronous).\n"
+"Send Later: enqueue the transmission as a queue_job, so the SEFAZ round trip "
+"does not block the user request."
 msgstr ""
 
 #. module: l10n_br_fiscal_queue
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_queue.selection__l10n_br_fiscal_operation__queue_document_send__with_delay
 msgid "Send Later"
+msgstr ""
+
+#. module: l10n_br_fiscal_queue
+#: model:ir.model,name:l10n_br_fiscal_queue.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_fiscal_queue
