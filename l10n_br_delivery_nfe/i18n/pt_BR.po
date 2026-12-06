@@ -106,11 +106,6 @@ msgid "ID"
 msgstr "ID"
 
 #. module: l10n_br_delivery_nfe
-#: model:ir.model,name:l10n_br_delivery_nfe.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_delivery_nfe
 #: model:ir.model.fields,field_description:l10n_br_delivery_nfe.field_stock_generate_volumes____last_update
 #: model:ir.model.fields,field_description:l10n_br_delivery_nfe.field_stock_invoice_onshipping_lacres____last_update
 #: model:ir.model.fields,field_description:l10n_br_delivery_nfe.field_stock_invoice_onshipping_vol____last_update
@@ -318,6 +313,11 @@ msgstr "Faturamento na entrega"
 #: model:ir.model.fields,field_description:l10n_br_delivery_nfe.field_stock_picking_vol__picking_id
 msgid "Stock Picking"
 msgstr "Entrega"
+
+#. module: l10n_br_delivery_nfe
+#: model:ir.model,name:l10n_br_delivery_nfe.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
+msgstr ""
 
 #. module: l10n_br_delivery_nfe
 #: model:ir.model.fields,help:l10n_br_delivery_nfe.field_stock_picking__has_vol
