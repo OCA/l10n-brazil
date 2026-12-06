@@ -485,11 +485,6 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_fiscal_edi
-#: model:ir.model,name:l10n_br_fiscal_edi.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_fiscal_edi
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_edi.selection__l10n_br_fiscal_event__type__3
 msgid "Inutilização"
 msgstr ""
@@ -777,6 +772,11 @@ msgstr ""
 #. module: l10n_br_fiscal_edi
 #: model:ir.model.fields,field_description:l10n_br_fiscal_edi.field_l10n_br_fiscal_document__status_name
 msgid "Status Name"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi
+#: model:ir.model,name:l10n_br_fiscal_edi.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_fiscal_edi
