@@ -7,6 +7,7 @@ import base64
 from unittest import mock
 
 from odoo.exceptions import UserError, ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.l10n_br_fiscal.tests.tools import load_fiscal_fixture_files
@@ -24,6 +25,7 @@ def _nfe_access_key(body):
     return body + str(check)
 
 
+@tagged("post_install", "-at_install")
 class TestDfeBase(TransactionCase):
     @classmethod
     def setUpClass(cls):

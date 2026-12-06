@@ -12,7 +12,10 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_STATE_CANCEL,
     DOCUMENT_STATE_DRAFT,
 )
-from odoo.addons.l10n_br_fiscal.tests.tools import load_fiscal_fixture_files
+from odoo.addons.l10n_br_fiscal.tests.tools import (
+    assert_line_edit_mode_follows_group,
+    load_fiscal_fixture_files,
+)
 
 from .common import load_demo_company_chart
 
@@ -254,6 +257,9 @@ class TestMoveEdition(TransactionCase):
                 ],
                 service_type=self.env["l10n_br_fiscal.service.type"],
                 ind_final="1",
+                tax_classification=self.env.ref(
+                    "l10n_br_fiscal.fo_venda_revenda"
+                )._get_tax_classification(move_form.company_id),
             )
 
             # ensure manually setting a product_uom_id is properly sync'ed:
@@ -303,6 +309,8 @@ class TestMoveEdition(TransactionCase):
             line_form.icmsfcp_base = line_form.price_unit
             line_form.icmsfcp_value = 3  # ensure manually setting FCP value works
             self.assertEqual(line_form.icmsfcp_value, 3)
+
+        self.assertEqual(move_form.amount_untaxed, 420)
 
         # Re-set l10n_latam_document_type_id before saving
         if latam_doc_type and move_form.l10n_latam_use_documents:
@@ -782,6 +790,50 @@ class TestMoveEdition(TransactionCase):
         move_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
         return move_form
 
+    def test_latam_document_type_follows_fiscal_document_type(self):
+        """An invoice created with a fiscal document type other than the first
+        LATAM one (NF-e) must not be born as NF-e: the LATAM type follows the
+        fiscal one, as in an invoice created by the sales flow (e.g. NFS-e)."""
+        if "l10n_latam.document.type" not in self.env:
+            self.skipTest("l10n_latam_invoice_document is not installed")
+        self._setup_fiscal_user()
+        partner = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        latam_type = self.env["l10n_latam.document.type"]
+        nfse = latam_type.search(
+            [("code", "=", "SE"), ("country_id", "=", self.env.ref("base.br").id)]
+        )
+        nfe = latam_type.search(
+            [("code", "=", "55"), ("country_id", "=", self.env.ref("base.br").id)]
+        )
+        self.assertTrue(nfse and nfe)
+        # a new journal: the use-documents flag cannot change once the journal
+        # has posted invoices
+        journal = self.env["account.journal"].create(
+            {
+                "name": "LATAM docs",
+                "code": "LTMD",
+                "type": "sale",
+                "company_id": self.company.id,
+                "l10n_latam_use_documents": True,
+            }
+        )
+        move = self.env["account.move"].create(
+            {
+                "move_type": "out_invoice",
+                "journal_id": journal.id,
+                "partner_id": partner.id,
+                "company_id": self.company.id,
+                "invoice_date": fields.Date.from_string("2025-01-01"),
+                "fiscal_operation_id": self.env.ref("l10n_br_fiscal.fo_venda").id,
+                "document_type_id": self.env.ref("l10n_br_fiscal.document_SE").id,
+            }
+        )
+        self.assertEqual(move.l10n_latam_document_type_id, nfse)
+
+        # changing the fiscal type of a draft invoice moves the LATAM one too
+        move.document_type_id = self.env.ref("l10n_br_fiscal.document_55")
+        self.assertEqual(move.l10n_latam_document_type_id, nfe)
+
     def test_lines_added_after_first_save_book_fiscal_amounts(self):
         self._setup_fiscal_user()
         partner = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
@@ -883,6 +935,49 @@ class TestMoveEdition(TransactionCase):
         )
         for line in tax_lines:
             self.assertEqual(line.amount_currency, tax_amounts[line.id])
+
+    def test_payment_term_on_a_saved_draft_without_operation_line(self):
+        """Choosing the payment term after saving a line that no operation line
+        matches keeps the receivable."""
+        self._setup_fiscal_user()
+        partner = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        move = self._create_fiscal_invoice_form(partner).save()
+        move.write(
+            {
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product_id.id,
+                            "quantity": 2.0,
+                            "price_unit": 50.0,
+                            "fiscal_operation_id": move.fiscal_operation_id.id,
+                            "fiscal_operation_line_id": self.env.ref(
+                                "l10n_br_fiscal.fo_venda_venda"
+                            ).id,
+                        }
+                    )
+                ],
+            }
+        )
+        move.invoice_line_ids.fiscal_operation_line_id = False
+        # The fiscal taxes are mapped from the operation line, so a line that
+        # no operation line matches carries none: clear them with it, or the
+        # tax lines mapped from the gone operation line stay on the move and
+        # the receivable rebuilt from the fiscal total no longer balances.
+        move.invoice_line_ids.fiscal_tax_ids = False
+        self.env.flush_all()
+        self.env.invalidate_all()
+
+        with Form(move) as form:
+            form.invoice_payment_term_id = self.env.ref(
+                "account.account_payment_term_30days"
+            )
+
+        receivable = move.line_ids.filtered(
+            lambda line: line.account_id.account_type == "asset_receivable"
+        )
+        self.assertEqual(len(receivable), 1)
+        self.assertEqual(sum(receivable.mapped("debit")), move.amount_total)
 
     def test_ind_final_propagation_on_manual_change(self):
         """Changing ind_final directly on a saved invoice must propagate
@@ -994,3 +1089,43 @@ class TestMoveEdition(TransactionCase):
         fiscal_line = move.fiscal_line_ids[0]
         self.assertEqual(move.ind_final, "0")
         self.assertEqual(fiscal_line.ind_final, "0")
+
+    def test_get_view_cache_follows_fiscal_detail_group(self):
+        assert_line_edit_mode_follows_group(
+            self,
+            "account.move",
+            "invoice_line_ids",
+            [
+                "account.group_account_invoice",
+                "l10n_br_account.group_line_fiscal_detail",
+            ],
+            self.company,
+        )
+
+    def test_tax_classification_change_applies_cbs_ibs_reduction(self):
+        """Picking a tax classification on an invoice line must apply its
+        CBS/IBS taxes, including their base reduction (OCA/l10n-brazil#5627)."""
+        self._setup_fiscal_user()
+        partner = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        classification = self.env.ref("l10n_br_fiscal.tax_classification_200046")
+
+        move_form = self._create_fiscal_invoice_form(partner)
+        with move_form.invoice_line_ids.new() as line_form:
+            line_form.product_id = self.product_id
+            line_form.price_unit = 100.0
+            line_form.quantity = 1.0
+            line_form.tax_classification_id = classification
+
+            self.assertEqual(line_form.cbs_tax_id, classification.tax_cbs_id)
+            self.assertEqual(line_form.ibs_tax_id, classification.tax_ibs_id)
+            self.assertEqual(line_form.cbs_reduction, 50.0)
+            self.assertEqual(line_form.ibs_reduction, 50.0)
+
+        line = move_form.save().invoice_line_ids
+        self.assertEqual(line.tax_classification_id, classification)
+        self.assertEqual(line.cbs_tax_id, classification.tax_cbs_id)
+        self.assertEqual(line.ibs_tax_id, classification.tax_ibs_id)
+        self.assertIn(classification.tax_cbs_id, line.fiscal_tax_ids)
+        self.assertIn(classification.tax_ibs_id, line.fiscal_tax_ids)
+        self.assertEqual(line.cbs_reduction, 50.0)
+        self.assertEqual(line.ibs_reduction, 50.0)

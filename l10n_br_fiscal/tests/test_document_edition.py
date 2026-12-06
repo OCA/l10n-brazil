@@ -102,6 +102,9 @@ class TestDocumentEdition(TransactionCase):
                 ],
                 service_type=self.env["l10n_br_fiscal.service.type"],
                 ind_final="1",
+                tax_classification=self.env.ref(
+                    "l10n_br_fiscal.fo_venda_revenda"
+                )._get_tax_classification(doc_form.company_id),
             )
 
             line_form.price_unit = 50
@@ -515,3 +518,29 @@ class TestDocumentEdition(TransactionCase):
         self.assertEqual(line.icms_origin_percent, 7.0)
         self.assertEqual(line.icms_destination_percent, 20.5)
         self.assertEqual(line.icms_destination_value, 13.5)
+        # 100.00 - ICMS 7.00 - DIFAL 13.50 - FCP 2.00 - PIS 0.65 - COFINS 3.00
+        self.assertAlmostEqual(line.ibs_base, 73.85)
+        self.assertAlmostEqual(line.cbs_base, 73.85)
+
+    def test_financial_total_without_operation_line(self):
+        """A line without operation line adds to the financial total, and one
+        whose operation line does not add to the amount stays out of it."""
+        doc_form = Form(
+            self.env["l10n_br_fiscal.document"].with_context(
+                default_fiscal_operation_type="out",
+            )
+        )
+        doc_form.company_id = self.company
+        doc_form.partner_id = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        doc_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
+        with doc_form.fiscal_line_ids.new() as line_form:
+            line_form.product_id = self.env.ref("product.product_product_6")
+        line = doc_form.save().fiscal_line_ids
+        operation_line = line.fiscal_operation_line_id
+        line.fiscal_operation_line_id = False
+        self.assertTrue(line.financial_total)
+        self.assertEqual(line.financial_total, line.amount_taxed)
+        # the test user is a fiscal user, who cannot edit the operation lines
+        operation_line.sudo().add_to_amount = False
+        line.fiscal_operation_line_id = operation_line
+        self.assertEqual(line.financial_total, 0.0)
