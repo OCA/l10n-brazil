@@ -1145,6 +1145,15 @@ msgid "Activity Type Icon"
 msgstr "Ícone do tipo de atividade"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_operation__simples_ibs_cbs_activity
+msgid ""
+"Activity code of the Simples Nacional for the IBS and the CBS. A Simples "
+"Nacional company informs it in each item of its fiscal documents."
+msgstr ""
+"Código de atividade do Simples Nacional para o IBS e a CBS. A empresa do "
+"Simples Nacional o informa em cada item dos seus documentos fiscais."
+
+#. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.cest_action
 msgid "Add a new CEST"
 msgstr "Adicionar um novo CEST"
@@ -9745,6 +9754,11 @@ msgstr "Sim"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.fiscal_res_company_form
 msgid "Simples Nacional"
 msgstr "Simples Nacional"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_operation__simples_ibs_cbs_activity
+msgid "Simples Nacional Activity (IBS/CBS)"
+msgstr "Atividade do Simples Nacional (IBS/CBS)"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_res_company__simplified_tax_ids
