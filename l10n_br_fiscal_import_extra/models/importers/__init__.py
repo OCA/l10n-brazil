@@ -7,17 +7,35 @@ Importing each importer module also imports its nfelib binding module,
 which registers the binding dataclasses in the xsdata context so that
 ``XmlParser().from_bytes`` can resolve the document root class from the
 XML namespace (sniff the binding tag to dispatch).
+
+These binding modules only exist in recent nfelib versions (the extra
+documents support may not be released yet). A missing binding module must
+NOT break the registry of an otherwise working database: the importer is
+simply skipped, and the import wizard falls back to the other specialized
+importers (or raises "Importation not implemented" for that file).
 """
 
-from . import nf3e
-from . import nfag
-from . import nfcom
-from . import nfgas
+import importlib
+import logging
 
-# dispatch key: nfelib binding root class name -> importer class
-IMPORTERS = {
-    nf3e.Nf3eImporter.root_class_name: nf3e.Nf3eImporter,
-    nfag.NfagImporter.root_class_name: nfag.NfagImporter,
-    nfcom.NfcomImporter.root_class_name: nfcom.NfcomImporter,
-    nfgas.NfgasImporter.root_class_name: nfgas.NfgasImporter,
-}
+_logger = logging.getLogger(__name__)
+
+IMPORTERS = {}
+
+for module_name, class_name in (
+    ("nf3e", "Nf3eImporter"),
+    ("nfag", "NfagImporter"),
+    ("nfgas", "NfgasImporter"),
+    ("nfcom", "NfcomImporter"),
+):
+    try:
+        module = importlib.import_module(f"{__name__}.{module_name}")
+    except ImportError:
+        _logger.info(
+            "nfelib bindings for %s are not available: its import is disabled.",
+            module_name,
+        )
+        continue
+    importer = getattr(module, class_name)
+    # dispatch key: nfelib binding root class name -> importer class
+    IMPORTERS[importer.root_class_name] = importer
