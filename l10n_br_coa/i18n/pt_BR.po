@@ -189,6 +189,7 @@ msgstr "Imposto dedutível?"
 #. module: l10n_br_coa
 #: model:ir.model.fields,field_description:l10n_br_coa.field_account_account__display_name
 #: model:ir.model.fields,field_description:l10n_br_coa.field_account_chart_template__display_name
+#: model:ir.model.fields,field_description:l10n_br_coa.field_account_journal__display_name
 #: model:ir.model.fields,field_description:l10n_br_coa.field_account_tax__display_name
 #: model:ir.model.fields,field_description:l10n_br_coa.field_account_tax_mixin__display_name
 msgid "Display Name"
@@ -252,6 +253,7 @@ msgstr "ICMS ST"
 #. module: l10n_br_coa
 #: model:ir.model.fields,field_description:l10n_br_coa.field_account_account__id
 #: model:ir.model.fields,field_description:l10n_br_coa.field_account_chart_template__id
+#: model:ir.model.fields,field_description:l10n_br_coa.field_account_journal__id
 #: model:ir.model.fields,field_description:l10n_br_coa.field_account_tax__id
 #: model:ir.model.fields,field_description:l10n_br_coa.field_account_tax_mixin__id
 msgid "ID"
@@ -301,6 +303,11 @@ msgstr "ISSQN"
 #: model:account.account.tag,name:l10n_br_coa.tax_tag_issqn_wh
 msgid "ISSQN WH"
 msgstr "ISSQN WH"
+
+#. module: l10n_br_coa
+#: model:ir.model,name:l10n_br_coa.model_account_journal
+msgid "Journal"
+msgstr ""
 
 #. module: l10n_br_coa
 #. odoo-python
