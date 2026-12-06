@@ -149,11 +149,6 @@ msgid "ID"
 msgstr ""
 
 #. module: l10n_br_fiscal_notification
-#: model:ir.model,name:l10n_br_fiscal_notification.model_l10n_br_fiscal_document
-msgid "Informações de exportação"
-msgstr ""
-
-#. module: l10n_br_fiscal_notification
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_notification.selection__l10n_br_fiscal_document_email__state_edoc__inutilizada
 msgid "Inutilizada"
 msgstr ""
@@ -231,6 +226,11 @@ msgstr ""
 #. module: l10n_br_fiscal_notification
 #: model:ir.model.fields,field_description:l10n_br_fiscal_notification.field_l10n_br_fiscal_document_email__state_edoc
 msgid "Situação e-doc"
+msgstr ""
+
+#. module: l10n_br_fiscal_notification
+#: model:ir.model,name:l10n_br_fiscal_notification.model_l10n_br_fiscal_document
+msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_fiscal_notification
