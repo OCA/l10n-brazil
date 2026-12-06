@@ -2042,6 +2042,11 @@ msgid "ICMSPart"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document_line__nfe40_choice_icms__nfe40_icmsprevistopagtoantecip
+msgid "ICMSPrevistoPagtoAntecip"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document_line__nfe40_choice_icms__nfe40_icmssn101
 msgid "ICMSSN101"
 msgstr ""
@@ -2442,6 +2447,16 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_tnfe__nfe40_infNFe
 msgid "Informações da Nota Fiscal eletrônica"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_gPgtoVinc
+msgid "Informações da Vinculação"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_gPgtoVinc
+msgid "Informações da Vinculação com a Transação de Pagamento"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4303,6 +4318,21 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_choice_prod
 msgid "Tipo de Produto"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfe40_tpRegimeIBSCBS
+msgid "Tipo de Regime de Apuração do IBS"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_res_company__nfe40_tpRegimeIBSCBS
+msgid ""
+"Tipo de Regime de Apuração do IBS e da CBS:\n"
+"1 - Contribuinte do Simples Nacional (CRT=1 ou 2) com opção pelo regime regular do IBS e da CBS;\n"
+"2 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='1-Simples Nacional' sem regime regular do IBS e da CBS;\n"
+"3 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='2-Simples Nacional, excesso sublimite de receita bruta' sem regime regular do IBS e da CBS;\n"
+"4 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo Simples Nacional (CRT=1 ou 2), com regime regular do IBS e da CBS."
 msgstr ""
 
 #. module: l10n_br_nfe
