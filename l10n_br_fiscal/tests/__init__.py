@@ -17,4 +17,5 @@ from . import (
     test_uom_uom,
     test_operation,
     test_document_email,
+    test_icms_difal,
 )
