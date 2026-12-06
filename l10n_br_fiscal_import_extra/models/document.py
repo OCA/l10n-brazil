@@ -41,7 +41,6 @@ class Document(models.Model):
     )
 
     connection_type = fields.Char(
-        string="Connection Type",
         help="Tipo de ligação: 1-Monofásica, 2-Bifásica, 3-Trifásica "
         "(TP_LIGACAO in SPED C500). Maps the acessante/tpFase tag of the NF3e.",
     )
@@ -53,13 +52,11 @@ class Document(models.Model):
     )
 
     injected_energy = fields.Float(
-        string="Injected Energy",
         help="Quantidade de energia elétrica injetada na rede "
         "(ENER_INJET in SPED C500).",
     )
 
     other_deductions = fields.Float(
-        string="Other Deductions",
         help="Outras deduções (OUTRAS_DED in SPED C500).",
     )
 
@@ -79,22 +76,18 @@ class Document(models.Model):
     # Billing data (gFat group of utility documents) ---------------------
 
     billing_competence = fields.Char(
-        string="Billing Competence",
         help="Competência da fatura (gFat/CompetFat), format MM/YYYY.",
     )
 
     billing_number = fields.Char(
-        string="Billing Number",
         help="Número da fatura (gFat/nFat).",
     )
 
     billing_due_date = fields.Date(
-        string="Billing Due Date",
         help="Data de vencimento da fatura (gFat/dVencFat).",
     )
 
     utility_contract = fields.Char(
-        string="Utility Contract",
         help="Identificador do contrato/ligação (idAcesso of the NF3e acessante, "
         "or the corresponding group of the other utility documents).",
     )

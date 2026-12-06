@@ -10,7 +10,6 @@ class DocumentLine(models.Model):
     _inherit = "l10n_br_fiscal.document.line"
 
     classification_code = fields.Char(
-        string="Classification Code",
         help="Código de classificação do item (COD_CLASS in SPED C510/D510). "
         "Maps the prod/cClass tag of utility documents such as NF3e, NFAg, NFGas.",
     )

@@ -88,8 +88,7 @@ def declared_tax_vals(imposto):
             continue
         vals.update(
             {
-                "icms_cst_code": enum_value(getattr(icms, "CST", None))
-                or tag[4:],
+                "icms_cst_code": enum_value(getattr(icms, "CST", None)) or tag[4:],
                 "icms_base": to_float(getattr(icms, "vBC", None)),
                 "icms_percent": to_float(getattr(icms, "pICMS", None)),
                 "icms_value": to_float(getattr(icms, "vICMS", None)),

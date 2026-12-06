@@ -36,8 +36,7 @@ class NfagImporter(DocumentImporter):
             {
                 "utility_contract": connection
                 and getattr(connection, "idLigacao", None),
-                "billing_competence": billing
-                and getattr(billing, "CompetFat", None),
+                "billing_competence": billing and getattr(billing, "CompetFat", None),
                 "billing_number": billing and getattr(billing, "nFat", None),
                 "billing_due_date": billing
                 and to_date(getattr(billing, "dVencFat", None)),

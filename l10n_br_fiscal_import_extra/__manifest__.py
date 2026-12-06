@@ -18,7 +18,7 @@
         "l10n_br_fiscal",
     ],
     "external_dependencies": {
-        "python": ["nfelib"],
+        "python": ["nfelib>=3.4.0"],
     },
     "data": [
         # Data

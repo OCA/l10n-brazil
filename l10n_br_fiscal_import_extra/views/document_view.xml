@@ -1,18 +1,21 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!-- Copyright (C) 2026 Akretion (Raphaël Valyi <raphael.valyi@akretion.com.br>)
      License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html -->
 <odoo>
     <record id="document_form" model="ir.ui.view">
         <field name="name">l10n_br_fiscal.document.form.extra</field>
         <field name="model">l10n_br_fiscal.document</field>
-        <field name="inherit_id" ref="l10n_br_fiscal.document_form"/>
+        <field name="inherit_id" ref="l10n_br_fiscal.document_form" />
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="Utility Document" name="utility_extra"
-                      attrs="{'invisible': [('document_type', 'not in', ('66', '75', '76', '62'))]}">
+                <page
+                    string="Utility Document"
+                    name="utility_extra"
+                    attrs="{'invisible': [('document_type', 'not in', ('66', '75', '76', '62'))]}"
+                >
                     <group>
                         <group name="utility_identification" string="Identification">
-                            <field name="utility_contract"/>
+                            <field name="utility_contract" />
                             <!-- tpClasse exists on NF3e (acessante) and NFGas
                                  (instalacao); the other supply fields are
                                  energy (NF3e) only. -->
@@ -34,19 +37,19 @@
                             />
                         </group>
                         <group name="utility_billing" string="Billing">
-                            <field name="billing_competence"/>
+                            <field name="billing_competence" />
                             <!-- NFCom gFat has no nFat tag in schema v1.00. -->
                             <field
                                 name="billing_number"
                                 attrs="{'invisible': [('document_type', '=', '62')]}"
                             />
-                            <field name="billing_due_date"/>
+                            <field name="billing_due_date" />
                             <field
                                 name="other_deductions"
                                 attrs="{'invisible': [('document_type', '!=', '66')]}"
                             />
-                            <field name="amount_untaxed_services"/>
-                            <field name="amount_third_party"/>
+                            <field name="amount_untaxed_services" />
+                            <field name="amount_third_party" />
                         </group>
                     </group>
                 </page>

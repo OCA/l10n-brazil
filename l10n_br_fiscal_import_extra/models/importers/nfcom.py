@@ -36,8 +36,7 @@ class NfcomImporter(DocumentImporter):
             {
                 "utility_contract": subscriber
                 and getattr(subscriber, "nContrato", None),
-                "billing_competence": billing
-                and getattr(billing, "CompetFat", None),
+                "billing_competence": billing and getattr(billing, "CompetFat", None),
                 # NFCom gFat has no nFat tag in schema v1.00.
                 "billing_number": None,
                 "billing_due_date": billing

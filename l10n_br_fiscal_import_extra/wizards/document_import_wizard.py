@@ -7,7 +7,6 @@ import logging
 from collections import Counter
 
 from erpbrasil.base.fiscal.cnpj_cpf import validar_cnpj, validar_cpf
-from erpbrasil.base.misc import punctuation_rm
 
 from odoo import Command, _, api, models
 from odoo.exceptions import UserError
@@ -117,7 +116,9 @@ class DocumentImportWizard(models.TransientModel):
             limit=1,
         )
         if supplier:
-            return supplier.product_id or supplier.product_tmpl_id.product_variant_ids[:1]
+            return (
+                supplier.product_id or supplier.product_tmpl_id.product_variant_ids[:1]
+            )
         return self.env["product.product"].search(
             [("default_code", "=", line_vals["product_code"])], limit=1
         )
