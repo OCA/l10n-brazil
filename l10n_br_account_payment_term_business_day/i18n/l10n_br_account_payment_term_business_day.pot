@@ -1,0 +1,75 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_br_account_payment_term_business_day
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_br_account_payment_term_business_day
+#: model:ir.model.fields.selection,name:l10n_br_account_payment_term_business_day.selection__account_payment_term__business_day_policy__previous
+msgid "Anticipate to the previous business day"
+msgstr ""
+
+#. module: l10n_br_account_payment_term_business_day
+#: model:ir.model.fields,field_description:l10n_br_account_payment_term_business_day.field_account_payment_term__business_day_policy
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_payment_term_business_day.view_payment_term_form
+msgid "Business Day"
+msgstr ""
+
+#. module: l10n_br_account_payment_term_business_day
+#: model:ir.model.fields,help:l10n_br_account_payment_term_business_day.field_account_payment_term__holiday_calendar_id
+msgid ""
+"Calendar that decides which days the banks are closed. It stacks with its "
+"parents, so a municipal calendar already carries the state and national "
+"holidays."
+msgstr ""
+
+#. module: l10n_br_account_payment_term_business_day
+#: model:ir.model.fields,field_description:l10n_br_account_payment_term_business_day.field_account_payment_term__holiday_calendar_id
+msgid "Holiday Calendar"
+msgstr ""
+
+#. module: l10n_br_account_payment_term_business_day
+#: model:ir.model.fields.selection,name:l10n_br_account_payment_term_business_day.selection__account_payment_term__business_day_policy__none
+msgid "No shift"
+msgstr ""
+
+#. module: l10n_br_account_payment_term_business_day
+#: model:ir.model,name:l10n_br_account_payment_term_business_day.model_account_payment_term
+msgid "Payment Terms"
+msgstr ""
+
+#. module: l10n_br_account_payment_term_business_day
+#: model:ir.model,name:l10n_br_account_payment_term_business_day.model_account_payment_term_line
+msgid "Payment Terms Line"
+msgstr ""
+
+#. module: l10n_br_account_payment_term_business_day
+#. odoo-python
+#: code:addons/l10n_br_account_payment_term_business_day/models/account_payment_term.py:0
+msgid ""
+"Payment term %(term)s shifts the due date to a business day but has no "
+"holiday calendar: without one only weekends would be skipped, and a holiday "
+"would silently stay as a due date."
+msgstr ""
+
+#. module: l10n_br_account_payment_term_business_day
+#: model:ir.model.fields.selection,name:l10n_br_account_payment_term_business_day.selection__account_payment_term__business_day_policy__next
+msgid "Postpone to the next business day"
+msgstr ""
+
+#. module: l10n_br_account_payment_term_business_day
+#: model:ir.model.fields,help:l10n_br_account_payment_term_business_day.field_account_payment_term__business_day_policy
+msgid ""
+"What to do when the due date falls on a day the banks do not settle. The "
+"direction belongs to the tax, not to the supplier: a DARF anticipates and an"
+" ICMS payment slip postpones, so each one gets its own payment term."
+msgstr ""
