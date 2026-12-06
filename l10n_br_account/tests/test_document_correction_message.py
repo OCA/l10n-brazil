@@ -10,6 +10,8 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import PROCESSADOR_NENHUM
 class TestDocumentCorrectionMessage(TransactionCase):
     def test_chatter_does_not_claim_the_letter_was_registered(self):
         """The tax authority may still refuse a letter that was requested."""
+        if self.env.get("l10n_br_fiscal.event") is None:
+            self.skipTest("l10n_br_fiscal_edi is not installed")
         company = self.env.ref("l10n_br_base.empresa_lucro_presumido")
         company.processador_edoc = PROCESSADOR_NENHUM
         document = self.env["l10n_br_fiscal.document"].create(
