@@ -34,6 +34,11 @@ msgid "AB-"
 msgstr ""
 
 #. module: l10n_br_hr
+#: model:ir.model.fields,field_description:l10n_br_hr.field_l10n_br_hr_cbo__active
+msgid "Active"
+msgstr ""
+
+#. module: l10n_br_hr
 #: model:ir.model.fields,field_description:l10n_br_hr.field_hr_employee__alternate_email
 msgid "Alternate Email"
 msgstr ""
@@ -41,6 +46,12 @@ msgstr ""
 #. module: l10n_br_hr
 #: model:ir.model.fields,field_description:l10n_br_hr.field_hr_employee__alternate_phone
 msgid "Alternate Phone"
+msgstr ""
+
+#. module: l10n_br_hr
+#: model_terms:ir.ui.view,arch_db:l10n_br_hr.view_l10n_br_hr_cbo_filter
+#: model_terms:ir.ui.view,arch_db:l10n_br_hr.view_l10n_br_hr_cbo_form
+msgid "Archived"
 msgstr ""
 
 #. module: l10n_br_hr
@@ -94,6 +105,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_hr.field_hr_employee__vat
 #: model_terms:ir.ui.view,arch_db:l10n_br_hr.view_l10n_br_hr_employee_form
 msgid "CPF"
+msgstr ""
+
+#. module: l10n_br_hr
+#: model:ir.model.fields,field_description:l10n_br_hr.field_hr_employee__vat_formatted_cnpj
+msgid "CPF Formatted"
+msgstr ""
+
+#. module: l10n_br_hr
+#: model:ir.model.fields,help:l10n_br_hr.field_hr_employee__vat_formatted_cnpj
+msgid ""
+"CPF displayed with punctuation (XXX.XXX.XXX-XX); it is stored unformatted in"
+" the vat field."
 msgstr ""
 
 #. module: l10n_br_hr
@@ -544,6 +567,12 @@ msgstr ""
 #: model:ir.actions.act_window,name:l10n_br_hr.hr_employee_terceirizado_action
 #: model:ir.ui.menu,name:l10n_br_hr.hr_menu_employee_terceirizado
 msgid "Terceirizados"
+msgstr ""
+
+#. module: l10n_br_hr
+#. odoo-python
+#: code:addons/l10n_br_hr/models/hr_employee.py:0
+msgid "The CTPS number must hold up to 11 digits, without punctuation."
 msgstr ""
 
 #. module: l10n_br_hr
