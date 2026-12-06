@@ -1586,6 +1586,28 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_cAtivSN
+msgid "Código de atividade do Simples Nacional"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_cAtivSN
+msgid ""
+"Código de atividade do Simples Nacional:\n"
+"01 - Revenda de mercadorias, venda de mercadorias industrializadas pelo "
+"contribuinte - Anexo I.\n"
+"02 - Operações com os demais bens materiais, sem incidência de ICMS – Anexo "
+"I.\n"
+"03 - Venda de mercadorias industrializadas pelo contribuinte, com "
+"industrialização incentivada na Zona Franca de Manaus - Anexo II.\n"
+"04 - Operações com os demais bens materiais, com industrialização "
+"incentivada na Zona Franca de Manaus, sem incidência de ICMS - Anexo II.\n"
+"90 - Operações não Tributáveis.\n"
+"Observação: informar somente quando o emitente for optante do Simples "
+"Nacional ou estiver com opção pendente."
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_cBarraTrib
 msgid "Código de barras"
 msgstr ""
@@ -4604,6 +4626,20 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_account.field_account_payment__mdfe30_infCpl
 #: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfe40_infCpl
 msgid "Informações complementares de interesse do Contribuinte"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfe40_gPgtoVinc
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfe40_gPgtoVinc
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfe40_gPgtoVinc
+msgid "Informações da Vinculação"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfe40_gPgtoVinc
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfe40_gPgtoVinc
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfe40_gPgtoVinc
+msgid "Informações da Vinculação com a Transação de Pagamento"
 msgstr ""
 
 #. module: l10n_br_account
@@ -7963,10 +7999,30 @@ msgid "Valor ICMS ST"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_vUnComLiq
+msgid "Valor Líquido Unitário do Produto"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_vUnComLiq
+msgid "Valor Líquido Unitário do Produto ou Serviço (sem tributos)"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cte40_vTPrestLiq
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cte40_vTPrestLiq
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__cte40_vTPrestLiq
 msgid "Valor Líquido da Prestação"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_vProdLiq
+msgid "Valor Líquido do Produto ou Serviço"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_vProdLiq
+msgid "Valor Líquido do Produto ou Serviço (sem tributos)"
 msgstr ""
 
 #. module: l10n_br_account
@@ -8007,6 +8063,20 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfe40_vServ
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfe40_vServ
 msgid "Valor Total"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfe40_vProdLiqTot
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfe40_vProdLiqTot
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfe40_vProdLiqTot
+msgid "Valor Total Líquido dos Produtos"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__nfe40_vProdLiqTot
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__nfe40_vProdLiqTot
+#: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfe40_vProdLiqTot
+msgid "Valor Total Líquido dos Produtos ou Serviços (sem tributos)"
 msgstr ""
 
 #. module: l10n_br_account
@@ -8455,6 +8525,16 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_account.field_account_move__nfe40_vICMSMonoRet
 #: model:ir.model.fields,help:l10n_br_account.field_account_payment__nfe40_vICMSMonoRet
 msgid "Valor do ICMS monofásico retido anteriormente"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_vICMSPrevisto
+msgid "Valor do ICMS que incidirá no momento"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_vICMSPrevisto
+msgid "Valor do ICMS que incidirá no momento do fornecimento futuro"
 msgstr ""
 
 #. module: l10n_br_account
