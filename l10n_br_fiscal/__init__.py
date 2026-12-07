@@ -3,6 +3,7 @@
 
 from . import models
 from . import wizards
+from .hooks import post_init_hook
 
 import csv
 from io import StringIO
@@ -65,9 +66,159 @@ def convert_csv_import(
             output_stream.seek(0)
             csvcontent = output_stream.getvalue().encode()
 
+    # The data files of this module declare the xml_ids of the fiscal data
+    # following the conventions of the editable-data mixin (tax_<domain>_<rate>,
+    # ncm_..., ...). On a migrated database the same records already exist but
+    # carry no xml_id (they were created by hand, or by an older data file):
+    # the loader would then try to CREATE them again and die on a unique
+    # constraint (typically the tax `name`). Attach the xml_ids the file is
+    # about to create to the matching existing records first, so the loader
+    # updates them instead of inserting duplicates.
+    _attach_declared_xml_ids(cr, module, fname, csvcontent, model)
+
     return convert.convert_csv_import._original_method(
         cr, module, fname, csvcontent, idref, mode, noupdate
     )
+
+
+def _declared_rows(csvcontent):
+    """Return the values of every row a data file declares, keyed by its id."""
+    reader = csv.reader(StringIO(csvcontent.decode()))
+    header = next(reader)
+    id_index = header.index("id") if "id" in header else 0
+    rows = {}
+    for row in reader:
+        if len(row) <= id_index:
+            continue
+        name = row[id_index].strip().strip('"')
+        if name:
+            rows[name] = dict(zip(header, row, strict=False))
+    return rows
+
+
+def _missing_xml_ids(env, module, rows):
+    """Return the xml_ids declared by the file that the database does not hold."""
+    DataModel = env["ir.model.data"].sudo()
+    already = set(
+        DataModel.search([("module", "=", module), ("name", "in", list(rows))]).mapped(
+            "name"
+        )
+    )
+    return set(rows) - already
+
+
+def _create_xml_id(DataModel, module, model_name, xml_name, res_id):
+    DataModel.create(
+        {
+            "module": module,
+            "name": xml_name,
+            "model": model_name,
+            "res_id": res_id,
+            "noupdate": True,
+        }
+    )
+
+
+def _attach_by_name(Model, DataModel, module, rows, wanted):
+    """Attach the xml_ids whose row ``name`` an existing record already carries.
+
+    An official row whose name is already carried by a record of the database
+    can only be loaded by updating that very record: inserting it aborts on the
+    unique constraint of the name, and attaching it to another record would
+    rename an in-use record onto that name.
+    """
+    if not Model._fields.get("name"):
+        return 0
+    by_name = {}
+    for xml_name, values in rows.items():
+        row_name = values.get("name")
+        if row_name and xml_name in wanted:
+            by_name.setdefault(row_name, []).append(xml_name)
+    if not by_name:
+        return 0
+    attached = 0
+    for record in Model.search([("name", "in", list(by_name))]):
+        for xml_name in by_name.get(record.name, []):
+            if xml_name not in wanted:
+                continue
+            _create_xml_id(DataModel, module, Model._name, xml_name, record.id)
+            wanted.discard(xml_name)
+            attached += 1
+    return attached
+
+
+def _attach_by_convention(Model, DataModel, module, rows, wanted):
+    """Attach the xml_ids the mixin convention gives to the orphan records."""
+    attached = 0
+    for record in Model.get_records_without_xmlid():
+        try:
+            name = record._get_xml_id_name()
+        except Exception:  # noqa: BLE001 - a single record must not abort
+            _logger.exception("xml_id convention failed on %s", record)
+            continue
+        if not name or name not in wanted:
+            continue
+        target_name = (rows.get(name) or {}).get("name")
+        taken = (
+            target_name
+            and Model._fields.get("name")
+            and Model.search_count(
+                [("name", "=", target_name), ("id", "!=", record.id)]
+            )
+        )
+        if taken:
+            # never rename a record onto a value another record already holds
+            # (the tax table has a unique constraint on `name`)
+            _logger.info(
+                "%s: keep %s untouched, the official %r is held by another record",
+                Model._name,
+                name,
+                target_name,
+            )
+            continue
+        _create_xml_id(DataModel, module, Model._name, name, record.id)
+        wanted.discard(name)
+        attached += 1
+        if not wanted:
+            break
+    return attached
+
+
+def _attach_declared_xml_ids(cr, module, fname, csvcontent, model):
+    """Map the xml_ids declared by a data file onto the existing orphan records.
+
+    Only models implementing the editable-data mixin are concerned: their
+    ``_get_xml_id_name()`` gives the very name the data file uses, so an
+    existing record can be recognised without guessing from the CSV columns.
+    Best effort: any failure is logged and the import proceeds as before.
+    """
+    env = api.Environment(cr, SUPERUSER_ID, {})
+    try:
+        Model = env[model].sudo()
+    except KeyError:
+        return
+    if not hasattr(Model, "get_records_without_xmlid") or not hasattr(
+        Model, "_get_xml_id_name"
+    ):
+        return
+    try:
+        rows = _declared_rows(csvcontent)
+        wanted = _missing_xml_ids(env, module, rows)
+        if not wanted:
+            return
+        DataModel = env["ir.model.data"].sudo()
+        attached = _attach_by_name(Model, DataModel, module, rows, wanted)
+        attached += _attach_by_convention(Model, DataModel, module, rows, wanted)
+        _logger.info(
+            "%s: attached %s existing records to the xml_ids declared by %s"
+            " (%s still unmatched)",
+            Model._name,
+            attached,
+            fname,
+            len(wanted),
+        )
+    except Exception:  # noqa: BLE001 - never break a data load because of this
+        _logger.exception("could not pre-attach the xml_ids declared by %s", fname)
 
 
 convert_csv_import._original_method = convert.convert_csv_import
