@@ -81,6 +81,109 @@ def convert_csv_import(
     )
 
 
+def _declared_rows(csvcontent):
+    """Return the values of every row a data file declares, keyed by its id."""
+    reader = csv.reader(StringIO(csvcontent.decode()))
+    header = next(reader)
+    id_index = header.index("id") if "id" in header else 0
+    rows = {}
+    for row in reader:
+        if len(row) <= id_index:
+            continue
+        name = row[id_index].strip().strip('"')
+        if name:
+            rows[name] = dict(zip(header, row, strict=False))
+    return rows
+
+
+def _missing_xml_ids(env, module, rows):
+    """Return the xml_ids declared by the file that the database does not hold."""
+    DataModel = env["ir.model.data"].sudo()
+    already = set(
+        DataModel.search([("module", "=", module), ("name", "in", list(rows))]).mapped(
+            "name"
+        )
+    )
+    return set(rows) - already
+
+
+def _create_xml_id(DataModel, module, model_name, xml_name, res_id):
+    DataModel.create(
+        {
+            "module": module,
+            "name": xml_name,
+            "model": model_name,
+            "res_id": res_id,
+            "noupdate": True,
+        }
+    )
+
+
+def _attach_by_name(Model, DataModel, module, rows, wanted):
+    """Attach the xml_ids whose row ``name`` an existing record already carries.
+
+    An official row whose name is already carried by a record of the database
+    can only be loaded by updating that very record: inserting it aborts on the
+    unique constraint of the name, and attaching it to another record would
+    rename an in-use record onto that name.
+    """
+    if not Model._fields.get("name"):
+        return 0
+    by_name = {}
+    for xml_name, values in rows.items():
+        row_name = values.get("name")
+        if row_name and xml_name in wanted:
+            by_name.setdefault(row_name, []).append(xml_name)
+    if not by_name:
+        return 0
+    attached = 0
+    for record in Model.search([("name", "in", list(by_name))]):
+        for xml_name in by_name.get(record.name, []):
+            if xml_name not in wanted:
+                continue
+            _create_xml_id(DataModel, module, Model._name, xml_name, record.id)
+            wanted.discard(xml_name)
+            attached += 1
+    return attached
+
+
+def _attach_by_convention(Model, DataModel, module, rows, wanted):
+    """Attach the xml_ids the mixin convention gives to the orphan records."""
+    attached = 0
+    for record in Model.get_records_without_xmlid():
+        try:
+            name = record._get_xml_id_name()
+        except Exception:  # noqa: BLE001 - a single record must not abort
+            _logger.exception("xml_id convention failed on %s", record)
+            continue
+        if not name or name not in wanted:
+            continue
+        target_name = (rows.get(name) or {}).get("name")
+        taken = (
+            target_name
+            and Model._fields.get("name")
+            and Model.search_count(
+                [("name", "=", target_name), ("id", "!=", record.id)]
+            )
+        )
+        if taken:
+            # never rename a record onto a value another record already holds
+            # (the tax table has a unique constraint on `name`)
+            _logger.info(
+                "%s: keep %s untouched, the official %r is held by another record",
+                Model._name,
+                name,
+                target_name,
+            )
+            continue
+        _create_xml_id(DataModel, module, Model._name, name, record.id)
+        wanted.discard(name)
+        attached += 1
+        if not wanted:
+            break
+    return attached
+
+
 def _attach_declared_xml_ids(cr, module, fname, csvcontent, model):
     """Map the xml_ids declared by a data file onto the existing orphan records.
 
@@ -99,72 +202,13 @@ def _attach_declared_xml_ids(cr, module, fname, csvcontent, model):
     ):
         return
     try:
-        text = csvcontent.decode()
-        reader = csv.reader(StringIO(text))
-        header = next(reader)
-        id_index = header.index("id") if "id" in header else 0
-        declared = set()
-        for row in reader:
-            if len(row) > id_index:
-                name = row[id_index].strip().strip('"')
-                if name:
-                    declared.add(name)
-        if not declared:
-            return
-        # keep the values of each row: they are needed to refuse an attachment
-        # that would make the existing record collide with another one
-        rows = {
-            row[id_index].strip().strip('"'): dict(zip(header, row))
-            for row in csv.reader(StringIO(text))
-            if len(row) > id_index and row[id_index].strip().strip('"')
-        }
-        DataModel = env["ir.model.data"].sudo()
-        already = set(
-            DataModel.search(
-                [("module", "=", module), ("name", "in", list(declared))]
-            ).mapped("name")
-        )
-        wanted = declared - already
+        rows = _declared_rows(csvcontent)
+        wanted = _missing_xml_ids(env, module, rows)
         if not wanted:
             return
-        attached = 0
-        for record in Model.get_records_without_xmlid():
-            try:
-                name = record._get_xml_id_name()
-            except Exception:  # noqa: BLE001 - a single record must not abort
-                _logger.exception("xml_id convention failed on %s", record)
-                continue
-            if name and name in wanted:
-                values = rows.get(name) or {}
-                target_name = values.get("name")
-                if target_name and Model._fields.get("name"):
-                    # never rename a record onto a value another record already
-                    # holds (the tax table has a unique constraint on `name`)
-                    other = Model.search_count(
-                        [("name", "=", target_name), ("id", "!=", record.id)]
-                    )
-                    if other:
-                        _logger.info(
-                            "%s: keep %s untouched, the official %r is held by"
-                            " another record",
-                            Model._name,
-                            name,
-                            target_name,
-                        )
-                        continue
-                DataModel.create(
-                    {
-                        "module": module,
-                        "name": name,
-                        "model": Model._name,
-                        "res_id": record.id,
-                        "noupdate": True,
-                    }
-                )
-                wanted.discard(name)
-                attached += 1
-                if not wanted:
-                    break
+        DataModel = env["ir.model.data"].sudo()
+        attached = _attach_by_name(Model, DataModel, module, rows, wanted)
+        attached += _attach_by_convention(Model, DataModel, module, rows, wanted)
         _logger.info(
             "%s: attached %s existing records to the xml_ids declared by %s"
             " (%s still unmatched)",
