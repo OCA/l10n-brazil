@@ -206,6 +206,11 @@ class ResCompany(models.Model):
         domain="[('piscofins_type', '=', 'company')]",
     )
 
+    pis_cofins_sunset_block = fields.Boolean(
+        string="Block PIS/COFINS after the tax reform sunset date",
+        default=False,
+    )
+
     tax_cofins_wh_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.tax",
         string="Default COFINS RET",
