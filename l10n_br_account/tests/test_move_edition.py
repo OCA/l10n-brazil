@@ -1139,3 +1139,31 @@ class TestMoveEdition(TransactionCase):
         self.assertIn(classification.tax_ibs_id, line.fiscal_tax_ids)
         self.assertEqual(line.cbs_reduction, 50.0)
         self.assertEqual(line.ibs_reduction, 50.0)
+
+    def test_line_form_fiscal_fields_not_required_for_section_and_note(self):
+        """The invoice line popup form must not require fiscal fields on
+        section and note lines."""
+        # raw merged arch: get_view() moves modifiers out of the attributes
+        arch = (
+            self.env["account.move"]
+            .with_context(default_move_type="out_invoice")
+            ._get_view(view_type="form")[0]
+        )
+        for fname in ("fiscal_operation_id", "fiscal_operation_line_id"):
+            nodes = arch.xpath(
+                f"//field[@name='invoice_line_ids']/form//field[@name='{fname}']"
+            )
+            self.assertTrue(nodes, fname)
+            required = [n.get("required") for n in nodes if n.get("required")]
+            self.assertTrue(required, f"{fname} lost its required modifier")
+            for expr in required:
+                self.assertIn("not display_type", expr, fname)
+        for fname in ("ncm_id", "cfop_id"):
+            nodes = arch.xpath(
+                f"//field[@name='invoice_line_ids']/form//field[@name='{fname}']"
+            )
+            self.assertTrue(nodes, fname)
+            required = [n.get("required") for n in nodes if n.get("required")]
+            self.assertTrue(required, f"{fname} lost its required modifier")
+            for expr in required:
+                self.assertIn("not display_type", expr, fname)

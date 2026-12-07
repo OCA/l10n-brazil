@@ -440,23 +440,23 @@
                 <field
                     name="fiscal_operation_id"
                     invisible="not document_type_id"
-                    required="document_type_id"
+                    required="document_type_id and not display_type"
                     domain="[('state', '=', 'approved'), ('fiscal_operation_type', '=', fiscal_operation_type)]"
                 />
                 <field
                     name="fiscal_operation_line_id"
                     invisible="not document_type_id"
-                    required="document_type_id"
+                    required="document_type_id and not display_type"
                 />
                 <field
                     name="ncm_id"
                     invisible="not document_type_id or tax_icms_or_issqn == 'issqn'"
-                    required="document_type_id and tax_icms_or_issqn == 'icms'"
+                    required="document_type_id and not display_type and tax_icms_or_issqn == 'icms'"
                 />
                 <field
                     name="cfop_id"
                     invisible="not document_type_id or tax_icms_or_issqn == 'issqn'"
-                    required="document_type_id and tax_icms_or_issqn == 'icms'"
+                    required="document_type_id and not display_type and tax_icms_or_issqn == 'icms'"
                 />
                 <field
                     name="fiscal_genre_id"
