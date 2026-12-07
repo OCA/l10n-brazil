@@ -59,9 +59,10 @@ def _inject_spec_mixin(registry, schema):
     parent_cls = registry["spec.mixin"]
     if parent_cls in mixin_cls._base_classes__:
         return
-    mixin_cls._inherit = list(mixin_cls._inherit) + ["spec.mixin"]
     # __bases__ is assigned from _base_classes__ when the model is set up
-    # (model_classes._prepare_setup)
+    # (model_classes._prepare_setup). Odoo 20 makes _inherit a read-only
+    # property on the model classes of the registry: _base_classes__ is the
+    # single source of truth for the parents of a registry class.
     mixin_cls._base_classes__ = (parent_cls,) + tuple(mixin_cls._base_classes__)
     mixin_cls._inherit_module["spec.mixin"] = "spec_driven_model"
     parent_cls._inherit_children.add(name)
@@ -314,7 +315,6 @@ class SpecModel(models.Model):
     def _map_concrete(cls, dbname, key, target, quiet=False):
         if not quiet:
             _logger.debug(f"{key} ---> {target}")
-        global SPEC_MIXIN_MAPPINGS
         SPEC_MIXIN_MAPPINGS[dbname][key] = target
 
     @classmethod
@@ -393,7 +393,9 @@ class StackedModel(SpecModel):
                 registry, node, stacking_settings
             ):
                 if kind == "stacked" and klass._name not in cls._inherit:
-                    cls._inherit.append(klass._name)
+                    # Odoo 20 keeps the _inherit of a model definition in
+                    # _inherit__ (_inherit is a read-only property)
+                    cls._inherit__ = (*cls._inherit, klass._name)
         return super()._spec_before_add_to_registry(registry)
 
     @classmethod
@@ -407,7 +409,7 @@ class StackedModel(SpecModel):
                 continue
             for attr in dir(klass):
                 if attr != "_get_stacking_points" and attr.endswith("_stacking_points"):
-                    for name in getattr(klass, attr).keys():
+                    for name in getattr(klass, attr):
                         field = cls._fields.get(name)
                         if field is not None and field.type == "many2one":
                             # TODO it seems Odoo would still generate ir.model.data

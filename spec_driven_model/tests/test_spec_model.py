@@ -546,12 +546,12 @@ class TestSpecModel(TransactionCase):
             ["access_spec_mixin_user", "access_spec_mixin_manager"],
         )
 
-        self.env["ir.model.access"].create(
+        self.env["ir.access"].create(
             {
                 "name": "access_spec_mixin_user",
                 "model_id": self.env["ir.model"]._get("spec.mixin").id,
                 "group_id": self.env.ref("base.group_user").id,
-                "perm_read": True,
+                "operation": "r",
             }
         )
 
@@ -650,8 +650,16 @@ class TestSpecModelRegistryReload(TransactionCase):
             self.loader.update_registry((PoXsdMixin, Comment))
             registry.ready = True
             with mock.patch.object(Registry, "init_models", failing_init_models):
-                with self.assertRaises(AttributeError):
+                # not assertRaises: on Odoo 20 its savepoint wrapper re-runs
+                # the registry hooks when it restores the ORM state, and the
+                # still mocked init_models would raise again inside the
+                # savepoint release, leaking the transaction state
+                try:
                     registry._setup_models__(cr)
+                except AttributeError as exc:
+                    self.assertIn("simulated failure", str(exc))
+                else:
+                    self.fail("the hook did not raise")
 
             self.assertEqual(
                 concrete_classes_left(),
@@ -741,7 +749,10 @@ class TestSpecModelRegistryReload(TransactionCase):
             # raise "Cannot create a consistent method resolution order".
             clear_hook_guard()
             with mock.patch.object(cr, "commit"):
+                # a registry is loaded while not ready, then its hooks run
+                registry.ready = False
                 registry.load(FakePackage("spec_driven_model"))
+                registry.ready = True
                 registry._setup_models__(cr)
         finally:
             module_to_models["spec_driven_model"] = saved_module_classes
@@ -758,12 +769,17 @@ class TestSpecModelRegistryReload(TransactionCase):
         mixin = self.env["spec.mixin.poxsd"]
         registry.__dict__.pop("_poxsd_register_hook_loaded", None)
         try:
-            with self.assertRaises(RuntimeError):
+            # not assertRaises: on Odoo 20 its wrapper rolls the savepoint
+            # back through _FlushingSavepoint.restore_state(), which runs the
+            # registry hooks again and heals the table before we can check it
+            try:
                 with cr.savepoint(flush=False):
                     mixin._register_hook()  # reflects inside the savepoint
                     self.assertTrue(table_exists(cr, "poxsd_10_comment"))
                     model_class = registry["poxsd.10.comment"]
                     raise RuntimeError("roll the reflection back")
+            except RuntimeError as exc:
+                self.assertIn("roll the reflection back", str(exc))
             self.assertFalse(table_exists(cr, "poxsd_10_comment"))
 
             mixin._register_hook()  # what Odoo does once the modules are loaded
@@ -819,7 +835,7 @@ class TestSpecModelRegistryReload(TransactionCase):
         (every ``Registry.new``). It must always rebuild the Python classes of
         the *remaining* spec models (poxsd.10.comment here, nfe.40.detpag/det/...
         in l10n_br_nfe) in memory, but reflecting them into the database (via
-        ``registry.init_models``, plus ir.model.access and the ir.model.data
+        ``registry.init_models``, plus ir.access and the ir.model.data
         magic-field create/unlink cycle) only has to happen on install/update.
         Once the models are reflected, a subsequent ordinary load (server boot,
         a fresh worker's own registry, a second ``Registry.new`` for another
@@ -886,7 +902,10 @@ class TestSpecModelRegistryReload(TransactionCase):
                 mock.patch.object(registry, "init_models", side_effect=spy_init_models),
                 mock.patch.object(cr, "commit"),
             ):
+                # a registry is loaded while not ready, then its hooks run
+                registry.ready = False
                 registry.load(FakePackage("spec_driven_model"))
+                registry.ready = True
                 registry._setup_models__(cr)
             self.assertEqual(
                 reflected,
@@ -928,13 +947,13 @@ class TestSpecModelRegistryReload(TransactionCase):
     def test_hook_recreates_the_access_rules_alone(self):
         """The access rules can be rolled back while the tables come back:
         Registry.check_tables_exist() recreates the tables of a rolled back
-        reflection (SpecModel.init) without its ir.model.access rows. The hook
+        reflection (SpecModel.init) without its ir.access rows. The hook
         must restore the rules, or the remaining models stay unreachable for
         every user but the superuser."""
         registry = self.env.registry
         mixin = self.env["spec.mixin.poxsd"]
         model = self.env["ir.model"]._get("poxsd.10.comment")
-        Access = self.env["ir.model.access"]
+        Access = self.env["ir.access"]
         registry.__dict__.pop("_poxsd_register_hook_loaded", None)
         try:
             mixin._register_hook()

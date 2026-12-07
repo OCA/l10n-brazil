@@ -1,4 +1,5 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.en.html).
+# ruff: noqa: DTZ001  (the tests build the naive datetimes Odoo fields keep)
 
 from datetime import datetime, timedelta, timezone
 
