@@ -104,24 +104,24 @@
                 <field
                     name="fiscal_operation_id"
                     options="{'no_create': True}"
-                    invisible="not parent.fiscal_operation_id"
-                    required="parent.fiscal_operation_id"
+                    invisible="display_type or not parent.fiscal_operation_id"
+                    required="parent.fiscal_operation_id and not display_type"
                 />
                 <field
                     name="fiscal_operation_line_id"
                     options="{'no_create': True}"
-                    invisible="not parent.fiscal_operation_id"
-                    required="fiscal_operation_id"
+                    invisible="display_type or not parent.fiscal_operation_id"
+                    required="fiscal_operation_id and not display_type"
                 />
                 <field
                     name="cfop_id"
-                    invisible="tax_icms_or_issqn == 'issqn' or not parent.fiscal_operation_id"
+                    invisible="display_type or tax_icms_or_issqn == 'issqn' or not parent.fiscal_operation_id"
                     options="{'no_create': True}"
                 />
                 <field
                     name="service_type_id"
                     options="{'no_create': True}"
-                    invisible="tax_icms_or_issqn == 'icms' or not parent.fiscal_operation_id"
+                    invisible="display_type or tax_icms_or_issqn == 'icms' or not parent.fiscal_operation_id"
                 />
             </xpath>
             <xpath
@@ -135,7 +135,7 @@
                 expr="//field[@name='order_line']/form/field[@name='name']"
                 position="after"
             >
-                <notebook invisible="not parent.fiscal_operation_id">
+                <notebook invisible="display_type or not parent.fiscal_operation_id">
                     <page
                         name="fiscal_taxes"
                         string="Taxes"
