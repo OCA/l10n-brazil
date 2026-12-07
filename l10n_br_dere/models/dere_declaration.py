@@ -661,14 +661,30 @@ class DereDeclaration(models.Model):
             values = period[account.id]
             values["debit"] = debit or 0.0
             values["credit"] = credit or 0.0
+        # An adjustment excludes the original side from this month's gross.
+        # A reversal debit cancels a credit; a reversal credit cancels a debit.
+        # The original entry must belong to the same period. A reversal of a
+        # prior month is ordinary movement of the current month and must not
+        # be reported as vAjuste*, which cannot exceed the same-side gross.
+        reversal_domain = period_domain + [
+            ("move_id.reversed_entry_id", "!=", False),
+        ]
+        if self.date_from:
+            reversal_domain.append(
+                ("move_id.reversed_entry_id.date", ">=", self.date_from)
+            )
+        if self.date_to:
+            reversal_domain.append(
+                ("move_id.reversed_entry_id.date", "<=", self.date_to)
+            )
         for account, debit, credit in AccountMoveLine._read_group(
-            period_domain + [("move_id.reversed_entry_id", "!=", False)],
+            reversal_domain,
             groupby=["account_id"],
             aggregates=["debit:sum", "credit:sum"],
         ):
             values = period[account.id]
-            values["ajuste_cred"] = debit or 0.0
-            values["ajuste_debt"] = credit or 0.0
+            values["ajuste_cred"] = min(debit or 0.0, values["credit"])
+            values["ajuste_debt"] = min(credit or 0.0, values["debit"])
         return opening, opening_cycle, period, prev_closing, cycle_start
 
     def action_generate_d1101(self):
@@ -694,6 +710,17 @@ class DereDeclaration(models.Model):
         if pgcc.account_id.id in prev_closing:
             return prev_closing[pgcc.account_id.id]
         return opening[pgcc.account_id.id]
+
+    def _trial_apur_nature(self, pgcc, account_nature):
+        """Return the D-1101 natVApur side.
+
+        The taxation code wins over the account nature. Cash-basis codes
+        assessed on receipts use the credit movement of an asset account.
+        """
+        side = pgcc.tax_code_id.vapur_nature
+        if side in ("D", "C"):
+            return side
+        return account_nature
 
     def _trial_vapur(self, nature, debit, credit, ajuste_debt, ajuste_cred):
         if nature == "D":
@@ -745,9 +772,10 @@ class DereDeclaration(models.Model):
                 nat_final = nat_inic
             else:
                 nat_final = "D" if close_bal > 0 else "C"
-            nature = (
+            account_nature = (
                 pgcc.dere12_natCta if pgcc.dere12_natCta in ("D", "C") else nat_final
             )
+            nature = self._trial_apur_nature(pgcc, account_nature)
             v_apur = self._trial_vapur(nature, debit, credit, ajuste_debt, ajuste_cred)
             rows.append(
                 {

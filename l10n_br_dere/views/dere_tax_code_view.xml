@@ -26,6 +26,7 @@
                         <field name="name" />
                         <field name="description" />
                         <field name="legal_ref" />
+                        <field name="vapur_nature" />
                         <field name="active" />
                     </group>
                 </sheet>

@@ -15,6 +15,21 @@ class DereTaxCode(models.Model):
         help="Official table 11 text that explains what to classify under this code.",
     )
     legal_ref = fields.Char(string="Legal reference")
+    vapur_nature = fields.Selection(
+        selection=[
+            ("account", "Account nature"),
+            ("D", "Debit movement"),
+            ("C", "Credit movement"),
+        ],
+        string="Assessed-value side",
+        required=True,
+        default="account",
+        help=(
+            "Side of the monthly movement that feeds D-1101 vApur. "
+            "Cash-basis codes assessed on receipts use the credit movement "
+            "even when the account balance nature is debit."
+        ),
+    )
     active = fields.Boolean(default=True)
 
     @api.depends("code", "name")

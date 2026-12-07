@@ -581,10 +581,14 @@ periódicos no mesmo lote são rejeitados. O envio não consulta na hora: o
 POST só devolve o protocolo, e o aceite e o <tt class="docutils literal">nrRecibo</tt> vêm da consulta
 seguinte, manual ou pelo cron (backoff exponencial de 2 a 60 minutos). O
 recibo e o protocolo do lote ficam separados em cada evento.</p>
-<p>O <tt class="docutils literal">vApur</tt> do D-1101 segue a fórmula oficial de movimento: valor bruto
-do lado da natureza mais ajustes. Contas de natureza variável
-(<tt class="docutils literal">natCta</tt> V) tomam <tt class="docutils literal">natVApur</tt> do lado de fechamento do período, e
-estornos entram como <tt class="docutils literal">vAjusteDebt</tt> / <tt class="docutils literal">vAjusteCred</tt>. O encerramento é
+<p>O <tt class="docutils literal">vApur</tt> do D-1101 segue a fórmula oficial. O lado (<tt class="docutils literal">natVApur</tt>) vem
+do código de tributação quando ele define movimento a débito ou a
+crédito; nos demais, vem da natureza da conta. Conta de natureza
+variável (<tt class="docutils literal">natCta</tt> V) usa o lado de fechamento do período. Estorno só
+vira ajuste quando o lançamento original é do mesmo mês: o débito do
+estorno exclui crédito (<tt class="docutils literal">vAjusteCred</tt>) e o crédito do estorno exclui
+débito (<tt class="docutils literal">vAjusteDebt</tt>), sempre até o movimento bruto desse lado.
+Estorno de outro mês permanece no movimento bruto. O encerramento é
 bloqueado quando os saldos finais do D-1106 não batem com o D-1101, ou
 quando o recibo do D-1011 usado no D-1101 mudou.</p>
 </div>
