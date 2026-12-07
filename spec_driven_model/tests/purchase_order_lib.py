@@ -4,6 +4,7 @@
 
 from dataclasses import dataclass, field
 from decimal import Decimal
+from typing import Optional
 
 from xsdata.models.datatype import XmlDate
 
@@ -192,6 +193,14 @@ class PurchaseOrderType:
             "type": "Attribute",
         },
     )
+    payment_term: Optional["PurchaseOrderType.PaymentTerm"] = field(
+        default=None,
+        metadata={
+            "name": "paymentTerm",
+            "type": "Element",
+            "namespace": "http://tempuri.org/PurchaseOrderSchema.xsd",
+        },
+    )
     confirm_date: XmlDate | None = field(
         default=None,
         metadata={
@@ -200,6 +209,18 @@ class PurchaseOrderType:
             "required": True,
         },
     )
+
+    @dataclass
+    class PaymentTerm:
+        days: int | None = field(
+            default=None,
+            metadata={
+                "name": "days",
+                "type": "Element",
+                "namespace": "http://tempuri.org/PurchaseOrderSchema.xsd",
+                "required": True,
+            },
+        )
 
 
 @dataclass
