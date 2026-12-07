@@ -1,7 +1,8 @@
 [project]
 name = "odoo-addons-oca-l10n-brazil"
-version = "20.0.20261204.1"
+version = "20.0.20261207.0"
 dependencies = [
+    "odoo-addon-l10n_br_account==20.0.*",
     "odoo-addon-l10n_br_base==20.0.*",
     "odoo-addon-l10n_br_coa==20.0.*",
     "odoo-addon-l10n_br_crm==20.0.*",
