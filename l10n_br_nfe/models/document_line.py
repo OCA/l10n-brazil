@@ -44,6 +44,7 @@ ICMS_SUB_TAGS = [
     "ICMS40",
     "ICMS51",
     "ICMS60",
+    "ICMS61",
     "ICMS70",
     "ICMS90",
     "ICMSPart",
