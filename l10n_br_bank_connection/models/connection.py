@@ -94,7 +94,7 @@ STATE_COLORS = {"ok": 10, "warning": 2, "error": 1}
 
 
 def capability_flag_labels(env):
-    return {
+    labels = {
         Capacidade.HIBRIDO: env._("Hybrid boleto (Pix QR code)"),
         Capacidade.SO_HIBRIDO: env._("Hybrid boleto only"),
         Capacidade.ALTERACAO: env._("Instructions (due date, rebate)"),
@@ -107,6 +107,16 @@ def capability_flag_labels(env):
         Capacidade.INSTRUCAO_ASSINCRONA: env._("Asynchronous instructions"),
         Capacidade.CNAB_REMESSA: env._("CNAB remittance"),
     }
+    # Flags of newer brbank versions, shown when the installed one has them.
+    optional = {
+        "PROTESTO_NO_REGISTRO": env._("Protest at registration"),
+        "NEGATIVACAO_NO_REGISTRO": env._("Negativation at registration"),
+    }
+    for name, label in optional.items():
+        flag = getattr(Capacidade, name, None)
+        if flag is not None:
+            labels[flag] = label
+    return labels
 
 
 def _normalize_cnpj(value):

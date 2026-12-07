@@ -538,6 +538,12 @@ is not sent. A title issued without fees (reissue without fees) goes
 without discount too. A payment reported with a smaller amount within
 the discount is posted as granted discount, see the accounts of the
 payment mode in <em>l10n_br_payment</em>.</p>
+<p>Protest and negativation at registration: the days of the payment mode
+go with the title, also when a boleto is reissued without fees. The
+adapter must declare it (<em>Protest at registration</em> or <em>Negativation at
+registration</em> among the <em>Bank Capabilities</em>), otherwise the payment mode
+refuses the days. The protest needs brbank 0.0.24 (Banco do Brasil); the
+negativation, a brbank released after it (Sicredi, which also protests).</p>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>

@@ -3,7 +3,7 @@
 
 import logging
 
-from brbank import Capacidade, registro
+from brbank import Capacidade, Encargos, registro
 from brbank import erros as brbank_errors
 from brbank.erros import AdapterNaoEncontrado, Validacao
 
@@ -131,6 +131,18 @@ class PaymentProvider(models.Model):
         adapter_class = self._brbank_adapter_class()
         return bool(
             capability and adapter_class and capability in adapter_class.capacidades
+        )
+
+    def _brbank_negativates_on_registration(self):
+        """Whether the bank takes the negativation days in the registration."""
+        self.ensure_one()
+        capability = getattr(Capacidade, "NEGATIVACAO_NO_REGISTRO", None)
+        adapter_class = self._brbank_adapter_class()
+        return bool(
+            capability
+            and "negativacao_dias" in Encargos.model_fields
+            and adapter_class
+            and capability in adapter_class.capacidades
         )
 
     @api.depends("code", "brbank_adapter", "brbank_pix_perfil")

@@ -280,12 +280,13 @@ class PaymentTransaction(models.Model):
             for line in (self.boleto_instructions or "").splitlines()
             if line.strip()
         )
-        # Not a charge: waiving the fine and the interest keeps the protest.
-        protest = (
-            {"protesto_dias": mode.payment_boleto_protest_days}
-            if mode.payment_boleto_protest_days
-            else {}
-        )
+        # Not a charge: waiving the fine and the interest keeps the protest and
+        # the negativation.
+        protest = {}
+        if mode.payment_boleto_protest_days:
+            protest["protesto_dias"] = mode.payment_boleto_protest_days
+        if mode.payment_boleto_negativation_days:
+            protest["negativacao_dias"] = mode.payment_boleto_negativation_days
         if self.brbank_waive_fees:
             fees = Encargos(**protest)
         else:
