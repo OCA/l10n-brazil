@@ -33,6 +33,7 @@ def _load_fake_models(loader):
         Comment,
         Item,
         Items,
+        PaymentTerm,
         PurchaseOrderType,
         Usaddress,
     )
@@ -52,6 +53,7 @@ def _load_fake_models(loader):
             Items,
             Item,
             Usaddress,
+            PaymentTerm,
             Comment,
             CommentExtension,
             PurchaseOrderType,
@@ -146,7 +148,7 @@ class TestSpecModel(TransactionCase):
         )
         self.assertEqual(
             list(self.env["fake.purchase.order"]._poxsd10_stacking_points.keys()),
-            ["poxsd10_items"],
+            ["poxsd10_paymentTerm", "poxsd10_items"],
         )
 
         # let's ensure fields are remapped to their proper concrete types:
@@ -585,6 +587,7 @@ class TestSpecModel(TransactionCase):
         for row in access_data:
             self.assertTrue(self.env.ref(row[3], raise_if_not_found=False), row)
 
+
 class TestSpecModelRegistryReload(TransactionCase):
     """
     Tests that rebuild the registry themselves: they get the fake models
@@ -952,5 +955,3 @@ class TestSpecModelRegistryReload(TransactionCase):
             )
         finally:
             registry.__dict__.pop("_poxsd_register_hook_loaded", None)
-
-
