@@ -1773,6 +1773,14 @@ msgid "Mark this option if this occurrence corresponds to a liquidation move."
 msgstr ""
 
 #. module: l10n_br_cnab_structure
+#: model:ir.model.fields,help:l10n_br_cnab_structure.field_cnab_occurrence__not_accepted
+msgid ""
+"Mark this option if this occurrence means the bank rejected the payment. The"
+" journal item goes back to the payment line wizard with the option 'Allow "
+"lines with rejected return'."
+msgstr ""
+
+#. module: l10n_br_cnab_structure
 #: model:ir.model.fields,field_description:l10n_br_cnab_structure.field_l10n_br_cnab_payment_rule__match_bank_type
 msgid "Match Bank Type"
 msgstr ""
@@ -1892,6 +1900,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_cnab_structure/models/cnab_data_management.py:0
 msgid "No records found to backup for model %s."
+msgstr ""
+
+#. module: l10n_br_cnab_structure
+#: model:ir.model.fields,field_description:l10n_br_cnab_structure.field_cnab_occurrence__not_accepted
+msgid "Not Accepted by Bank"
 msgstr ""
 
 #. module: l10n_br_cnab_structure
