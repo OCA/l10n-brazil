@@ -426,6 +426,15 @@ aprofundados, gerenciar o ciclo de vida do documento (cancelamento,
 carta de correção) e, para documentos eletrônicos, acompanhar todo o
 histórico de comunicação e o status de transmissão junto à SEFAZ.
 
+Aviso de PIS/COFINS após a reforma tributária
+---------------------------------------------
+
+Quando uma fatura com data a partir de 01/01/2027 tem impostos
+PIS/COFINS em alguma linha, uma faixa amarela no topo do formulário
+avisa que esses impostos foram extintos pela reforma tributária
+(substituídos pela CBS). O aviso não impede o lançamento, a menos que a
+empresa tenha ativado o bloqueio nas configurações fiscais.
+
 Known issues / Roadmap
 ======================
 

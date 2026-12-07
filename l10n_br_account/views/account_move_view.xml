@@ -91,6 +91,15 @@
                     The fiscal document was cancelled at the source. Check this bill and decide how to handle it.
                 </div>
             </xpath>
+            <xpath expr="//field[@name='abnormal_date_warning']/.." position="after">
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    invisible="not pis_cofins_sunset_warning"
+                >
+                    <field name="pis_cofins_sunset_warning" nolabel="1" />
+                </div>
+            </xpath>
             <div name="button_box" position="inside">
                 <button
                     name="open_fiscal_document"

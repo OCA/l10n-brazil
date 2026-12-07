@@ -19,3 +19,4 @@ from . import test_deductible_balance
 from . import test_dfe_utilization
 from . import test_search_filters
 from . import test_document_correction_message
+from . import test_pis_cofins_sunset_warning
