@@ -342,6 +342,14 @@ class SpecMixin(models.AbstractModel):
             model_classes._prepare_setup(model_cls)
             model_classes._setup(model_cls, self.env)
             model_classes._setup_fields(model_cls, self.env)
+            # Odoo 20 orders field updates by Field object in
+            # _fields_update_order__, which Registry._setup_models__ fills
+            # after _setup_fields(); the dynamically built models need the
+            # same map or new()/create() die with a KeyError on any field.
+            model_cls._fields_update_order__ = {
+                field: (field.write_sequence, i)
+                for i, field in enumerate(model_cls._fields.values())
+            }
             model_cls(self.env, (), ())._post_model_setup__()
 
             built_model_names.append(name)
@@ -396,19 +404,20 @@ class SpecMixin(models.AbstractModel):
         rules, their tables (init_models) and the cleanup of the ir.model.data
         of their magic fields."""
         access_data = []
+        # Odoo 20 replaces ir.model.access (and ir.rule) by ir.access: a single
+        # record per group and model, whose operation is a subset of "crud" and
+        # whose domain restricts the records it applies to.
         access_fields = [
             "id",
             "name",
             "model_id/id",
             "group_id/id",
-            "perm_read",
-            "perm_write",
-            "perm_create",
-            "perm_unlink",
+            "operation",
+            "domain",
         ]
         for name in built_model_names:
             self.env[name]._auto_fill_access_data(self.env, odoo_module, access_data)
-        self.env["ir.model.access"].load(access_fields, access_data)
+        self.env["ir.access"].load(access_fields, access_data)
         self.env.registry.init_models(
             self.env.cr, remaining_models, {"module": odoo_module}
         )
@@ -469,7 +478,7 @@ class SpecMixin(models.AbstractModel):
         return "base.group_user" if suffix == "user" else "base.group_system"
 
     def _spec_models_without_access(self, model_names):
-        """The models of ``model_names`` that have no access rule at all.
+        """The models of ``model_names`` that have no access grant at all.
 
         The access rules are written by the reflection together with the
         tables, but they can disappear on their own: when the transaction that
@@ -479,6 +488,11 @@ class SpecMixin(models.AbstractModel):
         leave the models unreachable for every user but the superuser, so the
         hook checks the rules too (the queried models are the concrete ones:
         only they are browsable).
+
+        In Odoo 20 ``ir.access`` holds both the access permissions and the
+        record rules: only a row with a ``group_id`` grants access, a global
+        row (no ``group_id``) merely restricts the records it applies to and
+        must not be taken for a grant.
         """
         model_names = tuple(model_names)
         if not model_names:
@@ -487,7 +501,7 @@ class SpecMixin(models.AbstractModel):
             """
             SELECT m.model
               FROM ir_model m
-         LEFT JOIN ir_model_access a ON a.model_id = m.id
+         LEFT JOIN ir_access a ON a.model_id = m.id AND a.group_id IS NOT NULL
              WHERE m.model IN %s
           GROUP BY m.model
             HAVING count(a.id) = 0
@@ -511,7 +525,7 @@ class SpecMixin(models.AbstractModel):
             model_id = f"{module_name}_spec.model_{underline_name}"
         model = env["ir.model"]._get(cls._name)
         user_access_name = f"access_{underline_name}_user"
-        if not env["ir.model.access"].search(
+        if not env["ir.access"].search(
             [
                 ("name", "in", [underline_name, user_access_name]),
                 ("model_id", "=", model.id),
@@ -523,14 +537,12 @@ class SpecMixin(models.AbstractModel):
                     user_access_name,
                     model_id,
                     user_group,
-                    "1",
-                    "0",
-                    "0",
-                    "0",
+                    "r",
+                    False,
                 ]
             )
         manager_access_name = f"access_{underline_name}_manager"
-        if not env["ir.model.access"].search(
+        if not env["ir.access"].search(
             [
                 ("name", "in", [underline_name, manager_access_name]),
                 ("model_id", "=", model.id),
@@ -542,9 +554,7 @@ class SpecMixin(models.AbstractModel):
                     manager_access_name,
                     model_id,
                     manager_group,
-                    "1",
-                    "1",
-                    "1",
-                    "1",
+                    "crud",
+                    False,
                 ]
             )

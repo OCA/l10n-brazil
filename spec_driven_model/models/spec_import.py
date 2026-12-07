@@ -43,8 +43,10 @@ def datetime_to_utc(value):
         return value
     match = iso_datetime.match(value)
     if not match:
-        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S")
-    result = datetime.strptime(match["datetime"], "%Y-%m-%dT%H:%M:%S")
+        # returns a naive datetime on purpose: Odoo Datetime fields keep
+        # naive UTC and the XML values without offset are already UTC
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S")  # noqa: DTZ007
+    result = datetime.strptime(match["datetime"], "%Y-%m-%dT%H:%M:%S")  # noqa: DTZ007
     offset = match["offset"]
     if offset and offset != "Z":
         sign = -1 if offset[0] == "-" else 1
@@ -78,11 +80,11 @@ class SpecMixinImport(models.AbstractModel):
 
         Defaults values and control options are meant to be passed in the context.
         """
-        self = self.with_context(
+        record = self.with_context(
             spec_schema=spec_schema, spec_version=spec_version, dry_run=dry_run
         )
-        self._register_hook()
-        model = self._get_concrete_model(self._name)
+        record._register_hook()
+        model = record._get_concrete_model(record._name)
         attrs = model.build_attrs(binding)
         if dry_run:
             return model.new(attrs)
@@ -272,7 +274,7 @@ class SpecMixinImport(models.AbstractModel):
         if model is None:
             model = self
 
-        vals = {k: v for k, v in vals.items() if k in self._fields.keys()}
+        vals = {k: v for k, v in vals.items() if k in self._fields}
 
         related_many2ones = {}
         fields = model._fields
@@ -321,7 +323,7 @@ class SpecMixinImport(models.AbstractModel):
                     f
                     for f, v in defaults_model._fields.items()
                     if v.type not in ["binary", "integer", "float", "monetary"]
-                    and v.name not in vals.keys()
+                    and v.name not in vals
                 ]
             )
             vals.update(defaults)
@@ -356,7 +358,7 @@ class SpecMixinImport(models.AbstractModel):
             keys = getattr(model, search_keys) + default_key
         else:
             keys = [model._rec_name or "name"]
-        if "code" in model._fields.keys():
+        if "code" in model._fields:
             keys.append("code")
             if "code" not in rec_dict:
                 rec_dict["code"] = rec_dict.get(model._rec_name)
@@ -415,9 +417,7 @@ class SpecMixinImport(models.AbstractModel):
         if whitelist is not None:
             return model._name in whitelist
         blacklist = self.env.context.get("spec_create_forbidden_models")
-        if blacklist and model._name in blacklist:
-            return False
-        return True
+        return not (blacklist and model._name in blacklist)
 
     @api.model
     def _spec_import_forbidden_action(self, model):
