@@ -26,6 +26,13 @@
                     attrs="{'invisible': [('country_id', '!=', %(base.br)d)]}"
                 />
             </field>
+            <xpath expr="//page[@name='info']//field[@name='code']" position="after">
+                <field name="country_id" invisible="1" />
+                <field
+                    name="manual_customer_additional_data"
+                    attrs="{'invisible': [('country_id', '!=', %(base.br)d)]}"
+                />
+            </xpath>
             <xpath
                 expr="//field[@name='contract_line_fixed_ids']"
                 position="attributes"
