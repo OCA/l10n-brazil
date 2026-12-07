@@ -3,12 +3,15 @@
 
 import base64
 import os
+import re
+from unittest.mock import patch
 
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import Form, TransactionCase, tagged
 
 from odoo.addons import l10n_br_account_nfe
+from odoo.addons.l10n_br_nfe.models.document_line import NFeLine
 
 
 @tagged("post_install", "-at_install")
@@ -274,3 +277,264 @@ class NFeImportTest(TransactionCase):
         document.fiscal_line_ids[0].product_id = False
         with self.assertRaises(UserError):
             document._check_document_import()
+
+    # PIS/COFINS bases of the 4 lines of the file and the credit at
+    # 1,65% / 7,6% on them
+    PISCOFINS_BASES = (3577.90, 3026.50, 2421.20, 1513.25)
+    PIS_CREDITS = (59.04, 49.94, 39.95, 24.97)
+    COFINS_CREDITS = (271.92, 230.01, 184.01, 115.01)
+
+    def _piscofins_file_content(self, pis_block=None, supplier_pis_rate=None):
+        file_path = os.path.join(
+            l10n_br_account_nfe.__path__[0],
+            "tests",
+            "nfe",
+            "35231149647316000169550010000661061151600085-nfe.xml",
+        )
+        with open(file_path, "rb") as file:
+            file_content = file.read()
+        if supplier_pis_rate:
+            self.assertIn(b"<pPIS>0.6500</pPIS>", file_content)
+            file_content = file_content.replace(
+                b"<pPIS>0.6500</pPIS>", b"<pPIS>%s</pPIS>" % supplier_pis_rate
+            )
+        if pis_block:
+            file_content, count = re.subn(
+                rb"<PIS>.*?</PIS>", pis_block, file_content, flags=re.S
+            )
+            self.assertTrue(count)
+        return file_content
+
+    def _import_wizard(self, file_content, operation_xmlid="l10n_br_fiscal.fo_compras"):
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"].create({})
+        with Form(wizard) as import_form:
+            import_form.file = base64.b64encode(file_content)
+            import_form.fiscal_operation_id = self.env.ref(operation_xmlid)
+            import_form.allow_product_creation = True
+        return wizard
+
+    def _import_piscofins_move(self, file_content):
+        action = self._import_wizard(file_content).action_import_and_open_move()
+        return self.env["account.move"].browse(action["res_id"])
+
+    def _import_piscofins_document(self, file_content, **kwargs):
+        _binding, document = self._import_wizard(file_content, **kwargs)._import_edoc()
+        return document
+
+    def _set_non_cumulative_company(self, map_piscofins, company=None):
+        """Turn the buyer into a non-cumulative (Lucro Real) company."""
+        company = (company or self.company).sudo()
+        company.tax_definition_ids.filtered(
+            lambda d: d.tax_group_id
+            in (
+                self.env.ref("l10n_br_fiscal.tax_group_pis")
+                | self.env.ref("l10n_br_fiscal.tax_group_cofins")
+            )
+        ).unlink()
+        company.piscofins_id = self.env.ref(
+            "l10n_br_fiscal.tax_pis_cofins_nao_columativo"
+        )
+        company.nfe_import_map_piscofins = map_piscofins
+
+    def _assert_payable_is_document_total(self, move):
+        payable = sum(
+            move.line_ids.filtered(
+                lambda line: line.display_type == "payment_term"
+            ).mapped("credit")
+        )
+        self.assertAlmostEqual(move.amount_total, 12108.10, places=2)
+        self.assertAlmostEqual(payable, 12108.10, places=2)
+
+    def _booked_tax(self, move, tax_group_xmlid):
+        fiscal_group = self.env.ref(tax_group_xmlid)
+        return sum(
+            move.line_ids.filtered(
+                lambda line: line.tax_line_id.tax_group_id.fiscal_tax_group_id
+                == fiscal_group
+            ).mapped("balance")
+        )
+
+    def _assert_supplier_piscofins(self, lines):
+        """The rates of the file (0,65% / 3%, CST 01) are kept."""
+        pis_tax = self.env.ref("l10n_br_fiscal.tax_pis_0_65")
+        cofins_tax = self.env.ref("l10n_br_fiscal.tax_cofins_3")
+        self.assertEqual(lines.mapped("pis_tax_id"), pis_tax)
+        self.assertEqual(lines.mapped("cofins_tax_id"), cofins_tax)
+        self.assertEqual(lines.mapped("pis_cst_id.code"), ["01"])
+        self.assertEqual(lines.mapped("pis_value"), [23.26, 19.67, 15.74, 9.84])
+        self.assertAlmostEqual(lines[0].cofins_value, 107.34, places=2)
+
+    def test_import_in_nfe_map_piscofins(self):
+        """A non-cumulative buyer books its own PIS/COFINS credit
+        (1,65% / 7,6% with the incoming CST) on the base of the file,
+        not the rates of a cumulative supplier (0,65% / 3%)."""
+        self._set_non_cumulative_company(map_piscofins=True)
+        move = self._import_piscofins_move(self._piscofins_file_content())
+
+        lines = move.invoice_line_ids
+        self.assertEqual(
+            lines.mapped("pis_tax_id"), self.env.ref("l10n_br_fiscal.tax_pis_1_65")
+        )
+        self.assertEqual(
+            lines.mapped("cofins_tax_id"),
+            self.env.ref("l10n_br_fiscal.tax_cofins_7_6"),
+        )
+        self.assertEqual(lines.mapped("pis_cst_id.code"), ["50"])
+        self.assertEqual(lines.mapped("cofins_cst_id.code"), ["50"])
+        self.assertEqual(set(lines.mapped("pis_percent")), {1.65})
+        self.assertEqual(set(lines.mapped("cofins_percent")), {7.6})
+        self.assertEqual(tuple(lines.mapped("pis_base")), self.PISCOFINS_BASES)
+        self.assertEqual(tuple(lines.mapped("pis_value")), self.PIS_CREDITS)
+        self.assertEqual(tuple(lines.mapped("cofins_value")), self.COFINS_CREDITS)
+        for line in lines:
+            self.assertIn(line.pis_tax_id, line.fiscal_tax_ids)
+            self.assertIn(line.cofins_tax_id, line.fiscal_tax_ids)
+
+        self._assert_payable_is_document_total(move)
+        # KNOWN GAP, not the desired behavior: the credit is booked on the
+        # PIS/COFINS accounting taxes, whose amounts still come from the
+        # accounting computation (base with the ICMS), not from the line
+        # values (PIS lines total 173.90). Pinned here only until OCA #5156
+        # (file values in the accounting entry) is merged; then assert the
+        # booked amounts equal the line values (PIS_CREDITS / COFINS_CREDITS).
+        self.assertAlmostEqual(
+            self._booked_tax(move, "l10n_br_fiscal.tax_group_pis"), 197.61, places=2
+        )
+        self.assertAlmostEqual(
+            self._booked_tax(move, "l10n_br_fiscal.tax_group_cofins"),
+            910.17,
+            places=2,
+        )
+
+    def test_import_in_nfe_keep_supplier_piscofins(self):
+        """Without the option the rates of the file are kept."""
+        self._set_non_cumulative_company(map_piscofins=False)
+        move = self._import_piscofins_move(self._piscofins_file_content())
+        self._assert_supplier_piscofins(move.invoice_line_ids)
+        self._assert_payable_is_document_total(move)
+
+    def test_import_in_nfe_map_piscofins_other_company(self):
+        """The option of another company does not apply."""
+        self._set_non_cumulative_company(map_piscofins=False)
+        self.env.ref("l10n_br_base.empresa_lucro_real").sudo().write(
+            {"nfe_import_map_piscofins": True}
+        )
+        document = self._import_piscofins_document(self._piscofins_file_content())
+        self._assert_supplier_piscofins(document.fiscal_line_ids)
+
+    def test_import_in_nfe_map_piscofins_sale_return(self):
+        """A sale return is not a purchase: its PIS/COFINS are not mapped."""
+        self._set_non_cumulative_company(map_piscofins=True)
+        document = self._import_piscofins_document(
+            self._piscofins_file_content(),
+            operation_xmlid="l10n_br_fiscal.fo_devolucao_venda",
+        )
+        self._assert_supplier_piscofins(document.fiscal_line_ids)
+
+    def test_import_in_nfe_map_piscofins_monophasic(self):
+        """A PIS the supplier did not charge (CST 04, monophasic, no base)
+        is not mapped to a credit."""
+        self._set_non_cumulative_company(map_piscofins=True)
+        document = self._import_piscofins_document(
+            self._piscofins_file_content(
+                pis_block=b"<PIS><PISNT><CST>04</CST></PISNT></PIS>"
+            )
+        )
+        lines = document.fiscal_line_ids
+        self.assertEqual(lines.mapped("pis_cst_id.code"), ["04"])
+        self.assertEqual(set(lines.mapped("pis_value")), {0.0})
+        # PIS and COFINS are remapped together: the COFINS (CST 01) keeps the
+        # file too, and the lines are listed in the document message
+        self.assertEqual(
+            lines.mapped("cofins_tax_id"), self.env.ref("l10n_br_fiscal.tax_cofins_3")
+        )
+        self.assertEqual(lines.mapped("cofins_cst_id.code"), ["01"])
+        self.assertEqual(lines.mapped("cofins_value"), [107.34, 90.79, 72.64, 45.40])
+        self.assertTrue(document.message_ids.filtered("body"))
+
+    def test_import_in_nfe_map_piscofins_other_cst(self):
+        """A PIS with another CST (99) is not mapped, even with a base."""
+        self._set_non_cumulative_company(map_piscofins=True)
+        document = self._import_piscofins_document(
+            self._piscofins_file_content(
+                pis_block=b"<PIS><PISOutr><CST>99</CST><vBC>1000.00</vBC>"
+                b"<pPIS>0.6500</pPIS><vPIS>6.50</vPIS></PISOutr></PIS>"
+            )
+        )
+        lines = document.fiscal_line_ids
+        self.assertEqual(lines.mapped("pis_cst_id.code"), ["99"])
+        self.assertEqual(set(lines.mapped("pis_percent")), {0.65})
+        self.assertEqual(set(lines.mapped("pis_value")), {6.50})
+
+    def test_import_in_nfe_map_piscofins_without_base(self):
+        """A taxed PIS (CST 01) declared without base keeps the file."""
+        self._set_non_cumulative_company(map_piscofins=True)
+        document = self._import_piscofins_document(
+            self._piscofins_file_content(
+                pis_block=b"<PIS><PISAliq><CST>01</CST><vBC>0.00</vBC>"
+                b"<pPIS>0.6500</pPIS><vPIS>0.00</vPIS></PISAliq></PIS>"
+            )
+        )
+        lines = document.fiscal_line_ids
+        self.assertEqual(
+            lines.mapped("pis_tax_id"), self.env.ref("l10n_br_fiscal.tax_pis_0_65")
+        )
+        self.assertEqual(lines.mapped("pis_cst_id.code"), ["01"])
+        self.assertEqual(set(lines.mapped("pis_value")), {0.0})
+
+    def test_import_in_nfe_unknown_pis_rate(self):
+        """A PIS rate without any fiscal tax leaves no value without a tax:
+        the amount payable stays the total of the document and the declared
+        value is noted on the fiscal document."""
+        self._set_non_cumulative_company(map_piscofins=False)
+        move = self._import_piscofins_move(
+            self._piscofins_file_content(supplier_pis_rate=b"3.0000")
+        )
+        lines = move.invoice_line_ids
+        self.assertFalse(lines.mapped("pis_tax_id"))
+        self.assertEqual(set(lines.mapped("pis_value")), {0.0})
+        self.assertEqual(set(lines.mapped("pis_percent")), {3.0})
+        self.assertEqual(tuple(lines.mapped("pis_base")), self.PISCOFINS_BASES)
+        self._assert_payable_is_document_total(move)
+        notes = "".join(move.fiscal_document_id.message_ids.mapped("body"))
+        # structure only, the text is translatable: the message exists and
+        # lists each declared value
+        self.assertTrue(notes)
+        for value in ("23.26", "19.67", "15.74", "9.84"):
+            self.assertIn(value, notes)
+
+    def test_import_in_nfe_unknown_pis_rate_mapped(self):
+        """With the option, a PIS rate without any fiscal tax is replaced
+        by the mapped one."""
+        self._set_non_cumulative_company(map_piscofins=True)
+        move = self._import_piscofins_move(
+            self._piscofins_file_content(supplier_pis_rate=b"3.0000")
+        )
+        lines = move.invoice_line_ids
+        self.assertEqual(
+            lines.mapped("pis_tax_id"), self.env.ref("l10n_br_fiscal.tax_pis_1_65")
+        )
+        self.assertEqual(tuple(lines.mapped("pis_value")), self.PIS_CREDITS)
+        self._assert_payable_is_document_total(move)
+
+    def test_import_in_nfe_map_piscofins_only_one_mapped(self):
+        """If only one of PIS and COFINS can be mapped, none is remapped: both
+        keep the file and the lines are listed in the document message."""
+        self._set_non_cumulative_company(map_piscofins=True)
+        original = NFeLine._import_mapped_piscofins_vals
+
+        def _no_pis(line, kind, tax):
+            if kind == "pis":
+                return {}
+            return original(line, kind, tax)
+
+        with patch.object(NFeLine, "_import_mapped_piscofins_vals", _no_pis):
+            document = self._import_piscofins_document(self._piscofins_file_content())
+        self._assert_supplier_piscofins(document.fiscal_line_ids)
+        self.assertEqual(
+            document.fiscal_line_ids.mapped("cofins_tax_id"),
+            self.env.ref("l10n_br_fiscal.tax_cofins_3"),
+        )
+        notes = "".join(document.message_ids.mapped("body"))
+        for line in document.fiscal_line_ids:
+            self.assertIn(line.name, notes)

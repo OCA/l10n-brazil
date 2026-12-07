@@ -170,6 +170,34 @@ class NFeImportWizardTest(TransactionCase):
         self.assertNotEqual(first.fiscal_operation_id, operation)
         self.assertEqual(named.fiscal_operation_id, operation)
 
+    def test_outgoing_nfe_keeps_piscofins(self):
+        """An outgoing NF-e keeps the PIS/COFINS of its file, even with a
+        rate without fiscal tax and the PIS/COFINS mapping enabled."""
+        company = self.env.ref("l10n_br_base.empresa_lucro_presumido")
+        company.nfe_import_map_piscofins = True
+        path = os.path.join(
+            l10n_br_nfe.__path__[0],
+            "tests",
+            "nfe",
+            "v4_00",
+            "leiauteNFe",
+            "NFe35200681583054000129550010000000012760018057-nf-e.xml",
+        )
+        with open(path, "rb") as f:
+            xml = f.read().replace(b"<pPIS>0.6500</pPIS>", b"<pPIS>3.0000</pPIS>")
+        self.wizard = (
+            self.env["l10n_br_fiscal.document.import.wizard"]
+            .with_company(company)
+            .create({"company_id": company.id, "file": base64.b64encode(xml)})
+        )
+        self.wizard._onchange_file()
+        self.assertEqual(self.wizard.fiscal_operation_type, "out")
+        self.wizard.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
+        _binding, edoc = self.wizard._create_edoc_from_file()
+        lines = edoc.fiscal_line_ids
+        self.assertEqual(set(lines.mapped("pis_percent")), {3.0})
+        self.assertEqual(lines.mapped("pis_value"), [2.08, 23.69])
+
     def test_create_edoc_from_xml(self):
         self._prepare_wizard(self.xml_1)
 

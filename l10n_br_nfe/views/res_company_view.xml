@@ -33,6 +33,7 @@
                             />
                             <field name="nfe_authorize_accountant_download_xml" />
                             <field name="nfe_authorize_technical_download_xml" />
+                            <field name="nfe_import_map_piscofins" />
                         </group>
                     </group>
                     <group name="nfce_settings" string="NFC-e Default Settings">

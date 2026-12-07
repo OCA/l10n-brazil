@@ -15,6 +15,9 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     EDOC_PURPOSE_COMPLEMENTAR,
     EDOC_PURPOSE_DEVOLUCAO,
     FINAL_CUSTOMER_NO,
+    TAX_BASE_TYPE_PERCENT,
+    TAX_DOMAIN_COFINS,
+    TAX_DOMAIN_PIS,
 )
 from odoo.addons.l10n_br_fiscal.constants.icms import ICMS_CST, ICMS_SN_CST
 from odoo.addons.l10n_br_fiscal.tools import remove_non_ascii_characters
@@ -28,6 +31,13 @@ from ..constants.nfe import (
 )
 
 _logger = logging.getLogger(__name__)
+
+# CST of a PIS/COFINS the supplier charged on the base of the operation
+PISCOFINS_CST_TAXED = ("01", "02")
+# CST of a PIS/COFINS whose value is a percentage of a base
+PISCOFINS_CST_PERCENT = ("01", "02", "49", "99")
+# incoming CST of a PIS/COFINS that gives right to credit
+PISCOFINS_CST_CREDIT = ("50", "51", "52", "53", "54", "55", "56")
 
 ICMSSN_CST_CODES_USE_102 = ("102", "103", "300", "400")
 ICMSSN_CST_CODES_USE_202 = ("202", "203")
@@ -1658,6 +1668,138 @@ class NFeLine(spec_models.StackedModel):
         # elif kind == "cofins":  # (will also apply to cofinsst)
         #     pass
         #     # TODO  qBCProd, vAliqProd
+
+    def _import_review_piscofins(self, map_piscofins=False, company=None):
+        """Review the PIS/COFINS of imported incoming lines.
+
+        The file's PIS/COFINS are matched on the tax group and the declared
+        rate. When no fiscal tax has that rate, the line would keep the
+        declared value without any tax: deducted from the line cost as an
+        included tax but never booked, so the amount payable would be short
+        of the document total. Such a value is not kept and is reported.
+        Only the percentage based CSTs (01, 02, 49, 99) are concerned: the
+        per-unit CST 03 and the ST groups are left as they are.
+
+        With ``map_piscofins`` (purchases of a company that enables
+        ``nfe_import_map_piscofins``), the PIS/COFINS of a line the supplier
+        taxed (CST 01 or 02) come from the regular fiscal mapping when it
+        gives a creditable percentage tax (incoming CST 50 to 56): the value
+        is the base declared in the file times the mapped rate. This is the
+        credit of a non-cumulative (Lucro Real) buyer, which does not depend
+        on the supplier's rates. PIS and COFINS are remapped together: if
+        either one cannot be mapped, the line keeps what the file declared
+        and is reported.
+
+        :param company: company whose fiscal mapping applies (the company
+            of the imported document); defaults to the company of each line.
+        :return: list of messages about the values that were not kept as
+            declared or could not be mapped.
+        """
+        notes = []
+        kinds = (TAX_DOMAIN_PIS, TAX_DOMAIN_COFINS)
+        for line in self:
+            mapped_vals = {}
+            taxed = [kind for kind in kinds if line._import_taxed_by_supplier(kind)]
+            if map_piscofins and taxed and line.fiscal_operation_line_id:
+                mapping_taxes = line.fiscal_operation_line_id.map_fiscal_taxes(
+                    company=company or line._get_company(),
+                    partner=line._get_fiscal_partner(),
+                    product=line.product_id,
+                    ncm=line.ncm_id,
+                    nbm=line.nbm_id,
+                    nbs=line.nbs_id,
+                    cest=line.cest_id,
+                    city_taxation_code=line.city_taxation_code_id,
+                    national_taxation_code=line.national_taxation_code_id,
+                    service_type=line.service_type_id,
+                    ind_final=line.ind_final,
+                    tax_classification=line.tax_classification_id,
+                    reference_date=line._get_fiscal_reference_date(),
+                )["taxes"]
+                vals = {
+                    kind: line._import_mapped_piscofins_vals(
+                        kind, mapping_taxes.get(kind)
+                    )
+                    for kind in taxed
+                }
+                # remap both or none
+                if len(taxed) == len(kinds) and all(vals.values()):
+                    mapped_vals = vals
+            if mapped_vals:
+                for kind_vals in mapped_vals.values():
+                    line.write(kind_vals)
+                continue
+            for kind in kinds:
+                declared = _("%(kind)s %(value)s (%(percent)s%%, CST %(cst)s)") % {
+                    "kind": kind.upper(),
+                    "value": line[f"{kind}_value"],
+                    "percent": line[f"{kind}_percent"],
+                    "cst": line[f"{kind}_cst_id"].code or "-",
+                }
+                if line._import_orphan_piscofins(kind):
+                    notes.append(
+                        _(
+                            "%(line)s: %(declared)s not imported, there is no "
+                            "fiscal tax with this rate"
+                        )
+                        % {"line": line.name, "declared": declared}
+                    )
+                    line.write({f"{kind}_value": 0.0})
+                elif map_piscofins and taxed:
+                    notes.append(
+                        _(
+                            "%(line)s: %(declared)s kept as declared, the fiscal "
+                            "mapping gives no creditable PIS and COFINS taxes"
+                        )
+                        % {"line": line.name, "declared": declared}
+                    )
+        for note in notes:
+            _logger.warning("NFe import: %s", note)
+        return notes
+
+    def _import_taxed_by_supplier(self, kind):
+        """The supplier charged this PIS/COFINS on a base (CST 01 or 02)."""
+        self.ensure_one()
+        return bool(
+            self[f"{kind}_cst_id"].code in PISCOFINS_CST_TAXED and self[f"{kind}_base"]
+        )
+
+    def _import_orphan_piscofins(self, kind):
+        """A percentage based PIS/COFINS value kept without any fiscal tax.
+
+        The per-unit CST 03 (qBCProd/vAliqProd) and the ST groups do not
+        match a tax by rate and are not concerned."""
+        self.ensure_one()
+        return bool(
+            self[f"{kind}_value"]
+            and not self[f"{kind}_tax_id"]
+            and self[f"{kind}_percent"]
+            and self[f"{kind}_cst_id"].code in PISCOFINS_CST_PERCENT
+        )
+
+    def _import_mapped_piscofins_vals(self, kind, tax):
+        """Values of a PIS/COFINS mapped tax on an imported line, if the tax
+        is a creditable percentage tax without base reduction."""
+        self.ensure_one()
+        if (
+            not tax
+            or tax.tax_base_type != TAX_BASE_TYPE_PERCENT
+            or not tax.percent_amount
+            or tax.percent_reduction
+            or tax.cst_in_id.code not in PISCOFINS_CST_CREDIT
+        ):
+            return {}
+        currency = self.currency_id or self.env.ref("base.BRL")
+        return {
+            f"{kind}_tax_id": tax.id,
+            f"{kind}_cst_id": tax.cst_in_id.id,
+            f"{kind}_base_type": TAX_BASE_TYPE_PERCENT,
+            f"{kind}_percent": tax.percent_amount,
+            f"{kind}_reduction": 0.0,
+            f"{kind}_value": currency.round(
+                self[f"{kind}_base"] * tax.percent_amount / 100
+            ),
+        }
 
     def _import_icms_related_taxes(self, odoo_attrs, cst_id, taxes):
         """Set the tax of the ICMS ST, FCP and FCP ST declared by the file.
