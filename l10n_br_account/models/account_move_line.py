@@ -5,7 +5,8 @@
 from contextlib import contextmanager
 
 from odoo import Command, _, api, fields, models
-from odoo.tools import frozendict
+from odoo.exceptions import UserError
+from odoo.tools import float_compare, frozendict
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import FISCAL_TAX_ID_FIELDS
 
@@ -213,6 +214,39 @@ class AccountMoveLine(models.Model):
             return self.browse()
         return self.filtered(lambda line: any(line[name] for name in link_fields))
 
+    def _source_fiscal_quantity(self):
+        """Scale the source conversion to the invoiced commercial quantity."""
+        self.ensure_one()
+        field = (
+            "sale_line_ids"
+            if self.move_id.move_type == "out_invoice"
+            else "purchase_line_id"
+        )
+        if field not in self._fields or not self[field]:
+            return None
+        ratios = []
+        for source in self[field]:
+            if "fiscal_quantity" not in source._fields or not source.quantity:
+                return None
+            quantity = source.uom_id._compute_quantity(
+                source.quantity, self.product_uom_id, round=False
+            )
+            fiscal_quantity = source.fiscal_quantity
+            if source.uot_id and self.uot_id and source.uot_id != self.uot_id:
+                fiscal_quantity = source.uot_id._compute_quantity(
+                    fiscal_quantity, self.uot_id, round=False
+                )
+            ratio = fiscal_quantity / quantity
+            if ratios and float_compare(ratio, ratios[0], precision_digits=10):
+                raise UserError(
+                    _(
+                        "Source order lines with different fiscal conversions "
+                        "cannot be grouped into one invoice line."
+                    )
+                )
+            ratios.append(ratio)
+        return self.quantity * ratios[0]
+
     def _mark_stale_fiscal_taxes_for_recompute(self):
         """Recompute the tax values copied from the source document.
 
@@ -228,9 +262,13 @@ class AccountMoveLine(models.Model):
             and line.fiscal_document_line_id
             and not line.fiscal_document_line_id._is_imported()
         )._lines_from_source_document()
+        for line in stale:
+            fiscal_quantity = line._source_fiscal_quantity()
+            if fiscal_quantity is not None:
+                line.fiscal_document_line_id.fiscal_quantity = fiscal_quantity
         if stale:
-            # Not fiscal_price: the picking wizard sets it explicitly.
-            stale.fiscal_document_line_id.modified(["quantity"])
+            # Recompute taxes without replacing the source unit conversion.
+            stale.fiscal_document_line_id.modified(["fiscal_quantity"])
 
     def unlink(self):
         unlink_fiscal_lines = self.env["l10n_br_fiscal.document.line"]

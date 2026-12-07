@@ -585,3 +585,65 @@ class L10nBrPurchaseStockBase(TestBrPickingInvoicingCommon):
         picking_form.invoice_state = "2binvoiced"
         self.assertEqual(purchase.fiscal_operation_id, picking.fiscal_operation_id)
         picking_form.save()
+
+    def _bill_with_manual_fiscal_conversion(self, partial):
+        self._change_user_company(self.env.ref("l10n_br_base.empresa_lucro_presumido"))
+        purchase = self.env.ref(
+            "l10n_br_purchase_stock.lucro_presumido_po_only_products_1"
+        )
+        # Isolate the unit conversion from fixed ancillary costs, which do
+        # not necessarily scale with a partial receipt.
+        purchase.write(
+            {
+                name: 0
+                for name in (
+                    "amount_freight_value",
+                    "amount_insurance_value",
+                    "amount_other_value",
+                )
+                if name in purchase._fields
+            }
+        )
+        lines = purchase.order_line.filtered(lambda line: not line.display_type)
+        lines.write({"freight_value": 0, "insurance_value": 0, "other_value": 0})
+        source = lines.sorted("id")[:1]
+        source.write(
+            {
+                "fiscal_quantity": source.product_qty * 10,
+                "fiscal_price": source.price_unit / 10,
+            }
+        )
+        self.env.flush_all()
+        fiscal_quantity = source.fiscal_quantity
+        fiscal_price = source.fiscal_price
+        icms = source.icms_value
+        self.assertGreater(icms, 0)
+        for line in lines:
+            line.product_id.purchase_method = "receive" if partial else "purchase"
+        if partial:
+            self._receive_half(purchase)
+        else:
+            purchase.button_confirm()
+        purchase.action_create_invoice()
+        invoice = purchase.invoice_ids
+        self.assertEqual(len(invoice), 1)
+        target = invoice.invoice_line_ids.filtered(
+            lambda line: line.purchase_line_id == source
+        )
+        self.assertEqual(len(target), 1)
+        ratio = 0.5 if partial else 1.0
+        self.env.flush_all()
+        with self.subTest(field="fiscal_quantity"):
+            self.assertAlmostEqual(target.fiscal_quantity, fiscal_quantity * ratio)
+        with self.subTest(field="fiscal_price"):
+            self.assertAlmostEqual(target.fiscal_price, fiscal_price)
+        with self.subTest(field="icms"):
+            self.assertAlmostEqual(target.icms_value, icms * ratio, 2)
+        with self.subTest(field="balanced"):
+            self.assertAlmostEqual(sum(invoice.line_ids.mapped("balance")), 0, 2)
+
+    def test_full_bill_keeps_manual_fiscal_conversion(self):
+        self._bill_with_manual_fiscal_conversion(partial=False)
+
+    def test_partial_bill_scales_manual_fiscal_conversion(self):
+        self._bill_with_manual_fiscal_conversion(partial=True)

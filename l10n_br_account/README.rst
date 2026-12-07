@@ -426,6 +426,22 @@ aprofundados, gerenciar o ciclo de vida do documento (cancelamento,
 carta de correção) e, para documentos eletrônicos, acompanhar todo o
 histórico de comunicação e o status de transmissão junto à SEFAZ.
 
+Faturamento com conversão de unidade tributável
+-----------------------------------------------
+
+Nas faturas geradas a partir de pedidos de venda ou compra, a quantidade
+tributável acompanha proporcionalmente a quantidade comercial faturada,
+preservando o preço tributável da origem. Um pedido de 2 unidades
+comerciais com quantidade tributável 20 e preço tributável 50 resulta,
+ao faturar metade, em 1 unidade comercial e 10 tributáveis, mantendo o
+preço tributável 50. Os impostos são recalculados para os valores da
+fatura.
+
+As unidades comerciais e tributáveis são normalizadas antes de calcular
+a proporção. Nas linhas vinculadas a várias origens de venda, conversões
+conflitantes são recusadas. Devoluções, documentos fiscais importados e
+faturas avulsas ficam fora desse recálculo.
+
 Known issues / Roadmap
 ======================
 
