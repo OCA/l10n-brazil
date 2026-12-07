@@ -380,14 +380,25 @@ class SpecMixinExport(models.AbstractModel):
         attribute (e.g. _nfe40_export_m2o_prune_empty_groups). The attribute
         name embeds the schema prefix, so each module opts in only for its
         own leiaute whatever the sibling modules declare.
+
+        The pruning also covers the xs:choice branches declared with
+        xsd_choice_required (they reach this method with xsd_required=True,
+        as the schema requires one branch of the choice): an empty element
+        for such a branch would make the whole exported group schema
+        invalid (see the ICMSPrevistoPagtoAntecip branch added to the CTe
+        Timp group by NT2026.004), so it is omitted until one of its
+        denormalized leaves is set.
         """
         self.ensure_one()
         hook = getattr(self, f"_export_m2o_{field_name}", None)
         stacking_points = self._get_stacking_points()
+        choice_required = getattr(
+            class_obj._fields.get(field_name), "xsd_choice_required", False
+        )
         if (
             hook is None
             and field_name in stacking_points
-            and not xsd_required
+            and (not xsd_required or choice_required)
             and getattr(
                 self,
                 f"_{self._spec_prefix()}_export_m2o_prune_empty_groups",
