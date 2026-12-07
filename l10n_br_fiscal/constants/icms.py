@@ -3,11 +3,10 @@
 
 ICMS_ORIGIN = [
     ("0", "0 - Nacional, exceto as indicadas nos códigos 3, 4, 5 e 8"),
-    ("1", "1 - Estrangeira – importação direta, exceto a indicada no " "código 6"),
+    ("1", "1 - Estrangeira – importação direta, exceto a indicada no código 6"),
     (
         "2",
-        "2 – Estrangeira – adquirida no mercado interno, exceto a indicada "
-        "no código 7",
+        "2 – Estrangeira – adquirida no mercado interno, exceto a indicada no código 7",
     ),
     (
         "3",
@@ -51,7 +50,7 @@ ICMS_ORIGIN_DEFAULT = "0"
 ICMS_ORIGIN_TAX_IMPORTED = ["1", "2", "3", "6", "7", "8"]
 
 
-ICMS_CST = ["00", "10", "20", "30", "40", "41", "50", "51", "60", "70", "90"]
+ICMS_CST = ["00", "10", "20", "30", "40", "41", "50", "51", "60", "61", "70", "90"]
 
 
 ICMS_BASE_TYPE = [
