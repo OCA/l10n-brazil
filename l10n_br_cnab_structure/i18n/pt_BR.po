@@ -1867,6 +1867,14 @@ msgstr ""
 "liquidação."
 
 #. module: l10n_br_cnab_structure
+#: model:ir.model.fields,help:l10n_br_cnab_structure.field_cnab_occurrence__not_accepted
+msgid ""
+"Mark this option if this occurrence means the bank rejected the payment. The "
+"journal item goes back to the payment line wizard with the option 'Allow "
+"lines with rejected return'."
+msgstr ""
+
+#. module: l10n_br_cnab_structure
 #: model:ir.model.fields,field_description:l10n_br_cnab_structure.field_l10n_br_cnab_payment_rule__match_bank_type
 msgid "Match Bank Type"
 msgstr "Corresponder tipo de banco"
@@ -1988,6 +1996,11 @@ msgstr "Tipo da próxima atividade"
 #: code:addons/l10n_br_cnab_structure/models/cnab_data_management.py:0
 msgid "No records found to backup for model %s."
 msgstr "Nenhum registro encontrado para backup do modelo %s."
+
+#. module: l10n_br_cnab_structure
+#: model:ir.model.fields,field_description:l10n_br_cnab_structure.field_cnab_occurrence__not_accepted
+msgid "Not Accepted by Bank"
+msgstr ""
 
 #. module: l10n_br_cnab_structure
 #: model:ir.model.fields,field_description:l10n_br_cnab_structure.field_field_select_wizard__notation_field
@@ -2591,7 +2604,8 @@ msgstr "Selecione um arquivo CSV para enviar e restaurar"
 #. module: l10n_br_cnab_structure
 #: model:ir.model.fields,help:l10n_br_cnab_structure.field_cnab_data_management__target_model
 msgid "Select the model to backup or choose 'Complete Backup' for all."
-msgstr "Selecione o modelo para backup ou escolha 'Backup completo' para todos."
+msgstr ""
+"Selecione o modelo para backup ou escolha 'Backup completo' para todos."
 
 #. module: l10n_br_cnab_structure
 #: model_terms:ir.ui.view,arch_db:l10n_br_cnab_structure.cnab_line_field_form_view
