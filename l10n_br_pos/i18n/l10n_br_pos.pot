@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: l10n_br_pos
+#: model:account.account,name:l10n_br_pos.l10n_br_pos_account_account
+msgid "Account for POS Test"
+msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__message_needaction
@@ -188,9 +193,7 @@ msgstr ""
 
 #. module: l10n_br_pos
 #. odoo-javascript
-#: code:addons/l10n_br_pos/static/src/xml/Screens/TicketScreen/TicketScreen.xml:0
 #: code:addons/l10n_br_pos/static/src/xml/pos.xml:0
-#, python-format
 msgid "Ações"
 msgstr ""
 
@@ -289,8 +292,6 @@ msgstr ""
 #. module: l10n_br_pos
 #. odoo-javascript
 #: code:addons/l10n_br_pos/static/src/js/Screens/PaymentScreen/PaymentScreen.esm.js:0
-#: code:addons/l10n_br_pos/static/src/js/models.esm.js:0
-#, python-format
 msgid "CNPJ / CPF Inválido !"
 msgstr ""
 
@@ -308,16 +309,12 @@ msgstr ""
 #. module: l10n_br_pos
 #. odoo-javascript
 #: code:addons/l10n_br_pos/static/src/xml/pos.xml:0
-#: code:addons/l10n_br_pos/static/src/xml/pos.xml:0
-#: code:addons/l10n_br_pos/static/src/xml/pos.xml:0
-#, python-format
 msgid "CNPJ/CPF na nota?"
 msgstr ""
 
 #. module: l10n_br_pos
 #. odoo-javascript
 #: code:addons/l10n_br_pos/static/src/xml/pos.xml:0
-#, python-format
 msgid "CNPJ/CPF:"
 msgstr ""
 
@@ -453,8 +450,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/l10n_br_pos/static/src/xml/Screens/TicketScreen/TicketScreen.xml:0
 #: code:addons/l10n_br_pos/static/src/xml/pos.xml:0
-#: code:addons/l10n_br_pos/static/src/xml/pos.xml:0
-#, python-format
 msgid "CPF/CNPJ"
 msgstr ""
 
@@ -615,7 +610,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/l10n_br_pos/static/src/xml/Screens/TicketScreen/TicketScreen.xml:0
 #: code:addons/l10n_br_pos/static/src/xml/pos.xml:0
-#, python-format
 msgid "Chave"
 msgstr ""
 
@@ -675,6 +669,11 @@ msgid "Company"
 msgstr ""
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__company_tax_framework
+msgid "Company Tax Framework"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__partner_company_type
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__partner_company_type
 msgid "Company Type"
@@ -689,11 +688,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__ind_final
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__ind_final
 msgid "Consumidor final"
-msgstr ""
-
-#. module: l10n_br_pos
-#: model:ir.model,name:l10n_br_pos.model_res_partner
-msgid "Contact"
 msgstr ""
 
 #. module: l10n_br_pos
@@ -785,11 +779,6 @@ msgid "Daruma DR700"
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__document_date
-msgid "Date"
-msgstr ""
-
-#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__date_in_out
 msgid "Date Move"
 msgstr ""
@@ -829,6 +818,11 @@ msgstr ""
 #. module: l10n_br_pos
 #: model:ir.model.fields.selection,name:l10n_br_pos.selection__pos_order__state_edoc__denegada
 msgid "Denegada"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:product.template,name:l10n_br_pos.product_desk_pad_product_template
+msgid "Desk Pad"
 msgstr ""
 
 #. module: l10n_br_pos
@@ -874,6 +868,11 @@ msgid "Display Name"
 msgstr ""
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__document_date
+msgid "Document Date"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__key_check_digit
 msgid "Document Key Check Digit"
 msgstr ""
@@ -884,9 +883,8 @@ msgid "Document Key Random Code"
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__document_number
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__document_rps_number
-msgid "Document Number"
+msgid "Document RPS Number"
 msgstr ""
 
 #. module: l10n_br_pos
@@ -895,14 +893,8 @@ msgid "Document Serie"
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__document_type_id
-msgid "Document Type"
-msgstr ""
-
-#. module: l10n_br_pos
 #. odoo-javascript
 #: code:addons/l10n_br_pos/static/src/js/Screens/TicketScreen/TicketScreen.esm.js:0
-#, python-format
 msgid "Documento Fiscal"
 msgstr ""
 
@@ -1046,6 +1038,21 @@ msgid "Fiscal Document"
 msgstr ""
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__document_number
+msgid "Fiscal Document Number"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:ir.model,name:l10n_br_pos.model_l10n_br_fiscal_document_related
+msgid "Fiscal Document Related"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__document_type_id
+msgid "Fiscal Document Type"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__fiscal_operation_type
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__fiscal_operation_type
 msgid "Fiscal Operation Type"
@@ -1143,11 +1150,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__price_gross
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__price_gross
 msgid "Gross Product/Service Amount"
-msgstr ""
-
-#. module: l10n_br_pos
-#: model:ir.model,name:l10n_br_pos.model_l10n_br_fiscal_document_related
-msgid "Grupo do Cupom Fiscal vinculado à NF-e"
 msgstr ""
 
 #. module: l10n_br_pos
@@ -1277,8 +1279,8 @@ msgid "ICMS Effective Base"
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_destination_percent
-#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_destination_percent
+#: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_origin_percent
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_origin_percent
 msgid "ICMS External %"
 msgstr ""
 
@@ -1322,8 +1324,8 @@ msgid "ICMS FCP Value"
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_origin_percent
-#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_origin_percent
+#: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_destination_percent
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_destination_percent
 msgid "ICMS Internal %"
 msgstr ""
 
@@ -1344,6 +1346,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_relief_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_relief_id
 msgid "ICMS Relief"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_relief_type
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_relief_type
+msgid "ICMS Relief Deduction"
 msgstr ""
 
 #. module: l10n_br_pos
@@ -1793,6 +1801,7 @@ msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,help:l10n_br_pos.field_pos_order__message_has_error
+#: model:ir.model.fields,help:l10n_br_pos.field_pos_order__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 
@@ -1814,15 +1823,7 @@ msgstr ""
 
 #. module: l10n_br_pos
 #. odoo-javascript
-#: code:addons/l10n_br_pos/static/src/js/models.esm.js:0
-#, python-format
-msgid "Insira um número de CNPJ / CPF válido"
-msgstr ""
-
-#. module: l10n_br_pos
-#. odoo-javascript
 #: code:addons/l10n_br_pos/static/src/js/Screens/PaymentScreen/PaymentScreen.esm.js:0
-#, python-format
 msgid "Insira um número de CNPJ / CPF válido para o cliente."
 msgstr ""
 
@@ -1874,11 +1875,6 @@ msgid "L10n_br_pos Product_fiscal_map"
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map____last_update
-msgid "Last Modified on"
-msgstr ""
-
-#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_config__session_sat
 msgid "Last Session Value"
 msgstr ""
@@ -1894,13 +1890,13 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__legal_name
-msgid "Legal Name"
+#: model:product.template,name:l10n_br_pos.product_led_lamp_product_template
+msgid "Led Lamp"
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__message_main_attachment_id
-msgid "Main Attachment"
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__legal_name
+msgid "Legal Name"
 msgstr ""
 
 #. module: l10n_br_pos
@@ -2236,6 +2232,16 @@ msgid "POS Fiscal Document"
 msgstr ""
 
 #. module: l10n_br_pos
+#: model:account.journal,name:l10n_br_pos.pos_invoice_journal_presumido
+msgid "POS Invoice Journal"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:account.journal,name:l10n_br_pos.pos_sale_journal_presumido
+msgid "POS Sale Journal"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__partner_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_config__partner_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__partner_id
@@ -2390,13 +2396,6 @@ msgid "Receiver Address"
 msgstr ""
 
 #. module: l10n_br_pos
-#. odoo-javascript
-#: code:addons/l10n_br_pos/static/src/xml/Screens/TicketScreen/TicketScreen.xml:0
-#, python-format
-msgid "Reimprimir"
-msgstr ""
-
-#. module: l10n_br_pos
 #: model:ir.model.fields.selection,name:l10n_br_pos.selection__pos_order__state_edoc__rejeitada
 msgid "Rejeitada"
 msgstr ""
@@ -2420,6 +2419,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_config__sat_environment
 #: model:ir.model.fields,field_description:l10n_br_pos.field_res_company__environment_sat
 msgid "SAT environment"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__message_has_sms_error
+msgid "SMS Delivery error"
 msgstr ""
 
 #. module: l10n_br_pos
@@ -2515,6 +2519,11 @@ msgid "Software House Signature"
 msgstr ""
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,help:l10n_br_pos.field_pos_order__ie
+msgid "State Tax Identification Number. Should contain 9-14 digits."
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__ie
 msgid "State Tax Number/RG"
 msgstr ""
@@ -2531,6 +2540,10 @@ msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__status_description
+msgid "Status Description"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__status_name
 msgid "Status Name"
 msgstr ""
@@ -2605,7 +2618,6 @@ msgid "Tax Coupom Date"
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__company_tax_framework
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__tax_framework
 msgid "Tax Framework"
 msgstr ""
@@ -2804,11 +2816,6 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_pos
-#: model:ir.model,name:l10n_br_pos.model_stock_picking
-msgid "Transfer"
-msgstr ""
-
-#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__fiscal_operation_type
 msgid "Type"
 msgstr ""
@@ -2905,4 +2912,13 @@ msgstr ""
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__state_edoc
 msgid "e-doc Status"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,help:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_relief_type
+#: model:ir.model.fields,help:l10n_br_pos.field_pos_order_line__icms_relief_type
+msgid ""
+"indDeduzDeson (NT 2023.004): indicates whether the ICMS relief value "
+"(vICMSDeson) is deducted from the item value (vProd) and from the document "
+"total (vNF)."
 msgstr ""
