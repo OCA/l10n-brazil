@@ -94,6 +94,7 @@ msgstr "Caminhão baú"
 #: model:ir.model.fields,field_description:l10n_br_delivery.field_l10n_br_delivery_carrier_vehicle__carrier_id
 #: model:ir.model.fields,field_description:l10n_br_delivery.field_l10n_br_fiscal_document__carrier_id
 #: model:ir.model.fields,field_description:l10n_br_delivery.field_l10n_br_fiscal_document_mixin__carrier_id
+#: model:ir.model.fields,field_description:l10n_br_delivery.field_pos_order__carrier_id
 #: model:ir.model.fields,field_description:l10n_br_delivery.field_purchase_blanket_order__carrier_id
 #: model:ir.model.fields,field_description:l10n_br_delivery.field_purchase_order__carrier_id
 #: model:ir.model.fields,field_description:l10n_br_delivery.field_sale_blanket_order__carrier_id
