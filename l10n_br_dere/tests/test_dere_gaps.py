@@ -165,14 +165,15 @@ class TestDereCoverageGaps(DereCommon):
         anchor = self._post_entry(
             "2028-03-09", self.receivable, pgcc_account, 10.0, ref="anchor"
         )
-        credited = self._post_entry(
-            "2028-03-10", self.receivable, pgcc_account, 25.0, ref="gap"
+        reversal = self._post_entry(
+            "2028-03-10", pgcc_account, self.receivable, 10.0, ref="gap"
         )
-        credited.button_draft()
-        credited.reversed_entry_id = anchor
-        credited.action_post()
+        reversal.button_draft()
+        reversal.reversed_entry_id = anchor
+        reversal.action_post()
         _opening, _cycle, period, _prev, _start = declaration._account_balances()
-        self.assertGreater(period[pgcc_account.id]["ajuste_debt"], 0.0)
+        self.assertGreater(period[pgcc_account.id]["ajuste_cred"], 0.0)
+        self.assertEqual(period[pgcc_account.id]["ajuste_debt"], 0.0)
         declaration.action_generate_d1101()
         pgcc = declaration.pgcc_account_ids.filtered(
             lambda line: line.dere12_codNat not in ("4", "5")
