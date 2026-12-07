@@ -193,6 +193,14 @@ class PurchaseOrderType:
             "type": "Attribute",
         },
     )
+    payment_term: Optional["PurchaseOrderType.PaymentTerm"] = field(
+        default=None,
+        metadata={
+            "name": "paymentTerm",
+            "type": "Element",
+            "namespace": "http://tempuri.org/PurchaseOrderSchema.xsd",
+        },
+    )
     confirm_date: Optional[XmlDate] = field(
         default=None,
         metadata={
@@ -201,6 +209,18 @@ class PurchaseOrderType:
             "required": True,
         },
     )
+
+    @dataclass
+    class PaymentTerm:
+        days: Optional[int] = field(
+            default=None,
+            metadata={
+                "name": "days",
+                "type": "Element",
+                "namespace": "http://tempuri.org/PurchaseOrderSchema.xsd",
+                "required": True,
+            },
+        )
 
 
 @dataclass
