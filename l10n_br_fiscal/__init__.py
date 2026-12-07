@@ -99,7 +99,8 @@ def _attach_declared_xml_ids(cr, module, fname, csvcontent, model):
     ):
         return
     try:
-        reader = csv.reader(StringIO(csvcontent.decode()))
+        text = csvcontent.decode()
+        reader = csv.reader(StringIO(text))
         header = next(reader)
         id_index = header.index("id") if "id" in header else 0
         declared = set()
@@ -110,6 +111,13 @@ def _attach_declared_xml_ids(cr, module, fname, csvcontent, model):
                     declared.add(name)
         if not declared:
             return
+        # keep the values of each row: they are needed to refuse an attachment
+        # that would make the existing record collide with another one
+        rows = {
+            row[id_index].strip().strip('"'): dict(zip(header, row))
+            for row in csv.reader(StringIO(text))
+            if len(row) > id_index and row[id_index].strip().strip('"')
+        }
         DataModel = env["ir.model.data"].sudo()
         already = set(
             DataModel.search(
@@ -127,6 +135,23 @@ def _attach_declared_xml_ids(cr, module, fname, csvcontent, model):
                 _logger.exception("xml_id convention failed on %s", record)
                 continue
             if name and name in wanted:
+                values = rows.get(name) or {}
+                target_name = values.get("name")
+                if target_name and Model._fields.get("name"):
+                    # never rename a record onto a value another record already
+                    # holds (the tax table has a unique constraint on `name`)
+                    other = Model.search_count(
+                        [("name", "=", target_name), ("id", "!=", record.id)]
+                    )
+                    if other:
+                        _logger.info(
+                            "%s: keep %s untouched, the official %r is held by"
+                            " another record",
+                            Model._name,
+                            name,
+                            target_name,
+                        )
+                        continue
                 DataModel.create(
                     {
                         "module": module,
