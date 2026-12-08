@@ -103,6 +103,11 @@ msgid "Field: %s"
 msgstr ""
 
 #. module: l10n_br_nfse_focus
+#: model:ir.model,name:l10n_br_nfse_focus.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
 #: model:ir.model,name:l10n_br_nfse_focus.model_focusnfe_nfse
 msgid "FocusNFE NFSE"
 msgstr ""
@@ -245,11 +250,6 @@ msgstr ""
 #: code:addons/l10n_br_nfse_focus/models/document.py:0
 #, python-format
 msgid "Successfully Processed"
-msgstr ""
-
-#. module: l10n_br_nfse_focus
-#: model:ir.model,name:l10n_br_nfse_focus.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_nfse_focus
