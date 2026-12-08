@@ -219,6 +219,12 @@ class TestInvoiceRefund(AccountMoveBRCommon):
             "the fiscal operation update on the reversal.",
         )
 
+        self.assertEqual(
+            invoice.payment_state,
+            "reversed",
+            "The invoice should be marked as reversed after the full refund.",
+        )
+
     def test_refund_force_fiscal_operation(self):
         reverse_vals = self.reverse_vals
         invoice = self.invoice

@@ -591,6 +591,10 @@ class AccountMove(models.Model):
         reconciled_lines = fiscal_records.line_ids.filtered(
             lambda line: line.matched_debit_ids or line.matched_credit_ids
         )
+        counterpart_lines = (
+            reconciled_lines.matched_debit_ids.debit_move_id
+            | reconciled_lines.matched_credit_ids.credit_move_id
+        )
         if reconciled_lines:
             reconciled_lines.remove_move_reconcile()
 
@@ -639,9 +643,10 @@ class AccountMove(models.Model):
                     )
 
         if reconciled_lines:
-            accounts = reconciled_lines.account_id
+            lines_to_reconcile = reconciled_lines | counterpart_lines
+            accounts = lines_to_reconcile.account_id
             for account in accounts:
-                account_lines = reconciled_lines.filtered(
+                account_lines = lines_to_reconcile.filtered(
                     lambda line, account=account: line.account_id == account
                 )
                 for currency in account_lines.currency_id:
