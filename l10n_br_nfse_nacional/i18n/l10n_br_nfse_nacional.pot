@@ -117,6 +117,20 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_cEndPost
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_cEndPost
+msgid "Código alfanumérico"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_partner__nfse10_cEndPost
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_users__nfse10_cEndPost
+msgid ""
+"Código alfanumérico do Endereçamento Postal no exterior do prestador do "
+"serviço."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_CST
 msgid "Código de Situação Tributária"
 msgstr ""
@@ -186,6 +200,18 @@ msgstr ""
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cLocPrestacao
 msgid "Código do município onde o serviço foi prestado (tabela do IBGE)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_partner__nfse10_cPais
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_users__nfse10_cPais
+msgid "Código do país (Tabela de Países ISO)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_cPais
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_cPais
+msgid "Código do país (nfse_cPais)"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
@@ -316,6 +342,19 @@ msgid "Erro na emissão"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_xEstProvReg
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_xEstProvReg
+msgid "Estado"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_partner__nfse10_xEstProvReg
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_users__nfse10_xEstProvReg
+msgid ""
+"Estado, província ou região da cidade no exterior do prestador do serviço."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model,name:l10n_br_nfse_nacional.model_l10n_br_fiscal_document
 msgid "Fiscal Document"
 msgstr ""
@@ -405,6 +444,7 @@ msgstr ""
 
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_partner__nfse10_endExt
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_users__nfse10_endExt
 msgid "Grupo de informações específicas de endereço no exterior"
 msgstr ""
 
@@ -611,6 +651,18 @@ msgstr ""
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__provedor_nfse
 msgid "NFSe Provider"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_xCidade
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_xCidade
+msgid "Nome da cidade no exterior do prestador"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_partner__nfse10_xCidade
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_res_users__nfse10_xCidade
+msgid "Nome da cidade no exterior do prestador do serviço."
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
@@ -1121,6 +1173,7 @@ msgstr ""
 
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_endExt
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_endExt
 msgid "endExt"
 msgstr ""
 
