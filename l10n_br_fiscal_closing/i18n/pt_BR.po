@@ -209,6 +209,11 @@ msgid "Fiscal Closing Period"
 msgstr "Período de Fechamento Fiscal"
 
 #. module: l10n_br_fiscal_closing
+#: model:ir.model,name:l10n_br_fiscal_closing.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr "Documento Fiscal"
+
+#. module: l10n_br_fiscal_closing
 #: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__raiz
 msgid "Folder structure path"
 msgstr "Caminho da estrutura da pasta"
@@ -501,11 +506,6 @@ msgstr ""
 "Planejado: Atividades futuras."
 
 #. module: l10n_br_fiscal_closing
-#: model:ir.model,name:l10n_br_fiscal_closing.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
-msgstr ""
-
-#. module: l10n_br_fiscal_closing
 #: model:ir.model.constraint,message:l10n_br_fiscal_closing.constraint_l10n_br_fiscal_closing_fiscal_closing_unique
 msgid "The closing must be unique for the company in a period of time."
 msgstr "O fechamento deve ser único para a empresa em um período de tempo."
@@ -534,9 +534,6 @@ msgstr "Ano"
 #: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__zip_file
 msgid "Zip File"
 msgstr "Arquivo ZIP"
-
-#~ msgid "Fiscal Document"
-#~ msgstr "Documento Fiscal"
 
 #~ msgid "Followers (Channels)"
 #~ msgstr "Seguidores (Canais)"
