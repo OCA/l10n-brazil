@@ -22,6 +22,11 @@ msgid "Companies"
 msgstr "Empresas"
 
 #. module: l10n_br_nfse_paulistana
+#: model:ir.model,name:l10n_br_nfse_paulistana.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr "Documento Fiscal"
+
+#. module: l10n_br_nfse_paulistana
 #: model:ir.model.fields,field_description:l10n_br_nfse_paulistana.field_l10n_br_fiscal_document__is_nfse_paulistana
 msgid "Is NFSe Paulistana?"
 msgstr ""
@@ -51,11 +56,6 @@ msgid "Procesado com Sucesso"
 msgstr "Processado com Sucesso"
 
 #. module: l10n_br_nfse_paulistana
-#: model:ir.model,name:l10n_br_nfse_paulistana.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
-msgstr ""
-
-#. module: l10n_br_nfse_paulistana
 #: model:ir.model.fields,help:l10n_br_nfse_paulistana.field_l10n_br_fiscal_document__is_nfse_paulistana
 msgid "Technical field to identify if the document is a NFSe Paulistana."
 msgstr ""
@@ -79,9 +79,6 @@ msgstr ""
 
 #~ msgid "Display Name"
 #~ msgstr "Nome Exibido"
-
-#~ msgid "Fiscal Document"
-#~ msgstr "Documento Fiscal"
 
 #~ msgid "ID"
 #~ msgstr "ID"
