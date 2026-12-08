@@ -107,6 +107,11 @@ msgid "Field: %s"
 msgstr "Campo: %s"
 
 #. module: l10n_br_nfse_focus
+#: model:ir.model,name:l10n_br_nfse_focus.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_nfse_focus
 #: model:ir.model,name:l10n_br_nfse_focus.model_focusnfe_nfse
 msgid "FocusNFE NFSE"
 msgstr "FocusNFE NFSE"
@@ -262,11 +267,6 @@ msgstr "Tipo de Serviço"
 #, python-format
 msgid "Successfully Processed"
 msgstr "Processado com Sucesso"
-
-#. module: l10n_br_nfse_focus
-#: model:ir.model,name:l10n_br_nfse_focus.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
-msgstr ""
 
 #. module: l10n_br_nfse_focus
 #. odoo-python
