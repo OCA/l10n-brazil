@@ -45,7 +45,8 @@ class TestAccountMovePisCofinsSunsetBlock(TransactionCase):
         invoice = self._invoice("out_invoice", date(2026, 12, 31), self.pis_cofins)
         invoice._check_pis_cofins_sunset_block()
 
-    def test_vendor_bill_never_blocked(self):
+    def test_vendor_bill_blocked_when_flag_enabled(self):
         self.company.pis_cofins_sunset_block = True
         invoice = self._invoice("in_invoice", date(2027, 1, 21), self.pis_cofins)
-        invoice._check_pis_cofins_sunset_block()
+        with self.assertRaises(UserError):
+            invoice._check_pis_cofins_sunset_block()
