@@ -270,6 +270,97 @@ class TestDereMonthly(DereCommon):
         self.assertEqual(equity_line.dere12_natSaldoInic, "C")
         self.assertEqual(equity_line.dere12_vSaldoFinal, 40.0)
 
+    def test_d1101_prior_period_reversal_stays_in_gross_movement(self):
+        expense = self.env["account.account"].create(
+            {
+                "name": "Effective loss",
+                "code": "DERE4419",
+                "account_type": "expense",
+                "company_ids": [Command.set(self.company.ids)],
+                "l10n_br_dere_cta_interna": "4419",
+                "l10n_br_dere_dbr_mista": "000",
+                "l10n_br_dere_cta_ref": "4",
+                "l10n_br_dere_nat_cta": "D",
+                "l10n_br_dere_cod_nat": "5",
+                "l10n_br_dere_cod_trib": self.tax_admin_fee.id,
+            }
+        )
+        declaration = self._create_declaration("2026-10")
+        self._table_period(declaration).action_generate_tables()
+        original = self._post_entry(
+            "2026-07-15",
+            self.receivable,
+            expense,
+            40.0,
+            ref="Prior loss credit",
+        )
+        reversal = original._reverse_moves(
+            default_values_list=[{"date": "2026-10-20", "ref": "Loss reversal"}]
+        )
+        if reversal.state != "posted":
+            reversal.action_post()
+        self._post_entry(
+            "2026-10-21",
+            self.receivable,
+            expense,
+            25.0,
+            ref="Unrelated credit",
+        )
+        declaration.action_generate_d1101()
+        line = declaration.trial_line_ids.filtered(
+            lambda rec: rec.pgcc_account_id.account_id == expense
+        )
+        self.assertEqual(line.dere12_vMovDebt, 40.0)
+        self.assertEqual(line.dere12_vMovCred, 25.0)
+        self.assertFalse(line.dere12_vAjusteDebt)
+        self.assertFalse(line.dere12_vAjusteCred)
+        self.assertEqual(line.dere12_natVApur, "D")
+        self.assertEqual(line.dere12_vApur, 40.0)
+
+    def test_d1101_cash_receipt_code_apures_asset_on_credit(self):
+        tax = self.env.ref("l10n_br_dere.tax_120510001")
+        self.assertEqual(tax.vapur_nature, "C")
+        receivable = self.env["account.account"].create(
+            {
+                "name": "Stipulated contracts fee",
+                "code": "DERE1232",
+                "account_type": "asset_receivable",
+                "reconcile": True,
+                "company_ids": [Command.set(self.company.ids)],
+                "l10n_br_dere_cta_interna": "1232",
+                "l10n_br_dere_dbr_mista": "000",
+                "l10n_br_dere_cta_ref": "1232",
+                "l10n_br_dere_nat_cta": "D",
+                "l10n_br_dere_cod_nat": "1",
+                "l10n_br_dere_cod_trib": tax.id,
+            }
+        )
+        declaration = self._create_declaration("2026-10")
+        self._table_period(declaration).action_generate_tables()
+        self._post_entry(
+            "2026-10-05",
+            receivable,
+            self.fee_account,
+            500.0,
+            ref="New right",
+        )
+        self._post_entry(
+            "2026-10-25",
+            self.fee_account,
+            receivable,
+            600.0,
+            ref="Receipt",
+        )
+        declaration.action_generate_d1101()
+        line = declaration.trial_line_ids.filtered(
+            lambda rec: rec.pgcc_account_id.account_id == receivable
+        )
+        self.assertEqual(line.pgcc_account_id.dere12_natCta, "D")
+        self.assertEqual(line.dere12_vMovDebt, 500.0)
+        self.assertEqual(line.dere12_vMovCred, 600.0)
+        self.assertEqual(line.dere12_natVApur, "C")
+        self.assertEqual(line.dere12_vApur, 600.0)
+
     def test_d1101_result_opening_uses_closing_cycle(self):
         self.company.dere_freq_encerr = "A"
         declaration = self._create_declaration("2027-03")

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Cash basis: commissions received. vApur follows the credit write-off. -->
+    <record id="tax_120510001" model="l10n_br_dere.tax.code">
+        <field name="vapur_nature">C</field>
+    </record>
+</odoo>

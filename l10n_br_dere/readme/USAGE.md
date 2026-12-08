@@ -42,12 +42,16 @@ consulta seguinte, manual ou pelo cron (backoff exponencial de 2 a 60
 minutos). O recibo e o protocolo do lote ficam separados em cada
 evento.
 
-O `vApur` do D-1101 segue a fórmula oficial de movimento: valor bruto
-do lado da natureza mais ajustes. Contas de natureza variável (`natCta`
-V) tomam `natVApur` do lado de fechamento do período, e estornos entram
-como `vAjusteDebt` / `vAjusteCred`. O encerramento é bloqueado quando os
-saldos finais do D-1106 não batem com o D-1101, ou quando o recibo do
-D-1011 usado no D-1101 mudou.
+O `vApur` do D-1101 segue a fórmula oficial. O lado (`natVApur`) vem do
+código de tributação quando ele define movimento a débito ou a crédito;
+nos demais, vem da natureza da conta. Conta de natureza variável
+(`natCta` V) usa o lado de fechamento do período. Estorno só vira ajuste
+quando o lançamento original é do mesmo mês: o débito do estorno exclui
+crédito (`vAjusteCred`) e o crédito do estorno exclui débito
+(`vAjusteDebt`), sempre até o movimento bruto desse lado. Estorno de
+outro mês permanece no movimento bruto. O encerramento é bloqueado
+quando os saldos finais do D-1106 não batem com o D-1101, ou quando o
+recibo do D-1011 usado no D-1101 mudou.
 
 ## Substituir, excluir e reabrir
 
