@@ -132,6 +132,11 @@ msgid "Dados das duplicatas NT 2011/004"
 msgstr ""
 
 #. module: l10n_br_account_nfe
+#: model:ir.model,name:l10n_br_account_nfe.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_account_nfe
 #: model:ir.model.fields,field_description:l10n_br_account_nfe.field_nfe_40_detpag__nfe40_indPag
 msgid "Forma de Pagamento (nfe_indPag)"
 msgstr ""
@@ -220,9 +225,4 @@ msgstr ""
 #. module: l10n_br_account_nfe
 #: model:ir.model,name:l10n_br_account_nfe.model_ir_actions_report
 msgid "Report Action"
-msgstr ""
-
-#. module: l10n_br_account_nfe
-#: model:ir.model,name:l10n_br_account_nfe.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
 msgstr ""
