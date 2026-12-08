@@ -86,6 +86,11 @@ msgid "Espécie dos volumes transportados"
 msgstr ""
 
 #. module: l10n_br_delivery_nfe
+#: model:ir.model,name:l10n_br_delivery_nfe.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr "Documento Fiscal"
+
+#. module: l10n_br_delivery_nfe
 #: model:ir.actions.act_window,name:l10n_br_delivery_nfe.action_generate_volume_ids
 #: model_terms:ir.ui.view,arch_db:l10n_br_delivery_nfe.view_stock_generate_volumes
 msgid "Generate Draft Volumes"
@@ -315,11 +320,6 @@ msgid "Stock Picking"
 msgstr "Entrega"
 
 #. module: l10n_br_delivery_nfe
-#: model:ir.model,name:l10n_br_delivery_nfe.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
-msgstr ""
-
-#. module: l10n_br_delivery_nfe
 #: model:ir.model.fields,help:l10n_br_delivery_nfe.field_stock_picking__has_vol
 msgid "Technical Field: True if the picking has already generated Volume IDs."
 msgstr "Campo técnico: verdadeiro se a entrega já gerou os volumes."
@@ -387,9 +387,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_delivery_nfe.field_stock_invoice_onshipping_vol__invoice_wizard_id
 msgid "stock.invoice.onshipping"
 msgstr ""
-
-#~ msgid "Fiscal Document"
-#~ msgstr "Documento Fiscal"
 
 #~ msgid "The partner that is doing the delivery service."
 #~ msgstr "O parceiro que está realizando o serviço de entrega."
