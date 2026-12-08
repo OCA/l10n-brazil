@@ -108,6 +108,16 @@ msgstr ""
 "%(error)s"
 
 #. module: l10n_br_nfse_dfe
+#: model:ir.model,name:l10n_br_nfse_dfe.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr "Documento Fiscal"
+
+#. module: l10n_br_nfse_dfe
+#: model:ir.model,name:l10n_br_nfse_dfe.model_l10n_br_fiscal_document_line
+msgid "Fiscal Document Line"
+msgstr "Linha do Documento Fiscal"
+
+#. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_dfe_specific_search_wizard__fiscal_type
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_dfe_dfe__fiscal_type
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_dfe_distribution_log__fiscal_type
@@ -119,13 +129,6 @@ msgstr "Tipo Fiscal"
 #: model:ir.model,name:l10n_br_nfse_dfe.model_l10n_br_fiscal_dfe_document
 msgid "Fiscal document from distribution service"
 msgstr "Documento fiscal do serviço de distribuição"
-
-#. module: l10n_br_nfse_dfe
-#: model:ir.model,name:l10n_br_nfse_dfe.model_l10n_br_fiscal_document_line
-msgid ""
-"Grupo a ser informado nas vendas interestarduais para consumidor final,\n"
-"não contribuinte de ICMS"
-msgstr ""
 
 #. module: l10n_br_nfse_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse_dfe.nfse_dfe_document_tree
@@ -341,11 +344,6 @@ msgid "Status Code"
 msgstr "Código de Status"
 
 #. module: l10n_br_nfse_dfe
-#: model:ir.model,name:l10n_br_nfse_dfe.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
-msgstr ""
-
-#. module: l10n_br_nfse_dfe
 #. odoo-python
 #: code:addons/l10n_br_nfse_dfe/wizards/document_import_wizard.py:0
 #, python-format
@@ -421,12 +419,6 @@ msgstr "XML"
 #, python-format
 msgid "You can only import the NFS-e when the DF-e is completed."
 msgstr "Você só pode importar a NFS-e quando o DF-e estiver completo."
-
-#~ msgid "Fiscal Document"
-#~ msgstr "Documento Fiscal"
-
-#~ msgid "Fiscal Document Line"
-#~ msgstr "Linha do Documento Fiscal"
 
 #~ msgid "Search NFS-e"
 #~ msgstr "Pesquisar NFS-e"
