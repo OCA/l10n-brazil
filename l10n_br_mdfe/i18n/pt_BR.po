@@ -1842,6 +1842,18 @@ msgid "Data e hora do recebimento, no formato AAAA-MM-DDTHH:MM:SS"
 msgstr ""
 
 #. module: l10n_br_mdfe
+#: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_fiscal_document__mdfe30_dhIniViagem
+msgid "Data e hora previstos de inicio"
+msgstr ""
+
+#. module: l10n_br_mdfe
+#: model:ir.model.fields,help:l10n_br_mdfe.field_l10n_br_fiscal_document__mdfe30_dhIniViagem
+msgid ""
+"Data e hora previstos de inicio da viagem\n"
+"Formato AAAA-MM-DDTHH:MM:DD TZD"
+msgstr ""
+
+#. module: l10n_br_mdfe
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_fiscal_document__mdfe30_dhTrem
 msgid "Data/hora de Liberação do Trem"
 msgstr ""
@@ -2284,6 +2296,16 @@ msgid "Final State"
 msgstr "Estado Final"
 
 #. module: l10n_br_mdfe
+#: model:ir.model,name:l10n_br_mdfe.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr "Documento Fiscal"
+
+#. module: l10n_br_mdfe
+#: model:ir.model,name:l10n_br_mdfe.model_l10n_br_fiscal_document_related
+msgid "Fiscal Document Related"
+msgstr "Documento Fiscal Relacionado"
+
+#. module: l10n_br_mdfe
 #: model:ir.model,name:l10n_br_mdfe.model_l10n_br_fiscal_document_type
 msgid "Fiscal Document Type"
 msgstr "Tipo de Documento Fiscal"
@@ -2479,11 +2501,6 @@ msgstr ""
 #. module: l10n_br_mdfe
 #: model:ir.model.fields,help:l10n_br_mdfe.field_l10n_br_mdfe_modal_aquaviario__mdfe30_infTermDescarreg
 msgid "Grupo de informações dos terminais de descarregamento."
-msgstr ""
-
-#. module: l10n_br_mdfe
-#: model:ir.model,name:l10n_br_mdfe.model_l10n_br_fiscal_document_related
-msgid "Grupo do Cupom Fiscal vinculado à NF-e"
 msgstr ""
 
 #. module: l10n_br_mdfe
@@ -2813,6 +2830,18 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_mdfe
+#: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_fiscal_document__mdfe30_indCarregaPosterior
+msgid "Indicador de MDF-e com inclusão"
+msgstr ""
+
+#. module: l10n_br_mdfe
+#: model:ir.model.fields,help:l10n_br_mdfe.field_l10n_br_fiscal_document__mdfe30_indCarregaPosterior
+msgid ""
+"Indicador de MDF-e com inclusão da Carga posterior a emissão por evento de "
+"inclusão de DF-e"
+msgstr ""
+
+#. module: l10n_br_mdfe
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_fiscal_document_related__mdfe30_indPrestacaoParcial
 msgid "Indicador de Prestação parcial"
 msgstr ""
@@ -2836,6 +2865,11 @@ msgid ""
 "fidelizadas.\n"
 "Preencher com “1” para indicar operação de transporte de alto desempenho, "
 "demais casos não informar a tag"
+msgstr ""
+
+#. module: l10n_br_mdfe
+#: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_fiscal_document__mdfe30_indCanalVerde
+msgid "Indicador de participação do Canal Verde"
 msgstr ""
 
 #. module: l10n_br_mdfe
@@ -6059,11 +6093,6 @@ msgid "TARAUACA"
 msgstr ""
 
 #. module: l10n_br_mdfe
-#: model:ir.model,name:l10n_br_mdfe.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
-msgstr ""
-
-#. module: l10n_br_mdfe
 #: model:ir.model.fields.selection,name:l10n_br_mdfe.selection__l10n_br_fiscal_document__mdfe30_cPrtDest__brtff
 #: model:ir.model.fields.selection,name:l10n_br_mdfe.selection__l10n_br_fiscal_document__mdfe30_cPrtEmb__brtff
 #: model:ir.model.fields.selection,name:l10n_br_mdfe.selection__l10n_br_mdfe_modal_aquaviario_carregamento__loading_harbor__brtff
@@ -7094,9 +7123,3 @@ msgstr ""
 
 #~ msgid "Country"
 #~ msgstr "País"
-
-#~ msgid "Fiscal Document"
-#~ msgstr "Documento Fiscal"
-
-#~ msgid "Fiscal Document Related"
-#~ msgstr "Documento Fiscal Relacionado"
