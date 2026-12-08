@@ -24,6 +24,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     MODELO_FISCAL_MDFE,
     PROCESSADOR_OCA,
 )
+from odoo.addons.l10n_br_fiscal_edi.tools import EDI_IMPORT_NO_CREATE
 from odoo.addons.l10n_br_mdfe_spec.models.v3_0.mdfe_modal_aquaviario_v3_00 import (
     AQUAV_TPNAV,
 )
@@ -967,9 +968,12 @@ class MDFe(spec_models.StackedModel):
         # remain creatable: l10n_br_mdfe.municipio.descarga.city_id is
         # required=True and the municípios de descarga are often not in the DB
         # yet.
-        ctx["spec_create_forbidden_models"] = {
-            "res.country.state": "skip",
-        }
+        forbidden = {"res.country.state": "skip"}
+        if self.env.context.get(EDI_IMPORT_NO_CREATE):
+            # The import service creates no registry from a file: a city that
+            # the database lacks stays empty (provisional decision).
+            forbidden["res.city"] = "skip"
+        ctx["spec_create_forbidden_models"] = forbidden
         document = (
             self.env["mdfe.30.tmdfe_infmdfe"]
             .with_context(**ctx)
@@ -1288,9 +1292,7 @@ class MDFe(spec_models.StackedModel):
             "type": "binary",
         }
         report = self.env.ref("l10n_br_mdfe.main_template_damdfe")
-        pdf_data = report._render_qweb_pdf(
-            "main_template_damdfe", self.fiscal_line_ids.document_id.ids
-        )
+        pdf_data = report._render_qweb_pdf("main_template_damdfe", self.ids)
         attachment_data["datas"] = base64.b64encode(pdf_data[0])
         file_pdf = self.file_report_id
         self.file_report_id = False
