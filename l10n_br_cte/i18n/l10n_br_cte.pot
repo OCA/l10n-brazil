@@ -1511,17 +1511,17 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_cte
-#: model:ir.model.fields,field_description:l10n_br_cte.field_res_partner__cte40_cPais
-#: model:ir.model.fields,field_description:l10n_br_cte.field_res_users__cte40_cPais
-msgid "Código do país"
-msgstr ""
-
-#. module: l10n_br_cte
 #: model:ir.model.fields,help:l10n_br_cte.field_res_partner__cte40_cPais
 #: model:ir.model.fields,help:l10n_br_cte.field_res_users__cte40_cPais
 msgid ""
 "Código do país\n"
 "Utilizar a tabela do BACEN"
+msgstr ""
+
+#. module: l10n_br_cte
+#: model:ir.model.fields,field_description:l10n_br_cte.field_res_partner__cte40_cPais
+#: model:ir.model.fields,field_description:l10n_br_cte.field_res_users__cte40_cPais
+msgid "Código do país (cte_cPais)"
 msgstr ""
 
 #. module: l10n_br_cte
