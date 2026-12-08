@@ -121,9 +121,22 @@ msgid "01 - Industrial - Beneficiamento"
 msgstr "01 - Industrial - Beneficiamento"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation__simples_ibs_cbs_activity__01
+msgid ""
+"01 - Revenda de mercadorias, venda de mercadorias industrializadas pelo "
+"contribuinte - Anexo I"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__industry_type__02
 msgid "02 - Industrial - Montagem"
 msgstr "02 - Industrial - Montagem"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation__simples_ibs_cbs_activity__02
+msgid ""
+"02 - Operações com os demais bens materiais, sem incidência de ICMS - Anexo I"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__industry_type__03
@@ -131,9 +144,23 @@ msgid "03 - Industrial - Acondicionamento ou Reacondicionamento"
 msgstr "03 - Industrial - Acondicionamento ou Reacondicionamento"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation__simples_ibs_cbs_activity__03
+msgid ""
+"03 - Venda de mercadorias industrializadas pelo contribuinte, com "
+"industrialização incentivada na Zona Franca de Manaus - Anexo II"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__industry_type__04
 msgid "04 - Industrial - Renovação ou Recondicionamento"
 msgstr "04 - Industrial - Renovação ou Recondicionamento"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation__simples_ibs_cbs_activity__04
+msgid ""
+"04 - Operações com os demais bens materiais, com industrialização "
+"incentivada na Zona Franca de Manaus, sem incidência de ICMS - Anexo II"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__industry_type__05
@@ -549,6 +576,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_partner__ind_ie_dest__9
 msgid "9 - Não Contribuinte"
 msgstr "9 - Não Contribuinte"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation__simples_ibs_cbs_activity__90
+msgid "90 - Operações não tributáveis"
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.report_fiscal_totals
