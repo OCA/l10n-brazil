@@ -1754,7 +1754,7 @@ class NFeLine(spec_models.StackedModel):
                         % {"line": line.name, "declared": declared}
                     )
         for note in notes:
-            _logger.warning("NFe import: %s", note)
+            _logger.info("NFe import: %s", note)
         return notes
 
     def _import_taxed_by_supplier(self, kind):
