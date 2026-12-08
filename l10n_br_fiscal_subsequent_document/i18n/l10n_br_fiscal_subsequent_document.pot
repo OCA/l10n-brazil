@@ -86,6 +86,11 @@ msgid "Draft"
 msgstr ""
 
 #. module: l10n_br_fiscal_subsequent_document
+#: model:ir.model,name:l10n_br_fiscal_subsequent_document.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_fiscal_subsequent_document
 #: model:ir.model,name:l10n_br_fiscal_subsequent_document.model_l10n_br_fiscal_operation
 msgid "Fiscal Operation"
 msgstr ""
@@ -225,11 +230,6 @@ msgstr ""
 #. module: l10n_br_fiscal_subsequent_document
 #: model:ir.model.fields,field_description:l10n_br_fiscal_subsequent_document.field_l10n_br_fiscal_document__document_subsequent_generated
 msgid "Subsequent documents generated?"
-msgstr ""
-
-#. module: l10n_br_fiscal_subsequent_document
-#: model:ir.model,name:l10n_br_fiscal_subsequent_document.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_fiscal_subsequent_document
