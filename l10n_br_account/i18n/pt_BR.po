@@ -213,16 +213,6 @@ msgid "Alíquota da COFINS, relativa à apuração própria (%)."
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_vAliqProd
-msgid "Alíquota do COFINS (em reais) (NT2011/004)"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_vAliqProd
-msgid "Alíquota do COFINS ST(em reais)"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_pICMSEfet
 msgid "Alíquota do ICMS efetivo"
 msgstr ""
@@ -237,6 +227,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_pAliqPis
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_pAliqPis
 msgid "Alíquota do PIS"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_vAliqProd
+msgid "Alíquota do PIS (em reais)"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_vAliqProd
+msgid "Alíquota do PIS (em reais) (NT2011/004)"
 msgstr ""
 
 #. module: l10n_br_account
@@ -1478,55 +1478,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_CST
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_CST
 msgid "Código de Situação Tributária"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_CST
-msgid "Código de Situação Tributária do COFINS"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_CST
-msgid ""
-"Código de Situação Tributária do COFINS:\n"
-"49 - Outras Operações de Saída\n"
-"50 - Operação com Direito a Crédito - Vinculada Exclusivamente a Receita "
-"Tributada no Mercado Interno\n"
-"51 - Operação com Direito a Crédito – Vinculada Exclusivamente a Receita Não "
-"Tributada no Mercado Interno\n"
-"52 - Operação com Direito a Crédito - Vinculada Exclusivamente a Receita de "
-"Exportação\n"
-"53 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas e Não-"
-"Tributadas no Mercado Interno\n"
-"54 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas no "
-"Mercado Interno e de Exportação\n"
-"55 - Operação com Direito a Crédito - Vinculada a Receitas Não-Tributadas no "
-"Mercado Interno e de Exportação\n"
-"56 - Operação com Direito a Crédito - Vinculada a Receitas Tributadas e Não-"
-"Tributadas no Mercado Interno, e de Exportação\n"
-"60 - Crédito Presumido - Operação de Aquisição Vinculada Exclusivamente a "
-"Receita Tributada no Mercado Interno\n"
-"61 - Crédito Presumido - Operação de Aquisição Vinculada Exclusivamente a "
-"Receita Não-Tributada no Mercado Interno\n"
-"62 - Crédito Presumido - Operação de Aquisição Vinculada Exclusivamente a "
-"Receita de Exportação\n"
-"63 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas "
-"Tributadas e Não-Tributadas no Mercado Interno\n"
-"64 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas "
-"Tributadas no Mercado Interno e de Exportação\n"
-"65 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas Não-"
-"Tributadas no Mercado Interno e de Exportação\n"
-"66 - Crédito Presumido - Operação de Aquisição Vinculada a Receitas "
-"Tributadas e Não-Tributadas no Mercado Interno, e de Exportação\n"
-"67 - Crédito Presumido - Outras Operações\n"
-"70 - Operação de Aquisição sem Direito a Crédito\n"
-"71 - Operação de Aquisição com Isenção\n"
-"72 - Operação de Aquisição com Suspensão\n"
-"73 - Operação de Aquisição a Alíquota Zero\n"
-"74 - Operação de Aquisição sem Incidência da Contribuição\n"
-"75 - Operação de Aquisição por Substituição Tributária\n"
-"98 - Outras Operações de Entrada\n"
-"99 - Outras Operações."
 msgstr ""
 
 #. module: l10n_br_account
@@ -2802,6 +2753,7 @@ msgid "Fiscal Deductions"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model,name:l10n_br_account.model_l10n_br_fiscal_document
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__fiscal_document_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__fiscal_document_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__document_id
@@ -2816,6 +2768,7 @@ msgid "Fiscal Document (nfe_det_infNFe_id)"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model,name:l10n_br_account.model_l10n_br_fiscal_document_line
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__fiscal_document_line_id
 msgid "Fiscal Document Line"
 msgstr "Linha do Documento Fiscal"
@@ -3116,13 +3069,6 @@ msgstr "Valor bruto do produto/serviço"
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_infoCompl
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_infoCompl
 msgid "Grupo"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model,name:l10n_br_account.model_l10n_br_fiscal_document_line
-msgid ""
-"Grupo a ser informado nas vendas interestarduais para consumidor final,\n"
-"não contribuinte de ICMS"
 msgstr ""
 
 #. module: l10n_br_account
@@ -6105,6 +6051,11 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_vOutro
+msgid "Outras despesas acessórias"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfe40_vOutro
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfe40_vOutro
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfe40_vOutro
@@ -6562,13 +6513,13 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_qBCProd
-msgid "Quantidade Vendida"
+#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_qBCProd
+msgid "Quantidade Vendida  (NT2011/004)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_qBCProd
-msgid "Quantidade Vendida  (NT2011/004)"
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_qBCProd
+msgid "Quantidade Vendida (NT2011/004)"
 msgstr ""
 
 #. module: l10n_br_account
@@ -6990,11 +6941,6 @@ msgid ""
 "Informar a série do documento fiscal (informar zero se inexistente).\n"
 "Série na faixa [920-969]: Reservada para emissão por contribuinte pessoa "
 "física com inscrição estadual."
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model,name:l10n_br_account.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_account
@@ -7704,9 +7650,13 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_account.field_account_payment__cte40_toma
 msgid ""
 "Tomador do Serviço\n"
-"Preencher com: \n"
-"               4 - Outros\n"
-"               Obs: Informar os dados cadastrais do tomador do serviço"
+"Preencher com:\n"
+"               0-Remetente;\n"
+"               1-Expedidor;\n"
+"               2-Recebedor;\n"
+"               3-Destinatário\n"
+"               Serão utilizadas as informações contidas no respectivo grupo, "
+"conforme indicado pelo conteúdo deste campo"
 msgstr ""
 
 #. module: l10n_br_account
@@ -7877,6 +7827,20 @@ msgid ""
 "2 - Imunidade;\n"
 "3 - Exportação de serviço;\n"
 "4 - Não Incidência;"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_CST
+msgid "Tributação pelo ICMS"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__nfe40_CST
+msgid ""
+"Tributação pelo ICMS \n"
+"10 - Tributada e com cobrança do ICMS por substituição tributária;\n"
+"20 – Redução de base de cálculo\n"
+"90 – Outros."
 msgstr ""
 
 #. module: l10n_br_account
@@ -8280,7 +8244,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_vBC
-msgid "Valor da BC do COFINS ST"
+msgid "Valor da BC do ICMS"
 msgstr ""
 
 #. module: l10n_br_account
@@ -8764,11 +8728,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfe40_vOrig
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfe40_vOrig
 msgid "Valor original da fatura"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_vOutro
-msgid "Valor outras retenções"
 msgstr ""
 
 #. module: l10n_br_account
