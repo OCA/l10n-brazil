@@ -22,6 +22,26 @@ msgid "'DANFSe-%s' % (object.document_number or object.id)"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pAliqCofins
+msgid "Alíquota da COFINS"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pAliqCofins
+msgid "Alíquota da COFINS, relativa à apuração própria (%)."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pAliqPis
+msgid "Alíquota do PIS"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pAliqPis
+msgid "Alíquota do PIS, relativa à apuração própria (%)."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #. odoo-python
 #: code:addons/l10n_br_nfse_nacional/models/document.py:0
 #, python-format
@@ -92,6 +112,133 @@ msgid "Could not reach the NFS-e Nacional service (ADN) at %(url)s: %(err)s"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cNBS
+msgid "Código NBS correspondente"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cNBS
+msgid ""
+"Código NBS correspondente ao serviço prestado, seguindo a versão 2.0, "
+"conforme Anexo B"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_CST
+msgid "Código de Situação Tributária"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_CST
+msgid ""
+"Código de Situação Tributária do PIS/COFINS (CST):\n"
+"00 - Nenhum;\n"
+"01 - Operação Tributável com Alíquota Básica;\n"
+"02 - Operação Tributável com Alíquota Diferenciada;\n"
+"03 - Operação Tributável com Alíquota por Unidade de Medida de Produto;\n"
+"04 - Operação Tributável monofásica - Revenda a Alíquota Zero;\n"
+"05 - Operação Tributável por Substituição Tributária;\n"
+"06 - Operação Tributável a Alíquota Zero;\n"
+"07 - Operação Isenta da Contribuição;\n"
+"08 - Operação sem Incidência da Contribuição;\n"
+"09 - Operação com Suspensão da Contribuição;\n"
+"49 - Outras Operações de Saída;\n"
+"50 - Operação com Direito a Crédito – Vinculada Exclusivamente a Receita "
+"Tributada no Mercado Interno;\n"
+"51 - Operação com Direito a Crédito – Vinculada Exclusivamente a Receita Não-"
+"Tributada no Mercado Interno;\n"
+"52 - Operação com Direito a Crédito – Vinculada Exclusivamente a Receita de "
+"Exportação;\n"
+"53 - Operação com Direito a Crédito – Vinculada a Receitas Tributadas e Não-"
+"Tributadas no Mercado Interno;\n"
+"54 - Operação com Direito a Crédito – Vinculada a Receitas Tributadas no "
+"Mercado Interno e de Exportação;\n"
+"55 - Operação com Direito a Crédito – Vinculada a Receitas Não Tributadas no "
+"Mercado Interno e de Exportação;\n"
+"56 - Operação com Direito a Crédito – Vinculada a Receitas Tributadas e Não-"
+"Tributadas no Mercado Interno e de Exportação;\n"
+"60 - Crédito Presumido – Operação de Aquisição Vinculada Exclusivamente a "
+"Receita Tributada no Mercado Interno;\n"
+"61 - Crédito Presumido – Operação de Aquisição Vinculada Exclusivamente a "
+"Receita Não-Tributada no Mercado Interno;\n"
+"62 - Crédito Presumido – Operação de Aquisição Vinculada Exclusivamente a "
+"Receita de Exportação;\n"
+"63 - Crédito Presumido – Operação de Aquisição Vinculada a Receitas "
+"Tributadas e Não-Tributadas no Mercado Interno;\n"
+"64 - Crédito Presumido – Operação de Aquisição Vinculada a Receitas "
+"Tributadas no Mercado Interno e de Exportação;\n"
+"65 - Crédito Presumido – Operação de Aquisição Vinculada a Receitas Não-"
+"Tributadas no Mercado Interno e de Exportação;\n"
+"66 - Crédito Presumido – Operação de Aquisição Vinculada a Receitas "
+"Tributadas e Não-Tributadas no Mercado Interno e de Exportação;\n"
+"67 - Crédito Presumido – Outras Operações;\n"
+"70 - Operação de Aquisição sem Direito a Crédito;\n"
+"71 - Operação de Aquisição com Isenção;\n"
+"72 - Operação de Aquisição com Suspensão;\n"
+"73 - Operação de Aquisição a Alíquota Zero;\n"
+"74 - Operação de Aquisição sem Incidência da Contribuição;\n"
+"75 - Operação de Aquisição por Substituição Tributária;\n"
+"98 - Outras Operações de Entrada;\n"
+"99 - Outras Operações;"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cTribMun
+msgid "Código de tributação municipal do ISSQN"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cTribNac
+msgid "Código de tributação nacional do ISSQN"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cTribNac
+msgid ""
+"Código de tributação nacional do ISSQN, nos termos da LC 116/2003, conforme "
+"aba MUN.INCID_INFO.SERV. do ANEXO I\n"
+"Regra de formação - 6 dígitos numéricos sendo: 2 para Item (LC 116/2003), 2 "
+"para Subitem (LC 116/2003) e 2 para Desdobro Nacional"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cLocPrestacao
+msgid "Código do município onde o serviço"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cLocPrestacao
+msgid "Código do município onde o serviço foi prestado (tabela do IBGE)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cPaisPrestacao
+msgid "Código do país onde o serviço"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cPaisPrestacao
+msgid "Código do país onde o serviço foi prestado (Tabela de Países ISO)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cPaisResult
+msgid "Código do país onde se verficou"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cPaisResult
+msgid ""
+"Código do país onde se verficou o resultado da prestação do serviço para o "
+"caso de Exportação de Serviço.(Tabela de Países ISO)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_cIntContrib
+msgid "Código interno do contribuinte"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.actions.report,name:l10n_br_nfse_nacional.report_danfse_nacional
 msgid "DANFSe Nacional"
 msgstr ""
@@ -145,6 +292,11 @@ msgid "Declare all lines in the DPS"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_xDescServ
+msgid "Descrição completa do serviço prestado"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__nfse10_email
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_email
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_email
@@ -172,8 +324,25 @@ msgid "Erro na emissão"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model,name:l10n_br_nfse_nacional.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model,name:l10n_br_nfse_nacional.model_l10n_br_fiscal_document_cancel_wizard
 msgid "Fiscal Document Cancel Wizard"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_infoCompl
+msgid "Grupo"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_infoCompl
+msgid ""
+"Grupo de informações complementares disponível para todos os serviços "
+"prestados"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
@@ -184,6 +353,11 @@ msgstr ""
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_IBSCBS
 msgid "Grupo de informações declaradas pelo emitente referentes ao IBS e à CBS"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_obra
+msgid "Grupo de informações do DPS relativas (nfse_obra)"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
@@ -207,6 +381,16 @@ msgid "Grupo de informações do DPS relativas ao Tomador de Serviços"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_atvEvento
+msgid "Grupo de informações do DPS relativas à Evento"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_obra
+msgid "Grupo de informações do DPS relativas à serviço de obra"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_endNac
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_endNac
 msgid "Grupo de informações específicas"
@@ -224,8 +408,16 @@ msgid "Grupo de informações específicas de endereço no exterior"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_comExt
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_company__nfse10_regTrib
 msgid "Grupo de informações relativas"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vAjusteBC
+msgid ""
+"Grupo de informações relativas ao valores para ajuste dos valores de base de "
+"cálculo"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
@@ -233,6 +425,12 @@ msgstr ""
 msgid ""
 "Grupo de informações relativas aos regimes de tributação do prestador de "
 "serviços"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_comExt
+msgid ""
+"Grupo de informações relativas à exportação/importação de serviço prestado"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
@@ -244,6 +442,32 @@ msgstr ""
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_Id
 msgid "Id"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_tpImunidade
+msgid "Identificação da Imunidade"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_tpImunidade
+msgid ""
+"Identificação da Imunidade do ISSQN – somente para o caso de Imunidade.\n"
+"Tipos de Imunidades:\n"
+"0 - Imunidade (tipo não informado na nota de origem);\n"
+"1 - Patrimônio, renda ou serviços, uns dos outros (CF88, Art 150, VI, a);\n"
+"2 - Templos de qualquer culto (CF88, Art 150, VI, b);\n"
+"3 - Patrimônio, renda ou serviços dos partidos políticos, inclusive suas "
+"fundações, das entidades sindicais dos trabalhadores, das instituições de "
+"educação e de assistência social, sem fins lucrativos, atendidos os "
+"requisitos da lei (CF88, Art 150, VI, c);\n"
+"4 - Livros, jornais, periódicos e o papel destinado a sua impressão (CF88, "
+"Art 150, VI, d);\n"
+"5 - Fonogramas e videofonogramas musicais produzidos no Brasil contendo "
+"obras musicais ou literomusicais de autores brasileiros e/ou obras em geral "
+"interpretadas por artistas brasileiros bem como os suportes materiais ou "
+"arquivos digitais que os contenham, salvo na etapa de replicação industrial "
+"de mídias ópticas de leitura a laser.   (CF88, Art 150, VI, e);"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
@@ -264,6 +488,30 @@ msgstr ""
 #. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_finNFSe
 msgid "Indicador da finalidade da emissão de NFS-e"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_indTotTrib
+msgid "Indicador de informação de valor total"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_indTotTrib
+msgid ""
+"Indicador de informação de valor total de tributos. Possui valor fixo igual "
+"a zero (indTotTrib=0).\n"
+"Não informar nenhum valor estimado para os Tributos (Decreto 8.264/2014).\n"
+"0 - Não;"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_exigSusp
+msgid "Informações para a suspensão"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_exigSusp
+msgid "Informações para a suspensão da Exigibilidade do ISSQN"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
@@ -579,11 +827,6 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
-#: model:ir.model,name:l10n_br_nfse_nacional.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
-msgstr ""
-
-#. module: l10n_br_nfse_nacional
 #. odoo-python
 #: code:addons/l10n_br_nfse_nacional/report/ir_actions_report.py:0
 #, python-format
@@ -620,6 +863,41 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_tpRetISSQN
+msgid "Tipo de retencao do ISSQN"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_tpRetISSQN
+msgid ""
+"Tipo de retencao do ISSQN:\n"
+"1 - Não Retido;\n"
+"2 - Retido pelo Tomador;\n"
+"3 - Retido pelo Intermediario;"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_tpRetPisCofins
+msgid "Tipo de retenção do PIS/COFINS"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_tpRetPisCofins
+msgid ""
+"Tipo de retenção do PIS/COFINS:\n"
+"0 - PIS/COFINS/CSLL Não Retidos;\n"
+"1 - PIS/COFINS Retidos;\n"
+"2 - PIS/COFINS Não Retidos;\n"
+"3 - PIS/COFINS/CSLL Retidos;\n"
+"4 - PIS/COFINS Retidos, CSLL Não Retido;\n"
+"5 - PIS Retido, COFINS/CSLL Não Retido;\n"
+"6 - COFINS Retido, PIS/CSLL Não Retido;\n"
+"7 - PIS Não Retido, COFINS/CSLL Retidos;\n"
+"8 - PIS/COFINS Não Retidos, CSLL Retido;\n"
+"9 - COFINS Não Retido, PIS/CSLL Retidos;"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_partner__nfse10_xLgr
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_res_users__nfse10_xLgr
 msgid "Tipo e nome do logradouro da localização"
@@ -651,8 +929,198 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_tribISSQN
+msgid "Tributação do ISSQN sobre"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_BM
+msgid "Tributação do ISSQN sobre (BM)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_BM
+msgid ""
+"Tributação do ISSQN sobre o serviço prestado:\n"
+"1 - Operação tributável;\n"
+"2 - Exportação de serviço;\n"
+"3 - Não Incidência;\n"
+"4 - Imunidade;"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_tribISSQN
+msgid ""
+"Tributação do ISSQN sobre o serviço prestado:\n"
+"1 - Operação tributável;\n"
+"2 - Imunidade;\n"
+"3 - Exportação de serviço;\n"
+"4 - Não Incidência;"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vBCPisCofins
+msgid "Valor da Base de Cálculo do PIS/COFINS"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vBCPisCofins
+msgid ""
+"Valor da Base de Cálculo do PIS/COFINS, relativo à apuração própria (R$)."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pAliq
+msgid "Valor da alíquota"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pAliq
+msgid ""
+"Valor da alíquota (%) do serviço prestado relativo ao município sujeito "
+"ativo (município de incidência) do ISSQN.\n"
+"Se o município de incidência pertence ao Sistema Nacional NFS-e a alíquota "
+"estará parametrizada e, portanto, será fornecida pelo sistema.\n"
+"Se o município de incidência não pertence ao Sistema Nacional NFS-e a "
+"alíquota não estará parametrizada e, por isso, deverá ser fornecida pelo "
+"emitente."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vCofins
+msgid "Valor do débito"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vCofins
+msgid "Valor do débito de COFINS apuração própria (R$)."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vPis
+msgid "Valor do débito de PIS apuração própria"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vPis
+msgid "Valor do débito de PIS apuração própria (R$)."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vDescIncond
+msgid "Valor monetário"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vRetCP
+msgid "Valor monetário do CP(R$)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vRetCSLL
+msgid "Valor monetário do CSLL (R$)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vRetIRRF
+msgid "Valor monetário do IRRF (R$)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vDescCond
+msgid "Valor monetário do desconto condicionado"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vDescCond
+msgid ""
+"Valor monetário do desconto condicionado (R$). (Para os códigos de "
+"tributação nacional do subitem 99.03, vDescCond = pCopropriedade x "
+"vDescCondTot)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vDescIncond
+msgid ""
+"Valor monetário do desconto incondicionado (R$). (Para os códigos de "
+"tributação nacional do subitem 99.03, vDescIncond = pCopropriedade x "
+"vDescIncondTot)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vServ
+msgid "Valor monetário do serviço (R$)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vServ
+msgid ""
+"Valor monetário do serviço (R$). (Para os códigos de tributação nacional do "
+"subitem 99.03, vServ = pCopropriedade x vTotOper)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vReceb
+msgid "Valor monetário recebido"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vReceb
+msgid "Valor monetário recebido pelo intermediário do serviço (R$)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vTotTrib
+msgid "Valor monetário total aproximado"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vTotTrib
+msgid ""
+"Valor monetário total aproximado dos tributos, em conformidade com o artigo "
+"1o da Lei no 12.741/2012"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pTotTribSN
+msgid "Valor percentual aproximado do total"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pTotTribSN
+msgid ""
+"Valor percentual aproximado do total dos tributos da alíquota do Simples "
+"Nacional (%)"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pTotTribFed
+msgid "Valor percentual total aproximado"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pTotTribEst
+msgid "Valor percentual total aproximado dos tributos estaduais (%)."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pTotTribFed
+msgid "Valor percentual total aproximado dos tributos federais (%)."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,help:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pTotTribMun
+msgid "Valor percentual total aproximado dos tributos municipais (%)."
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_verAplic
 msgid "Versão do aplicativo que gerou o DPS"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_atvEvento
+msgid "atvEvento"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
@@ -666,6 +1134,21 @@ msgid "interm"
 msgstr ""
 
 #. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pTotTribEst
+msgid "pTotTribEst"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_pTotTribMun
+msgid "pTotTribMun"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
 #: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_toma
 msgid "toma"
+msgstr ""
+
+#. module: l10n_br_nfse_nacional
+#: model:ir.model.fields,field_description:l10n_br_nfse_nacional.field_l10n_br_fiscal_document__nfse10_vAjusteBC
+msgid "vAjusteBC"
 msgstr ""
