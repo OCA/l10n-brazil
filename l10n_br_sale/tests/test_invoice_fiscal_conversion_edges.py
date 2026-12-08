@@ -3,20 +3,11 @@
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from .common_fiscal_invoice import FiscalInvoiceTestMixin
+
 
 @tagged("post_install", "-at_install")
-class TestInvoiceFiscalConversionEdges(TransactionCase):
-    def _order(self):
-        company = self.env.ref("l10n_br_base.empresa_lucro_presumido")
-        self.env.user.company_ids |= company
-        self.env.user.company_id = company
-        order = self.env.ref("l10n_br_sale.lc_so_only_products")
-        source = order.order_line.filtered(lambda line: not line.display_type).sorted(
-            "id"
-        )[:1]
-        self.env.flush_all()
-        return order, source
-
+class TestInvoiceFiscalConversionEdges(FiscalInvoiceTestMixin, TransactionCase):
     def test_invoice_commercial_uom_is_normalized(self):
         order, source = self._order()
         source.write({"product_uom_qty": 24, "price_unit": 500})
@@ -78,30 +69,6 @@ class TestInvoiceFiscalConversionEdges(TransactionCase):
                 self.env["account.move"].with_context(
                     l10n_br_fiscal_active=True
                 ).create(invoice_values)
-
-    def _invoice_from_source(self, order, source, **overrides):
-        values = source._prepare_invoice_line()
-        values.update(overrides)
-        header = order.with_context(
-            l10n_br_fiscal_active=True,
-            document_type_id=source.fiscal_operation_line_id.get_document_type(
-                source.company_id
-            ).id,
-        )._prepare_invoice()
-        header["invoice_line_ids"] = [(0, 0, values)]
-        invoice = (
-            self.env["account.move"]
-            .with_context(l10n_br_fiscal_active=True)
-            .create(header)
-        )
-        target = invoice.invoice_line_ids.filtered(
-            lambda line: source in line.sale_line_ids
-        )
-        self.assertEqual(len(target), 1)
-        self.assertTrue(target.fiscal_document_line_id)
-        self.env.flush_all()
-        self.assertAlmostEqual(sum(invoice.line_ids.mapped("balance")), 0, 2)
-        return invoice, target
 
     def test_zero_source_fiscal_quantity_keeps_partial_invoice_values(self):
         order, source = self._order()

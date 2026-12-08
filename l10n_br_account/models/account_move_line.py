@@ -2,13 +2,23 @@
 # Copyright (C) 2019 - TODAY Raphaël Valyi - Akretion
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+import logging
 from contextlib import contextmanager
 
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare, frozendict
 
-from odoo.addons.l10n_br_fiscal.constants.fiscal import FISCAL_TAX_ID_FIELDS
+from odoo.addons.l10n_br_fiscal.constants.fiscal import (
+    FISCAL_TAX_ID_FIELDS,
+    TAX_VALUE_FIELD_NAMES,
+)
+
+_logger = logging.getLogger(__name__)
+_TAX_RECOMPUTE_LOG_FIELDS = sorted(
+    TAX_VALUE_FIELD_NAMES
+    | {name.removesuffix("_tax_id") + "_base" for name in FISCAL_TAX_ID_FIELDS}
+)
 
 
 class AccountMoveLine(models.Model):
@@ -214,18 +224,145 @@ class AccountMoveLine(models.Model):
             return self.browse()
         return self.filtered(lambda line: any(line[name] for name in link_fields))
 
-    def _source_fiscal_quantity(self):
-        """Scale the source conversion to the invoiced commercial quantity."""
+    def _fiscal_recompute_sources(self):
         self.ensure_one()
-        field = (
+        name = (
             "sale_line_ids"
             if self.move_id.move_type == "out_invoice"
             else "purchase_line_id"
         )
-        if field not in self._fields or not self[field]:
+        return self[name] if name in self._fields else False
+
+    def _fiscal_recompute_log_snapshot(self, fallback):
+        """Read audit values only for possible warnings or enabled debug logs."""
+        if not (
+            _logger.isEnabledFor(logging.WARNING) or _logger.isEnabledFor(logging.DEBUG)
+        ):
+            return None
+        sources = self._fiscal_recompute_sources()
+        if not sources:
+            return None
+        comparable = all(
+            source.uom_id.category_id == self.product_uom_id.category_id
+            and source.currency_id == self.currency_id
+            for source in sources
+        )
+        full = comparable and not float_compare(
+            sum(
+                source.uom_id._compute_quantity(
+                    source.quantity, self.product_uom_id, round=False
+                )
+                for source in sources
+            ),
+            self.quantity,
+            precision_digits=10,
+        )
+        if not (
+            fallback
+            or (full and len(sources) == 1)
+            or _logger.isEnabledFor(logging.DEBUG)
+        ):
+            return None
+        names = [
+            name
+            for name in _TAX_RECOMPUTE_LOG_FIELDS
+            if name in self._fields
+            and all(name in source._fields for source in sources)
+        ]
+        return {
+            "fallback": fallback,
+            "full_single_source": full and len(sources) == 1,
+            "sources": [
+                {
+                    "model": source._name,
+                    "line_id": source.id,
+                    "order_id": source.order_id.id,
+                    "quantity": source.quantity,
+                    "fiscal_quantity": source.fiscal_quantity,
+                    "uom_id": source.uom_id.id,
+                    "uot_id": source.uot_id.id,
+                    "currency": source.currency_id.name,
+                    "taxes": {
+                        name: source.currency_id.round(source[name]) for name in names
+                    },
+                }
+                for source in sources
+            ],
+            "source_amounts": {
+                name: sum(source[name] for source in sources) for name in names
+            }
+            if comparable
+            else {},
+            "before": {name: self[name] for name in names},
+            "fiscal_quantity_before": self.fiscal_quantity,
+        }
+
+    def _fiscal_recompute_log_differences(self, before, after):
+        return {
+            name: (self.currency_id.round(value), self.currency_id.round(after[name]))
+            for name, value in before.items()
+            if self.currency_id.compare_amounts(value, after[name])
+        }
+
+    def _log_fiscal_recompute(self, snapshot):
+        after = {name: self[name] for name in snapshot["before"]}
+        source_changes = self._fiscal_recompute_log_differences(
+            snapshot["source_amounts"], after
+        )
+        prepared_changes = self._fiscal_recompute_log_differences(
+            snapshot["before"], after
+        )
+        if snapshot["fallback"]:
+            level, reason = logging.WARNING, "source_conversion_not_applied"
+        elif snapshot["full_single_source"] and source_changes:
+            level, reason = logging.WARNING, "source_tax_values_changed"
+        elif (
+            source_changes
+            or prepared_changes
+            or snapshot["fiscal_quantity_before"] != self.fiscal_quantity
+        ):
+            level, reason = logging.DEBUG, "partial_or_grouped_recompute"
+        else:
+            return
+        if not _logger.isEnabledFor(level):
+            return
+        _logger.log(
+            level,
+            "Fiscal recompute %(reason)s: invoice=%(move_id)s line=%(line_id)s "
+            "currency=%(currency)s sources=%(sources)s quantity=%(quantity)s "
+            "uom=%(uom_id)s uot=%(uot_id)s "
+            "fiscal_quantity_before=%(fiscal_quantity_before)s "
+            "fiscal_quantity_after=%(fiscal_quantity_after)s "
+            "before=%(before)s after=%(after)s",
+            {
+                "reason": reason,
+                "move_id": self.move_id.id,
+                "line_id": self.id,
+                "currency": self.currency_id.name,
+                "sources": snapshot["sources"],
+                "quantity": self.quantity,
+                "uom_id": self.product_uom_id.id,
+                "uot_id": self.uot_id.id,
+                "fiscal_quantity_before": snapshot["fiscal_quantity_before"],
+                "fiscal_quantity_after": self.fiscal_quantity,
+                "before": {
+                    name: self.currency_id.round(value)
+                    for name, value in snapshot["before"].items()
+                },
+                "after": {
+                    name: self.currency_id.round(value) for name, value in after.items()
+                },
+            },
+        )
+
+    def _source_fiscal_quantity(self):
+        """Scale the source conversion to the invoiced commercial quantity."""
+        self.ensure_one()
+        sources = self._fiscal_recompute_sources()
+        if not sources:
             return None
         ratios = []
-        for source in self[field]:
+        for source in sources:
             if (
                 "fiscal_quantity" not in source._fields
                 or not source.quantity
@@ -268,13 +405,20 @@ class AccountMoveLine(models.Model):
             and line.fiscal_document_line_id
             and not line.fiscal_document_line_id._is_imported()
         )._lines_from_source_document()
+        snapshots = {}
         for line in stale:
             fiscal_quantity = line._source_fiscal_quantity()
+            snapshot = line._fiscal_recompute_log_snapshot(fiscal_quantity is None)
+            if snapshot:
+                snapshots[line.id] = snapshot
             if fiscal_quantity is not None:
                 line.fiscal_document_line_id.fiscal_quantity = fiscal_quantity
         if stale:
             # Recompute taxes without replacing the source unit conversion.
             stale.fiscal_document_line_id.modified(["fiscal_quantity"])
+        for line in stale:
+            if line.id in snapshots:
+                line._log_fiscal_recompute(snapshots[line.id])
 
     def unlink(self):
         unlink_fiscal_lines = self.env["l10n_br_fiscal.document.line"]

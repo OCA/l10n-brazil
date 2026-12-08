@@ -448,6 +448,27 @@ não se tenta converter essas categorias.
 Devoluções, documentos fiscais importados e faturas avulsas ficam fora
 desse recálculo.
 
+Diagnóstico do recálculo fiscal
+-------------------------------
+
+Os logs técnicos do Odoo registram ``WARNING`` quando a conversão da
+origem não pode ser aplicada (quantidade zero ou categorias
+incompatíveis) e quando uma fatura integral de uma única origem
+recalcula bases/valores diferentes dos do pedido. O aviso descreve uma
+divergência, sem presumir edição manual.
+
+Recálculos de parciais e agrupamentos são registrados em ``DEBUG``,
+quando esse nível está habilitado. Agrupamentos podem ter diferenças
+normais de arredondamento por linha; não são classificados
+automaticamente como warning. A comparação dos valores usa o
+arredondamento da moeda da fatura.
+
+As mensagens trazem IDs da fatura/linha e do pedido/linha, moeda,
+unidades, quantidades comerciais e tributáveis e bases/valores antes e
+depois do recálculo. São logs do servidor, sem chatter ou registros
+extras de auditoria no banco. O nível de log não altera o cálculo nem a
+política de faturamento.
+
 Known issues / Roadmap
 ======================
 
@@ -465,7 +486,11 @@ comerciais a R$ 500, com quantidade tributável 20 e preço tributável R$
 ICMS forem alterados no pedido para R$ 900,00 e R$ 162,00, a fatura
 integral recalculará R$ 1.032,50 e R$ 123,90, sem alterar os valores
 editados no pedido. Essa limitação é intencional: a origem também pode
-conter valores defasados por mudança de alíquota ou quantidade.
+conter valores defasados por mudança de alíquota ou quantidade. A
+divergência em uma fatura integral de uma única origem gera um warning
+nos logs técnicos, com os valores anteriores e recalculados; parciais e
+agrupamentos ficam em debug. Esse registro não identifica por si só se o
+valor veio de edição manual ou de uma regra antiga.
 
 Changelog
 =========
