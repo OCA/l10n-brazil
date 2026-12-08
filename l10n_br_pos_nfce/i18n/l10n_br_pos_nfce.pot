@@ -131,6 +131,11 @@ msgid "Environment"
 msgstr ""
 
 #. module: l10n_br_pos_nfce
+#: model:ir.model,name:l10n_br_pos_nfce.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_pos_nfce
 #: model:ir.model.fields,field_description:l10n_br_pos_nfce.field_pos_config__nfce_city_ibge_code
 msgid "IBGE Code"
 msgstr ""
@@ -240,11 +245,6 @@ msgstr ""
 #: code:addons/l10n_br_pos_nfce/static/src/xml/Screens/ReceiptScreen/NfceFooterReceipt.xml:0
 #, python-format
 msgid "Serie:"
-msgstr ""
-
-#. module: l10n_br_pos_nfce
-#: model:ir.model,name:l10n_br_pos_nfce.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_pos_nfce
