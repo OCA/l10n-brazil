@@ -106,7 +106,7 @@
                     <page
                         name="import_declaration"
                         string="Import Declaration"
-                        attrs="{'invisible': ['|', ('cfop_destination', 'in', ('1', '2')), ('fiscal_operation_type', 'in', ('out', 'all'))]}"
+                        attrs="{'invisible': ['|', '|', ('cfop_destination', 'in', ('1', '2')), ('fiscal_operation_type', 'in', ('out', 'all')), ('fiscal_type', '=', '09')]}"
                     />
                     <page name="amounts" string="Amounts">
                         <group>
