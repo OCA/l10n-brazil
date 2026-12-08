@@ -1049,6 +1049,11 @@ msgid "Fiscal Document"
 msgstr ""
 
 #. module: l10n_br_pos
+#: model:ir.model,name:l10n_br_pos.model_l10n_br_fiscal_document_related
+msgid "Fiscal Document Related"
+msgstr "Documento Fiscal Relacionado"
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__fiscal_operation_type
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__fiscal_operation_type
 msgid "Fiscal Operation Type"
@@ -1147,11 +1152,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__price_gross
 msgid "Gross Product/Service Amount"
 msgstr "Valor Bruto do Produto/Serviço"
-
-#. module: l10n_br_pos
-#: model:ir.model,name:l10n_br_pos.model_l10n_br_fiscal_document_related
-msgid "Grupo do Cupom Fiscal vinculado à NF-e"
-msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__has_message
@@ -2969,9 +2969,6 @@ msgstr ""
 
 #~ msgid "Fiscal Additional Data"
 #~ msgstr "Dados Adicionais Fiscais"
-
-#~ msgid "Fiscal Document Related"
-#~ msgstr "Documento Fiscal Relacionado"
 
 #~ msgid "Followers (Channels)"
 #~ msgstr "Seguidores (Canais)"
