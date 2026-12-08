@@ -1613,12 +1613,6 @@ msgstr ""
 "Informar 9999999 para operações com o exterior."
 
 #. module: l10n_br_cte
-#: model:ir.model.fields,field_description:l10n_br_cte.field_res_partner__cte40_cPais
-#: model:ir.model.fields,field_description:l10n_br_cte.field_res_users__cte40_cPais
-msgid "Código do país"
-msgstr "Código do país"
-
-#. module: l10n_br_cte
 #: model:ir.model.fields,help:l10n_br_cte.field_res_partner__cte40_cPais
 #: model:ir.model.fields,help:l10n_br_cte.field_res_users__cte40_cPais
 msgid ""
@@ -1627,6 +1621,12 @@ msgid ""
 msgstr ""
 "Código do país\n"
 "Utilizar a tabela do BACEN"
+
+#. module: l10n_br_cte
+#: model:ir.model.fields,field_description:l10n_br_cte.field_res_partner__cte40_cPais
+#: model:ir.model.fields,field_description:l10n_br_cte.field_res_users__cte40_cPais
+msgid "Código do país (cte_cPais)"
+msgstr ""
 
 #. module: l10n_br_cte
 #: model:ir.model.fields,field_description:l10n_br_cte.field_cte_40_tprotgtve_infprot__cte40_cStat
@@ -7465,6 +7465,9 @@ msgstr "tomaTerceiro"
 #: model:ir.model.fields,field_description:l10n_br_cte.field_cte_40_tprotgtve__cte40_versao
 msgid "versao"
 msgstr "versao"
+
+#~ msgid "Código do país"
+#~ msgstr "Código do país"
 
 #~ msgid "City"
 #~ msgstr "Cidade"
