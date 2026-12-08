@@ -218,6 +218,11 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_AAMM
+msgid "AAMM da emissão"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_uCom
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_uTrib
 msgid ""
@@ -254,6 +259,11 @@ msgid "Adições (NT 2011/004)"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pST
+msgid "Aliquota suportada pelo consumidor final"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__icms_percent
 msgid "Alíquota ICMS"
 msgstr "Alíquota ICMS"
@@ -276,6 +286,26 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_cide__nfe40_vAliqProd
 msgid "Alíquota do CIDE (em reais)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pICMSEfet
+msgid "Alíquota do ICMS efetivo"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vAliq
+msgid "Alíquota do ISSQN"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vAliqProd
+msgid "Alíquota do PIS (em reais)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vAliqProd
+msgid "Alíquota do PIS (em reais) (NT2011/004)"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -324,6 +354,7 @@ msgstr "Arma"
 
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_arma
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_arma
 msgid "Armamentos"
 msgstr ""
 
@@ -400,6 +431,16 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_card__nfe40_tBand
 msgid "Bandeira da operadora de cartão"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vBCRetPrev
+msgid "Base de Cálculo da Retenção"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vBCRetPrev
+msgid "Base de Cálculo da Retenção da Previdêncica Social"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -492,6 +533,18 @@ msgid "CNPJ da instituição de pagamento"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_CNPJFab
+msgid "CNPJ do Fabricante da Mercadoria"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_CNPJFab
+msgid ""
+"CNPJ do Fabricante da Mercadoria, obrigatório para produto em escala NÃO "
+"relevante."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_infintermed__nfe40_CNPJ
 msgid "CNPJ do Intermediador da Transação"
 msgstr ""
@@ -521,6 +574,28 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_card__nfe40_CNPJReceb
 msgid "CNPJ do beneficiário do pagamento"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_CNPJ
+msgid "CNPJ do emitente"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_CNPJ
+msgid "CNPJ do emitente do documento fiscal referenciado"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_CNPJProd
+msgid "CNPJ do produtor da mercadoria"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_CNPJProd
+msgid ""
+"CNPJ do produtor da mercadoria, quando diferente do emitente. Somente para "
+"os casos de exportação direta ou indireta."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -636,6 +711,11 @@ msgid "CPF do adquirente ou do encomendante"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_CPF
+msgid "CPF do emitente da NF de produtor"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfce_csc_code
 msgid "CSC Code"
 msgstr "Código do CSC"
@@ -644,6 +724,32 @@ msgstr "Código do CSC"
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfce_csc_token
 msgid "CSC Token"
 msgstr "Identificador do CSC"
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_obsFisco
+msgid "Campo de uso exclusivo do Fisco"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_obsFisco
+msgid ""
+"Campo de uso exclusivo do Fisco\n"
+"informar o nome do campo no atributo xCampo\n"
+"e o conteúdo do campo no xTexto"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_obsCont
+msgid ""
+"Campo de uso livre do contribuinte\n"
+"informar o nome do campo no atributo xCampo\n"
+"e o conteúdo do campo no xTexto"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_obsCont
+msgid "Campo de uso livre do contribuinte (nfe_obsCont)"
+msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_veicprod__nfe40_cilin
@@ -735,8 +841,28 @@ msgid "Ciência da Operação"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_tpCredPresIBSZFM
+msgid "Classificação para subapuração do IBS"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_tpCredPresIBSZFM
+msgid "Classificação para subapuração do IBS na ZFM"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.view_nfe_recipient_manifestation_event_wizard_form
 msgid "Close"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cBarra
+msgid "Codigo de barras diferente"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cBarra
+msgid "Codigo de barras diferente do padrão GTIN"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1015,6 +1141,17 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_cUF
+msgid "Código da UF do emitente"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_cUF
+msgid ""
+"Código da UF do emitente do Documento Fiscal. Utilizar a Tabela do IBGE."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_infprodnff__nfe40_cOperNFF
 msgid "Código da operação selecionada na NFF"
 msgstr ""
@@ -1075,6 +1212,28 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cAtivSN
+msgid "Código de atividade do Simples Nacional"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cAtivSN
+msgid ""
+"Código de atividade do Simples Nacional:\n"
+"01 - Revenda de mercadorias, venda de mercadorias industrializadas pelo "
+"contribuinte - Anexo I.\n"
+"02 - Operações com os demais bens materiais, sem incidência de ICMS – Anexo "
+"I.\n"
+"03 - Venda de mercadorias industrializadas pelo contribuinte, com "
+"industrialização incentivada na Zona Franca de Manaus - Anexo II.\n"
+"04 - Operações com os demais bens materiais, com industrialização "
+"incentivada na Zona Franca de Manaus, sem incidência de ICMS - Anexo II.\n"
+"90 - Operações não Tributáveis.\n"
+"Observação: informar somente quando o emitente for optante do Simples "
+"Nacional ou estiver com opção pendente."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_comb__nfe40_CODIF
 msgid "Código de autorização / registro"
 msgstr ""
@@ -1085,6 +1244,16 @@ msgid ""
 "Código de autorização / registro do CODIF. Informar apenas quando a UF "
 "utilizar o CODIF (Sistema de Controle do \t\t\tDiferimento do Imposto nas "
 "Operações com AEAC - Álcool Etílico Anidro Combustível)."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cBarraTrib
+msgid "Código de barras"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cBarraTrib
+msgid "Código de barras da unidade tributável diferente do padrão GTIN"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1147,6 +1316,18 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_mod
+msgid "Código do modelo do Documento Fiscal"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_mod
+msgid ""
+"Código do modelo do Documento Fiscal. Utilizar 01 para NF modelo 1/1A e 02 "
+"para NF modelo 02"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_cMun
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_cMun
 msgid "Código do município (nfe_cMun)"
@@ -1161,8 +1342,64 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cProd
+msgid "Código do produto ou serviço"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cProd
+msgid ""
+"Código do produto ou serviço. Preencher com CFOP caso se trate de itens não "
+"relacionados com mercadorias/produto e que o contribuinte não possua "
+"codificação própria\n"
+"Formato ”CFOP9999”."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cRegTrib
+msgid "Código do regime especial de tributação"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cSelo
+msgid "Código do selo de controle do IPI"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cServico
+msgid "Código do serviço prestado dentro"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cServico
+msgid "Código do serviço prestado dentro do município"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_tretconsrecinfe__nfe40_cStat
 msgid "Código do status da mensagem enviada"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cIndOp
+msgid "Código indicador do local da operação"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cIndOp
+msgid "Código indicador do local da operação de fornecimento"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cNF
+msgid "Código numérico que compõe a Chave (nfe_cNF)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cNF
+msgid ""
+"Código numérico que compõe a Chave de Acesso. Número aleatório gerado pelo "
+"emitente para cada NF-e."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1218,12 +1455,19 @@ msgid "DANFE normal, Retrato;"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_retTransp
+msgid "Dados da retenção  ICMS do Transporte"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_rettransp
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_retTransp
 msgid "Dados da retenção ICMS do Transporte"
 msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_dup
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_dup
 msgid "Dados das duplicatas NT 2011/004"
 msgstr ""
 
@@ -1239,8 +1483,18 @@ msgid "Dados do endereço (nfe_enderDest)"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_reboque
+msgid "Dados do reboque/Dolly (v2.0)"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_transporta
 msgid "Dados do transportador"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_veicTransp
+msgid "Dados do veículo"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1250,6 +1504,7 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_vol
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vol
 msgid "Dados dos volumes"
 msgstr ""
 
@@ -1257,6 +1512,26 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__danfe_layout
 msgid "Danfe Layout"
 msgstr "Layout do Danfe"
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_dCompet
+msgid "Data da prestação do serviço"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_dCompet
+msgid "Data da prestação do serviço  (AAAA-MM-DD)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_dPrevEntrega
+msgid "Data da previsão de entrega"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_dPrevEntrega
+msgid "Data da previsão de entrega ou disponibilização do bem (AAAA-MM-DD)"
+msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_dEmi
@@ -1372,7 +1647,13 @@ msgid "Date"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_DI
+msgid "Declaração de Importação"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_di
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_DI
 msgid "Declaração de Importação (NT 2011/004)"
 msgstr ""
 
@@ -1455,6 +1736,16 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_xLocDespacho
+msgid "Descrição do local de despacho"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_xProd
+msgid "Descrição do produto ou serviço"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_tretconsrecinfe__nfe40_xMotivo
 msgid "Descrição literal do status"
 msgstr ""
@@ -1471,7 +1762,18 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_detexport
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_detExport
 msgid "Detalhe da exportação"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cDV
+msgid "Digito Verificador da Chave de Acesso"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cDV
+msgid "Digito Verificador da Chave de Acesso da NF-e"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1738,6 +2040,11 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr "Documento Fiscal"
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_det_infNFe_id
 msgid "Fiscal Document (nfe_det_infNFe_id)"
 msgstr ""
@@ -1746,6 +2053,16 @@ msgstr ""
 #: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_import_wizard_line
 msgid "Fiscal Document Import Wizard Line"
 msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_line
+msgid "Fiscal Document Line"
+msgstr "Linha do Documento Fiscal"
+
+#. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_related
+msgid "Fiscal Document Related"
+msgstr "Documento Fiscal Relacionado"
 
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_type
@@ -1893,13 +2210,6 @@ msgid "Grupo YA. Informações de Pagamento"
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_line
-msgid ""
-"Grupo a ser informado nas vendas interestarduais para consumidor final,\n"
-"não contribuinte de ICMS"
-msgstr ""
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_detpag__nfe40_card
 msgid "Grupo de Cartões, PIX"
 msgstr ""
@@ -1908,6 +2218,11 @@ msgstr ""
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_card
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_detpag__nfe40_card
 msgid "Grupo de Cartões, PIX, Boletos e outros Pagamentos Eletrônicos"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_gCompraGov
+msgid "Grupo de Compras Governamentais (nfe_gCompraGov)"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1933,8 +2248,29 @@ msgid "Grupo de Informações do Intermediador da Transação"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_detPag
+msgid "Grupo de detalhamento da forma"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_detpag
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_detPag
 msgid "Grupo de detalhamento da forma de pagamento."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_procRef
+msgid "Grupo de informações"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_procRef
+msgid "Grupo de informações do  processo referenciado"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_IS
+msgid "Grupo de informações do Imposto Seletivo"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1953,7 +2289,13 @@ msgid "Grupo de informações dos tributos IBS, CBS e Imposto Seletivo"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_gCred
+msgid "Grupo de informações sobre"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_gcred
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_gCred
 msgid "Grupo de informações sobre o CréditoPresumido"
 msgstr ""
 
@@ -1979,11 +2321,6 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_obsitem__nfe40_obsFisco
 msgid "Grupo de observações de uso livre (para o item da NF-e)"
 msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_related
-msgid "Grupo do Cupom Fiscal vinculado à NF-e"
-msgstr "Grupo do Cupom Fiscal vinculado à NF-e"
 
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_origcomb
@@ -2168,6 +2505,11 @@ msgid "ID"
 msgstr "ID"
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_IE
+msgid "IE do emitente da NF de Produtor"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.report_danfe_nfce
 msgid "IE:"
 msgstr ""
@@ -2250,6 +2592,11 @@ msgid "Identificador do terminal de pagamento"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_balsa
+msgid "Identificação da balsa (v2.0)"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_cana__nfe40_safra
 msgid "Identificação da safra"
 msgstr ""
@@ -2290,6 +2637,11 @@ msgstr ""
 msgid ""
 "Identificação do Local de Retirada (informar apenas quando for diferente do "
 "endereço do remetente)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vagao
+msgid "Identificação do vagão (v2.0)"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2364,6 +2716,42 @@ msgid "Indica operação com consumidor final (0-Não;1-Consumidor Final)"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indSomaCOFINSST
+msgid "Indica se o valor da COFINS ST compõe"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indSomaCOFINSST
+msgid "Indica se o valor da COFINS ST compõe o valor total da NFe"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indDeduzDeson
+msgid "Indica se o valor do ICMS desonerado"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indDeduzDeson
+msgid ""
+"Indica se o valor do ICMS desonerado (vICMSDeson) deduz do valor do item "
+"(vProd):\n"
+"0=Valor do ICMS desonerado (vICMSDeson) não deduz do valor do item (vProd) / "
+"total da NF-e;\n"
+"1=Valor do ICMS desonerado (vICMSDeson) deduz do valor do item (vProd) / "
+"total da NF-e."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indSomaPISST
+msgid "Indica se o valor do PISST compõe"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indSomaPISST
+msgid "Indica se o valor do PISST compõe o valor total da NF-e"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_origcomb__nfe40_indImport
 msgid "Indicador"
 msgstr ""
@@ -2400,8 +2788,33 @@ msgid "Indicador de Incentivo Fiscal. 1=Sim; 2=Não"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indBemMovelUsado
+msgid "Indicador de fornecimento"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indBemMovelUsado
+msgid "Indicador de fornecimento de bem móvel usado: 1-Bem Móvel Usado"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_origcomb__nfe40_indImport
 msgid "Indicador de importação 0=Nacional; 1=Importado;"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_indIntermed
+msgid "Indicador de intermediador/marketplace"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_indIntermed
+msgid ""
+"Indicador de intermediador/marketplace \n"
+"\t\t\t\t\t\t\t\t\t\t\t0=Operação sem intermediador (em site ou plataforma "
+"própria) \n"
+"\t\t\t\t\t\t\t\t\t\t\t1=Operação em site ou plataforma de terceiros "
+"(intermediadores/marketplace)"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2464,6 +2877,11 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_gPagAntecipado
+msgid "Informado para abater as parcelas"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_gpagantecipado
 msgid ""
 "Informado para abater as parcelas de antecipação de pagamento, conforme\n"
@@ -2471,7 +2889,20 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_gPagAntecipado
+msgid ""
+"Informado para abater as parcelas de antecipação de pagamento, conforme Art. "
+"10. § 4º"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_comb
+msgid "Informar apenas para operações"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_comb
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_comb
 msgid "Informar apenas para operações com combustíveis líquidos"
 msgstr ""
 
@@ -2594,8 +3025,15 @@ msgid "Informações do grupo de 'encerrante'"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_infProdNFF
+msgid "Informações mais detalhadas do produto"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_infprodemb
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_infprodnff
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_infProdEmb
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_infProdNFF
 msgid "Informações mais detalhadas do produto (usada na NFF)"
 msgstr ""
 
@@ -2695,6 +3133,11 @@ msgid "Item da lista de serviços da LC 116/03 em que se classifica o serviço."
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_xJust
+msgid "Justificativa da entrada"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml____last_update
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile____last_update
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event____last_update
@@ -2731,6 +3174,16 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__margin_left
 msgid "Left margin in mm."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_xLocExporta
+msgid "Local de Embarque ou de transposição"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_xLocExporta
+msgid "Local de Embarque ou de transposição de fronteira"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -2946,6 +3399,18 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vDesc
 msgid "Montante de Desconto"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_motDesICMS
+msgid "Motivo da desoneração do ICMS"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_motDesICMS
+msgid ""
+"Motivo da desoneração do ICMS:9-Outros;10=Deficiente Condutor (Convênio ICMS "
+"38/12) 11=Deficiente Não Condutor (Convênio ICMS 38/12)"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3269,6 +3734,16 @@ msgid "Nome fantasia (nfe_xFant)"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_NVE
+msgid "Nomenclatura de Valor aduaneio"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_NVE
+msgid "Nomenclatura de Valor aduaneio e Estatístico"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__quantity_precision
 msgid "Number of decimal places used to print the quantities."
 msgstr ""
@@ -3372,6 +3847,16 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_nFCI
+msgid "Número de controle da FCI"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_nFCI
+msgid "Número de controle da FCI - Ficha de Conteúdo de Importação."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_arma__nfe40_nSerie
 msgid "Número de série da arma"
 msgstr ""
@@ -3392,8 +3877,24 @@ msgid "Número do CPF do emitente"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_nCOO
+msgid "Número do Contador de Ordem de Operação"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_nCOO
+msgid "Número do Contador de Ordem de Operação - COO vinculado à NF-e"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_nNF
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_nNF
 msgid "Número do Documento Fiscal"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_nNF
+msgid "Número do Documento Fiscal - 1 – 999999999"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3429,6 +3930,17 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_nProcesso
+msgid "Número do Processo administrativo"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_nProcesso
+msgid "Número do Processo administrativo ou judicial de suspenção do processo"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_nRECOPI
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document_line__nfe40_choice_prod__nfe40_nrecopi
 msgid "Número do RECOPI"
 msgstr ""
@@ -3549,6 +4061,11 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vOutro
+msgid "Outras despesas acessórias"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vOutro
 msgid "Outros Custos"
 msgstr ""
@@ -3641,6 +4158,16 @@ msgid "Percentual da Margem de Valor Adicionado ICMS ST"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pFCPST
+msgid "Percentual de FCP retido"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pFCPST
+msgid "Percentual de FCP retido por substituição tributária."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_comb__nfe40_pGNi
 msgid ""
 "Percentual de gás natural importado GLGNi para o produto GLP "
@@ -3664,6 +4191,21 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_impostodevol__nfe40_pDevol
 msgid "Percentual de mercadoria devolvida"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pRedBC
+msgid "Percentual de redução da BC"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pRedBCEfet
+msgid "Percentual de redução da base"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pRedBCEfet
+msgid "Percentual de redução da base de cálculo efetiva."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3699,6 +4241,30 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_origcomb__nfe40_pOrig
 msgid "Percentual originário para a UF"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pBCOp
+msgid "Percentual para determinação do valor"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pBCOp
+msgid ""
+"Percentual para determinação do valor  da Base de Cálculo da operação "
+"própria."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pFCPSTRet
+msgid "Percentual relativo ao Fundo de Combate"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pFCPSTRet
+msgid ""
+"Percentual relativo ao Fundo de Combate à Pobreza (FCP) retido por "
+"substituição tributária."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3936,6 +4502,16 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_qBCProd
+msgid "Quantidade Vendida  (NT2011/004)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_qBCProd
+msgid "Quantidade Vendida (NT2011/004)"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_comb__nfe40_qTemp
 msgid "Quantidade de combustível"
 msgstr ""
@@ -3955,6 +4531,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_rastro__nfe40_qLote
 msgid "Quantidade de produto no lote"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_qSelo
+msgid "Quantidade de selo de controle do IPI"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -3986,6 +4567,16 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_veicprod__nfe40_lota
 msgid ""
 "Quantidade máxima de permitida de passageiros sentados, inclusive motorista."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_qUnid
+msgid "Quantidade total na unidade padrão"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_qUnid
+msgid "Quantidade total na unidade padrão para tributação"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4178,6 +4769,26 @@ msgid "Sigla da UF de Consumo"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_UFSaidaPais
+msgid "Sigla da UF de Embarque"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_UFSaidaPais
+msgid "Sigla da UF de Embarque ou de transposição de fronteira"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_UFST
+msgid "Sigla da UF para qual é devido o ICMS ST"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_UFST
+msgid "Sigla da UF para qual é devido o ICMS ST da operação."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_UF
 msgid "Sigla da Unidade da Federação"
 msgstr ""
@@ -4238,12 +4849,13 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_serie
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_serie
 msgid "Série do Documento Fiscal"
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_serie
+msgid "Série do Documento Fiscal, informar zero se inexistente"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4605,6 +5217,20 @@ msgid "Transmission Type"
 msgstr "Tipo de Transmissão"
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_CST
+msgid "Tributação pelo ICMS"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_CST
+msgid ""
+"Tributação pelo ICMS \n"
+"10 - Tributada e com cobrança do ICMS por substituição tributária;\n"
+"20 – Redução de base de cálculo\n"
+"90 – Outros."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_origcomb__nfe40_cUFOrig
 msgid "UF de origem do produtor ou do importado"
 msgstr ""
@@ -4703,6 +5329,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vICMSMonoRet
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_document_form_inherit
 msgid "Valor"
 msgstr ""
@@ -4725,6 +5352,26 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_document_form_inherit
 msgid "Valor Líquido"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vUnComLiq
+msgid "Valor Líquido Unitário do Produto"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vUnComLiq
+msgid "Valor Líquido Unitário do Produto ou Serviço (sem tributos)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vProdLiq
+msgid "Valor Líquido do Produto ou Serviço"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vProdLiq
+msgid "Valor Líquido do Produto ou Serviço (sem tributos)"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4763,8 +5410,38 @@ msgid "Valor Retido de PIS"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vServ
+msgid "Valor Total"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vProdLiqTot
+msgid "Valor Total Líquido dos Produtos"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vProdLiqTot
+msgid "Valor Total Líquido dos Produtos ou Serviços (sem tributos)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vISSRet
+msgid "Valor Total Retenção ISS"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_vDAR
 msgid "Valor Total constante no DAR"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vNFTot
+msgid "Valor Total da NF considerando"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vNFTot
+msgid "Valor Total da NF considerando os impostos por fora IBS, CBS e IS"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4783,6 +5460,13 @@ msgid "Valor Total do FCP"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCPSTRet
+msgid ""
+"Valor Total do FCP (Fundo de Combate à Pobreza) retido anteriormente por "
+"substituição tributária."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCPST
 msgid ""
 "Valor Total do FCP (Fundo de Combate à Pobreza) retido por substituição "
@@ -4797,6 +5481,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCPST
 msgid "Valor Total do FCP (vFCPST)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCPSTRet
+msgid "Valor Total do FCP (vFCPSTRet)"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4831,9 +5520,33 @@ msgid "Valor Total do IPI"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vIPIDevol
+msgid "Valor Total do IPI devolvido"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vIPIDevol
+msgid ""
+"Valor Total do IPI devolvido. Deve ser informado quando preenchido o Grupo "
+"Tributos Devolvidos na emissão de nota finNFe=4 (devolução) nas operações "
+"com não contribuintes do IPI. Corresponde ao total da soma dos campos id: "
+"UA04."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vISS
+msgid "Valor Total do ISS"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vSeg
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vSeg
 msgid "Valor Total do Seguro"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vServ
+msgid "Valor Total dos Serviços sob não-incidência ou não tributados pelo ICMS"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4844,6 +5557,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vProd
 msgid "Valor bruto do produto ou serviço"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBC
+msgid "Valor da BC do ICMS"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4869,6 +5587,26 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBCUFDest
 msgid "Valor da Base de Cálculo do ICMS na UF do destinatário."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBCFCPST
+msgid "Valor da Base de cálculo do FCP retido"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBCFCPST
+msgid "Valor da Base de cálculo do FCP retido por substituicao tributaria."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vRetPrev
+msgid "Valor da Retenção da Previdêncica Social"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBCEfet
+msgid "Valor da base de cálculo efetiva"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4899,21 +5637,25 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vDeducao
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vDeducao
 msgid "Valor dedução para redução da base"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vDeducao
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vDeducao
 msgid "Valor dedução para redução da base de cálculo"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vDescCond
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vDescCond
 msgid "Valor desconto condicionado"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vDescIncond
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vDescIncond
 msgid "Valor desconto incondicionado"
 msgstr ""
@@ -4969,6 +5711,16 @@ msgid "Valor do ICMS"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSSubstituto
+msgid "Valor do ICMS Próprio"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSSubstituto
+msgid "Valor do ICMS Próprio do Substituto cobrado em operação anterior"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_rettransp__nfe40_vICMSRet
 msgid "Valor do ICMS Retido"
 msgstr ""
@@ -4976,6 +5728,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSST
 msgid "Valor do ICMS ST"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSDeson
+msgid "Valor do ICMS de desoneração"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -4993,6 +5750,26 @@ msgstr ""
 msgid ""
 "Valor do ICMS de partilha para a UF do remetente. Nota: A partir de 2019, "
 "este valor será zero."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSEfet
+msgid "Valor do ICMS efetivo"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vICMSMonoRet
+msgid "Valor do ICMS monofásico retido anteriormente"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSPrevisto
+msgid "Valor do ICMS que incidirá no momento"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSPrevisto
+msgid "Valor do ICMS que incidirá no momento do fornecimento futuro"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5063,6 +5840,7 @@ msgid "Valor do Serviço"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vTroco
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_document_form_inherit
 msgid "Valor do Troco"
 msgstr ""
@@ -5100,8 +5878,15 @@ msgid "Valor original da fatura"
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vOutro
-msgid "Valor outras retenções"
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vUnid
+msgid "Valor por Unidade Tributável"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vUnid
+msgid ""
+"Valor por Unidade Tributável. Informar o valor do imposto Pauta por unidade "
+"de medida."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5112,6 +5897,28 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vCBS
 msgid "Valor total da CBS (nfe_vCBS)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_qBCMono
+msgid "Valor total da quantidade tributada"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_qBCMono
+msgid "Valor total da quantidade tributada do ICMS monofásico próprio"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_qBCMonoRet
+msgid ""
+"Valor total da quantidade tributada do ICMS monofásico retido anteriormente"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_qBCMonoReten
+msgid ""
+"Valor total da quantidade tributada do ICMS monofásico sujeito a retenção"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5142,6 +5949,21 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vICMSUFRemet
 msgid "Valor total do ICMS de partilha para a UF do remetente"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vICMSMono
+msgid "Valor total do ICMS monofásico próprio"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vICMSMonoReten
+msgid "Valor total do ICMS monofásico sujeito"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vICMSMonoReten
+msgid "Valor total do ICMS monofásico sujeito a retenção"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5193,6 +6015,21 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_ISTot
+msgid "Valores totais da NF"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_IBSCBSTot
+msgid "Valores totais da NF com IBS / CBS"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_ISTot
+msgid "Valores totais da NF com Imposto Seletivo"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.danfe_profile_form
 msgid "Values"
 msgstr ""
@@ -5224,6 +6061,7 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_veicprod
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_veicProd
 msgid "Veículos novos"
 msgstr ""
 
@@ -5304,6 +6142,18 @@ msgid "código da UF de atendimento"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_dhCont
+msgid "data e hora de entrada"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_dhCont
+msgid ""
+"data e hora de entrada em contingência contingência no formato  (AAAA-MM-"
+"DDThh:mm:ssTZD) ex.: 2012-09-01T13:00:00-03:00."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_email
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_users__nfe40_email
 msgid "e-mail do expedidor/Recebedor"
@@ -5323,10 +6173,21 @@ msgid "erpbrasil.edoc"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_med
+msgid "grupo do detalhamento de Medicamentos"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_med
 msgid ""
 "grupo do detalhamento de Medicamentos e de matérias-primas\n"
 "farmacêuticas"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_med
+msgid ""
+"grupo do detalhamento de Medicamentos e de matérias-primas farmacêuticas"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5346,12 +6207,23 @@ msgid "impostoDevol"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indEscala
+msgid "indEscala"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_infProdEmb
+msgid "infProdEmb"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_lacres
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_vol__nfe40_lacres
 msgid "lacres"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cMunFGIBS
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cMunFG
 msgid "município de ocorrência do fato gerador"
 msgstr ""
@@ -5362,6 +6234,15 @@ msgid ""
 "município de ocorrência do fato gerador do ISSQN. Utilizar a Tabela do IBGE "
 "(Anexo VII - Tabela de UF, Município e País). “Atenção, não vincular com os "
 "campos B12, C10 ou E10” v2.0"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cMunFGIBS
+msgid ""
+"município de ocorrência do fato gerador do fato gerador do IBS / CBS.\n"
+"Campo preenchido somente quando 'indPres = 5 (Operação presencial, fora do "
+"estabelecimento)', e não estiver preenchido o endereço do destinatário "
+"(grupo: E05) nem o local de entrega (grupo: G01)."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5406,6 +6287,17 @@ msgstr ""
 msgid ""
 "nome da pessoa a ser contatada na empresa desenvolvedora do sistema "
 "utilizado na emissão do documento fiscal eletrônico."
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_nECF
+msgid "número de ordem seqüencial do ECF"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_nECF
+msgid ""
+"número de ordem seqüencial do ECF que emitiu o Cupom Fiscal vinculado à NF-e"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5474,6 +6366,16 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_qBCMonoRet
+msgid "qBCMonoRet"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_qBCMonoReten
+msgid "qBCMonoReten"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document_line__nfe40_choice_cofinsoutr__nfe40_qbcprod
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document_line__nfe40_choice_pisoutr__nfe40_qbcprod
 msgid "qBCProd"
@@ -5486,6 +6388,7 @@ msgstr ""
 
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_rastro
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_rastro
 msgid "rastro"
 msgstr ""
 
@@ -5538,6 +6441,11 @@ msgid "vFCPST"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSSTDest
+msgid "vICMSSTDest"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vICMSUFRemet
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSUFRemet
 msgid "vICMSUFRemet"
@@ -5554,6 +6462,36 @@ msgid "vUnid"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBCSTDest
+msgid "valor da BC do ICMS ST da UF destino"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSSTDest
+msgid "valor da BC do ICMS ST da UF destino (v2.0)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBCSTRet
+msgid "valor da BC do ICMS ST retido"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBCSTRet
+msgid "valor da BC do ICMS ST retido na UF remetente"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBCFCPSTRet
+msgid "valor da Base de Cálculo"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vBCFCPSTRet
+msgid "valor da Base de Cálculo do FCP retido anteriormente por ST."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_deduc__nfe40_vDed
 msgid "valor da dedução"
 msgstr ""
@@ -5561,6 +6499,16 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vCOFINS
 msgid "valor do COFINS (NFe)"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSSTRet
+msgid "valor do ICMS ST retido na UF remetente"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vICMSSTRet
+msgid "valor do ICMS ST retido na UF remetente (iv2.0))"
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5601,6 +6549,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_xOrgao
 msgid "Órgão emitente"
 msgstr ""
+
+#~ msgid "Grupo do Cupom Fiscal vinculado à NF-e"
+#~ msgstr "Grupo do Cupom Fiscal vinculado à NF-e"
 
 #~ msgid "CEST"
 #~ msgstr "CEST"
@@ -5774,15 +6725,6 @@ msgstr ""
 
 #~ msgid "File to Import"
 #~ msgstr "Arquivo a Importar"
-
-#~ msgid "Fiscal Document"
-#~ msgstr "Documento Fiscal"
-
-#~ msgid "Fiscal Document Line"
-#~ msgstr "Linha do Documento Fiscal"
-
-#~ msgid "Fiscal Document Related"
-#~ msgstr "Documento Fiscal Relacionado"
 
 #~ msgid "Fiscal Event"
 #~ msgstr "Evento Fiscal"
