@@ -16,7 +16,7 @@ EVENT_SCHEMA = {
     "D-1106": "evtAplicResTec-v1_0_0.xsd",
     "D-1121": "evtRelDeducoes-v0_0_1.xsd",
     "D-1198": "evtReabertMensal-v0_0_1.xsd",
-    "D-1199": "evtFechMensal-v0_0_2.xsd",
+    "D-1199": "evtFechMensal-v1_0_0.xsd",
 }
 LOTE_SCHEMA = "envioLoteDere-v1_0_1.xsd"
 RETURN_NS = "http://www.dere.gov.br/schemas"

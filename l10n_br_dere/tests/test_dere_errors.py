@@ -141,7 +141,8 @@ class TestDereErrors(DereCommon):
         xml = declaration.event_ids.filtered(
             lambda ev: ev.event_type == "D-1199"
         ).xml_content
-        self.assertIn("<indInexistDedu>1</indInexistDedu>", xml)
+        self.assertNotIn("indInexistDedu", xml)
+        self.assertIn("evtFechMensal/v1_0_0", xml)
 
     def test_reopen_closed_period(self):
         declaration = self._create_declaration("2026-02")

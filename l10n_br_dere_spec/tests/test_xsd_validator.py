@@ -74,7 +74,7 @@ class TestDereXsdValidator(TransactionCase):
 
     def test_invalid_d1199_is_reported(self):
         xml = (
-            '<DeRE xmlns="http://www.dere.gov.br/schemas/evtFechMensal/v0_0_2">'
+            '<DeRE xmlns="http://www.dere.gov.br/schemas/evtFechMensal/v1_0_0">'
             '<evtFechMensal id="not-a-valid-id"/>'
             "</DeRE>"
         )

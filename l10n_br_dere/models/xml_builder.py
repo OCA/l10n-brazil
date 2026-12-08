@@ -297,10 +297,8 @@ def build_d1199(vals):
     _ide_contrib(event, vals["nrInsc"])
     periodo = etree.SubElement(event, "idePeriodo")
     _text(periodo, "perApur", vals["perApur"], required=True)
-    if vals.get("indInexistDedu"):
-        info = etree.SubElement(event, "infoFechamento")
-        param = etree.SubElement(info, "infoParamFech")
-        _text(param, "indInexistDedu", vals["indInexistDedu"])
+    # evtFechMensal 1.0.0 has no indInexistDedu. The no-deductions flag stays
+    # on the declaration and only decides whether D-1121 is generated.
     return etree.tostring(root, encoding="unicode", pretty_print=True)
 
 

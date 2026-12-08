@@ -327,7 +327,8 @@ class TestDereCoverageGaps(DereCommon):
         self.company.dere_subject_d1121 = True
         declaration.invalidate_recordset()
         declaration.ind_inexist_dedu = True
-        self.assertEqual(declaration._d1199_info_vals()["indInexistDedu"], "1")
+        self.assertEqual(declaration._d1199_info_vals(), {})
+        self.assertTrue(declaration.ind_inexist_dedu)
         trial = self._event(declaration, "D-1101")
         trial.write(
             {
