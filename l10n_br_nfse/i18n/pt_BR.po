@@ -909,16 +909,19 @@ msgid "Fiscal Deductions"
 msgstr "Deduções Fiscais"
 
 #. module: l10n_br_nfse
-#: model_terms:ir.ui.view,arch_db:l10n_br_nfse.nfse_res_company_form
-msgid "General Settings"
-msgstr "Configurações Gerais"
+#: model:ir.model,name:l10n_br_nfse.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr "Documento Fiscal"
 
 #. module: l10n_br_nfse
 #: model:ir.model,name:l10n_br_nfse.model_l10n_br_fiscal_document_line
-msgid ""
-"Grupo a ser informado nas vendas interestarduais para consumidor final,\n"
-"não contribuinte de ICMS"
-msgstr ""
+msgid "Fiscal Document Line"
+msgstr "Linha do Documento Fiscal"
+
+#. module: l10n_br_nfse
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfse.nfse_res_company_form
+msgid "General Settings"
+msgstr "Configurações Gerais"
 
 #. module: l10n_br_nfse
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcrtcvaloresibscbs__nfse10_uf
@@ -2381,11 +2384,6 @@ msgid "TCTribTotalMonet"
 msgstr ""
 
 #. module: l10n_br_nfse
-#: model:ir.model,name:l10n_br_nfse.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
-msgstr ""
-
-#. module: l10n_br_nfse
 #: model:ir.model,name:l10n_br_nfse.model_nfse_10_tcvaloresnfse
 msgid "TCValoresNFSe"
 msgstr ""
@@ -3097,12 +3095,6 @@ msgstr ""
 
 #~ msgid "City Taxation Code"
 #~ msgstr "Código de Tributação da Cidade"
-
-#~ msgid "Fiscal Document"
-#~ msgstr "Documento Fiscal"
-
-#~ msgid "Fiscal Document Line"
-#~ msgstr "Linha do Documento Fiscal"
 
 #~ msgid "Display Name"
 #~ msgstr "Nome Exibido"
