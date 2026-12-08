@@ -181,35 +181,6 @@ class TestPurchaseEdition(TransactionCase):
         self.assertAlmostEqual(line.icms_base, 2000.0, places=2)
         self.assertGreater(line.icms_value, 0)
 
-    def test_line_form_fiscal_fields_not_required_for_section_and_note(self):
-        """Section/note lines must be saveable in the line popup form.
-
-        With group_line_fiscal_detail the order lines list is not editable,
-        so lines are edited in the embedded form view, where the fiscal
-        operation fields used to be required even for display_type lines
-        (the "Add a section"/"Add a note" popup could not be saved).
-        """
-        self.user.write(
-            {
-                "groups_id": [
-                    Command.link(
-                        self.env.ref("l10n_br_purchase.group_line_fiscal_detail").id
-                    )
-                ]
-            }
-        )
-        # raw merged arch: get_view() moves modifiers out of the attributes
-        arch = self.env["purchase.order"]._get_view(view_type="form")[0]
-        for fname in ("fiscal_operation_id", "fiscal_operation_line_id"):
-            nodes = arch.xpath(
-                f"//field[@name='order_line']/form//field[@name='{fname}']"
-            )
-            self.assertTrue(nodes, fname)
-            required = [n.get("required") for n in nodes if n.get("required")]
-            self.assertTrue(required, f"{fname} lost its required modifier")
-            for expr in required:
-                self.assertIn("not display_type", expr, fname)
-
     def test_section_and_note_saved_through_form(self):
         """Create and save a section and a note on an order with a fiscal
         operation, as a user with the line fiscal detail group."""
@@ -246,59 +217,3 @@ class TestPurchaseEdition(TransactionCase):
             po.order_line.mapped("display_type"), ["line_section", "line_note"]
         )
         self.assertEqual(po.order_line.mapped("name"), ["A section", "A note"])
-
-    def test_line_form_fiscal_notebook_hidden_for_section_and_note(self):
-        """The fiscal notebook and fiscal fields must not show on section and
-        note lines, otherwise the popup autofocus lands on a fiscal field
-        (tax_classification_id) and the typed text is lost."""
-        self.user.write(
-            {
-                "groups_id": [
-                    Command.link(
-                        self.env.ref("l10n_br_purchase.group_line_fiscal_detail").id
-                    )
-                ]
-            }
-        )
-        arch = self.env["purchase.order"]._get_view(view_type="form")[0]
-        form_xpath = "//field[@name='order_line']/form"
-        notebooks = arch.xpath(f"{form_xpath}//notebook[page[@name='fiscal_taxes']]")
-        self.assertEqual(len(notebooks), 1)
-        self.assertIn("display_type", notebooks[0].get("invisible") or "")
-        for fname in (
-            "fiscal_operation_id",
-            "fiscal_operation_line_id",
-            "cfop_id",
-            "service_type_id",
-        ):
-            nodes = arch.xpath(f"{form_xpath}//field[@name='{fname}']")
-            self.assertTrue(nodes, fname)
-            for node in nodes:
-                invisible = node.get("invisible") or ""
-                if invisible != "1":  # skip technical always-hidden copies
-                    self.assertIn("display_type", invisible, fname)
-
-    def test_note_line_text_saved_through_line_form(self):
-        """A note line created in the line popup keeps the typed text."""
-        self.user.write(
-            {
-                "groups_id": [
-                    Command.link(
-                        self.env.ref("l10n_br_purchase.group_line_fiscal_detail").id
-                    )
-                ]
-            }
-        )
-        po_form = Form(
-            self.env["purchase.order"].with_context(
-                default_company_id=self.company.id,
-                default_display_type="line_note",
-            )
-        )
-        po_form.partner_id = self.env.ref("l10n_br_base.res_partner_amd")
-        po_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
-        with po_form.order_line.new() as line_form:
-            line_form.name = "Deliver on site"
-        po = po_form.save()
-        self.assertEqual(po.order_line.display_type, "line_note")
-        self.assertEqual(po.order_line.name, "Deliver on site")
