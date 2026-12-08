@@ -566,13 +566,11 @@ msgid "Código IBGE da localidade de incidência do IBS/CBS (local da operação
 msgstr ""
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_cEndPost
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_cEndPost
 msgid "Código alfanumérico"
 msgstr ""
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_cEndPost
 #: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_cEndPost
 msgid ""
 "Código alfanumérico do Endereçamento Postal no exterior do prestador do "
@@ -692,16 +690,6 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderecoemitente__nfse10_cMun
 #: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcendernac__nfse10_cMun
 msgid "Código do município, conforme Tabela do IBGE"
-msgstr ""
-
-#. module: l10n_br_nfse
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_cPais
-msgid "Código do país"
-msgstr ""
-
-#. module: l10n_br_nfse
-#: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_cPais
-msgid "Código do país (Tabela de Países ISO)"
 msgstr ""
 
 #. module: l10n_br_nfse
@@ -969,13 +957,11 @@ msgid "Edoc Error Message"
 msgstr ""
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_xEstProvReg
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_xEstProvReg
 msgid "Estado"
 msgstr ""
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_xEstProvReg
 #: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_xEstProvReg
 msgid ""
 "Estado, província ou região da cidade no exterior do prestador do serviço."
@@ -1600,7 +1586,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcdps__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcemitente__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderecoemitente__brl_currency_id
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderextsimples__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderimovel__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcendernac__brl_currency_id
@@ -1746,13 +1731,11 @@ msgid "Nome / Razão Social do emitente"
 msgstr ""
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_xCidade
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_xCidade
 msgid "Nome da cidade no exterior do prestador"
 msgstr ""
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_xCidade
 #: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_xCidade
 msgid "Nome da cidade no exterior do prestador do serviço."
 msgstr ""
@@ -2232,11 +2215,6 @@ msgstr ""
 #. module: l10n_br_nfse
 #: model:ir.model,name:l10n_br_nfse.model_nfse_10_tcemitente
 msgid "TCEmitente"
-msgstr ""
-
-#. module: l10n_br_nfse
-#: model:ir.model,name:l10n_br_nfse.model_nfse_10_tcenderext
-msgid "TCEnderExt"
 msgstr ""
 
 #. module: l10n_br_nfse
