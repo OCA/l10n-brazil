@@ -426,6 +426,13 @@ msgid "Type of the exception activity on record."
 msgstr "Tipo da atividade de exceção no registro."
 
 #. module: l10n_br_fiscal_certificate
+#. odoo-python
+#: code:addons/l10n_br_fiscal_certificate/models/certificate.py:0
+#, python-format
+msgid "Valid: %s"
+msgstr ""
+
+#. module: l10n_br_fiscal_certificate
 #: model:ir.model.fields,field_description:l10n_br_fiscal_certificate.field_l10n_br_fiscal_certificate__website_message_ids
 msgid "Website Messages"
 msgstr "Mensagens do Website"
