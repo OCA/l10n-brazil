@@ -20,3 +20,4 @@ from . import test_autxml
 from . import test_nfe_additional_info
 from . import test_nfe_correction
 from . import test_nfe_simples_activity
+from . import test_nfe_edi_set
