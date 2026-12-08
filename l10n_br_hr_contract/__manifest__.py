@@ -7,7 +7,7 @@
     "license": "AGPL-3",
     "author": "KMEE, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-brazil",
-    "version": "16.0.1.3.2",
+    "version": "16.0.1.4.0",
     "depends": ["hr_contract", "l10n_br_hr"],
     "data": [
         # Data
