@@ -91,6 +91,9 @@ class PurchaseOrderLine(models.Model):
         "insurance_value",
         "other_value",
         "taxes_id",
+        "fiscal_amount_untaxed",
+        "fiscal_amount_tax",
+        "fiscal_amount_total",
     )
     def _compute_amount(self):
         """Compute the amounts of the PO line."""
