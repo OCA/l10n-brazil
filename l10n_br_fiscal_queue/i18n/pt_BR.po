@@ -17,6 +17,11 @@ msgstr ""
 "X-Generator: Weblate 5.15.2\n"
 
 #. module: l10n_br_fiscal_queue
+#: model:ir.model,name:l10n_br_fiscal_queue.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_fiscal_queue
 #: model:ir.model,name:l10n_br_fiscal_queue.model_l10n_br_fiscal_operation
 msgid "Fiscal Operation"
 msgstr ""
@@ -38,11 +43,6 @@ msgstr ""
 #. module: l10n_br_fiscal_queue
 #: model:ir.model.fields.selection,name:l10n_br_fiscal_queue.selection__l10n_br_fiscal_operation__queue_document_send__with_delay
 msgid "Send Later"
-msgstr ""
-
-#. module: l10n_br_fiscal_queue
-#: model:ir.model,name:l10n_br_fiscal_queue.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_fiscal_queue
