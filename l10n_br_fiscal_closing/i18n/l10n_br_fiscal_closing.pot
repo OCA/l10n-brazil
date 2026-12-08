@@ -209,6 +209,11 @@ msgid "Fiscal Closing Period"
 msgstr ""
 
 #. module: l10n_br_fiscal_closing
+#: model:ir.model,name:l10n_br_fiscal_closing.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_fiscal_closing
 #: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__raiz
 msgid "Folder structure path"
 msgstr ""
@@ -493,11 +498,6 @@ msgid ""
 "Overdue: Due date is already passed\n"
 "Today: Activity date is today\n"
 "Planned: Future activities."
-msgstr ""
-
-#. module: l10n_br_fiscal_closing
-#: model:ir.model,name:l10n_br_fiscal_closing.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_fiscal_closing
