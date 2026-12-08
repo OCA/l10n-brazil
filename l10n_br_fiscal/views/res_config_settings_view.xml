@@ -60,7 +60,7 @@
                             <field name="delivery_costs" widget="radio" />
                         </setting>
                         <setting
-                            help="Prevent posting a customer invoice/credit note with PIS/COFINS taxes dated on or after 01/01/2027, when the tax reform phases them out (replaced by the CBS). Vendor bills are never blocked by this, since their taxes come from the supplier's own document."
+                            help="Prevent posting a customer or vendor invoice/credit note with PIS/COFINS taxes dated on or after 01/01/2027, when the tax reform phases them out (replaced by the CBS)."
                         >
                             <field name="pis_cofins_sunset_block" />
                         </setting>

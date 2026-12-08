@@ -248,14 +248,14 @@ class AccountMove(models.Model):
         )
 
     def _check_pis_cofins_sunset_block(self):
-        """Block posting a customer invoice/credit note with PIS/COFINS taxes
+        """Block posting any invoice/credit note carrying PIS/COFINS taxes
         after the tax reform's sunset date, when the company opts in
-        (res.company.pis_cofins_sunset_block). Vendor bills are never
-        blocked: their taxes come from the supplier's own document."""
+        (res.company.pis_cofins_sunset_block). Applies to both customer and
+        vendor documents."""
         for move in self:
             if (
                 move.company_id.pis_cofins_sunset_block
-                and move.move_type in ("out_invoice", "out_refund", "out_receipt")
+                and move.is_invoice(include_receipts=True)
                 and move._has_pis_cofins_after_sunset()
             ):
                 raise UserError(
