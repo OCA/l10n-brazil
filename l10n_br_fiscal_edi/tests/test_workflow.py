@@ -343,7 +343,7 @@ class TestWorkflow(TransactionCase):
         future = fields.Datetime.now() + timedelta(days=3)
         doc.document_date = future
         doc.issuer = "partner"
-        doc._refresh_future_document_date()
+        doc._refresh_document_date_before_send()
         self.assertEqual(doc.document_date, future)
 
     def test_future_emission_date_is_kept_when_not_electronic(self):
@@ -351,7 +351,7 @@ class TestWorkflow(TransactionCase):
         future = fields.Datetime.now() + timedelta(days=3)
         doc.document_date = future
         doc.document_electronic = False
-        doc._refresh_future_document_date()
+        doc._refresh_document_date_before_send()
         self.assertEqual(doc.document_date, future)
 
     def test_send_with_future_emission_date_rebuilds_key(self):
@@ -391,6 +391,81 @@ class TestWorkflow(TransactionCase):
             doc.action_document_send()
         generate_key.assert_not_called()
         self.assertEqual(doc.document_key, key)
+
+    def _reject(self, doc, status_code):
+        doc.write({"state_edoc": DOCUMENT_STATE_REJECTED, "status_code": status_code})
+
+    def test_resend_after_date_rejection_refreshes_past_emission_date(self):
+        """A past emission date is kept on the first send, but not when the
+        document is sent again after a rejection caused by the date."""
+        self._confirm_electronic()
+        doc = self.fiscal_document
+        before = fields.Datetime.now()
+        stale = before - timedelta(hours=5)
+        doc.document_date = stale
+        doc.date_in_out = stale
+        self._reject(doc, "228")
+        doc.action_document_send()
+        self.assertGreaterEqual(doc.document_date, before)
+        self.assertLessEqual(doc.document_date, fields.Datetime.now())
+        self.assertGreaterEqual(doc.date_in_out, doc.document_date)
+        self.assertIn("emission date was replaced", doc.message_ids[0].body)
+
+    def test_resend_after_date_rejection_rebuilds_key_when_month_changes(self):
+        self._confirm_electronic()
+        doc = self.fiscal_document
+        doc.document_date = fields.Datetime.now() - timedelta(days=60)
+        stale_key = _key_for_month("9901")
+        doc.document_key = stale_key
+        self._reject(doc, "228")
+
+        def fake_generate_key(records):
+            for rec in records:
+                date = fields.Datetime.context_timestamp(rec, rec.document_date)
+                rec.document_key = _key_for_month(date.strftime("%y%m"))
+
+        with patch.object(
+            type(doc), "_generate_key", autospec=True, side_effect=fake_generate_key
+        ) as generate_key:
+            doc.action_document_send()
+        generate_key.assert_called_once()
+        self.assertNotEqual(doc.document_key, stale_key)
+        new_month = fields.Datetime.context_timestamp(
+            doc, fields.Datetime.now()
+        ).strftime("%y%m")
+        self.assertEqual(doc.document_key[2:6], new_month)
+
+    def test_resend_keeps_date_when_rejection_is_not_about_the_date(self):
+        """After a duplicate (204/539) or an unmapped rejection the XML must
+        stay the same, so the authorized protocol can be recovered."""
+        self._confirm_electronic()
+        doc = self.fiscal_document
+        stale = fields.Datetime.now() - timedelta(hours=5)
+        for code in ("204", "539", False):
+            doc.document_date = stale
+            self._reject(doc, code)
+            doc._refresh_document_date_before_send()
+            self.assertEqual(doc.document_date, stale, code)
+
+    def test_resend_keeps_date_when_a_lot_receipt_is_pending(self):
+        self._confirm_electronic()
+        doc = self.fiscal_document
+        stale = fields.Datetime.now() - timedelta(hours=5)
+        doc.document_date = stale
+        serie = self.env.ref("l10n_br_fiscal.document_55_serie_1")
+        doc.authorization_event_id = self.env["l10n_br_fiscal.event"].create(
+            {
+                "type": "0",
+                "company_id": doc.company_id.id,
+                "document_type_id": serie.document_type_id.id,
+                "document_serie_id": serie.id,
+                "document_number": "42",
+                "lot_receipt_number": "123456789012345",
+            }
+        )
+        self._reject(doc, "228")
+        doc._refresh_document_date_before_send()
+        self.assertEqual(doc.document_date, stale)
 
     def test_send_with_past_emission_date_keeps_it(self):
         self._confirm_electronic()
