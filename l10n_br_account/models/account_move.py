@@ -238,6 +238,37 @@ class AccountMove(models.Model):
             if line.ind_final != self.ind_final:
                 line.ind_final = self.ind_final
 
+    def _remap_fiscal_lines(self, document_date):
+        """Map the lines again on the fiscal rules in force on document_date."""
+        not_draft = self.filtered(
+            lambda move: (
+                move.state != "draft"
+                or not move.fiscal_operation_id
+                or move.imported_document
+                or move.fiscal_document_id.state_edoc != DOCUMENT_STATE_DRAFT
+            )
+        )
+        if not_draft:
+            raise UserError(
+                self.env._(
+                    "Only draft invoices with a fiscal operation can have their "
+                    "taxes computed again: %(moves)s",
+                    moves=", ".join(not_draft.mapped("display_name")),
+                )
+            )
+        container = {"records": self}
+        with self._check_balanced(container), self._sync_dynamic_lines(container):
+            for move in self:
+                vals = {"document_date": document_date}
+                if move.date_in_out and move.date_in_out < document_date:
+                    vals["date_in_out"] = document_date
+                if move.invoice_date:
+                    vals["invoice_date"] = fields.Datetime.context_timestamp(
+                        move, document_date
+                    ).date()
+                move.write(vals)
+                move.fiscal_document_id._onchange_document_date()
+
     def ensure_one_doc(self):
         self.ensure_one()
         if len(self.fiscal_document_ids) > 1:
