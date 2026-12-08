@@ -135,6 +135,11 @@ msgid "Dados das duplicatas NT 2011/004"
 msgstr "Dados das duplicatas NT 2011/004"
 
 #. module: l10n_br_account_nfe
+#: model:ir.model,name:l10n_br_account_nfe.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr "Documento Fiscal"
+
+#. module: l10n_br_account_nfe
 #: model:ir.model.fields,field_description:l10n_br_account_nfe.field_nfe_40_detpag__nfe40_indPag
 msgid "Forma de Pagamento (nfe_indPag)"
 msgstr ""
@@ -230,16 +235,8 @@ msgstr "Condição de pagamento: 30/60/90"
 msgid "Report Action"
 msgstr "Relatar ação"
 
-#. module: l10n_br_account_nfe
-#: model:ir.model,name:l10n_br_account_nfe.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
-msgstr ""
-
 #~ msgid "14 - Duplicata Mercanti"
 #~ msgstr "14 - Duplicata Mercanti"
-
-#~ msgid "Fiscal Document"
-#~ msgstr "Documento Fiscal"
 
 #~ msgid "Indicador da Forma"
 #~ msgstr "Indicador da Forma"
