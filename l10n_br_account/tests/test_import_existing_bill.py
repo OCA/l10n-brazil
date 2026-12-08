@@ -250,7 +250,7 @@ class TestImportExistingBill(AccountMoveBRCommon):
         self.assertEqual(bill.document_key, self._key(5))
         self.assertTrue(bill.imported_document)
 
-    def test_ambiguous_lines_are_not_paired_automatically(self):
+    def test_shell_lines_are_replaced_by_the_imported_document(self):
         bill = self._vendor_bill(
             number="841",
             serie="1",
@@ -263,7 +263,12 @@ class TestImportExistingBill(AccountMoveBRCommon):
         self._apply(wizard, specs)
         product_lines = bill._importable_invoice_lines()
         self.assertEqual(len(product_lines), 2)
-        self.assertEqual(set(product_lines.fiscal_document_line_id.ids), original_ids)
+        self.assertTrue(bill.imported_document)
+        self.assertFalse(set(product_lines.fiscal_document_line_id.ids) & original_ids)
+        self.assertEqual(
+            product_lines.fiscal_document_line_id.document_id,
+            bill.fiscal_document_id,
+        )
 
     def test_shell_identity_is_restored_when_the_xml_fails(self):
         key = self._key(7)

@@ -6,9 +6,8 @@ import logging
 
 from erpbrasil.base.misc import punctuation_rm
 
-from odoo import _, api, fields, models
+from odoo import _, fields, models
 from odoo.exceptions import UserError
-from odoo.fields import Command
 
 _logger = logging.getLogger(__name__)
 
@@ -91,12 +90,6 @@ class DocumentImportWizard(models.TransientModel):
     )
     confirm_divergence = fields.Boolean(
         string="Confirm quantity and amount differences",
-    )
-    divergence_warning = fields.Text(readonly=True)
-    match_line_ids = fields.One2many(
-        comodel_name="l10n_br_account.document.import.match.line",
-        inverse_name="wizard_id",
-        string="Line Matching",
     )
 
     def _find_existing_document(self):
@@ -202,7 +195,7 @@ class DocumentImportWizard(models.TransientModel):
         return moves
 
     def _is_strong_move_match(self, move):
-        """Number and series identify the bill. Purchase orders extend this."""
+        """Number and series identify the bill."""
         number = normalize_doc_number(self.document_number)
         serie = normalize_doc_number(self.document_serie)
         if not number:
@@ -211,41 +204,6 @@ class DocumentImportWizard(models.TransientModel):
             normalize_doc_number(move.document_number) == number
             and normalize_doc_number(move.document_serie) == serie
         )
-
-    def _get_xml_line_previews(self):
-        """Ordered preview of XML lines, before the fiscal document exists.
-
-        NF-e and NFS-e wizards contribute their own lines when installed.
-        """
-        previews = []
-        if "imported_products_ids" in self._fields and self.imported_products_ids:
-            for sequence, line in enumerate(self.imported_products_ids):
-                previews.append(
-                    {
-                        "sequence": sequence,
-                        "name": line.product_name,
-                        "product_id": line.product_id.id,
-                        "quantity": line.quantity_com,
-                        "price_unit": line.price_unit_com,
-                        "partner_order": False,
-                        "partner_order_line": False,
-                    }
-                )
-            return previews
-        product = self._fields.get("product_id") and self.product_id
-        if product:
-            previews.append(
-                {
-                    "sequence": 0,
-                    "name": product.display_name,
-                    "product_id": product.id,
-                    "quantity": 1.0,
-                    "price_unit": self.amount_total or 0.0,
-                    "partner_order": False,
-                    "partner_order_line": False,
-                }
-            )
-        return previews
 
     def _prepare_import_candidates(self):
         candidates = self._search_candidate_moves()
@@ -256,87 +214,6 @@ class DocumentImportWizard(models.TransientModel):
             self.create_new_move = False
         elif self.target_move_id not in candidates:
             self.target_move_id = False
-        self._rebuild_match_lines()
-
-    def _suggest_invoice_line(self, preview, invoice_lines, used_lines):
-        """Return (invoice_line, ambiguous) for one XML preview."""
-        available = invoice_lines - used_lines
-        order = (preview.get("partner_order") or "").strip()
-        item = (preview.get("partner_order_line") or "").strip()
-        purchase_line_model = self.env.get("purchase.order.line")
-        if (
-            order
-            and purchase_line_model is not None
-            and "partner_order" in purchase_line_model._fields
-            and "purchase_line_id" in available._fields
-        ):
-            by_order = available.filtered(
-                lambda line, order=order, item=item: line.purchase_line_id
-                and (line.purchase_line_id.partner_order or "").strip() == order
-                and (
-                    not item
-                    or (line.purchase_line_id.partner_order_line or "").strip() == item
-                )
-            )
-            if len(by_order) == 1:
-                return by_order, False
-            if len(by_order) > 1:
-                return available.browse(), True
-        product_id = preview.get("product_id")
-        if product_id:
-            by_product = available.filtered(
-                lambda line: line.product_id.id == product_id
-            )
-            if len(by_product) == 1:
-                return by_product, False
-            if len(by_product) > 1:
-                return available.browse(), True
-        return available.browse(), False
-
-    def _rebuild_match_lines(self):
-        previews = self._get_xml_line_previews()
-        invoice_lines = self.env["account.move.line"]
-        if self.target_move_id and not self.create_new_move:
-            invoice_lines = self.target_move_id._importable_invoice_lines()
-        commands = [Command.clear()]
-        used = self.env["account.move.line"]
-        warnings = []
-        for preview in previews:
-            suggested, ambiguous = self._suggest_invoice_line(
-                preview, invoice_lines, used
-            )
-            if suggested:
-                used |= suggested
-            elif ambiguous:
-                warnings.append(
-                    _(
-                        "%(line)s can match more than one vendor bill line. "
-                        "Choose the pair.",
-                        line=preview.get("name") or preview.get("product_id"),
-                    )
-                )
-            commands.append(
-                Command.create(
-                    {
-                        "sequence": preview["sequence"],
-                        "name": preview.get("name"),
-                        "product_id": preview.get("product_id"),
-                        "quantity": preview.get("quantity"),
-                        "price_unit": preview.get("price_unit"),
-                        "partner_order": preview.get("partner_order"),
-                        "partner_order_line": preview.get("partner_order_line"),
-                        "invoice_line_id": suggested.id,
-                        "ambiguous": ambiguous,
-                    }
-                )
-            )
-        self.match_line_ids = commands
-        self.divergence_warning = "\n".join(warnings) if warnings else False
-
-    @api.onchange("target_move_id", "create_new_move")
-    def _onchange_target_move_id(self):
-        if self.file:
-            self._rebuild_match_lines()
 
     def _raise_if_closed_identity(self):
         closed = self._search_closed_moves()
@@ -385,15 +262,6 @@ class DocumentImportWizard(models.TransientModel):
         if vals:
             shell.write(vals)
 
-    def _line_map_for(self, fiscal_document):
-        fiscal_lines = fiscal_document.fiscal_line_ids.sorted("id")
-        match_lines = self.match_line_ids.sorted("sequence")
-        line_map = {}
-        for match_line, fiscal_line in zip(match_lines, fiscal_lines, strict=False):
-            if match_line.invoice_line_id:
-                line_map[fiscal_line.id] = match_line.invoice_line_id
-        return line_map
-
     def _import_onto_existing_move(self):
         """Create the official document and apply it to the selected draft bill.
 
@@ -419,12 +287,17 @@ class DocumentImportWizard(models.TransientModel):
             move._apply_imported_fiscal_document(
                 document,
                 confirm_divergence=self.confirm_divergence,
-                line_map=self._line_map_for(document),
             )
+            self._link_purchase_order_lines(move, document)
         return document
 
     def _link_purchase_order_lines(self, move, fiscal_document):
-        """Hook for l10n_br_purchase. Path A links the new bill to the PO."""
+        """Hook for l10n_br_purchase_dfe.
+
+        This module completes the vendor bill. Linking a purchase order
+        line stays in the module that already knows xPed and the single
+        service line.
+        """
         return move
 
     def _action_open_move(self, move):

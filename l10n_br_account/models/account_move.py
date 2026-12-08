@@ -8,7 +8,7 @@ from contextlib import contextmanager
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_compare, frozendict
+from odoo.tools import frozendict
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_COMPANY,
@@ -24,8 +24,6 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
 from .constants import (
     MOVE_TO_OPERATION,
 )
-
-LINE_MATCH_TOLERANCE = 0.01
 
 
 class AccountMove(models.Model):
@@ -1175,7 +1173,7 @@ class AccountMove(models.Model):
         record that was imported previously and import its lines into the
         current move.
 
-        An official imported document is matched onto the current lines.
+        An official imported document replaces the current product lines.
         ``import_fiscal_document`` would append a second set of lines.
         """
         for move in self:
@@ -1216,161 +1214,18 @@ class AccountMove(models.Model):
 
             self.import_fiscal_document(move.fiscal_document_id, move_id=move.id)
 
-    def _values_differ(self, left_qty, left_price, right_qty, right_price):
-        qty_differs = (
-            float_compare(
-                abs(left_qty - right_qty),
-                LINE_MATCH_TOLERANCE,
-                precision_rounding=LINE_MATCH_TOLERANCE,
-            )
-            > 0
-        )
-        amount_differs = (
-            self.currency_id.compare_amounts(
-                abs((left_qty * left_price) - (right_qty * right_price)),
-                LINE_MATCH_TOLERANCE,
-            )
-            > 0
-        )
-        return qty_differs or amount_differs
-
-    def _pair_import_lines(self, invoice_lines, fiscal_lines, line_map):
-        """Pair only an explicit choice or a single xPed / product match."""
-        pairs = []
-        paired_invoice = self.env["account.move.line"]
-        paired_fiscal = self.env["l10n_br_fiscal.document.line"]
-        line_map = line_map or {}
-        for fiscal_line in fiscal_lines:
-            invoice_line = line_map.get(fiscal_line.id)
-            if invoice_line and invoice_line in invoice_lines:
-                pairs.append((invoice_line, fiscal_line))
-                paired_invoice |= invoice_line
-                paired_fiscal |= fiscal_line
-
-        remaining_invoice = invoice_lines - paired_invoice
-        remaining_fiscal = fiscal_lines - paired_fiscal
-        remaining_invoice, remaining_fiscal, order_pairs = self._pair_by_partner_order(
-            remaining_invoice, remaining_fiscal
-        )
-        pairs.extend(order_pairs)
-        product_pairs, remaining_invoice, remaining_fiscal = (
-            self._pair_by_unique_product(remaining_invoice, remaining_fiscal)
-        )
-        pairs.extend(product_pairs)
-        return pairs, remaining_invoice, remaining_fiscal
-
-    def _pair_by_partner_order(self, invoice_lines, fiscal_lines):
-        purchase_line_model = self.env.get("purchase.order.line")
-        if (
-            purchase_line_model is None
-            or "partner_order" not in purchase_line_model._fields
-            or "purchase_line_id" not in invoice_lines._fields
-        ):
-            return invoice_lines, fiscal_lines, []
-        pairs = []
-        for fiscal_line in list(fiscal_lines):
-            order = (fiscal_line.partner_order or "").strip()
-            item = (fiscal_line.partner_order_line or "").strip()
-            if not order:
-                continue
-            same_fiscal = fiscal_lines.filtered(
-                lambda line, order=order, item=item: (line.partner_order or "").strip()
-                == order
-                and (line.partner_order_line or "").strip() == item
-            )
-            same_invoice = invoice_lines.filtered(
-                lambda line, order=order, item=item: line.purchase_line_id
-                and (line.purchase_line_id.partner_order or "").strip() == order
-                and (line.purchase_line_id.partner_order_line or "").strip() == item
-            )
-            if len(same_fiscal) == 1 and len(same_invoice) == 1:
-                pairs.append((same_invoice, fiscal_line))
-                invoice_lines -= same_invoice
-                fiscal_lines -= fiscal_line
-        return invoice_lines, fiscal_lines, pairs
-
-    def _pair_by_unique_product(self, invoice_lines, fiscal_lines):
-        pairs = []
-        for product in fiscal_lines.mapped("product_id"):
-            same_fiscal = fiscal_lines.filtered(
-                lambda line, product=product: line.product_id == product
-            )
-            same_invoice = invoice_lines.filtered(
-                lambda line, product=product: line.product_id == product
-            )
-            if len(same_fiscal) == 1 and len(same_invoice) == 1:
-                pairs.append((same_invoice, same_fiscal))
-                invoice_lines -= same_invoice
-                fiscal_lines -= same_fiscal
-        return pairs, invoice_lines, fiscal_lines
-
-    def _check_import_divergence(
-        self, pairs, unmatched_invoice, unmatched_fiscal, confirm
-    ):
-        messages = []
-        for invoice_line, fiscal_line in pairs:
-            if self._values_differ(
-                invoice_line.quantity,
-                invoice_line.price_unit,
-                fiscal_line.quantity,
-                fiscal_line.price_unit,
-            ):
-                messages.append(
-                    self.env._(
-                        "%(product)s: bill %(bill_qty)s x %(bill_price)s, "
-                        "XML %(xml_qty)s x %(xml_price)s.",
-                        product=fiscal_line.product_id.display_name
-                        or invoice_line.product_id.display_name,
-                        bill_qty=invoice_line.quantity,
-                        bill_price=invoice_line.price_unit,
-                        xml_qty=fiscal_line.quantity,
-                        xml_price=fiscal_line.price_unit,
-                    )
-                )
-        leftover_differs = False
-        if unmatched_invoice and unmatched_fiscal:
-            bill_qty = sum(unmatched_invoice.mapped("quantity"))
-            bill_amount = sum(
-                line.quantity * line.price_unit for line in unmatched_invoice
-            )
-            xml_qty = sum(unmatched_fiscal.mapped("quantity"))
-            xml_amount = sum(
-                line.quantity * line.price_unit for line in unmatched_fiscal
-            )
-            qty_gap = float_compare(
-                abs(bill_qty - xml_qty),
-                LINE_MATCH_TOLERANCE,
-                precision_rounding=LINE_MATCH_TOLERANCE,
-            )
-            amount_gap = self.currency_id.compare_amounts(
-                abs(bill_amount - xml_amount), LINE_MATCH_TOLERANCE
-            )
-            leftover_differs = qty_gap > 0 or amount_gap > 0
-            if leftover_differs:
-                messages.append(
-                    self.env._(
-                        "Unmatched vendor bill lines and XML lines would both "
-                        "stay on the bill."
-                    )
-                )
-        if messages and not confirm:
-            raise UserError(
-                self.env._(
-                    "Confirm the quantity or amount difference before "
-                    "applying the XML.\n%s",
-                    "\n".join(messages),
-                )
-            )
-        return leftover_differs
+    def _product_lines_amount(self, lines):
+        return sum((line.quantity or 0.0) * (line.price_unit or 0.0) for line in lines)
 
     def _apply_imported_fiscal_document(
-        self, fiscal_document, confirm_divergence=False, line_map=None
+        self, fiscal_document, confirm_divergence=False
     ):
-        """Replace this draft bill's fiscal shell with the official XML document.
+        """Replace this draft bill's product lines with the official document.
 
-        Lines are paired only when the pair is unique or the user chose it.
-        A difference above 0.01, or leftover lines on both sides above that
-        tolerance, requires ``confirm_divergence``.
+        A difference above 0.01 between the shell total and the XML total
+        requires ``confirm_divergence``. The replacement uses
+        ``import_fiscal_document``, the same path as a new vendor bill, so
+        the taxes match the XML.
         """
         self.ensure_one()
         if self.state != "draft":
@@ -1385,111 +1240,39 @@ class AccountMove(models.Model):
                     "The imported fiscal document is already applied to this bill."
                 )
             )
-        invoice_lines = self._importable_invoice_lines()
-        fiscal_lines = fiscal_document.fiscal_line_ids
-        pairs, unmatched_invoice, unmatched_fiscal = self._pair_import_lines(
-            invoice_lines, fiscal_lines, line_map
+        bill_amount = self._product_lines_amount(self._importable_invoice_lines())
+        xml_amount = self._product_lines_amount(fiscal_document.fiscal_line_ids)
+        differs = (
+            self.currency_id.compare_amounts(abs(bill_amount - xml_amount), 0.01) > 0
         )
-        leftover_differs = self._check_import_divergence(
-            pairs, unmatched_invoice, unmatched_fiscal, confirm_divergence
-        )
-        add_fiscal_lines = unmatched_fiscal
-        if unmatched_invoice and unmatched_fiscal and not leftover_differs:
-            # Within tolerance the XML line would only duplicate the bill line.
-            add_fiscal_lines = self.env["l10n_br_fiscal.document.line"]
-        notes = []
-        previous_lines = self.env["l10n_br_fiscal.document.line"]
-        for invoice_line, fiscal_line in pairs:
-            if self._values_differ(
-                invoice_line.quantity,
-                invoice_line.price_unit,
-                fiscal_line.quantity,
-                fiscal_line.price_unit,
-            ):
-                notes.append(
-                    self.env._(
-                        "%(product)s updated from the XML.",
-                        product=fiscal_line.product_id.display_name
-                        or invoice_line.name,
-                    )
-                )
-            old_line = invoice_line.fiscal_document_line_id
-            invoice_line.with_context(check_move_validity=False).write(
-                {
-                    "fiscal_document_line_id": fiscal_line.id,
-                    "quantity": fiscal_line.quantity,
-                    "price_unit": fiscal_line.price_unit,
-                }
-            )
-            old_line.invalidate_recordset(["account_line_ids"])
-            if old_line and old_line != fiscal_line and not old_line.account_line_ids:
-                previous_lines |= old_line
-        if unmatched_invoice and unmatched_fiscal and not leftover_differs:
-            notes.append(
+        if differs and not confirm_divergence:
+            raise UserError(
                 self.env._(
-                    "XML lines within %(tolerance)s of the vendor bill were not added.",
-                    tolerance=LINE_MATCH_TOLERANCE,
+                    "Confirm the quantity or amount difference before "
+                    "applying the XML.\n"
+                    "Bill total %(bill)s, XML total %(xml)s.",
+                    bill=bill_amount,
+                    xml=xml_amount,
                 )
             )
-        for fiscal_line in add_fiscal_lines:
-            self._add_invoice_line_from_fiscal(fiscal_line)
-        previous_docs = previous_lines.document_id
-        previous_docs |= unmatched_invoice.mapped("fiscal_document_line_id.document_id")
-        previous_docs -= fiscal_document
-        unmatched_invoice.mapped("fiscal_document_line_id").filtered(
-            lambda line: line.document_id != fiscal_document
-        ).write({"document_id": fiscal_document.id})
-        self.env.flush_all()
-        if previous_lines:
-            previous_lines.exists().unlink()
-        if self.fiscal_document_id != fiscal_document:
-            invoice_date = self.invoice_date
-            if fiscal_document.document_date:
-                invoice_date = fields.Date.to_date(fiscal_document.document_date)
+        previous = self.fiscal_document_id
+        product_lines = self.invoice_line_ids
+        if product_lines:
+            product_lines.with_context(check_move_validity=False).unlink()
+        if previous and previous != fiscal_document:
             self.with_context(check_move_validity=False).write(
-                {
-                    "fiscal_document_id": fiscal_document.id,
-                    "invoice_date": invoice_date,
-                }
+                {"fiscal_document_id": False}
             )
-        self.env.flush_all()
-        for previous in previous_docs.exists():
-            if not previous.move_ids and previous != fiscal_document:
-                # Lines moved onto the official document, or were replaced.
-                if not previous.fiscal_line_ids:
-                    previous.unlink()
-        if notes:
-            self.message_post(body="\n".join(notes))
+        self.import_fiscal_document(fiscal_document, move_id=self.id)
+        if (
+            previous
+            and previous != fiscal_document
+            and previous.exists()
+            and not previous.move_ids
+        ):
+            previous.unlink()
         return self
 
-    def _add_invoice_line_from_fiscal(self, fiscal_line):
-        product = fiscal_line.product_id
-        vals = {
-            "move_id": self.id,
-            "name": fiscal_line.name or product.display_name,
-            "product_id": product.id,
-            "quantity": fiscal_line.quantity,
-            "price_unit": fiscal_line.price_unit,
-            "fiscal_document_line_id": fiscal_line.id,
-        }
-        if fiscal_line.fiscal_operation_id:
-            vals["fiscal_operation_id"] = fiscal_line.fiscal_operation_id.id
-        if fiscal_line.fiscal_operation_line_id:
-            vals["fiscal_operation_line_id"] = fiscal_line.fiscal_operation_line_id.id
-        if fiscal_line.uom_id:
-            vals["product_uom_id"] = fiscal_line.uom_id.id
-        if product:
-            accounts = product.with_company(self.company_id)._get_product_accounts()
-            account = accounts.get("expense") or accounts.get("income")
-            if account:
-                vals["account_id"] = account.id
-        return (
-            self.env["account.move.line"]
-            .with_context(check_move_validity=False)
-            .create(vals)
-        )
-
-    @api.model
     def import_fiscal_document(
         self,
         fiscal_document,
