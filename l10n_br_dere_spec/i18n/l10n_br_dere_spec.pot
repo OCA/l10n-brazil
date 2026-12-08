@@ -702,31 +702,6 @@ msgid "DeRE spec mixin"
 msgstr ""
 
 #. module: l10n_br_dere_spec
-#: model:ir.model.fields,field_description:l10n_br_dere_spec.field_dere_12_d1199_infoparamfech__dere12_indInexistDedu
-msgid "Declaração de inexistência de deduções"
-msgstr ""
-
-#. module: l10n_br_dere_spec
-#: model:ir.model.fields,help:l10n_br_dere_spec.field_dere_12_d1199_infoparamfech__dere12_indInexistDedu
-msgid ""
-"Declaração de inexistência de deduções a detalhar no período, dispensando a "
-"transmissão do evento auxiliar D-1121 (Relação de Deduções Utilizadas na "
-"Apuração) para os contribuintes sujeitos à sua obrigatoriedade. "
-"Preenchimento: Este campo não deve ser informado (deve ser omitido do XML) "
-"nas seguintes situações: 1. Caso o contribuinte possua deduções no mês "
-"(hipótese em que deverá transmitir o respectivo evento D-1121 com os dados);"
-" ou 2. Caso o contribuinte, por sua natureza jurídica ou regime, não esteja "
-"sujeito a nenhuma regra de obrigatoriedade de entrega do evento D-1121."
-msgstr ""
-
-#. module: l10n_br_dere_spec
-#: model:ir.model.fields.selection,name:l10n_br_dere_spec.selection__dere_12_d1199_infoparamfech__dere12_indInexistDedu__1
-msgid ""
-"Declaro que, embora sujeito à obrigatoriedade de entrega do evento D-1121, "
-"não possuo deduções a detalhar neste período"
-msgstr ""
-
-#. module: l10n_br_dere_spec
 #: model:ir.model.fields,field_description:l10n_br_dere_spec.field_dere_12_d1106_detativo__dere12_detAtivo_infoAplic_id
 msgid "Dere12 Detativo Infoaplic"
 msgstr ""
@@ -1406,31 +1381,6 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_dere_spec.field_dere_12_d9199_infototprog_detbc__dere12_infoBCN
 #: model:ir.model.fields,help:l10n_br_dere_spec.field_dere_12_d9199_infototsaude_detbc__dere12_infoBCN
 msgid "Grupo de informações de bases de cálculo negativas."
-msgstr ""
-
-#. module: l10n_br_dere_spec
-#: model:ir.model.fields,field_description:l10n_br_dere_spec.field_dere_12_d1199_infofechamento__dere12_infoParamFech
-msgid "Grupo de informações de indicadores"
-msgstr ""
-
-#. module: l10n_br_dere_spec
-#: model:ir.model,name:l10n_br_dere_spec.model_dere_12_d1199_infoparamfech
-msgid ""
-"Grupo de informações de indicadores de não ocorrência ou outras\n"
-"parametrizações específicas que qualificam o encerramento do período.\n"
-"Preenchimento: Deve ser informado exclusivamente quando houver\n"
-"necessidade de declarar dispensa de eventos auxiliares ou outras opções\n"
-"do contribuinte para o período de apuração {perApur}."
-msgstr ""
-
-#. module: l10n_br_dere_spec
-#: model:ir.model.fields,help:l10n_br_dere_spec.field_dere_12_d1199_infofechamento__dere12_infoParamFech
-msgid ""
-"Grupo de informações de indicadores de não ocorrência ou outras "
-"parametrizações específicas que qualificam o encerramento do período. "
-"Preenchimento: Deve ser informado exclusivamente quando houver necessidade "
-"de declarar dispensa de eventos auxiliares ou outras opções do contribuinte "
-"para o período de apuração {perApur}."
 msgstr ""
 
 #. module: l10n_br_dere_spec
