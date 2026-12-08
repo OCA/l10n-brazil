@@ -2,10 +2,15 @@
 # Copyright (C) 2020  Luis Felipe Mileo - KMEE
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+import base64
 import re
+import warnings
 
-from erpbrasil.assinatura import certificado as cert
-from erpbrasil.assinatura.excecoes import CertificadoExpirado
+# See hooks.py: signxml DeprecationWarning must not reach the CI log.
+with warnings.catch_warnings():
+    warnings.filterwarnings("ignore", category=DeprecationWarning)
+    from erpbrasil.assinatura import certificado as cert
+    from erpbrasil.assinatura.excecoes import CertificadoExpirado
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
@@ -70,7 +75,12 @@ class ResCompany(models.Model):
         certificate = self._get_br_certificate(only_ecnpj=only_ecnpj)
         try:
             return cert.Certificado(
-                arquivo=certificate.with_context(bin_size=False).content,
+                # ``erpbrasil.assinatura`` wants the PKCS#12 file base64 encoded
+                # as ``bytes`` (a ``str`` is kept as is and rejected by
+                # ``cryptography``). Odoo 20.0 reads binary fields as
+                # ``BinaryValue`` objects instead of the old ``bin_size`` bytes,
+                # so encode the content again as the library expects it.
+                arquivo=base64.b64encode(certificate.content),
                 senha=certificate.pkcs12_password,
             )
         except CertificadoExpirado as error:
