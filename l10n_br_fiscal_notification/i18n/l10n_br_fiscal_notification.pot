@@ -120,6 +120,11 @@ msgid "Email Templates"
 msgstr ""
 
 #. module: l10n_br_fiscal_notification
+#: model:ir.model,name:l10n_br_fiscal_notification.model_l10n_br_fiscal_document
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_fiscal_notification
 #: model:mail.template,name:l10n_br_fiscal_notification.fiscal_document_change_state_template
 msgid "Fiscal Document Change State Notification Email"
 msgstr ""
@@ -226,11 +231,6 @@ msgstr ""
 #. module: l10n_br_fiscal_notification
 #: model:ir.model.fields,field_description:l10n_br_fiscal_notification.field_l10n_br_fiscal_document_email__state_edoc
 msgid "Situação e-doc"
-msgstr ""
-
-#. module: l10n_br_fiscal_notification
-#: model:ir.model,name:l10n_br_fiscal_notification.model_l10n_br_fiscal_document
-msgid "TCTribTotalPercent"
 msgstr ""
 
 #. module: l10n_br_fiscal_notification
