@@ -17,12 +17,15 @@
                 />
                 <field
                     name="nfse_service_description"
-                    invisible="document_type != 'SE'"
+                    attrs="{'invisible': [('document_type', '!=', 'SE')]}"
                 />
-                <field name="nfse_service_code" invisible="document_type != 'SE'" />
+                <field
+                    name="nfse_service_code"
+                    attrs="{'invisible': [('document_type', '!=', 'SE')]}"
+                />
                 <field
                     name="nfse_nbs_code"
-                    invisible="document_type != 'SE' or not nfse_nbs_code"
+                    attrs="{'invisible': ['|', ('document_type', '!=', 'SE'), ('nfse_nbs_code', '=', False)]}"
                 />
             </xpath>
         </field>
