@@ -601,13 +601,11 @@ msgid "Código IBGE da localidade de incidência do IBS/CBS (local da operação
 msgstr "Código IBGE da localidade de incidência do IBS/CBS (local da operação)"
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_cEndPost
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_cEndPost
 msgid "Código alfanumérico"
 msgstr "Código alfanumérico"
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_cEndPost
 #: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_cEndPost
 msgid ""
 "Código alfanumérico do Endereçamento Postal no exterior do prestador do "
@@ -744,16 +742,6 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcendernac__nfse10_cMun
 msgid "Código do município, conforme Tabela do IBGE"
 msgstr "Código do município, conforme tabela do IBGE"
-
-#. module: l10n_br_nfse
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_cPais
-msgid "Código do país"
-msgstr "Código do país"
-
-#. module: l10n_br_nfse
-#: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_cPais
-msgid "Código do país (Tabela de Países ISO)"
-msgstr "Código do país (tabela de países ISO)"
 
 #. module: l10n_br_nfse
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse.danfse_report_template
@@ -1036,13 +1024,11 @@ msgid "Edoc Error Message"
 msgstr "Mensagem de erro do documento eletrônico"
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_xEstProvReg
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_xEstProvReg
 msgid "Estado"
 msgstr "Estado"
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_xEstProvReg
 #: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_xEstProvReg
 msgid ""
 "Estado, província ou região da cidade no exterior do prestador do serviço."
@@ -1767,7 +1753,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcdps__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcemitente__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderecoemitente__brl_currency_id
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderextsimples__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderimovel__brl_currency_id
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcendernac__brl_currency_id
@@ -1917,13 +1902,11 @@ msgid "Nome / Razão Social do emitente"
 msgstr "Nome / razão social do emitente"
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_xCidade
 #: model:ir.model.fields,field_description:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_xCidade
 msgid "Nome da cidade no exterior do prestador"
 msgstr "Nome da cidade no exterior do prestador"
 
 #. module: l10n_br_nfse
-#: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderext__nfse10_xCidade
 #: model:ir.model.fields,help:l10n_br_nfse.field_nfse_10_tcenderextsimples__nfse10_xCidade
 msgid "Nome da cidade no exterior do prestador do serviço."
 msgstr "Nome da cidade no exterior do prestador do serviço."
@@ -2459,11 +2442,6 @@ msgstr "TCDocAjusteBC"
 #: model:ir.model,name:l10n_br_nfse.model_nfse_10_tcemitente
 msgid "TCEmitente"
 msgstr "TCEmitente"
-
-#. module: l10n_br_nfse
-#: model:ir.model,name:l10n_br_nfse.model_nfse_10_tcenderext
-msgid "TCEnderExt"
-msgstr "TCEnderExt"
 
 #. module: l10n_br_nfse
 #: model:ir.model,name:l10n_br_nfse.model_nfse_10_tcenderextsimples
@@ -3527,6 +3505,15 @@ msgstr "versao"
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse.danfse_report_template
 msgid "x"
 msgstr "x"
+
+#~ msgid "Código do país"
+#~ msgstr "Código do país"
+
+#~ msgid "Código do país (Tabela de Países ISO)"
+#~ msgstr "Código do país (tabela de países ISO)"
+
+#~ msgid "TCEnderExt"
+#~ msgstr "TCEnderExt"
 
 #~ msgid "'%s - NF - %s' % (object.document_number, object.partner_id.name)"
 #~ msgstr "'%s - NF - %s' % (object.document_number, object.partner_id.name)"
