@@ -6754,6 +6754,15 @@ msgid "Situação e-doc"
 msgstr ""
 
 #. module: l10n_br_account
+#. odoo-python
+#: code:addons/l10n_br_account/models/account_move_line.py:0
+#, python-format
+msgid ""
+"Source order lines with different fiscal conversions cannot be grouped into "
+"one invoice line."
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__partner_l10n_br_ie_code
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__partner_l10n_br_ie_code
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__partner_l10n_br_ie_code
