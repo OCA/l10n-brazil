@@ -82,7 +82,7 @@ class TestDereXsd(DereCommon):
         )
         with self.assertRaises(UserError) as error:
             event._store_xml(
-                '<DeRE xmlns="http://www.dere.gov.br/schemas/evtFechMensal/v0_0_2">'
+                '<DeRE xmlns="http://www.dere.gov.br/schemas/evtFechMensal/v1_0_0">'
                 '<evtFechMensal id="not-a-valid-id"/>'
                 "</DeRE>"
             )

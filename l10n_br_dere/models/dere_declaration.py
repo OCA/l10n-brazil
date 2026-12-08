@@ -1325,13 +1325,11 @@ class DereDeclaration(models.Model):
                         "not subject to D-1121."
                     )
                 )
-            extra["indInexistDedu"] = "1"
         elif self._is_subject_d1121() and self.deduction_line_ids:
             if not d1121 or not d1121.xml_content:
                 raise UserError(_("Generate D-1121 before closing."))
         elif self._is_subject_d1121():
             self.ind_inexist_dedu = True
-            extra["indInexistDedu"] = "1"
         return extra
 
     def _generate_d1199(self):
