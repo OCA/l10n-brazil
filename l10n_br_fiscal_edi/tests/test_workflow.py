@@ -409,7 +409,10 @@ class TestWorkflow(TransactionCase):
         self.assertGreaterEqual(doc.document_date, before)
         self.assertLessEqual(doc.document_date, fields.Datetime.now())
         self.assertGreaterEqual(doc.date_in_out, doc.document_date)
-        self.assertIn("emission date was replaced", doc.message_ids[0].body)
+        # Other messages (e.g. the mail template) may be posted after the note
+        self.assertTrue(
+            any("emission date was replaced" in (m.body or "") for m in doc.message_ids)
+        )
 
     def test_resend_after_date_rejection_rebuilds_key_when_month_changes(self):
         self._confirm_electronic()
