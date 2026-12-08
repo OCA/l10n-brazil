@@ -163,3 +163,12 @@ NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS_2026 = (
 
 # cStat 128: event batch processed (the per event answers follow)
 LOTE_EVENTO_PROCESSADO = "128"
+
+
+A_VISTA = "0"
+A_PRAZO = "1"
+
+SEM_PAGAMENTO = "90"
+
+NFE_IN = "0"
+NFE_OUT = "1"
