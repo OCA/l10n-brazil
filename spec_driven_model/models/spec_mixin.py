@@ -4,7 +4,7 @@
 import logging
 from importlib import import_module
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.orm import model_classes
 from odoo.tools import mute_logger
 from odoo.tools.func import reset_cached_properties
@@ -37,8 +37,12 @@ class SpecMixin(models.AbstractModel):
     _inherit = ["spec.mixin_export", "spec.mixin_import"]
     _is_spec_driven = True
 
+    # Odoo 18 only injects the automatic id field on concrete models.
+    id = fields.Id(automatic=True)
+
     def _valid_field_parameter(self, field, name):
         if name in (
+            "automatic",
             "xsd_type",
             "xsd_required",
             "choice",
