@@ -169,47 +169,17 @@ class L10nBrFiscalDfeDocument(models.Model):
             record.fiscal_document_id = record._match_fiscal_document(candidates)
 
     def _match_fiscal_document(self, candidates):
-        """Return the official fiscal document imported from this inbox row.
+        """Return the fiscal document imported from this inbox row.
 
-        A key typed on a draft shell does not count: the XML has not been
-        applied until ``imported_document`` is set. Another company's document
-        with the same key is not this company's import.
+        ``candidates`` already share this access key. The default keeps the
+        document of the same company. A bridge module overrides this when a
+        typed key must stay pending until the XML is imported.
         """
         self.ensure_one()
-        imported = candidates.filtered(
-            lambda document, company=self.company_id: document.imported_document
-            and document.company_id == company
+        same_company = candidates.filtered(
+            lambda document, company=self.company_id: document.company_id == company
         )
-        return imported[:1]
-
-    def _domain_matching_imported_documents(self):
-        """Inbox rows whose company already imported that access key."""
-        imported = self.env["l10n_br_fiscal.document"].search(
-            [
-                ("imported_document", "=", True),
-                ("document_key", "!=", False),
-            ]
-        )
-        if not imported:
-            return [("id", "=", 0)]
-        grouped = {}
-        for document in imported:
-            grouped.setdefault(document.company_id.id, set()).add(document.document_key)
-        clauses = []
-        for company_id, keys in grouped.items():
-            clauses.append(
-                [
-                    "&",
-                    ("company_id", "=", company_id),
-                    ("access_key", "in", list(keys)),
-                ]
-            )
-        domain = []
-        if len(clauses) > 1:
-            domain.extend(["|"] * (len(clauses) - 1))
-        for clause in clauses:
-            domain.extend(clause)
-        return domain
+        return (same_company or candidates)[:1]
 
     @api.depends("document_state", "access_key", "company_id")
     def _compute_utilization(self):
@@ -235,32 +205,31 @@ class L10nBrFiscalDfeDocument(models.Model):
         return utilization or "available"
 
     def _search_fiscal_document_id(self, operator, value):
-        """Inbox rows linked to an imported fiscal document of the same company."""
+        """Inbox rows whose access key is already a fiscal document key."""
         if operator in ("=", "!=") and not value:
-            imported = self._domain_matching_imported_documents()
-            if operator == "=":
-                if imported == [("id", "=", 0)]:
-                    return []
-                return ["!"] + imported
-            return imported
+            key_operator = "not in" if operator == "=" else "in"
+            return [("access_key", key_operator, self._imported_access_keys())]
         fiscal_documents = self.env["l10n_br_fiscal.document"]
         if operator in ("=", "in"):
             ids = value if operator == "in" else [value]
-            keys = (
-                fiscal_documents.browse([item for item in ids if item])
-                .filtered("imported_document")
-                .mapped("document_key")
+            keys = fiscal_documents.browse([item for item in ids if item]).mapped(
+                "document_key"
             )
             return [("access_key", "in", keys)]
         if operator in ("!=", "not in"):
             ids = value if operator == "not in" else [value]
-            keys = (
-                fiscal_documents.browse([item for item in ids if item])
-                .filtered("imported_document")
-                .mapped("document_key")
+            keys = fiscal_documents.browse([item for item in ids if item]).mapped(
+                "document_key"
             )
             return [("access_key", "not in", keys)]
         return NotImplemented
+
+    def _imported_access_keys(self):
+        return (
+            self.env["l10n_br_fiscal.document"]
+            .search([("document_key", "!=", False)])
+            .mapped("document_key")
+        )
 
     @api.depends("access_key", "company_id.vat")
     def _compute_is_own_document(self):
