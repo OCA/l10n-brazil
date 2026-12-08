@@ -138,6 +138,11 @@ msgid "Account name"
 msgstr ""
 
 #. module: l10n_br_dere
+#: model:ir.model.fields.selection,name:l10n_br_dere.selection__l10n_br_dere_tax_code__vapur_nature__account
+msgid "Account nature"
+msgstr ""
+
+#. module: l10n_br_dere
 #: model:ir.model.fields,field_description:l10n_br_dere.field_l10n_br_dere_pgcc_account__dere12_indCta
 msgid "Account type"
 msgstr ""
@@ -305,6 +310,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_dere.field_l10n_br_dere_event_total__dere12_vApurTot
 #: model_terms:ir.ui.view,arch_db:l10n_br_dere.report_dere_rfb_assessment
 msgid "Assessed total"
+msgstr ""
+
+#. module: l10n_br_dere
+#: model:ir.model.fields,field_description:l10n_br_dere.field_l10n_br_dere_tax_code__vapur_nature
+msgid "Assessed-value side"
 msgstr ""
 
 #. module: l10n_br_dere
@@ -817,6 +827,11 @@ msgstr ""
 #. module: l10n_br_dere
 #: model:ir.model.fields,field_description:l10n_br_dere.field_l10n_br_dere_trial_line__dere12_vAjusteCred
 msgid "Credit adjustment"
+msgstr ""
+
+#. module: l10n_br_dere
+#: model:ir.model.fields.selection,name:l10n_br_dere.selection__l10n_br_dere_tax_code__vapur_nature__c
+msgid "Credit movement"
 msgstr ""
 
 #. module: l10n_br_dere
@@ -1408,6 +1423,11 @@ msgstr ""
 #. module: l10n_br_dere
 #: model:ir.model.fields,field_description:l10n_br_dere.field_l10n_br_dere_trial_line__dere12_vAjusteDebt
 msgid "Debit adjustment"
+msgstr ""
+
+#. module: l10n_br_dere
+#: model:ir.model.fields.selection,name:l10n_br_dere.selection__l10n_br_dere_tax_code__vapur_nature__d
+msgid "Debit movement"
 msgstr ""
 
 #. module: l10n_br_dere
@@ -3670,6 +3690,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_dere/wizards/dere_event_operation_wizard.py:0
 msgid "Set the new validity start."
+msgstr ""
+
+#. module: l10n_br_dere
+#: model:ir.model.fields,help:l10n_br_dere.field_l10n_br_dere_tax_code__vapur_nature
+msgid ""
+"Side of the monthly movement that feeds D-1101 vApur. Cash-basis codes "
+"assessed on receipts use the credit movement even when the account balance "
+"nature is debit."
 msgstr ""
 
 #. module: l10n_br_dere
