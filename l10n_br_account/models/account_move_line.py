@@ -226,13 +226,19 @@ class AccountMoveLine(models.Model):
             return None
         ratios = []
         for source in self[field]:
-            if "fiscal_quantity" not in source._fields or not source.quantity:
+            if (
+                "fiscal_quantity" not in source._fields
+                or not source.quantity
+                or not source.fiscal_quantity
+            ):
                 return None
             quantity = source.uom_id._compute_quantity(
                 source.quantity, self.product_uom_id, round=False
             )
             fiscal_quantity = source.fiscal_quantity
             if source.uot_id and self.uot_id and source.uot_id != self.uot_id:
+                if source.uot_id.category_id != self.uot_id.category_id:
+                    return None
                 fiscal_quantity = source.uot_id._compute_quantity(
                     fiscal_quantity, self.uot_id, round=False
                 )

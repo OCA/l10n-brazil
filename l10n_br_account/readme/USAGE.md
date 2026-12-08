@@ -56,5 +56,11 @@ Os impostos são recalculados para os valores da fatura.
 
 As unidades comerciais e tributáveis são normalizadas antes de calcular a
 proporção. Nas linhas vinculadas a várias origens de venda, conversões
-conflitantes são recusadas. Devoluções,
-documentos fiscais importados e faturas avulsas ficam fora desse recálculo.
+conflitantes são recusadas. Quando a quantidade comercial ou tributável da
+origem é zero, a proporção da origem não é aplicada: conserva-se a quantidade
+tributável já preparada para a fatura. O mesmo ocorre se as unidades
+tributáveis pertencem a categorias incompatíveis, como KG e UN; não se tenta
+converter essas categorias.
+
+Devoluções, documentos fiscais importados e faturas avulsas ficam fora desse
+recálculo.

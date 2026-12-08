@@ -78,3 +78,98 @@ class TestInvoiceFiscalConversionEdges(TransactionCase):
                 self.env["account.move"].with_context(
                     l10n_br_fiscal_active=True
                 ).create(invoice_values)
+
+    def _invoice_from_source(self, order, source, **overrides):
+        values = source._prepare_invoice_line()
+        values.update(overrides)
+        header = order.with_context(
+            l10n_br_fiscal_active=True,
+            document_type_id=source.fiscal_operation_line_id.get_document_type(
+                source.company_id
+            ).id,
+        )._prepare_invoice()
+        header["invoice_line_ids"] = [(0, 0, values)]
+        invoice = (
+            self.env["account.move"]
+            .with_context(l10n_br_fiscal_active=True)
+            .create(header)
+        )
+        target = invoice.invoice_line_ids.filtered(
+            lambda line: source in line.sale_line_ids
+        )
+        self.assertEqual(len(target), 1)
+        self.assertTrue(target.fiscal_document_line_id)
+        self.env.flush_all()
+        self.assertAlmostEqual(sum(invoice.line_ids.mapped("balance")), 0, 2)
+        return invoice, target
+
+    def test_zero_source_fiscal_quantity_keeps_partial_invoice_values(self):
+        order, source = self._order()
+        lines = order.order_line.filtered(lambda line: not line.display_type)
+        expected_base = source.icms_base / 2
+        expected_icms = source.icms_value / 2
+        self.assertGreater(expected_icms, 0)
+        for line in lines:
+            line.product_id.invoice_policy = "delivery"
+        source.fiscal_quantity = 0
+        self.env.flush_all()
+        self.assertEqual(source.fiscal_quantity, 0)
+        order.action_confirm()
+        for line in lines:
+            line.qty_delivered = line.product_uom_qty / 2
+        invoice = order._create_invoices()
+        target = invoice.invoice_line_ids.filtered(
+            lambda line: source in line.sale_line_ids
+        )
+        self.assertEqual(len(target), 1)
+        self.env.flush_all()
+        self.assertEqual(source.fiscal_quantity, 0)
+        self.assertAlmostEqual(target.quantity, 1)
+        self.assertAlmostEqual(target.fiscal_quantity, 1)
+        self.assertAlmostEqual(target.fiscal_price, 500)
+        self.assertAlmostEqual(target.icms_base, expected_base, 2)
+        self.assertAlmostEqual(target.icms_value, expected_icms, 2)
+        self.assertGreater(target.fiscal_amount_total, 0)
+        self.assertAlmostEqual(sum(invoice.line_ids.mapped("balance")), 0, 2)
+
+    def test_different_fiscal_uom_categories_keep_prepared_invoice_values(self):
+        order, source = self._order()
+        unit = self.env.ref("uom.product_uom_unit")
+        kg = self.env.ref("uom.product_uom_kgm")
+        self.assertNotEqual(unit.category_id, kg.category_id)
+        source.write({"uot_id": kg.id, "fiscal_quantity": 20, "fiscal_price": 50})
+        self.env.flush_all()
+        expected_base = source.icms_base / 2
+        expected_icms = source.icms_value / 2
+        self.assertGreater(expected_icms, 0)
+        order.action_confirm()
+        invoice, target = self._invoice_from_source(
+            order, source, quantity=1, uot_id=unit.id, fiscal_quantity=10
+        )
+        self.assertEqual(source.uot_id, kg)
+        self.assertEqual(target.uot_id, unit)
+        self.assertAlmostEqual(target.quantity, 1)
+        self.assertAlmostEqual(target.fiscal_quantity, 10)
+        self.assertAlmostEqual(target.fiscal_price, 50)
+        self.assertAlmostEqual(target.icms_base, expected_base, 2)
+        self.assertAlmostEqual(target.icms_value, expected_icms, 2)
+        self.assertGreater(invoice.amount_total, 0)
+
+    def test_manual_source_tax_amounts_are_recomputed(self):
+        order, source = self._order()
+        source.write({"fiscal_quantity": 20, "fiscal_price": 50})
+        self.env.flush_all()
+        self.assertAlmostEqual(source.icms_base, 1032.50, 2)
+        self.assertAlmostEqual(source.icms_value, 123.90, 2)
+        source.write({"icms_base": 900, "icms_value": 162})
+        self.env.flush_all()
+        self.assertAlmostEqual(source.icms_base, 900, 2)
+        self.assertAlmostEqual(source.icms_value, 162, 2)
+        order.action_confirm()
+        invoice, target = self._invoice_from_source(order, source)
+        self.assertAlmostEqual(target.fiscal_quantity, 20)
+        self.assertAlmostEqual(target.fiscal_price, 50)
+        self.assertAlmostEqual(target.icms_base, 1032.50, 2)
+        self.assertAlmostEqual(target.icms_value, 123.90, 2)
+        self.assertAlmostEqual(source.icms_base, 900, 2)
+        self.assertAlmostEqual(source.icms_value, 162, 2)
