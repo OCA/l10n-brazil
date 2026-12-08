@@ -30,6 +30,11 @@ msgid "Admission type"
 msgstr "Tipo de admissão"
 
 #. module: l10n_br_hr_contract
+#: model:hr.contract.salary.unit,name:l10n_br_hr_contract.salary_unit_2
+msgid "Biweekly"
+msgstr ""
+
+#. module: l10n_br_hr_contract
 #: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract__by_death
 msgid "By death"
 msgstr "Por morte"
@@ -39,6 +44,7 @@ msgstr "Por morte"
 #: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract_labor_bond_type__code
 #: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract_labor_regime__code
 #: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract_salary_unit__code
+#: model:ir.model.fields,field_description:l10n_br_hr_contract.field_l10n_br_hr_contract_data_abstract__code
 msgid "Code"
 msgstr "Código"
 
@@ -69,6 +75,11 @@ msgid "Created on"
 msgstr "Criado em"
 
 #. module: l10n_br_hr_contract
+#: model:hr.contract.salary.unit,name:l10n_br_hr_contract.salary_unit_4
+msgid "Daily"
+msgstr ""
+
+#. module: l10n_br_hr_contract
 #: model:ir.model.fields,help:l10n_br_hr_contract.field_hr_contract__by_death
 msgid "Death certificate/Process/Beneficiary"
 msgstr "Certidão de óbito / Processo / Beneficiário"
@@ -92,6 +103,16 @@ msgstr "Nome de Exibição"
 #: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract_resignation_cause__fgts_withdraw_code
 msgid "FGTS withdrawal code"
 msgstr "Código de Retirada FGTS"
+
+#. module: l10n_br_hr_contract
+#: model:ir.model,name:l10n_br_hr_contract.model_l10n_br_hr_contract_data_abstract
+msgid "HR Data Base Abstract"
+msgstr ""
+
+#. module: l10n_br_hr_contract
+#: model:hr.contract.salary.unit,name:l10n_br_hr_contract.salary_unit_5
+msgid "Hourly"
+msgstr ""
 
 #. module: l10n_br_hr_contract
 #: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract_admission_type__id
@@ -159,6 +180,11 @@ msgid "Last Updated on"
 msgstr "Última atualização em"
 
 #. module: l10n_br_hr_contract
+#: model:hr.contract.salary.unit,name:l10n_br_hr_contract.salary_unit_1
+msgid "Monthly"
+msgstr ""
+
+#. module: l10n_br_hr_contract
 #: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract__monthly_hours
 msgid "Monthly hours"
 msgstr "Horas mensais"
@@ -167,6 +193,11 @@ msgstr "Horas mensais"
 #: model:ir.model,name:l10n_br_hr_contract.model_hr_contract_resignation_cause
 msgid "Motivo da demissão"
 msgstr "Motivo da demissão"
+
+#. module: l10n_br_hr_contract
+#: model:ir.model.fields,field_description:l10n_br_hr_contract.field_l10n_br_hr_contract_data_abstract__name
+msgid "Name"
+msgstr ""
 
 #. module: l10n_br_hr_contract
 #: model:ir.actions.act_window,name:l10n_br_hr_contract.action_hr_contract_notice_termination
@@ -191,17 +222,22 @@ msgid "Notice of termination type"
 msgstr "Tipo de Aviso prévio"
 
 #. module: l10n_br_hr_contract
-#: selection:hr.contract,welfare_policy:0
+#: model:hr.contract.salary.unit,name:l10n_br_hr_contract.salary_unit_7
+msgid "Não aplicável - salário exclusivamente variável"
+msgstr ""
+
+#. module: l10n_br_hr_contract
+#: model:ir.model.fields.selection,name:l10n_br_hr_contract.selection__hr_contract__welfare_policy__rgps
 msgid "Regime Geral da Previdência Social"
 msgstr "Regime Geral da Previdência Social"
 
 #. module: l10n_br_hr_contract
-#: selection:hr.contract,welfare_policy:0
+#: model:ir.model.fields.selection,name:l10n_br_hr_contract.selection__hr_contract__welfare_policy__rpps
 msgid "Regime Próprio da Previdência Social"
 msgstr "Regime Próprio da Previdência Social"
 
 #. module: l10n_br_hr_contract
-#: selection:hr.contract,welfare_policy:0
+#: model:ir.model.fields.selection,name:l10n_br_hr_contract.selection__hr_contract__welfare_policy__rpse
 msgid "Regime de Previdência Social no Exterior"
 msgstr "Regime de Previdência Social no Exterior"
 
@@ -235,6 +271,7 @@ msgstr "Data da demissão"
 
 #. module: l10n_br_hr_contract
 #: model:ir.actions.act_window,name:l10n_br_hr_contract.action_hr_contract_salary_unit
+#: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract_salary_unit__name
 #: model:ir.ui.menu,name:l10n_br_hr_contract.menu_hr_contract_salary_unit
 msgid "Salary Unit"
 msgstr "Unidade do salário"
@@ -242,11 +279,6 @@ msgstr "Unidade do salário"
 #. module: l10n_br_hr_contract
 #: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract__salary_unit
 msgid "Salary Unity"
-msgstr "Unidade do salário"
-
-#. module: l10n_br_hr_contract
-#: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract_salary_unit__name
-msgid "Salary unit"
 msgstr "Unidade do salário"
 
 #. module: l10n_br_hr_contract
@@ -267,6 +299,11 @@ msgid ""
 msgstr ""
 "Indicador é um parceiro que tem o código de indicador "
 "(código_de_entidade_de_individual) definido."
+
+#. module: l10n_br_hr_contract
+#: model:hr.contract.salary.unit,name:l10n_br_hr_contract.salary_unit_6
+msgid "Task"
+msgstr ""
 
 #. module: l10n_br_hr_contract
 #: model:ir.model,name:l10n_br_hr_contract.model_hr_contract_admission_type
@@ -309,6 +346,11 @@ msgid "Union entity code"
 msgstr "Código da entidade do sindicato"
 
 #. module: l10n_br_hr_contract
+#: model:hr.contract.salary.unit,name:l10n_br_hr_contract.salary_unit_3
+msgid "Weekly"
+msgstr ""
+
+#. module: l10n_br_hr_contract
 #: model:ir.model.fields,field_description:l10n_br_hr_contract.field_hr_contract__weekly_hours
 msgid "Weekly hours"
 msgstr "Horas semanais"
@@ -327,6 +369,9 @@ msgstr "e-Social: S2300 - tpRegPrev"
 #: model:ir.model.fields,help:l10n_br_hr_contract.field_hr_contract__labor_regime_id
 msgid "e-Social: S2200/S2300 - tpRegTrab"
 msgstr "e-Social: S2200/S2300 - tpRegTrab"
+
+#~ msgid "Salary unit"
+#~ msgstr "Unidade do salário"
 
 #~ msgid "Advantages..."
 #~ msgstr "Vantagens..."
