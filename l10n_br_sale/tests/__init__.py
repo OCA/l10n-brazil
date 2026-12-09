@@ -12,3 +12,4 @@ from . import test_sale_report_taxes
 from . import test_search_filters
 from . import test_sale_portal_taxes
 from . import test_sale_order_line_fiscal_operation
+from . import test_sale_order_fiscal_operation_form
