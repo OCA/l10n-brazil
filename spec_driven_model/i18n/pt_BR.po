@@ -45,6 +45,11 @@ msgid "Fields"
 msgstr "Campos"
 
 #. module: spec_driven_model
+#: model:ir.model.fields,field_description:spec_driven_model.field_spec_mixin__id
+msgid "ID"
+msgstr "ID"
+
+#. module: spec_driven_model
 #. odoo-python
 #: code:addons/spec_driven_model/models/spec_import.py:0
 msgid ""
@@ -112,9 +117,6 @@ msgstr "Modelo abstrato raiz dos modelos fiscais gerados a partir do XSD"
 
 #~ msgid "Display Name"
 #~ msgstr "Nome Exibido"
-
-#~ msgid "ID"
-#~ msgstr "ID"
 
 #~ msgid "Last Modified on"
 #~ msgstr "Última Atualização em"
