@@ -24,4 +24,5 @@ from . import test_nfe_additional_info
 from . import test_nfe_correction
 from . import test_nfe_duplicate
 from . import test_product_match
+from . import test_uom_match
 from . import test_nfe_import_datetime
