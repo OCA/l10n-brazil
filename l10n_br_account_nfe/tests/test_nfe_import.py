@@ -328,6 +328,7 @@ class NFeImportTest(TransactionCase):
         with Form(wizard) as import_form:
             import_form.file = sample
             import_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
+            import_form.allow_product_creation = True
             self.assertEqual(import_form.target_move_id, bill)
         action = wizard.action_import_and_open_move()
         move = self.env["account.move"].browse(action["res_id"])
