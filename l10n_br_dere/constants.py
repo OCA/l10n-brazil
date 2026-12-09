@@ -80,7 +80,7 @@ NS = {
     EVENT_D1101: "http://www.dere.gov.br/schemas/evtBalancete/v1_0_1",
     EVENT_D1106: "http://www.dere.gov.br/schemas/evtAplicResTec/v1_0_0",
     EVENT_D1121: "http://www.dere.gov.br/schemas/evtRelDeducoes/v0_0_1",
-    EVENT_D1198: "http://www.dere.gov.br/schemas/evtReabertMensal/v0_0_1",
+    EVENT_D1198: "http://www.dere.gov.br/schemas/evtReabertMensal/v1_0_0",
     EVENT_D1199: "http://www.dere.gov.br/schemas/evtFechMensal/v1_0_0",
     "lote": "http://www.dere.gov.br/schemas/envioLoteDere/v1_0_1",
 }
