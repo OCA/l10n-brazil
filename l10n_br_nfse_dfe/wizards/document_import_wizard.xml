@@ -9,11 +9,23 @@
         <field name="model">l10n_br_fiscal.document.import.wizard</field>
         <field name="inherit_id" ref="l10n_br_fiscal.document_import_wizard_form" />
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='fiscal_operation_id']" position="after">
+            <xpath expr="//field[@name='document_type']" position="after">
                 <field
                     name="product_id"
                     attrs="{'invisible': [('document_type', '!=', 'SE')]}"
                     domain="[('type', '=', 'service')]"
+                />
+                <field
+                    name="nfse_service_description"
+                    attrs="{'invisible': [('document_type', '!=', 'SE')]}"
+                />
+                <field
+                    name="nfse_service_code"
+                    attrs="{'invisible': [('document_type', '!=', 'SE')]}"
+                />
+                <field
+                    name="nfse_nbs_code"
+                    attrs="{'invisible': ['|', ('document_type', '!=', 'SE'), ('nfse_nbs_code', '=', False)]}"
                 />
             </xpath>
         </field>

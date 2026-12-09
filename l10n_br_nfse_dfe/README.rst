@@ -110,6 +110,10 @@ DF-e**:
   municipal.
 - **Busca automática**: liga o cron que chama
   ``_cron_dfe_search_documents('nfse')``.
+- **Operação padrão de importação**: operação fiscal da NFS-e importada.
+  Vazia por padrão. Preenchida, a importação usa essa operação. Vazia, o
+  sistema usa a única linha de entrada com ISSQN; se não houver uma só,
+  o usuário escolhe no assistente.
 - **Produto padrão de importação**: produto de serviço preenchido no
   assistente quando a NFS-e é importada.
 - **Último NSU**: cursor da próxima consulta. Pode ser ajustado para
@@ -137,9 +141,12 @@ Em cada documento:
    (entrada), com o prestador como emitente e uma linha de serviço. Se o
    prestador ainda não existe, ele é criado na confirmação a partir do
    ``prest`` da DPS (o ``emit`` só completa dados quando o CNPJ é o
-   mesmo). O produto e a operação fiscal podem ser ajustados antes de
-   confirmar. Se ``l10n_br_account`` estiver instalado, a confirmação
-   existente do assistente gera a fatura de fornecedor.
+   mesmo). O assistente mostra a descrição, o código de tributação
+   nacional e a NBS do único serviço da DPS. A NFS-e nacional não tem
+   lista de itens: quando o emitente juntou várias linhas, as descrições
+   vêm nesse texto. O produto e a operação fiscal podem ser ajustados
+   antes de confirmar. Se ``l10n_br_account`` estiver instalado, a
+   confirmação existente do assistente gera a fatura de fornecedor.
 
 A pesquisa específica aceita a chave de acesso de 50 dígitos ou um NSU.
 A nota é consultada na Sefin Nacional e os eventos no ADN. Não há

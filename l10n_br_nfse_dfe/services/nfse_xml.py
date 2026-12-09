@@ -69,6 +69,11 @@ class NfseNacionalBinding:
         self.cofins_withheld = bool(values.get("cofins_withheld"))
         self.irpj_wh_value = values.get("irpj_wh_value") or 0.0
         self.csll_wh_value = values.get("csll_wh_value") or 0.0
+        self.taker = values.get("taker") or {}
+        self.environment = values.get("environment")
+        self.operation_indicator_code = values.get("operation_indicator_code")
+        self.final_consumer = values.get("final_consumer")
+        self.construction_code = values.get("construction_code")
 
 
 def decode_arquivo_xml(value):
@@ -195,12 +200,13 @@ def _node_text(parent, *names):
     return _xsd_text(_walk(parent, *names))
 
 
-def _legacy_ibs_cbs_classification(xml_bytes):
-    """CST and cClassTrib of a DPS in the pre-NT 009 layout.
+def _ibs_cbs_classification_from_xml(xml_bytes):
+    """CST and cClassTrib of a DPS, read straight from the XML.
 
-    nfelib 3.3.0 only models the NT 009 position, so the tags nested in
-    ``trib/gIBSCBS`` of an older note are dropped by the binding and have to
-    be read from the XML.
+    Tries the NT 009 position (``trib`` direct children) first, then the
+    previous layout's position nested in ``trib/gIBSCBS``. Whichever one the
+    installed nfelib's binding does not model for this note is missing from
+    it and has to be read here instead.
     """
     if not xml_bytes:
         return None, None
@@ -210,15 +216,16 @@ def _legacy_ibs_cbs_classification(xml_bytes):
         )
     except etree.XMLSyntaxError:
         return None, None
-    group = (
+    trib = (
         ".//*[local-name()='infDPS']/*[local-name()='IBSCBS']"
         "/*[local-name()='valores']/*[local-name()='trib']"
-        "/*[local-name()='gIBSCBS']"
     )
-    return (
-        _text(root, group + "/*[local-name()='CST']"),
-        _text(root, group + "/*[local-name()='cClassTrib']"),
-    )
+    for group in (trib, trib + "/*[local-name()='gIBSCBS']"):
+        cst = _text(root, group + "/*[local-name()='CST']")
+        classification = _text(root, group + "/*[local-name()='cClassTrib']")
+        if cst or classification:
+            return cst, classification
+    return None, None
 
 
 def _ibs_cbs_classification(inf_dps, xml_bytes=None):
@@ -226,8 +233,9 @@ def _ibs_cbs_classification(inf_dps, xml_bytes=None):
 
     NT 009 (leiaute 1.04.01) moved both tags directly under
     ``infDPS/IBSCBS/valores/trib``. Notes issued with the previous layout keep
-    them inside ``trib/gIBSCBS``, so read the newer position first and fall
-    back to the old one.
+    them inside ``trib/gIBSCBS``. Depending on the nfelib version installed,
+    the binding may model only one of the two positions, so both are tried on
+    it before falling back to the raw XML.
     """
     trib = _walk(inf_dps, "IBSCBS", "valores", "trib")
     for node in (trib, _node(trib, "gIBSCBS")):
@@ -235,7 +243,7 @@ def _ibs_cbs_classification(inf_dps, xml_bytes=None):
         classification = _node_text(node, "cClassTrib")
         if cst or classification:
             return cst, classification
-    return _legacy_ibs_cbs_classification(xml_bytes)
+    return _ibs_cbs_classification_from_xml(xml_bytes)
 
 
 def _ibs_cbs_values(inf_nfse, inf_dps, xml_bytes=None):
@@ -353,7 +361,11 @@ def _provider_party(inf_nfse, inf_dps):
     ``tpEmit`` can be the taker, so ``infNFSe/emit`` is used only when its
     CNPJ is the same as the provider.
     """
-    provider = _party(_node(inf_dps, "prest"))
+    prest = _node(inf_dps, "prest")
+    provider = _party(prest)
+    simples_option = _node_text(prest, "regTrib", "opSimpNac")
+    if simples_option:
+        provider["simples_option"] = simples_option
     emitter = _party(_node(inf_nfse, "emit"))
     same_company = (
         emitter.get("cnpj") and emitter.get("cnpj") == provider.get("cnpj")
@@ -430,6 +442,11 @@ def parse_nfse_xml(xml_bytes):
         "service_nbs_code": _digits(_node_text(service, "cNBS")),
         "issqn_city_ibge": _digits(_node_text(inf_nfse, "cLocIncid")),
         "rps_number": _node_text(inf_dps, "nDPS"),
+        "taker": _party(_node(inf_dps, "toma")),
+        "environment": _node_text(inf_dps, "tpAmb"),
+        "operation_indicator_code": _digits(_node_text(inf_dps, "IBSCBS", "cIndOp")),
+        "final_consumer": _node_text(inf_dps, "IBSCBS", "indFinal"),
+        "construction_code": _node_text(inf_dps, "serv", "obra", "cObra"),
         **_ibs_cbs_values(inf_nfse, inf_dps, xml_bytes),
         **_federal_tax_values(inf_dps),
     }
