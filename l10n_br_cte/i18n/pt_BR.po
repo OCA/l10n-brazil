@@ -3016,6 +3016,13 @@ msgstr "ICMSSN"
 #: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_cte_modal_rodo__id
 #: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_cte_modal_rodo_occ__id
 #: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_cte_transported_vehicles__id
+#: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_fiscal_comment__id
+#: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_fiscal_document__id
+#: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_fiscal_document_line__id
+#: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_fiscal_document_related__id
+#: model:ir.model.fields,field_description:l10n_br_cte.field_l10n_br_fiscal_document_supplement__id
+#: model:ir.model.fields,field_description:l10n_br_cte.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_br_cte.field_res_partner__id
 msgid "ID"
 msgstr "ID"
 
