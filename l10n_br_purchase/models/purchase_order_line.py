@@ -114,15 +114,14 @@ class PurchaseOrderLine(models.Model):
         return result
 
     def _compute_tax_id(self):
-        for line in self:
-            res = super()._compute_tax_id()
-            if line.fiscal_operation_line_id:
-                line.taxes_id = line.fiscal_tax_ids.account_taxes(
-                    user_type="purchase",
-                    fiscal_operation=line.fiscal_operation_id,
-                    company=line.company_id,
-                )
-            return res
+        res = super()._compute_tax_id()
+        for line in self.filtered("fiscal_operation_line_id"):
+            line.taxes_id = line.fiscal_tax_ids.account_taxes(
+                user_type="purchase",
+                fiscal_operation=line.fiscal_operation_id,
+                company=line.company_id,
+            )
+        return res
 
     @api.onchange("fiscal_tax_ids")
     def _onchange_fiscal_tax_ids(self):
