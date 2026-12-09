@@ -293,6 +293,24 @@ class AccountMoveLine(models.Model):
 
         return sorted_result
 
+    def _prepare_fiscal_document_line(self, fiscal_operation, document):
+        """Values of the fiscal document line of a product line that has none
+        (the invoice got its fiscal document after the line was saved)."""
+        self.ensure_one()
+        return {
+            "document_id": document.id,
+            "fiscal_operation_id": fiscal_operation.id,
+            "proxy_product_id": self.product_id.id,
+            "proxy_name": self.name,
+            "proxy_quantity": self.quantity,
+            "proxy_price_unit": self.price_unit,
+            "uom_id": self.product_uom_id.id,
+            # discount is computed from the fiscal discount_value
+            "discount_value": self.currency_id.round(
+                self.quantity * self.price_unit * self.discount / 100
+            ),
+        }
+
     @api.model
     def _is_fiscal_product_line_vals(self, values, move):
         """Whether the values create a product line that should get the fiscal
