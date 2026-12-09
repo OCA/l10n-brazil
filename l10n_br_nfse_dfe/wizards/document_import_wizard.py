@@ -12,6 +12,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_PARTNER,
     FISCAL_IN,
     FISCAL_OUT,
+    NCM_FOR_SERVICE_REF,
     NFE_IND_IE_DEST_9,
     PRODUCT_FISCAL_TYPE_SERVICE,
     TAX_BASE_TYPE_PERCENT,
@@ -242,6 +243,13 @@ class DocumentImportWizard(models.TransientModel):
             "name": binding.description or _("NFS-e Imported Service"),
             "type": "service",
             "fiscal_type": PRODUCT_FISCAL_TYPE_SERVICE,
+            # fiscal_type is company_dependent and not yet persisted when
+            # _compute_tax_icms_or_issqn/_compute_ncm_id run during create(),
+            # so they would otherwise fall back to their own ICMS/empty
+            # defaults instead of deriving the service values: set them
+            # explicitly.
+            "tax_icms_or_issqn": TAX_DOMAIN_ISSQN,
+            "ncm_id": self.env.ref(NCM_FOR_SERVICE_REF).id,
         }
         vals.update(
             {field: record.id for field, record in classification.items() if record}
