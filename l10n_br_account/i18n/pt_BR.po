@@ -163,6 +163,16 @@ msgid "Aeródromo de Embarque"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__a_enviar
+msgid "Aguardando envio"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__enviada
+msgid "Aguardando processamento"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cte40_pCBS
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cte40_pCBS
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__cte40_pCBS
@@ -340,11 +350,6 @@ msgid "Armamentos"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__08
-msgid "Ativo Imobilizado"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__authorization_event_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__authorization_event_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__authorization_event_id
@@ -370,6 +375,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__authorization_protocol
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__authorization_protocol
 msgid "Authorization Protocol Number"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__autorizada
+msgid "Autorizada"
 msgstr ""
 
 #. module: l10n_br_account
@@ -491,6 +501,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_cbs_value
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__cbs_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_cbs_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__cbs_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_cbs_value
@@ -500,7 +511,6 @@ msgstr "Valor da CBS"
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__cest_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__cest_id
-#: model_terms:ir.ui.view,arch_db:l10n_br_account.l10n_br_account_product_view_account_invoice_report_search
 msgid "CEST"
 msgstr "CEST"
 
@@ -512,11 +522,11 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__cfop_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__cfop_id
-#: model_terms:ir.ui.view,arch_db:l10n_br_account.l10n_br_account_product_view_account_invoice_report_search
 msgid "CFOP"
 msgstr "CFOP"
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__cfop_destination
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__cfop_destination
 msgid "CFOP Destination"
 msgstr "CFOP Destino"
@@ -778,6 +788,7 @@ msgid "CST IBS"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icms_cst_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icms_cst_id
 msgid "CST ICMS"
 msgstr "CST ICMS"
@@ -904,6 +915,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cancel_reason
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__cancel_reason
 msgid "Cancel Reason"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__cancelada
+msgid "Cancelada"
 msgstr ""
 
 #. module: l10n_br_account
@@ -2156,6 +2172,11 @@ msgid "Delivery Costs"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__denegada
+msgid "Denegada"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__nfse10_xDescServ
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfse10_xDescServ
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfse10_xDescServ
@@ -2399,7 +2420,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__document_type_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__document_type_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__document_type_id
-#: model_terms:ir.ui.view,arch_db:l10n_br_account.l10n_br_account_product_view_account_invoice_report_search
 msgid "Document Type"
 msgstr "Tipo do Documento"
 
@@ -2448,8 +2468,8 @@ msgid "Electronic?"
 msgstr "Eletrônico?"
 
 #. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__02
-msgid "Embalagem"
+#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__em_digitacao
+msgid "Em digitação"
 msgstr ""
 
 #. module: l10n_br_account
@@ -2585,6 +2605,11 @@ msgid "Estimate Tax"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__estimate_tax
+msgid "Estimated Taxes (IBPT)"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__event_ids
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__event_ids
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__event_ids
@@ -2654,6 +2679,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__ind_final
 msgid "Final Consumption Operation"
 msgstr "Operação de Consumo Final"
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__ind_final
+msgid "Final Customer"
+msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__mdfe_final_state_id
@@ -2808,20 +2838,21 @@ msgstr "Incoterm Fiscal"
 #. module: l10n_br_account
 #: model:ir.model,name:l10n_br_account.model_l10n_br_fiscal_operation
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__fiscal_operation_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__fiscal_operation_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__fiscal_operation_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__fiscal_operation_id
-#: model_terms:ir.ui.view,arch_db:l10n_br_account.l10n_br_account_product_view_account_invoice_report_search
 msgid "Fiscal Operation"
 msgstr "Operação Fiscal"
 
 #. module: l10n_br_account
 #: model:ir.model,name:l10n_br_account.model_l10n_br_fiscal_operation_line
-#: model_terms:ir.ui.view,arch_db:l10n_br_account.l10n_br_account_product_view_account_invoice_report_search
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__fiscal_operation_line_id
 msgid "Fiscal Operation Line"
 msgstr "Linha de Operação Fiscal"
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__fiscal_operation_type
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__fiscal_operation_type
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__fiscal_operation_type
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__fiscal_operation_type
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__fiscal_operation_type
@@ -2847,6 +2878,7 @@ msgid "Fiscal Price"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__fiscal_genre_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__fiscal_genre_id
 msgid "Fiscal Product Genre"
 msgstr ""
@@ -2880,7 +2912,6 @@ msgid "Fiscal Taxes"
 msgstr "Impostos Fiscais"
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__fiscal_type
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__fiscal_type
 msgid "Fiscal Type"
 msgstr ""
@@ -3417,6 +3448,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_ibs_value
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__ibs_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_ibs_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__ibs_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_ibs_value
@@ -3435,6 +3467,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_icms_base
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icms_base
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_icms_base
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icms_base
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_icms_base
@@ -3450,6 +3483,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icms_cst_code
 msgid "ICMS CST Code"
 msgstr "Código CST do ICMS"
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icms_destination_value
+msgid "ICMS DIFAL Destination Value"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icms_origin_value
+msgid "ICMS DIFAL Origin Value"
+msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icms_destination_value
@@ -3518,6 +3561,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_icmsfcpst_value
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icmsfcpst_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_icmsfcpst_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icmsfcpst_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_icmsfcpst_value
@@ -3526,6 +3570,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_icmsfcp_value
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icmsfcp_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_icmsfcp_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icmsfcp_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_icmsfcp_value
@@ -3538,6 +3583,7 @@ msgid "ICMS Internal %"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icms_origin
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icms_origin
 msgid "ICMS Origin"
 msgstr ""
@@ -3597,6 +3643,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_icmsst_base
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icmsst_base
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_icmsst_base
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icmsst_base
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_icmsst_base
@@ -3615,6 +3662,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_icmsst_value
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icmsst_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_icmsst_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icmsst_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_icmsst_value
@@ -3648,6 +3696,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_icms_value
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icms_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_icms_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__icms_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_icms_value
@@ -3655,6 +3704,7 @@ msgid "ICMS Value"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__tax_icms_or_issqn
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__tax_icms_or_issqn
 msgid "ICMS or ISSQN Tax"
 msgstr ""
@@ -3770,6 +3820,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_ipi_base
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__ipi_base
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_ipi_base
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__ipi_base
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_ipi_base
@@ -3966,6 +4017,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_issqn_value
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__issqn_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_issqn_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__issqn_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_issqn_value
@@ -4880,6 +4932,11 @@ msgstr ""
 "predefinidos utilizados em transações internacionais."
 
 #. module: l10n_br_account
+#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__inutilizada
+msgid "Inutilizada"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__invalidate_event_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__invalidate_event_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__invalidate_event_id
@@ -4966,11 +5023,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__is_edoc_printed
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__is_edoc_printed
 msgid "Is Printed?"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__issqn_value
-msgid "Issqn Value"
 msgstr ""
 
 #. module: l10n_br_account
@@ -5115,20 +5167,10 @@ msgid "Manual Fiscal Additional Data"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__07
-msgid "Material de Uso e Consumo"
-msgstr ""
-
-#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__mdfe30_matr
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__mdfe30_matr
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__mdfe30_matr
 msgid "Matrícula da Aeronave"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__01
-msgid "Matéria-prima"
 msgstr ""
 
 #. module: l10n_br_account
@@ -5290,11 +5332,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__mdfe30_veicReboque
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__mdfe30_veicReboque
 msgid "Mdfe30 Veicreboque"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__00
-msgid "Mercadoria para Revenda"
 msgstr ""
 
 #. module: l10n_br_account
@@ -5486,11 +5523,11 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__nbm_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nbm_id
-#: model_terms:ir.ui.view,arch_db:l10n_br_account.l10n_br_account_product_view_account_invoice_report_search
 msgid "NBM"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__nbs_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nbs_id
 msgid "NBS"
 msgstr ""
@@ -5498,7 +5535,6 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__ncm_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__ncm_id
-#: model_terms:ir.ui.view,arch_db:l10n_br_account.l10n_br_account_product_view_account_invoice_report_search
 msgid "NCM"
 msgstr ""
 
@@ -5945,7 +5981,6 @@ msgid "Open Fiscal Document"
 msgstr "Abrir documento fiscal"
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__fiscal_operation_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__fiscal_operation_id
 msgid "Operation"
 msgstr ""
@@ -5961,7 +5996,6 @@ msgid "Operation Indicator"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__fiscal_operation_line_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__fiscal_operation_line_id
 msgid "Operation Line"
 msgstr ""
@@ -6003,6 +6037,7 @@ msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__amount_other_value
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__other_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__amount_other_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__amount_other_value
 msgid "Other Costs"
@@ -6014,7 +6049,6 @@ msgid "Other Retentions"
 msgstr ""
 
 #. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__other_value
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__other_value
 msgid "Other Value"
 msgstr ""
@@ -6028,11 +6062,6 @@ msgstr "Outros"
 #: model:ir.model.fields.selection,name:l10n_br_account.selection__account_move__fiscal_operation_type__out
 msgid "Out"
 msgstr "Saída"
-
-#. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__99
-msgid "Outras"
-msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cte40_xOutCat
@@ -6061,11 +6090,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfe40_vOutro
 msgid "Outros Custos"
 msgstr "Outros Custos"
-
-#. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__10
-msgid "Outros insumos"
-msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__pis_percent
@@ -6231,6 +6255,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__partner_order_line
 msgid "Partner Order Line (nItemPed)"
 msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__partner_state_id
+msgid "Partner State"
+msgstr "Estado do Parceiro"
 
 #. module: l10n_br_account
 #. odoo-python
@@ -6420,23 +6449,8 @@ msgid "Product (proxy)"
 msgstr ""
 
 #. module: l10n_br_account
-#: model_terms:ir.ui.view,arch_db:l10n_br_account.l10n_br_account_product_view_account_invoice_report_search
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__fiscal_type
 msgid "Product Fiscal Type"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__04
-msgid "Produto Acabado"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__06
-msgid "Produto Intermediário"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__03
-msgid "Produto em Processo"
 msgstr ""
 
 #. module: l10n_br_account
@@ -6625,6 +6639,11 @@ msgid "Registro Nacional de Transportadores Rodoviários de Carga"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__rejeitada
+msgid "Rejeitada"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cte40_rem
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cte40_rem
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__cte40_rem
@@ -6697,11 +6716,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__service_type_id
 msgid "Service Type LC 166"
 msgstr "Tipo de Serviço LC 116"
-
-#. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__09
-msgid "Serviços"
-msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__partner_shippering_id
@@ -6831,6 +6845,11 @@ msgid "Simplified Range Tax"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__state_edoc
+msgid "Situation"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__state_fiscal
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__state_fiscal
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__state_fiscal
@@ -6888,11 +6907,6 @@ msgid ""
 "Stores the installment number in the format 'current-total'. For example, "
 "'1-3' for the first of three installments, '2-3' for the second, and '3-3' "
 "for the last installment."
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__fiscal_type__05
-msgid "Subproduto"
 msgstr ""
 
 #. module: l10n_br_account
@@ -7005,6 +7019,7 @@ msgid "Tax CSLL RET"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__tax_classification_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__tax_classification_id
 msgid "Tax Classification"
 msgstr ""
@@ -7119,6 +7134,11 @@ msgid "Tax Withholding"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__amount_tax_withholding
+msgid "Tax Withholdings"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__taxation_special_regime
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__taxation_special_regime
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__taxation_special_regime
@@ -7129,6 +7149,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_account.invoice_form
 msgid "Taxes"
 msgstr "Impostos"
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__amount_tax_included
+msgid "Taxes Included in Price"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__amount_tax_not_included
+msgid "Taxes Not Included in Price"
+msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__cte40_enderToma
@@ -7944,31 +7974,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__nfe40_vICMSMonoRet
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__nfe40_vICMSMonoRet
 msgid "Valor"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icms_destination_value
-msgid "Valor Difal Destino"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icmsfcp_value
-msgid "Valor Difal FCP"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icms_origin_value
-msgid "Valor Difal Origem"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icms_value
-msgid "Valor ICMS"
-msgstr ""
-
-#. module: l10n_br_account
-#: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__icmsst_value
-msgid "Valor ICMS ST"
 msgstr ""
 
 #. module: l10n_br_account
@@ -9641,9 +9646,6 @@ msgstr ""
 
 #~ msgid "Partner Phone"
 #~ msgstr "Telefone Parceiro"
-
-#~ msgid "Partner State"
-#~ msgstr "Estado do Parceiro"
 
 #~ msgid "Partner Street"
 #~ msgstr "Rua do Parceiro"
