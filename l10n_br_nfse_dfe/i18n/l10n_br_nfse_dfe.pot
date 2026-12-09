@@ -73,6 +73,11 @@ msgid "Date"
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_res_company__nfse_import_fiscal_operation_id
+msgid "Default NFS-e Import Operation"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_res_company__nfse_import_product_id
 msgid "Default NFS-e Import Product"
 msgstr ""
@@ -124,6 +129,14 @@ msgid "Fiscal document from distribution service"
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,help:l10n_br_nfse_dfe.field_res_company__nfse_import_fiscal_operation_id
+msgid ""
+"Fiscal operation applied when a national NFS-e is imported. Leave it empty "
+"to use the only inbound ISSQN operation line, or to let the user choose when"
+" that line is missing or ambiguous."
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse_dfe.nfse_dfe_document_tree
 msgid "Import"
 msgstr ""
@@ -143,6 +156,11 @@ msgstr ""
 #. module: l10n_br_nfse_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse_dfe.nfse_dfe_res_company_form
 msgid "Last Query"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_nbs_code
+msgid "NBS"
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
@@ -181,6 +199,13 @@ msgstr ""
 #. module: l10n_br_nfse_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse_dfe.nfse_dfe_res_company_form
 msgid "NFS-e DF-e Settings"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
+#. odoo-python
+#: code:addons/l10n_br_nfse_dfe/wizards/document_import_wizard.py:0
+#, python-format
+msgid "NFS-e Imported Service"
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
@@ -246,6 +271,11 @@ msgid "NFS-e item without a 50-digit access key was skipped."
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_service_code
+msgid "National Taxation Code"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse_dfe.nfse_dfe_res_company_form
 msgid "Next Query"
 msgstr ""
@@ -308,6 +338,11 @@ msgid "Service"
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_service_description
+msgid "Service Description"
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__product_id
 msgid "Service Product"
 msgstr ""
@@ -360,6 +395,13 @@ msgstr ""
 #: code:addons/l10n_br_nfse_dfe/models/res_company.py:0
 #, python-format
 msgid "The e-CNPJ certificate could not be read."
+msgstr ""
+
+#. module: l10n_br_nfse_dfe
+#: model:ir.model.fields,help:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_service_description
+msgid ""
+"The national DPS declares a single service. When the issuer joined several "
+"lines, their descriptions are in this text."
 msgstr ""
 
 #. module: l10n_br_nfse_dfe
