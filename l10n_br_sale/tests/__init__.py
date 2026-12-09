@@ -11,3 +11,4 @@ from . import test_sale_order_edition
 from . import test_sale_portal_taxes
 
 from . import test_invoice_fiscal_conversion
+from . import test_search_filters
