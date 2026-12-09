@@ -340,20 +340,6 @@ class StockMove(models.Model):
         moves = self.filtered(lambda m: m.state != "done")
         return super(StockMove, moves)._compute_product_fiscal_fields()
 
-    def _get_taxes(self, fiscal_position, inv_type):
-        """
-        Map product taxes based on given fiscal position
-        :param fiscal_position: account.fiscal.position recordset
-        :param inv_type: string
-        :return: account.tax recordset
-        """
-        taxes = super()._get_taxes(fiscal_position, inv_type)
-        if self.fiscal_operation_line_id:
-            # Caso Brasil
-            taxes = self.tax_ids
-
-        return taxes
-
     def _get_document(self):
         """Override to return picking as the fiscal document."""
         self.ensure_one()
