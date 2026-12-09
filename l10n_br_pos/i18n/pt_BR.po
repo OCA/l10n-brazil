@@ -254,12 +254,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__cbs_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_cbs_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__cbs_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__cbs_value
 msgid "CBS Value"
 msgstr "Valor da CBS"
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__cest_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__cest_id
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__cest_id
 msgid "CEST"
 msgstr "CEST"
 
@@ -267,12 +269,14 @@ msgstr "CEST"
 #: model:ir.model,name:l10n_br_pos.model_l10n_br_fiscal_cfop
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__cfop_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__cfop_id
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__cfop_id
 msgid "CFOP"
 msgstr "CFOP"
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__cfop_destination
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__cfop_destination
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__cfop_destination
 msgid "CFOP Destination"
 msgstr "CFOP Destino"
 
@@ -443,6 +447,7 @@ msgstr "Valor de ST do COFINS"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__cofins_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_cofins_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__cofins_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__cofins_value
 msgid "COFINS Value"
 msgstr "Valor do COFINS"
 
@@ -547,6 +552,7 @@ msgstr ""
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_cst_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_cst_id
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icms_cst_id
 msgid "CST ICMS"
 msgstr "CST ICMS"
 
@@ -868,6 +874,7 @@ msgstr ""
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__discount_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__discount_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__discount_value
 msgid "Discount Value"
 msgstr "Valor do Desconto"
 
@@ -966,6 +973,11 @@ msgid "Estimate Tax"
 msgstr "Estimativa de Imposto"
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__estimate_tax
+msgid "Estimated Taxes (IBPT)"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__ncm_code_exception
 msgid "Exception"
 msgstr "Exceção"
@@ -997,6 +1009,11 @@ msgstr "Arquivo"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__ind_final
 msgid "Final Consumption Operation"
 msgstr "Operação de Consumo Final"
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__ind_final
+msgid "Final Customer"
+msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__financial_discount_value
@@ -1054,8 +1071,19 @@ msgid "Fiscal Document Related"
 msgstr "Documento Fiscal Relacionado"
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__fiscal_operation_id
+msgid "Fiscal Operation"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__fiscal_operation_line_id
+msgid "Fiscal Operation Line"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__fiscal_operation_type
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__fiscal_operation_type
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__fiscal_operation_type
 msgid "Fiscal Operation Type"
 msgstr "Tipo de Operação Fiscal"
 
@@ -1073,6 +1101,7 @@ msgstr "Tipo da Impressora Fiscal"
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__fiscal_genre_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__fiscal_genre_id
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__fiscal_genre_id
 msgid "Fiscal Product Genre"
 msgstr "Gênero Fiscal do Produto"
 
@@ -1129,6 +1158,7 @@ msgstr "Forçar Cálculo de Custos de Entrega por Total"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__freight_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_freight_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__freight_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__freight_value
 msgid "Freight Value"
 msgstr "Valor do Frete"
 
@@ -1204,6 +1234,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__ibs_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_ibs_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__ibs_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__ibs_value
 msgid "IBS Value"
 msgstr "Valor do IBS"
 
@@ -1223,6 +1254,7 @@ msgstr "% de Redução de ICMS"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_base
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_icms_base
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_base
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icms_base
 msgid "ICMS Base"
 msgstr "Base para ICMS"
 
@@ -1237,6 +1269,16 @@ msgstr "Tipo da Base do ICMS"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_cst_code
 msgid "ICMS CST Code"
 msgstr "Código CST do ICMS"
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icms_destination_value
+msgid "ICMS DIFAL Destination Value"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icms_origin_value
+msgid "ICMS DIFAL Origin Value"
+msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_destination_value
@@ -1314,6 +1356,7 @@ msgstr "Base para ICMS FCP ST"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icmsfcpst_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_icmsfcpst_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icmsfcpst_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icmsfcpst_value
 msgid "ICMS FCP ST Value"
 msgstr "Valor ICMS FCP ST"
 
@@ -1321,6 +1364,7 @@ msgstr "Valor ICMS FCP ST"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icmsfcp_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_icmsfcp_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icmsfcp_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icmsfcp_value
 msgid "ICMS FCP Value"
 msgstr "Valor do ICMS FCP"
 
@@ -1333,6 +1377,7 @@ msgstr "% ICMS Interno"
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_origin
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_origin
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icms_origin
 msgid "ICMS Origin"
 msgstr "Origem do ICMS"
 
@@ -1395,6 +1440,7 @@ msgstr "% Redução de ICMS ST"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icmsst_base
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_icmsst_base
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icmsst_base
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icmsst_base
 msgid "ICMS ST Base"
 msgstr "Base do ICMS ST"
 
@@ -1414,6 +1460,7 @@ msgstr "% ICMS ST MVA"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icmsst_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_icmsst_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icmsst_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icmsst_value
 msgid "ICMS ST Value"
 msgstr "Valor do ICMS ST"
 
@@ -1451,12 +1498,14 @@ msgstr "ICMS Substituto"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icms_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_icms_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__icms_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__icms_value
 msgid "ICMS Value"
 msgstr "Valor do ICMS"
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__tax_icms_or_issqn
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__tax_icms_or_issqn
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__tax_icms_or_issqn
 msgid "ICMS or ISSQN Tax"
 msgstr "Imposto sobre ICMS ou ISSQN"
 
@@ -1487,6 +1536,7 @@ msgstr "Base do II"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__ii_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_ii_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__ii_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__ii_value
 msgid "II Value"
 msgstr "Valor do II"
 
@@ -1572,6 +1622,7 @@ msgstr "% Redução do IPI"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__ipi_base
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_ipi_base
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__ipi_base
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__ipi_base
 msgid "IPI Base"
 msgstr "Base do IPI"
 
@@ -1597,6 +1648,7 @@ msgstr "Enquadramento do IPI"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__ipi_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_ipi_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__ipi_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__ipi_value
 msgid "IPI Value"
 msgstr "Valor do IPI"
 
@@ -1765,6 +1817,7 @@ msgstr "Valor ISSQN Ret"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__issqn_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_issqn_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__issqn_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__issqn_value
 msgid "ISSQN Value"
 msgstr "Valor ISSQN"
 
@@ -1853,6 +1906,7 @@ msgstr "Provedor do Seguro"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__insurance_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_insurance_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__insurance_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__insurance_value
 msgid "Insurance Value"
 msgstr "Valor do Seguro"
 
@@ -1945,18 +1999,21 @@ msgstr "Prazo Final das Minhas Atividades"
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__nbm_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__nbm_id
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__nbm_id
 msgid "NBM"
 msgstr "NBM"
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__nbs_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__nbs_id
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__nbs_id
 msgid "NBS"
 msgstr "NBS"
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__ncm_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__ncm_id
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__ncm_id
 msgid "NCM"
 msgstr "NCM"
 
@@ -2075,6 +2132,7 @@ msgstr "Nome da Operação"
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_other_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__other_value
 msgid "Other Costs"
 msgstr "Outros Custos"
 
@@ -2216,6 +2274,7 @@ msgstr "Valor do PIS ST"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__pis_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__amount_pis_value
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__pis_value
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__pis_value
 msgid "PIS Value"
 msgstr "Valor do PIS"
 
@@ -2271,6 +2330,11 @@ msgid "Partner Order Line (nItemPed)"
 msgstr "Linha de Pedido do Parceiro (nItemPed)"
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__partner_state_id
+msgid "Partner State"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__p_devol
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__p_devol
 msgid "Percentual de mercadoria devolvida"
@@ -2295,6 +2359,11 @@ msgstr "Linhas de pedido de Ponto de Venda"
 #: model:ir.model,name:l10n_br_pos.model_pos_order
 msgid "Point of Sale Orders"
 msgstr "Pedidos do Ponto de Venda"
+
+#. module: l10n_br_pos
+#: model:ir.model,name:l10n_br_pos.model_report_pos_order
+msgid "Point of Sale Orders Report"
+msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__pos_config_id
@@ -2344,6 +2413,11 @@ msgstr "Parâmetros da Impressora"
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__product_id
 msgid "Product"
 msgstr "Produto"
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__fiscal_type
+msgid "Product Fiscal Type"
+msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__product_tmpl_id
@@ -2471,6 +2545,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__document_serie
 msgid "Serie Number"
 msgstr "Número de Série"
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__service_type_id
+msgid "Service Type"
+msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__service_type_id
@@ -2614,6 +2693,7 @@ msgstr "Imposto CSLL RET"
 #. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__tax_classification_id
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__tax_classification_id
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__tax_classification_id
 msgid "Tax Classification"
 msgstr ""
 
@@ -2745,6 +2825,11 @@ msgid "Tax Withholding"
 msgstr "Imposto Retido"
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__amount_tax_withholding
+msgid "Tax Withholdings"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model_terms:ir.ui.view,arch_db:l10n_br_pos.view_pos_config_form
 msgid "Tax x Products"
 msgstr ""
@@ -2758,6 +2843,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_pos.l10n_br_pos_product_fiscal_map_form_view
 msgid "Taxes"
 msgstr "Impostos"
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__amount_tax_included
+msgid "Taxes Included in Price"
+msgstr ""
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_report_pos_order__amount_tax_not_included
+msgid "Taxes Not Included in Price"
+msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,help:l10n_br_pos.field_pos_order__insurance_endorsement
