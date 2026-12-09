@@ -34,6 +34,24 @@ class TestDereTpOper(DereCommon):
         self.assertNotIn("<infoContrib>", exclude)
         d1011 = xml_builder.build_d1011({**header, "tpOper": "3", "motExcl": "9"}, [])
         self.assertNotIn("<infoPGCC>", d1011)
+        chart = xml_builder.build_d1011(
+            header,
+            [
+                {
+                    "cCta": "1000",
+                    "cCtaInterna": "1",
+                    "cDbrMista": "000",
+                    "nomeCta": "ATIVO",
+                    "indCta": "S",
+                    "nivelCta": "1",
+                    "natCta": "D",
+                    "codNat": "1",
+                    "iniVig": "2026-10-01",
+                }
+            ],
+        )
+        self.assertIn("evtPGCC/v1_0_4", chart)
+        self.assertNotIn("<cCtaRef>", chart)
 
     def test_xml_builder_periodic_replace_exclude_and_d1121_rectify(self):
         header = {
