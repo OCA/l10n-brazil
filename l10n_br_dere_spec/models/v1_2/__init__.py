@@ -4,7 +4,7 @@ from . import evt_balancete_v1_0_1
 from . import evt_fech_mensal_v1_0_0
 from . import evt_info_contrib_v1_0_1
 from . import evt_pgcc_v1_0_4
-from . import evt_reabert_mensal_v0_0_1
+from . import evt_reabert_mensal_v1_0_0
 from . import evt_rel_deducoes_v0_0_1
 from . import evt_retorno_aplic_fin_v1_0_0
 from . import evt_retorno_balan_v1_0_0
