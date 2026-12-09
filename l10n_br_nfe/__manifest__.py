@@ -59,7 +59,7 @@
             "erpbrasil.edoc",
             "erpbrasil.edoc.pdf",
             "erpbrasil-base>=2.4.2",
-            "brazilfiscalreport",
+            "brazilfiscalreport>=1.3.0",
         ],
     },
 }
