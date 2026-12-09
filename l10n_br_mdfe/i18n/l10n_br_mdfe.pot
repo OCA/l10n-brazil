@@ -2507,6 +2507,9 @@ msgid "IAURETÊ"
 msgstr ""
 
 #. module: l10n_br_mdfe
+#: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_fiscal_document__id
+#: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_fiscal_document_related__id
+#: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_fiscal_document_supplement__id
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_mdfe_autxml__id
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_mdfe_modal_aereo__id
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_mdfe_modal_aquaviario__id
@@ -2536,6 +2539,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_mdfe_transporte_inf__id
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_mdfe_transporte_lacre__id
 #: model:ir.model.fields,field_description:l10n_br_mdfe.field_l10n_br_mdfe_transporte_perigoso__id
+#: model:ir.model.fields,field_description:l10n_br_mdfe.field_product_product__id
+#: model:ir.model.fields,field_description:l10n_br_mdfe.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_br_mdfe.field_res_partner__id
 msgid "ID"
 msgstr ""
 
