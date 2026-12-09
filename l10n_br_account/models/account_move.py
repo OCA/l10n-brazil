@@ -1223,9 +1223,10 @@ class AccountMove(models.Model):
         """Replace this draft bill's product lines with the official document.
 
         A difference above 0.01 between the shell total and the XML total
-        requires ``confirm_divergence``. The replacement uses
-        ``import_fiscal_document``, the same path as a new vendor bill, so
-        the taxes match the XML.
+        requires ``confirm_divergence``. A draft with no product lines has
+        nothing to compare, so it is completed without that confirmation.
+        The replacement uses ``import_fiscal_document``, the same path as a
+        new vendor bill, so the taxes match the XML.
         """
         self.ensure_one()
         if self.state != "draft":
@@ -1240,9 +1241,10 @@ class AccountMove(models.Model):
                     "The imported fiscal document is already applied to this bill."
                 )
             )
-        bill_amount = self._product_lines_amount(self._importable_invoice_lines())
+        bill_lines = self._importable_invoice_lines()
+        bill_amount = self._product_lines_amount(bill_lines)
         xml_amount = self._product_lines_amount(fiscal_document.fiscal_line_ids)
-        differs = (
+        differs = bill_lines and (
             self.currency_id.compare_amounts(abs(bill_amount - xml_amount), 0.01) > 0
         )
         if differs and not confirm_divergence:
@@ -1270,7 +1272,10 @@ class AccountMove(models.Model):
             and previous.exists()
             and not previous.move_ids
         ):
-            previous.unlink()
+            # A fiscal user may import the bill without the right to delete
+            # a fiscal document. The shell is empty once the official
+            # document replaces it.
+            previous.sudo().unlink()
         return self
 
     def import_fiscal_document(

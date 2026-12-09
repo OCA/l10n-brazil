@@ -250,6 +250,27 @@ class TestImportExistingBill(AccountMoveBRCommon):
         self.assertEqual(bill.document_key, self._key(5))
         self.assertTrue(bill.imported_document)
 
+    def test_an_empty_draft_is_not_a_divergence(self):
+        bill = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": self.partner_a.id,
+                "company_id": self.company.id,
+                "invoice_date": fields.Date.from_string("2026-08-17"),
+                "document_type_id": self.document_type_55.id,
+                "fiscal_operation_id": self.fiscal_operation.id,
+                "document_number": "860",
+                "document_serie": "1",
+            }
+        )
+        self.assertFalse(bill._importable_invoice_lines())
+        specs = [{"product": self.product_a, "quantity": 2.0, "price": 15.0}]
+        wizard = self._wizard(bill, number="860", serie="1", key=self._key(11))
+        self._apply(wizard, specs)
+        self.assertTrue(bill.imported_document)
+        self.assertEqual(len(bill._importable_invoice_lines()), 1)
+        self.assertEqual(bill.document_key, self._key(11))
+
     def test_shell_lines_are_replaced_by_the_imported_document(self):
         bill = self._vendor_bill(
             number="841",
