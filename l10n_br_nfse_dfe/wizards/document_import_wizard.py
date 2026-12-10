@@ -498,6 +498,12 @@ class DocumentImportWizard(models.TransientModel):
             )
         )
         if binding.pis_withheld:
+            pis_wh_tax = self._nfse_match_tax(
+                "l10n_br_fiscal.tax_group_pis_wh",
+                binding.pis_percent,
+                0.0,
+                pis_cst,
+            )
             vals.update(
                 self._nfse_amount_vals(
                     "pis_wh",
@@ -506,10 +512,18 @@ class DocumentImportWizard(models.TransientModel):
                     binding.pis_value,
                     0.0,
                     False,
-                    self.env["l10n_br_fiscal.tax"].browse(),
+                    pis_wh_tax,
                 )
             )
+            if pis_wh_tax:
+                tax_ids.append(pis_wh_tax.id)
         if binding.cofins_withheld:
+            cofins_wh_tax = self._nfse_match_tax(
+                "l10n_br_fiscal.tax_group_cofins_wh",
+                binding.cofins_percent,
+                0.0,
+                cofins_cst,
+            )
             vals.update(
                 self._nfse_amount_vals(
                     "cofins_wh",
@@ -518,9 +532,11 @@ class DocumentImportWizard(models.TransientModel):
                     binding.cofins_value,
                     0.0,
                     False,
-                    self.env["l10n_br_fiscal.tax"].browse(),
+                    cofins_wh_tax,
                 )
             )
+            if cofins_wh_tax:
+                tax_ids.append(cofins_wh_tax.id)
         for tax in (pis_tax, cofins_tax):
             if tax:
                 tax_ids.append(tax.id)
