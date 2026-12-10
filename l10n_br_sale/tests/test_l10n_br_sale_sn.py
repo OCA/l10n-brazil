@@ -3,11 +3,12 @@
 #   Renato Lima <renato.lima@akretion.com.br>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from .test_l10n_br_sale import L10nBrSaleBaseTest
 
 
+@tagged("post_install", "-at_install")
 class TestL10nBrSaleSN(L10nBrSaleBaseTest, TransactionCase):
     __test__ = True
 
