@@ -160,6 +160,32 @@ class TestImportedDocumentTaxAmounts(TransactionCase):
             document.fiscal_amount_total, document.fiscal_amount_untaxed - 6.3, places=2
         )
 
+    def test_ibs_and_cbs_from_the_file_charged_on_top_of_price(self):
+        """The file may give the values of the IBS and the CBS without their
+        taxes: the tax group of each tax domain tells how they enter the totals."""
+        tax_groups = self.env.ref("l10n_br_fiscal.tax_group_ibs") | self.env.ref(
+            "l10n_br_fiscal.tax_group_cbs"
+        )
+        tax_groups.write({"tax_include": False})
+        document = self._create_imported_document(
+            {
+                "ipi_tax_id": self.ipi_tax.id,
+                "ipi_value": 13.65,
+                "ibs_value": 0.21,
+                "cbs_value": 1.89,
+            }
+        )
+        line = document.fiscal_line_ids
+        self.assertFalse(line.ibs_tax_id)
+        self.assertFalse(line.cbs_tax_id)
+        self.assertAlmostEqual(line.amount_tax_not_included, 15.75, places=2)
+        self.assertAlmostEqual(line.amount_rtc_not_included, 2.1, places=2)
+        self.assertAlmostEqual(
+            document.fiscal_total_without_rtc,
+            document.fiscal_amount_untaxed + 13.65,
+            places=2,
+        )
+
     def test_every_line_tax_field_has_a_value_field(self):
         line_fields = self.env["l10n_br_fiscal.document.line"]._fields
         for tax_field in FISCAL_TAX_ID_FIELDS:

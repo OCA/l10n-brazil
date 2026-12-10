@@ -667,7 +667,9 @@ class NFe(spec_models.StackedModel):
         related="amount_other_value",
     )
 
-    nfe40_vNF = fields.Monetary(related="fiscal_amount_total")
+    # vNF has no IBS nor CBS (NT 2025.002, rule W16-10); the total with the
+    # ones charged on top of the price goes in vNFTot (NT 2026.008)
+    nfe40_vNF = fields.Monetary(related="fiscal_total_without_rtc")
 
     nfe40_vTotTrib = fields.Monetary(related="amount_estimate_tax")
 
@@ -997,8 +999,8 @@ class NFe(spec_models.StackedModel):
             # flagged as included in the price do not add to the total,
             # taxes flagged as "outside" do. In the 2026 transition the
             # IBS/CBS/IS groups are set as included, so vNFTot equals vNF;
-            # switching those groups to "outside" makes them compose the
-            # total automatically, with no code change.
+            # switching those groups to "outside" makes them compose this
+            # total and not vNF, which follows fiscal_total_without_rtc.
             if not self._nfe_export_ibscbs_totals():
                 return False
             return f"{self.fiscal_amount_total:.2f}"

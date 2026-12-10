@@ -462,6 +462,20 @@ class TestNFeVItemVNFTot(TransactionCase):
             spec_schema="nfe", spec_version="40", class_name="nfe.40.total"
         )
 
+    def _create_line_with_computed_taxes(self):
+        """Create a line whose IBS and CBS come from the fiscal engine"""
+        line = self._create_line(
+            fiscal_operation_id=self.document.fiscal_operation_id.id,
+            fiscal_operation_line_id=self.env.ref("l10n_br_fiscal.fo_venda_venda").id,
+            tax_classification_id=self.tax_classification.id,
+        )
+        self.assertGreater(line.ibs_value, 0.0)
+        self.assertGreater(line.cbs_value, 0.0)
+        return line
+
+    def _charge_on_top_of_price(self, taxes):
+        taxes.mapped("tax_group_id").write({"tax_include": False})
+
     def test_export_det_binding_vitem_with_ibs_cbs(self):
         """Test det binding exports vItem when the document has IBS/CBS"""
         line = self._create_line(tax_classification_id=self.tax_classification.id)
@@ -578,6 +592,56 @@ class TestNFeVItemVNFTot(TransactionCase):
             self.document._export_field("nfe40_vNFTot", None, None),
             f"{self.document.fiscal_amount_total:.2f}",
         )
+
+    def test_vnf_without_ibs_and_cbs(self):
+        """Test vNF leaves the IBS and the CBS out; vItem and vNFTot carry them"""
+        self._charge_on_top_of_price(
+            self.tax_classification.tax_ibs_id | self.tax_classification.tax_cbs_id
+        )
+        line = self._create_line_with_computed_taxes()
+
+        det = self._build_det_binding(line)
+        total = self._build_total_binding()
+        self.assertEqual(det.vItem, total.vNFTot)
+        self.assertEqual(total.vNFTot, f"{self.document.fiscal_amount_total:.2f}")
+        self.assertEqual(
+            Decimal(total.ICMSTot.vNF),
+            Decimal(total.vNFTot) - Decimal(f"{line.ibs_value + line.cbs_value:.2f}"),
+        )
+
+    def test_vnf_keeps_the_tax_included_in_price(self):
+        """Test only the tax charged on top of the price leaves vNF"""
+        self._charge_on_top_of_price(self.tax_classification.tax_cbs_id)
+        line = self._create_line_with_computed_taxes()
+
+        total = self._build_total_binding()
+        self.assertEqual(total.vNFTot, f"{self.document.fiscal_amount_total:.2f}")
+        self.assertEqual(
+            Decimal(total.ICMSTot.vNF),
+            Decimal(total.vNFTot) - Decimal(f"{line.cbs_value:.2f}"),
+        )
+
+    def test_vnf_equals_vnftot_with_taxes_included_in_price(self):
+        """Test vNF is the whole total while both taxes are in the price"""
+        self._create_line_with_computed_taxes()
+
+        total = self._build_total_binding()
+        self.assertEqual(total.ICMSTot.vNF, total.vNFTot)
+
+    def test_vnf_of_a_document_computed_with_taxes_included_in_price(self):
+        """Test vNF does not change when the tax groups start charging the
+        IBS and the CBS on top of the price after the document was computed"""
+        self._create_line_with_computed_taxes()
+        vnf = self._build_total_binding().ICMSTot.vNF
+
+        self._charge_on_top_of_price(
+            self.tax_classification.tax_ibs_id | self.tax_classification.tax_cbs_id
+        )
+        self.document.invalidate_recordset()
+
+        total = self._build_total_binding()
+        self.assertEqual(total.ICMSTot.vNF, vnf)
+        self.assertEqual(total.ICMSTot.vNF, total.vNFTot)
 
 
 @tagged("post_install", "-at_install")

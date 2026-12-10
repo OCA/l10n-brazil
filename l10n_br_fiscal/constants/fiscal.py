@@ -109,6 +109,11 @@ TAX_DOMAIN_PCC = (TAX_DOMAIN_PIS, TAX_DOMAIN_COFINS, TAX_DOMAIN_CSLL)
 TAX_DOMAIN_PCC_RET = (TAX_DOMAIN_PIS_WH, TAX_DOMAIN_COFINS_WH, TAX_DOMAIN_CSLL_WH)
 
 
+# Taxes of the consumption tax reform (RTC, "Reforma Tributária do Consumo").
+# The IS is not here: the fiscal engine does not compute it.
+TAX_DOMAIN_RTC = (TAX_DOMAIN_IBS, TAX_DOMAIN_CBS)
+
+
 TAX_DOMAIN = [
     (TAX_DOMAIN_IPI, "IPI"),
     (TAX_DOMAIN_ICMS, "ICMS - Próprio"),

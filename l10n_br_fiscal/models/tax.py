@@ -22,6 +22,7 @@ from ..constants.fiscal import (
     TAX_DOMAIN_ICMS,
     TAX_DOMAIN_ICMS_FCP,
     TAX_DOMAIN_ICMS_ST,
+    TAX_DOMAIN_RTC,
 )
 from ..constants.icms import (
     ICMS_BASE_TYPE,
@@ -981,6 +982,8 @@ class Tax(models.Model):
             - 'amount_included': float, sum of tax values included in the price.
             - 'amount_not_included': float, sum of tax values not included in
               the price (added on top).
+            - 'amount_rtc_not_included': float, the share of the IBS and
+              the CBS in 'amount_not_included'.
             - 'amount_withholding': float, sum of withholding tax values.
             - 'estimate_tax': float, estimated total tax amount for transparency.
             - 'taxes': dict, where keys are tax domains (e.g., 'icms', 'ipi')
@@ -992,6 +995,7 @@ class Tax(models.Model):
         result_amounts = {
             "amount_included": 0.00,
             "amount_not_included": 0.00,
+            "amount_rtc_not_included": 0.00,
             "amount_withholding": 0.00,
             "estimate_tax": 0.00,
             "taxes": {},
@@ -1034,6 +1038,8 @@ class Tax(models.Model):
                     result_amounts["amount_included"] += tax_value
                 else:
                     result_amounts["amount_not_included"] += tax_value
+                    if tax.tax_domain in TAX_DOMAIN_RTC:
+                        result_amounts["amount_rtc_not_included"] += tax_value
 
         # Estimate taxes
         result_amounts["estimate_tax"] = self._compute_estimate_taxes(**kwargs)
