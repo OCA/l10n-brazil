@@ -3,12 +3,14 @@
 # License AGPL-3 or later (http://www.gnu.org/licenses/agpl)
 
 import base64
+import logging
 import re
 
 from lxml import objectify
+from psycopg2.errors import SerializationFailure
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from ..constants.dfe import (
     CSTAT_CONSUMO_INDEVIDO,
@@ -20,6 +22,8 @@ from ..constants.dfe import (
     DFE_INTERVAL_SUCCESS,
 )
 from ..tools import utils
+
+_logger = logging.getLogger(__name__)
 
 
 class ResCompany(models.Model):
@@ -167,7 +171,18 @@ class ResCompany(models.Model):
             )[next_query_field]
         )
         if earliest and earliest != cron.nextcall:
-            cron.sudo().nextcall = earliest
+            try:
+                with self.env.cr.savepoint():
+                    cron.sudo().nextcall = earliest
+            except (SerializationFailure, UserError):
+                # Another worker is executing/locking this same cron record
+                # right now (e.g. this very DF-e cron job). Skip the sync:
+                # it's just a scheduling optimization and will be retried
+                # on the next distribution cycle.
+                _logger.info(
+                    "Could not sync nextcall for cron %s, will retry on next cycle",
+                    cron_xmlid,
+                )
 
     def _dfe_validate_distribution_response(self, result, raise_message=False):
         resp = result.resposta
