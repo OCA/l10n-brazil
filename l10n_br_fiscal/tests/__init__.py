@@ -26,6 +26,8 @@ from . import (
     test_icmssn,
     test_simplified_tax,
     test_tax_pis_cofins,
+    test_pis_cofins_validity,
+    test_pis_cofins_sunset_warning,
     test_document_line_report,
     test_document_layout,
     test_fiscal_validity,
