@@ -94,4 +94,9 @@ class PurchaseBlanketOrder(models.Model):
 
     @api.onchange("fiscal_operation_id")
     def _onchange_fiscal_operation_id(self):
-        self.fiscal_position_id = self.fiscal_operation_id.fiscal_position_id
+        self.fiscal_position_id = (
+            self.fiscal_operation_id.fiscal_position_id
+            or self.env["account.fiscal.position"]
+            .with_company(self.company_id)
+            ._get_fiscal_position(self.partner_id)
+        )
