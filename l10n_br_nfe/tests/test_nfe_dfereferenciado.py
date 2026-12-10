@@ -1,6 +1,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 KEY_1 = "35200159594315000157550010000000032062777166"
@@ -183,3 +183,19 @@ class TestNFeDFeReferenciado(TransactionCase):
         self._add_line(document)
 
         document._check_nfe_item_references()
+
+    def test_ref_document_related_of_other_document(self):
+        """A line cannot reference a related document of another document"""
+        document = self._create_return()
+        other = self._create_return()
+        self._add_related(document, KEY_1)
+        other_related = self._add_related(other, KEY_2)
+        line = self._add_line(document, ref_document_item=1)
+        with self.assertRaises(ValidationError):
+            line.ref_document_related_id = other_related
+        with self.assertRaises(ValidationError):
+            self._add_line(
+                document,
+                ref_document_related_id=other_related.id,
+                ref_document_item=2,
+            )
