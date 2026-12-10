@@ -4,7 +4,7 @@
 
 import logging
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.tests.common import tagged
 
 from .common import AccountMoveBRCommon
@@ -236,3 +236,91 @@ class AccountMoveSimpleNacional(AccountMoveBRCommon):
             ],
             move_vals,
         )
+
+    def _remessa_invoice(self, payment_term=None, deductible_taxes=False):
+        """Remessa invoice: CFOP without financial movement.
+
+        The fiscal tax stays in the fiscal document (``fiscal_tax_ids``) and may
+        have no counterpart in ``account.tax``: without it there is no tax line,
+        and the value the product line posts is not compensated by anything.
+        """
+        operation = self.env.ref("l10n_br_fiscal.fo_simples_remessa")
+        operation.with_company(self.env.company).deductible_taxes = deductible_taxes
+        return self.init_invoice(
+            "out_invoice",
+            products=[self.product_a],
+            document_type=self.env.ref("l10n_br_fiscal.document_55"),
+            document_serie_id=self.empresa_sn_document_55_serie_1,
+            fiscal_operation=operation,
+            fiscal_operation_lines=[
+                self.env.ref("l10n_br_fiscal.fo_simples_remessa_simples_remessa")
+            ],
+            payment_term=payment_term,
+        )
+
+    def _payment_term_two_installments(self):
+        """Two-installment payment term, created by the test (no demo data).
+
+        It is what keeps the ``needed_terms`` fallback from running: the
+        dictionary is no longer empty even with every installment at 0.00.
+        """
+        return self.env["account.payment.term"].create(
+            {
+                "name": "30% na vista + 70% em 30 dias (teste)",
+                "line_ids": [
+                    Command.create(
+                        {"value": "percent", "value_amount": 30.0, "nb_days": 0}
+                    ),
+                    Command.create(
+                        {"value": "percent", "value_amount": 70.0, "nb_days": 30}
+                    ),
+                ],
+            }
+        )
+
+    def test_remessa_without_account_tax_stays_balanced(self):
+        """Remessa with a payment term, no account tax on the line.
+
+        Regression of "The entry is not balanced.": on a CFOP without financial
+        movement, ``_fiscal_unsigned_amount_currency()`` took the tax included
+        in the price to the product line (``amount_tax_included``), but a tax
+        line only exists to compensate it when the fiscal tax becomes an
+        ``account.tax``. Without that tax line the value was phantom, and the
+        payment term closed the trap: the installments are worth 0.00 and the
+        ``_compute_needed_terms`` fallback stops running.
+        """
+        move = self._remessa_invoice(
+            payment_term=self._payment_term_two_installments(),
+            deductible_taxes=False,
+        )
+        product_line = move.invoice_line_ids.filtered(lambda line: line.product_id)
+        # Premises of the case.
+        self.assertFalse(
+            product_line.cfop_id.finance_move, "o CFOP da remessa não movimenta"
+        )
+        self.assertTrue(product_line.tax_ids, "a remessa começa com imposto contábil")
+        self.assertTrue(
+            not product_line.currency_id.is_zero(product_line.amount_tax_included),
+            "o caso precisa de imposto incluído no preço para haver o que lançar",
+        )
+        self.assertTrue(move.needed_terms, "o prazo gerou parcelas")
+
+        # Without the tax definition that maps the tax included in the price to
+        # an account.tax, the line has no account tax left — and that is where
+        # the move `create`/`write` used to blow up.
+        product_line.write({"tax_ids": [Command.clear()]})
+
+        self.assertFalse(product_line.tax_ids)
+        self.assertFalse(
+            move.line_ids.filtered(lambda line: line.display_type == "tax"),
+            "sem imposto contábil não há tax line",
+        )
+        # A document without financial movement posts nothing and closes at zero.
+        self.assertAlmostEqual(move.amount_total, 0.0, places=2)
+        for line in move.line_ids:
+            self.assertAlmostEqual(
+                line.balance,
+                0.0,
+                places=2,
+                msg=f"linha {line.display_type} com balance {line.balance}",
+            )

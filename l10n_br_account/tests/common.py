@@ -302,6 +302,7 @@ class AccountMoveBRCommon(AccountTestInvoicingCommon):
         fiscal_operation_lines=None,
         document_serie=None,
         document_number=None,
+        payment_term=None,
     ):
         """
         We could not override the super one because we need to inject extra BR fiscal
@@ -327,6 +328,8 @@ class AccountMoveBRCommon(AccountTestInvoicingCommon):
         move_form.fiscal_operation_id = fiscal_operation
         if document_number is not None:
             move_form.document_number = document_number
+        if payment_term is not None:
+            move_form.invoice_payment_term_id = payment_term
         if document_serie is not None:
             move_form.document_serie = document_serie
 

@@ -2304,3 +2304,55 @@ class AccountMoveLucroPresumido(AccountMoveBRCommon):
         )
         self.assertEqual(len(self.move_in_compra_para_revenda.line_ids), 11)
         self.assertEqual(self.move_in_compra_para_revenda.amount_total, 2065.0)
+
+    def test_simples_remessa_with_deductible_taxes(self):
+        """Remessa without financial movement, with deductible taxes.
+
+        In this chart every tax has an "X Saída"/"X Saída Dedutível" pair: with
+        ``deductible_taxes`` checked on the operation, the line ``tax_ids``
+        gains the deductible account.tax, whose repartition is -100%. The two
+        tax lines of each pair cancel out, so the product line has to post
+        zero — without that the ``create`` raises "The entry is not balanced.".
+        """
+        operation = self.env.ref("l10n_br_fiscal.fo_simples_remessa")
+        operation.with_company(self.company_data["company"]).deductible_taxes = True
+
+        move = self.init_invoice(
+            "out_invoice",
+            products=[self.product_a],
+            document_type=self.env.ref("l10n_br_fiscal.document_55"),
+            document_serie_id=self.empresa_lc_document_55_serie_1,
+            fiscal_operation=operation,
+            fiscal_operation_lines=[
+                self.env.ref("l10n_br_fiscal.fo_simples_remessa_simples_remessa")
+            ],
+        )
+        product_line = move.invoice_line_ids.filtered(lambda line: line.product_id)
+
+        # Premises of the case: CFOP without movement and the deductible pair
+        # present in tax_ids.
+        self.assertFalse(
+            product_line.cfop_id.finance_move, "o CFOP da remessa não movimenta"
+        )
+        self.assertTrue(
+            product_line.tax_ids.filtered("deductible"),
+            "o caso precisa do imposto dedutível no tax_ids",
+        )
+        self.assertAlmostEqual(
+            sum(move.line_ids.mapped("balance")),
+            0.0,
+            places=2,
+            msg="as tax lines do par dedutível devem se anular",
+        )
+
+        # The pair cancels out in the tax lines: the product line posts nothing.
+        tax_lines = move.line_ids.filtered(lambda line: line.display_type == "tax")
+        self.assertTrue(tax_lines, "o caso precisa das tax lines do par")
+        for tax_line in tax_lines:
+            self.assertIn(
+                tax_line.tax_line_id,
+                product_line.tax_ids,
+                "a tax line tem de vir de um tax_ids da linha de produto",
+            )
+        self.assertAlmostEqual(move.amount_total, 0.0, places=2)
+        self.assertAlmostEqual(product_line.balance, 0.0, places=2)
