@@ -596,6 +596,11 @@ msgid "Fiscal Taxes"
 msgstr ""
 
 #. module: l10n_br_purchase_blanket_order
+#: model:ir.model.fields,field_description:l10n_br_purchase_blanket_order.field_purchase_blanket_order__fiscal_total_without_rtc
+msgid "Fiscal Total without RTC Taxes"
+msgstr ""
+
+#. module: l10n_br_purchase_blanket_order
 #: model:ir.model.fields,field_description:l10n_br_purchase_blanket_order.field_purchase_blanket_order_line__fiscal_type
 msgid "Fiscal Type"
 msgstr ""
@@ -1429,6 +1434,11 @@ msgid "RFQ"
 msgstr ""
 
 #. module: l10n_br_purchase_blanket_order
+#: model:ir.model.fields,field_description:l10n_br_purchase_blanket_order.field_purchase_blanket_order_line__amount_rtc_not_included
+msgid "RTC Taxes not Included in Price"
+msgstr ""
+
+#. module: l10n_br_purchase_blanket_order
 #: model:ir.model.fields,help:l10n_br_purchase_blanket_order.field_purchase_blanket_order_line__icmssn_range_id
 msgid ""
 "Range of the Simples Nacional annex that taxes the operation, the one the "
@@ -1628,6 +1638,17 @@ msgid "Taxes"
 msgstr ""
 
 #. module: l10n_br_purchase_blanket_order
+#: model:ir.model.fields,help:l10n_br_purchase_blanket_order.field_purchase_blanket_order_line__amount_rtc_not_included
+msgid ""
+"Taxes of the consumption tax reform (RTC, 'Reforma Tributária do Consumo': "
+"the IBS and the CBS) that this line charges on top of its price; zero while "
+"they are included in the price. It keeps the amount of when the taxes of the "
+"line were computed: a later change in the tax groups does not change it.\n"
+"Example: a line with 10.40 of IPI and 2.70 of IBS and CBS, all charged on "
+"top of the price, has 13.10 of taxes not included in the price and 2.70 here."
+msgstr ""
+
+#. module: l10n_br_purchase_blanket_order
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_blanket_order.view_purchase_blanket_order_form_inherit
 msgid ""
 "Terms and conditions... (note: you can setup default ones in the "
@@ -1699,6 +1720,17 @@ msgstr ""
 #. module: l10n_br_purchase_blanket_order
 #: model:ir.model.fields,help:l10n_br_purchase_blanket_order.field_purchase_blanket_order_line__financial_total_gross
 msgid "Total amount before any discounts are applied."
+msgstr ""
+
+#. module: l10n_br_purchase_blanket_order
+#: model:ir.model.fields,help:l10n_br_purchase_blanket_order.field_purchase_blanket_order__fiscal_total_without_rtc
+msgid ""
+"Total of the document without the taxes of the consumption tax reform (RTC, "
+"'Reforma Tributária do Consumo': the IBS and the CBS) charged on top of the "
+"price. It is the vNF of the NF-e; the fiscal total, which has them, is its "
+"vNFTot.\n"
+"Example: an item of 1,000.00 with 113.00 of IBS and CBS charged on top of "
+"the price gives 1,000.00 here and 1,113.00 in the fiscal total."
 msgstr ""
 
 #. module: l10n_br_purchase_blanket_order
