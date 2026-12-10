@@ -1124,6 +1124,11 @@ msgid "Fiscal Taxes"
 msgstr "Impostos Fiscais"
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__fiscal_total_without_rtc
+msgid "Fiscal Total without RTC Taxes"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__fiscal_type
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__fiscal_type
 msgid "Fiscal Type"
@@ -2461,6 +2466,12 @@ msgid "Quantity"
 msgstr "Quantidade"
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__amount_rtc_not_included
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order_line__amount_rtc_not_included
+msgid "RTC Taxes not Included in Price"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,help:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__icmssn_range_id
 #: model:ir.model.fields,help:l10n_br_pos.field_pos_order_line__icmssn_range_id
 msgid ""
@@ -2855,6 +2866,18 @@ msgid "Taxes Not Included in Price"
 msgstr ""
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,help:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__amount_rtc_not_included
+#: model:ir.model.fields,help:l10n_br_pos.field_pos_order_line__amount_rtc_not_included
+msgid ""
+"Taxes of the consumption tax reform (RTC, 'Reforma Tributária do Consumo': "
+"the IBS and the CBS) that this line charges on top of its price; zero while "
+"they are included in the price. It keeps the amount of when the taxes of the "
+"line were computed: a later change in the tax groups does not change it.\n"
+"Example: a line with 10.40 of IPI and 2.70 of IBS and CBS, all charged on "
+"top of the price, has 13.10 of taxes not included in the price and 2.70 here."
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,help:l10n_br_pos.field_pos_order__insurance_endorsement
 msgid ""
 "The endorsement number associated with the insurance policy, indicating any "
@@ -2924,6 +2947,17 @@ msgstr "Peso Total"
 #: model:ir.model.fields,help:l10n_br_pos.field_pos_order_line__financial_total_gross
 msgid "Total amount before any discounts are applied."
 msgstr "Valor total antes de quaisquer descontos serem aplicados."
+
+#. module: l10n_br_pos
+#: model:ir.model.fields,help:l10n_br_pos.field_pos_order__fiscal_total_without_rtc
+msgid ""
+"Total of the document without the taxes of the consumption tax reform (RTC, "
+"'Reforma Tributária do Consumo': the IBS and the CBS) charged on top of the "
+"price. It is the vNF of the NF-e; the fiscal total, which has them, is its "
+"vNFTot.\n"
+"Example: an item of 1,000.00 with 113.00 of IBS and CBS charged on top of "
+"the price gives 1,000.00 here and 1,113.00 in the fiscal total."
+msgstr ""
 
 #. module: l10n_br_pos
 #: model:ir.model.fields,help:l10n_br_pos.field_l10n_br_pos_product_fiscal_map__price_gross
