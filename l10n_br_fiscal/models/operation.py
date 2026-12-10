@@ -242,21 +242,18 @@ class Operation(models.Model):
 
         domain += [
             "|",
-            ("product_type", "=", product.fiscal_type),
-            ("product_type", "=", False),
-        ]
-
-        domain += [
-            "|",
             ("tax_icms_or_issqn", "=", product.tax_icms_or_issqn),
             ("tax_icms_or_issqn", "=", False),
         ]
 
-        domain += [
-            "|",
-            ("icms_origin", "=", product.icms_origin),
-            ("icms_origin", "=", False),
-        ]
+        for field, code in (
+            ("product_types", product.fiscal_type),
+            ("icms_origins", product.icms_origin),
+        ):
+            if code:
+                domain += ["|", (field, "like", code), (field, "=", False)]
+            else:
+                domain += [(field, "=", False)]
 
         if ind_final:
             domain += [
@@ -310,9 +307,9 @@ class Operation(models.Model):
             "company_tax_framework",
             "ind_ie_dest",
             "partner_tax_framework",
-            "product_type",
+            "product_types",
             "tax_icms_or_issqn",
-            "icms_origin",
+            "icms_origins",
             "ind_final",
         ]
 

@@ -28,7 +28,7 @@
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6101" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_7101" />
         <field name="state">approved</field>
-        <field name="product_type">04</field>
+        <field name="product_types">04</field>
     </record>
 
     <record id="fo_venda_vendast" model="l10n_br_fiscal.operation.line">
@@ -39,7 +39,7 @@
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5401" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6401" />
         <field name="state">approved</field>
-        <field name="product_type">04</field>
+        <field name="product_types">04</field>
     </record>
 
     <record id="fo_venda_revenda" model="l10n_br_fiscal.operation.line">
@@ -51,7 +51,7 @@
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6102" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_7102" />
         <field name="state">approved</field>
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
     </record>
 
     <record id="fo_venda_revendast" model="l10n_br_fiscal.operation.line">
@@ -62,7 +62,7 @@
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5403" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6403" />
         <field name="state">approved</field>
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
     </record>
 
     <record id="fo_venda_venda_nao_contribuinte" model="l10n_br_fiscal.operation.line">
@@ -74,7 +74,7 @@
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6107" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_7101" />
         <field name="state">approved</field>
-        <field name="product_type">04</field>
+        <field name="product_types">04</field>
     </record>
 
     <record
@@ -89,7 +89,7 @@
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6108" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_7102" />
         <field name="state">approved</field>
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
     </record>
 
     <record id="fo_venda_servico_ind" model="l10n_br_fiscal.operation.line">
@@ -99,7 +99,7 @@
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5124" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6124" />
         <field name="state">approved</field>
-        <field name="product_type">09</field>
+        <field name="product_types">09</field>
     </record>
 
     <record id="fo_venda_servico" model="l10n_br_fiscal.operation.line">
@@ -149,7 +149,7 @@
         <field name="tax_icms_or_issqn">icms</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5910" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6910" />
-        <!-- ind_ie_dest e product_type ficam vazios de propósito: em
+        <!-- ind_ie_dest e product_types ficam vazios de propósito: em
              operation.line eles são critério de match (ver _line_domain), e
              vazio é curinga. Esta é a única linha da operação, então fixá-los
              deixaria de fora a bonificação para não contribuinte e a de
@@ -177,7 +177,7 @@
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1201" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2201" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_3201" />
-        <field name="product_type">04</field>
+        <field name="product_types">04</field>
         <field name="state">approved</field>
     </record>
 
@@ -190,7 +190,7 @@
         <field name="tax_icms_or_issqn">icms</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1410" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2410" />
-        <field name="product_type">04</field>
+        <field name="product_types">04</field>
         <field name="state">approved</field>
     </record>
 
@@ -204,7 +204,7 @@
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1202" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2202" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_3202" />
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
         <field name="state">approved</field>
     </record>
 
@@ -217,7 +217,7 @@
         <field name="tax_icms_or_issqn">icms</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1411" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2411" />
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
         <field name="state">approved</field>
     </record>
 
@@ -237,7 +237,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_compras" />
         <field name="name">Compras para Comercialização</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1102" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2102" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_3102" />
@@ -251,7 +251,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_compras" />
         <field name="name">Compras para Comercialização com ST</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1403" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2403" />
         <field name="state">approved</field>
@@ -280,7 +280,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_compras" />
         <field name="name">Compras de Ativo</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">08</field>
+        <field name="product_types">08</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1551" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2551" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_3551" />
@@ -291,7 +291,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_compras" />
         <field name="name">Compras de Ativo com ST</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">08</field>
+        <field name="product_types">08</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1406" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2406" />
         <field name="state">approved</field>
@@ -301,7 +301,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_compras" />
         <field name="name">Compras para Uso e Consumo</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">07</field>
+        <field name="product_types">07</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1556" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2556" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_3556" />
@@ -312,7 +312,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_compras" />
         <field name="name">Compras para Uso e Consumo com ST</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">07</field>
+        <field name="product_types">07</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1407" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2407" />
         <field name="state">approved</field>
@@ -325,7 +325,7 @@
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1124" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2124" />
         <field name="state">approved</field>
-        <field name="product_type">09</field>
+        <field name="product_types">09</field>
     </record>
 
     <record id="fo_compras_servico" model="l10n_br_fiscal.operation.line">
@@ -353,7 +353,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_devolucao_compras" />
         <field name="name">Devolução de Compras para Comercialização</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5202" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6202" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_7202" />
@@ -367,7 +367,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_devolucao_compras" />
         <field name="name">Devolução de Compras para Comercialização com ST</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5411" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6411" />
         <field name="state">approved</field>
@@ -402,7 +402,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_devolucao_compras" />
         <field name="name">Devolução de Compras de Bem para o Ativo Imobilizado</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">08</field>
+        <field name="product_types">08</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5553" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6553" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_7553" />
@@ -415,7 +415,7 @@
             name="name"
         >Devolução de Compras de Bem para o Ativo Imobilizado com ST</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">08</field>
+        <field name="product_types">08</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5412" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6412" />
         <field name="state">approved</field>
@@ -425,7 +425,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_devolucao_compras" />
         <field name="name">Devolução de Compras para Uso e Consumo</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">07</field>
+        <field name="product_types">07</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5556" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6556" />
         <field name="cfop_export_id" ref="l10n_br_fiscal.cfop_7556" />
@@ -439,7 +439,7 @@
         <field name="fiscal_operation_id" ref="l10n_br_fiscal.fo_devolucao_compras" />
         <field name="name">Devolução de Compras para Uso e Consumo com ST</field>
         <field name="tax_icms_or_issqn">icms</field>
-        <field name="product_type">07</field>
+        <field name="product_types">07</field>
         <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5413" />
         <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6413" />
         <field name="state">approved</field>
@@ -643,7 +643,7 @@
         <field name="fiscal_operation_id" ref="fo_transferencia" />
         <field name="name">Transferenia de Produção</field>
         <field name="tax_classification_id" ref="tax_classification_410002" />
-        <field name="product_type">04</field>
+        <field name="product_types">04</field>
         <field name="fiscal_operation_type">out</field>
         <field name="fiscal_type">return_out</field>
         <field name="add_to_amount" eval="True" />
@@ -656,7 +656,7 @@
         <field name="fiscal_operation_id" ref="fo_transferencia" />
         <field name="name">Transferenia de Mercadoria</field>
         <field name="tax_classification_id" ref="tax_classification_410002" />
-        <field name="product_type">00</field>
+        <field name="product_types">00</field>
         <field name="fiscal_operation_type">out</field>
         <field name="fiscal_type">return_out</field>
         <field name="add_to_amount" eval="True" />
@@ -669,7 +669,7 @@
         <field name="fiscal_operation_id" ref="fo_transferencia" />
         <field name="name">Transferenia de Ativo Imobilizado</field>
         <field name="tax_classification_id" ref="tax_classification_410002" />
-        <field name="product_type">08</field>
+        <field name="product_types">08</field>
         <field name="fiscal_operation_type">out</field>
         <field name="fiscal_type">return_out</field>
         <field name="add_to_amount" eval="True" />
@@ -685,7 +685,7 @@
         <field name="fiscal_operation_id" ref="fo_transferencia" />
         <field name="name">Transferenia Material de Uso e Consumo</field>
         <field name="tax_classification_id" ref="tax_classification_410002" />
-        <field name="product_type">07</field>
+        <field name="product_types">07</field>
         <field name="fiscal_operation_type">out</field>
         <field name="fiscal_type">return_out</field>
         <field name="add_to_amount" eval="True" />

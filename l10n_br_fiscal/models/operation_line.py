@@ -151,15 +151,21 @@ class OperationLine(models.Model):
         "any operation.",
     )
 
-    product_type = fields.Selection(
-        selection=PRODUCT_FISCAL_TYPE, string="Product Fiscal Type"
+    product_types = fields.Char(
+        string="Product Fiscal Types",
+        help="Comma-separated codes of the product fiscal types this line "
+        "applies to, e.g. 00,04. When empty the line applies to any type.",
     )
 
     company_tax_framework = fields.Selection(selection=TAX_FRAMEWORK)
 
     add_to_amount = fields.Boolean(string="Add to Document Amount?", default=True)
 
-    icms_origin = fields.Selection(selection=ICMS_ORIGIN, string="Origin")
+    icms_origins = fields.Char(
+        string="Origins",
+        help="Comma-separated codes of the product origins this line applies "
+        "to, e.g. 1,2,3,8. When empty the line applies to any origin.",
+    )
 
     tax_definition_ids = fields.One2many(
         comodel_name="l10n_br_fiscal.tax.definition",
@@ -519,6 +525,24 @@ class OperationLine(models.Model):
 
     def action_review(self):
         self.write({"state": "review"})
+
+    @api.constrains("product_types", "icms_origins")
+    def _check_code_lists(self):
+        for field, selection in (
+            ("product_types", PRODUCT_FISCAL_TYPE),
+            ("icms_origins", ICMS_ORIGIN),
+        ):
+            valid = {code for code, _label in selection}
+            for line in self.filtered(field):
+                invalid = {code.strip() for code in line[field].split(",")} - valid
+                if invalid:
+                    raise ValidationError(
+                        self.env._(
+                            "Invalid codes in %(field)s: %(codes)s",
+                            field=self._fields[field].string,
+                            codes=", ".join(sorted(invalid)),
+                        )
+                    )
 
     @api.constrains("state", "tax_definition_ids", "require_product_on_tax_definition")
     def _check_tax_definition_products(self):

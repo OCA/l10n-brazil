@@ -48,9 +48,9 @@
                             <field name="ind_final" />
                         </group>
                         <group string="Product Information">
-                            <field name="product_type" />
+                            <field name="product_types" />
                             <field name="tax_icms_or_issqn" />
-                            <field name="icms_origin" />
+                            <field name="icms_origins" />
                         </group>
                     </group>
                     <notebook>
