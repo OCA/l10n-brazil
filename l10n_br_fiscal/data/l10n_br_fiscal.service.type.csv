@@ -2,12 +2,13 @@ id,code,name,internal_type,parent_id:id
 service_type_1,1,Serviços de informática e congêneres.,view,
 service_type_101,1.01,Análise e desenvolvimento de sistemas.,normal,service_type_1
 service_type_102,1.02,Programação.,normal,service_type_1
-service_type_103,1.03,Processamento de dados e congêneres.,normal,service_type_1
-service_type_104,1.04,"Elaboração de programas de computadores, inclusive de jogos eletrônicos.",normal,service_type_1
+service_type_103,1.03,"Processamento, armazenamento ou hospedagem de dados, textos, imagens, vídeos, páginas eletrônicas, aplicativos e sistemas de informação, entre outros formatos, e congêneres.",normal,service_type_1
+service_type_104,1.04,"Elaboração de programas de computadores, inclusive de jogos eletrônicos, independentemente da arquitetura construtiva da máquina em que o programa será executado, incluindo tablets, smartphones e congêneres.",normal,service_type_1
 service_type_105,1.05,Licenciamento ou cessão de direito de uso de programas de computação.,normal,service_type_1
 service_type_106,1.06,Assessoria e consultoria em informática.,normal,service_type_1
 service_type_107,1.07,"Suporte técnico em informática, inclusive instalação, configuração e manutenção de programas de computação e bancos de dados.",normal,service_type_1
 service_type_108,1.08,"Planejamento, confecção, manutenção e atualização de páginas eletrônicas.",normal,service_type_1
+service_type_109,1.09,"Disponibilização, sem cessão definitiva, de conteúdos de áudio, vídeo, imagem e texto por meio da internet, respeitada a imunidade de livros, jornais e periódicos (exceto a distribuição de conteúdos pelas prestadoras de Serviço de Acesso Condicionado, de que trata a Lei n o 12.485, de 12 de setembro de 2011, sujeita ao ICMS).",normal,service_type_1
 service_type_2,2,Serviços de pesquisas e desenvolvimento de qualquer natureza.,view,
 service_type_201,2.01,Serviços de pesquisas e desenvolvimento de qualquer natureza.,normal,service_type_2
 service_type_3,3,"Serviços prestados mediante locação, cessão de direito de uso e congêneres.",view,
@@ -56,6 +57,7 @@ service_type_602,6.02,"Esteticistas, tratamento de pele, depilação e congêner
 service_type_603,6.03,"Banhos, duchas, sauna, massagens e congêneres.",normal,service_type_6
 service_type_604,6.04,"Ginástica, dança, esportes, natação, artes marciais e demais atividades físicas.",normal,service_type_6
 service_type_605,6.05,"Centros de emagrecimento, spa e congêneres.",normal,service_type_6
+service_type_606,6.06,"Aplicação de tatuagens, piercings e congêneres.",normal,service_type_6
 service_type_7,7,"Serviços relativos a engenharia, arquitetura, geologia, urbanismo, construção civil, manutenção, limpeza, meio ambiente, saneamento e congêneres.",view,
 service_type_701,7.01,"Engenharia, agronomia, agrimensura, arquitetura, geologia, urbanismo, paisagismo e congêneres.",normal,service_type_7
 service_type_702,7.02,"Execução, por administração, empreitada ou subempreitada, de obras de construção civil, hidráulica ou elétrica e de outras obras semelhantes, inclusive sondagem, perfuração de poços, escavação, drenagem e irrigação, terraplanagem, pavimentação, concretagem e a instalação e montagem de produtos, peças e equipamentos (exceto o fornecimento de mercadorias produzidas pelo prestador de serviços fora do local da prestação dos serviços, que fica sujeito ao ICMS).",normal,service_type_7
@@ -70,7 +72,7 @@ service_type_710,7.10,"Limpeza, manutenção e conservação de vias e logradour
 service_type_711,7.11,"Decoração e jardinagem, inclusive corte e poda de árvores.",normal,service_type_7
 service_type_712,7.12,"Controle e tratamento de efluentes de qualquer natureza e de agentes físicos, químicos e biológicos.",normal,service_type_7
 service_type_713,7.13,"Dedetização, desinfecção, desinsetização, imunização, higienização, desratização, pulverização e congêneres.",normal,service_type_7
-service_type_716,7.16,"Florestamento, reflorestamento, semeadura, adubação e congêneres.",normal,service_type_7
+service_type_716,7.16,"Florestamento, reflorestamento, semeadura, adubação, reparação de solo, plantio, silagem, colheita, corte e descascamento de árvores, silvicultura, exploração florestal e dos serviços congêneres indissociáveis da formação, manutenção e colheita de florestas, para quaisquer fins e por quaisquer meios.",normal,service_type_7
 service_type_717,7.17,"Escoramento, contenção de encostas e serviços congêneres.",normal,service_type_7
 service_type_718,7.18,"Limpeza e dragagem de rios, portos, canais, baías, lagos, lagoas, represas, açudes e congêneres.",normal,service_type_7
 service_type_719,7.19,"Acompanhamento e fiscalização da execução de obras de engenharia, arquitetura e urbanismo.",normal,service_type_7
@@ -97,9 +99,10 @@ service_type_1009,10.09,"Representação de qualquer natureza, inclusive comerci
 service_type_1010,10.10,Distribuição de bens de terceiros.,normal,service_type_10
 service_type_11,11,"Serviços de guarda, estacionamento, armazenamento, vigilância e congêneres.",view,
 service_type_1101,11.01,"Guarda e estacionamento de veículos terrestres automotores, de aeronaves e de embarcações.",normal,service_type_11
-service_type_1102,11.02,"Vigilância, segurança ou monitoramento de bens e pessoas.",normal,service_type_11
+service_type_1102,11.02,"Vigilância, segurança ou monitoramento de bens, pessoas e semoventes.",normal,service_type_11
 service_type_1103,11.03,"Escolta, inclusive de veículos e cargas.",normal,service_type_11
 service_type_1104,11.04,"Armazenamento, depósito, carga, descarga, arrumação e guarda de bens de qualquer espécie.",normal,service_type_11
+service_type_1105,11.05,"Serviços relacionados ao monitoramento e rastreamento a distância, em qualquer via ou local, de veículos, cargas, pessoas e semoventes em circulação ou movimento, realizados por meio de telefonia móvel, transmissão de satélites, rádio ou qualquer outro meio, inclusive pelas empresas de Tecnologia da Informação Veicular, independentemente de o prestador de serviços ser proprietário ou não da infraestrutura de telecomunicações que utiliza.",normal,service_type_11
 service_type_12,12,"Serviços de diversões, lazer, entretenimento e congêneres.",view,
 service_type_1201,12.01,Espetáculos teatrais.,normal,service_type_12
 service_type_1202,12.02,Exibições cinematográficas.,normal,service_type_12
@@ -122,13 +125,13 @@ service_type_13,13,"Serviços relativos a fonografia, fotografia, cinematografia
 service_type_1302,13.02,"Fonografia ou gravação de sons, inclusive trucagem, dublagem, mixagem e congêneres.",normal,service_type_13
 service_type_1303,13.03,"Fotografia e cinematografia, inclusive revelação, ampliação, cópia, reprodução, trucagem e congêneres.",normal,service_type_13
 service_type_1304,13.04,"Reprografia, microfilmagem e digitalização.",normal,service_type_13
-service_type_1305,13.05,"Composição gráfica, fotocomposição, clicheria, zincografia, litografia, fotolitografia.",normal,service_type_13
+service_type_1305,13.05,"Composição gráfica, inclusive confecção de impressos gráficos, fotocomposição, clicheria, zincografia, litografia e fotolitografia, exceto se destinados a posterior operação de comercialização ou industrialização, ainda que incorporados, de qualquer forma, a outra mercadoria que deva ser objeto de posterior circulação, tais como bulas, rótulos, etiquetas, caixas, cartuchos, embalagens e manuais técnicos e de instrução, quando ficarão sujeitos ao ICMS.",normal,service_type_13
 service_type_14,14,Serviços relativos a bens de terceiros.,view,
 service_type_1401,14.01,"Lubrificação, limpeza, lustração, revisão, carga e recarga, conserto, restauração, blindagem, manutenção e conservação de máquinas, veículos, aparelhos, equipamentos, motores, elevadores ou de qualquer objeto (exceto peças e partes empregadas, que ficam sujeitas ao ICMS).",normal,service_type_14
 service_type_1402,14.02,Assistência técnica.,normal,service_type_14
 service_type_1403,14.03,"Recondicionamento de motores (exceto peças e partes empregadas, que ficam sujeitas ao ICMS).",normal,service_type_14
 service_type_1404,14.04,Recauchutagem ou regeneração de pneus.,normal,service_type_14
-service_type_1405,14.05,"Restauração, recondicionamento, acondicionamento, pintura, beneficiamento, lavagem, secagem, tingimento, galvanoplastia, anodização, corte, recorte, polimento, plastificação e congêneres, de objetos quaisquer.",normal,service_type_14
+service_type_1405,14.05,"Restauração, recondicionamento, acondicionamento, pintura, beneficiamento, lavagem, secagem, tingimento, galvanoplastia, anodização, corte, recorte, plastificação, costura, acabamento, polimento e congêneres de objetos quaisquer.",normal,service_type_14
 service_type_1406,14.06,"Instalação e montagem de aparelhos, máquinas e equipamentos, inclusive montagem industrial, prestados ao usuário final, exclusivamente com material por ele fornecido.",normal,service_type_14
 service_type_1407,14.07,Colocação de molduras e congêneres.,normal,service_type_14
 service_type_1408,14.08,"Encadernação, gravação e douração de livros, revistas e congêneres.",normal,service_type_14
@@ -137,6 +140,7 @@ service_type_1410,14.10,Tinturaria e lavanderia.,normal,service_type_14
 service_type_1411,14.11,Tapeçaria e reforma de estofamentos em geral.,normal,service_type_14
 service_type_1412,14.12,Funilaria e lanternagem.,normal,service_type_14
 service_type_1413,14.13,Carpintaria e serralheria.,normal,service_type_14
+service_type_1414,14.14,"Guincho intramunicipal, guindaste e içamento.",normal,service_type_14
 service_type_15,15,"Serviços relacionados ao setor bancário ou financeiro, inclusive aqueles prestados por instituições financeiras autorizadas a funcionar pela União ou por quem de direito.",view,
 service_type_1501,15.01,"Administração de fundos quaisquer, de consórcio, de cartão de crédito ou débito e congêneres, de carteira de clientes, de cheques pré-datados e congêneres.",normal,service_type_15
 service_type_1502,15.02,"Abertura de contas em geral, inclusive conta-corrente, conta de investimentos e aplicação e caderneta de poupança, no País e no exterior, bem como a manutenção das referidas contas ativas e inativas.",normal,service_type_15
@@ -157,7 +161,8 @@ service_type_1516,15.16,"Emissão, reemissão, liquidação, alteração, cancel
 service_type_1517,15.17,"Emissão, fornecimento, devolução, sustação, cancelamento e oposição de cheques quaisquer, avulso ou por talão.",normal,service_type_15
 service_type_1518,15.18,"Serviços relacionados a crédito imobiliário, avaliação e vistoria de imóvel ou obra, análise técnica e jurídica, emissão, reemissão, alteração, transferência e renegociação de contrato, emissão e reemissão do termo de quitação e demais serviços relacionados a crédito imobiliário.",normal,service_type_15
 service_type_16,16,Serviços de transporte de natureza municipal.,view,
-service_type_1601,16.01,Serviços de transporte de natureza municipal.,normal,service_type_16
+service_type_1601,16.01,"Serviços de transporte coletivo municipal rodoviário, metroviário, ferroviário e aquaviário de passageiros.",normal,service_type_16
+service_type_1602,16.02,Outros serviços de transporte de natureza municipal.,normal,service_type_16
 service_type_17,17,"Serviços de apoio técnico, administrativo, jurídico, contábil, comercial e congêneres.",view,
 service_type_1701,17.01,"Assessoria ou consultoria de qualquer natureza, não contida em outros itens desta lista; análise, exame, pesquisa, coleta, compilação e fornecimento de dados e informações de qualquer natureza, inclusive cadastro e similares.",normal,service_type_17
 service_type_1702,17.02,"Datilografia, digitação, estenografia, expediente, secretaria em geral, resposta audível, redação, edição, interpretação, revisão, tradução, apoio e infra-estrutura administrativa e congêneres.",normal,service_type_17
@@ -182,6 +187,7 @@ service_type_1721,17.21,Estatística.,normal,service_type_17
 service_type_1722,17.22,Cobrança em geral.,normal,service_type_17
 service_type_1723,17.23,"Assessoria, análise, avaliação, atendimento, consulta, cadastro, seleção, gerenciamento de informações, administração de contas a receber ou a pagar e em geral, relacionados a operações de faturização (factoring).",normal,service_type_17
 service_type_1724,17.24,"Apresentação de palestras, conferências, seminários e congêneres.",normal,service_type_17
+service_type_1725,17.25,"Inserção de textos, desenhos e outros materiais de propaganda e publicidade, em qualquer meio (exceto em livros, jornais, periódicos e nas modalidades de serviços de radiodifusão sonora e de sons e imagens de recepção livre e gratuita).",normal,service_type_17
 service_type_18,18,Serviços de regulação de sinistros vinculados a contratos de seguros; inspeção e avaliação de riscos para cobertura de contratos de seguros; prevenção e gerência de riscos seguráveis e congêneres.,view,
 service_type_1801,18.01,Serviços de regulação de sinistros vinculados a contratos de seguros; inspeção e avaliação de riscos para cobertura de contratos de seguros; prevenção e gerência de riscos seguráveis e congêneres.,normal,service_type_18
 service_type_19,19,"Serviços de distribuição e venda de bilhetes e demais produtos de loteria, bingos, cartões, pules ou cupons de apostas, sorteios, prêmios, inclusive os decorrentes de títulos de capitalização e congêneres.",view,
@@ -200,9 +206,10 @@ service_type_24,24,"Serviços de chaveiros, confecção de carimbos, placas, sin
 service_type_2401,24.01,"Serviços de chaveiros, confecção de carimbos, placas, sinalização visual, banners, adesivos e congêneres.",normal,service_type_24
 service_type_25,25,Serviços funerários.,view,
 service_type_2501,25.01,"Funerais, inclusive fornecimento de caixão, urna ou esquifes; aluguel de capela; transporte do corpo cadavérico; fornecimento de flores, coroas e outros paramentos; desembaraço de certidão de óbito; fornecimento de véu, essa e outros adornos; embalsamento, embelezamento, conservação ou restauração de cadáveres.",normal,service_type_25
-service_type_2502,25.02,Cremação de corpos e partes de corpos cadavéricos.,normal,service_type_25
+service_type_2502,25.02,Translado intramunicipal e cremação de corpos e partes de corpos cadavéricos.,normal,service_type_25
 service_type_2503,25.03,Planos ou convênio funerários.,normal,service_type_25
 service_type_2504,25.04,Manutenção e conservação de jazigos e cemitérios.,normal,service_type_25
+service_type_2505,25.05,Cessão de uso de espaços em cemitérios para sepultamento.,normal,service_type_25
 service_type_26,26,"Serviços de coleta, remessa ou entrega de correspondências, documentos, objetos, bens ou valores, inclusive pelos correios e suas agências franqueadas; courrier e congêneres.",view,
 service_type_2601,26.01,"Serviços de coleta, remessa ou entrega de correspondências, documentos, objetos, bens ou valores, inclusive pelos correios e suas agências franqueadas; courrier e congêneres.",normal,service_type_26
 service_type_27,27,Serviços de assistência social.,view,
