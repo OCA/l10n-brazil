@@ -33,6 +33,13 @@ class OperationLine(models.Model):
     _name = "l10n_br_fiscal.operation.line"
     _description = "Fiscal Operation Line"
     _inherit = ["mail.thread", "mail.activity.mixin"]
+    _order = "sequence, id"
+
+    sequence = fields.Integer(
+        default=10,
+        help="Among the lines that match a document line with the same number "
+        "of criteria, the one with the lowest sequence is used.",
+    )
 
     fiscal_operation_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.operation",
