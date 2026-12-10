@@ -2,8 +2,11 @@
 # @author Raphaël Valyi <rvalyi@akretion.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-"""Convert the legacy plain columns of company-dependent fields to jsonb.
+"""Convert the legacy plain columns of company-dependent fields to jsonb and
+reset the multi-company record rule domains of the module.
 
+Columns
+-------
 In 16.0 and 17.0 these fields are already company-dependent, so the ORM keeps
 their values in ``ir.property`` and does not create a column for them.
 Databases coming from a serie where the same field was a plain column (12.0
@@ -16,6 +19,13 @@ The values of such a column are stale, the live ones being in ``ir.property``
 (converted to the jsonb column by the post-migration of this module), so they
 are all attributed to the first company.  Columns that are absent or already
 jsonb are skipped: the script is idempotent and safe to run again.
+
+Record rules
+------------
+``security/fiscal_security.xml`` is declared with ``noupdate="1"``, so the
+domain corrections made in 18.0 never reach the databases upgraded from an
+older serie.  Reset the multi-company rules to the current definition, see
+``_reset_multi_company_rule_domains``.
 """
 
 import logging
@@ -152,6 +162,11 @@ def _to_company_dependent_jsonb(cr, table, column, company_id, is_text):
 
 @openupgrade.migrate()
 def migrate(env, version):
+    _convert_legacy_columns(env)
+    _reset_multi_company_rule_domains(env, version)
+
+
+def _convert_legacy_columns(env):
     cr = env.cr
     if not openupgrade.table_exists(cr, "product_template"):
         return
@@ -173,3 +188,55 @@ def migrate(env, version):
         if not openupgrade.column_exists(cr, table, column):
             continue
         _to_company_dependent_jsonb(cr, table, column, company_id, is_text)
+
+
+# security/fiscal_security.xml is declared ``noupdate="1"``, so a change of a
+# record rule domain never reaches the databases that already have the rule.
+# The multi-company domains were fixed in 18.0 to use the companies the user is
+# allowed to work in instead of ``user.company_id`` (the user's *default*
+# company), but the databases upgraded from 16.0 or older kept the old domain:
+#
+#   ['|', ('company_id', '=', False),
+#         ('company_id', 'child_of', [user.company_id.id])]
+#
+# On a multi-company database whose companies are siblings rather than
+# parent/child (typical of a group with one company per branch), the users then
+# see the invoices of every company but their fiscal documents only for their
+# default company, which raises on the invoice form:
+#
+#   Access Denied by record rules for operation: read
+#     model: l10n_br_fiscal.document
+#
+# Reset them to the current definition.
+MULTI_COMPANY_DOMAIN = "[('company_id', 'in', company_ids + [False])]"
+
+MULTI_COMPANY_RULES = (
+    "l10n_br_fiscal.l10n_br_fiscal_tax_estimate_rule",
+    "l10n_br_fiscal.l10n_br_fiscal_operation_rule",
+    "l10n_br_fiscal.l10n_br_fiscal_document_serie_rule",
+    "l10n_br_fiscal.l10n_br_fiscal_document_rule",
+    "l10n_br_fiscal.l10n_br_fiscal_document_line_rule",
+    "l10n_br_fiscal.l10n_br_fiscal_document_line_report_rule",
+)
+
+
+def _reset_multi_company_rule_domains(env, version):
+    if not version:
+        # fresh install: the XML already carries the right domain
+        return
+    cr = env.cr
+    for xmlid in MULTI_COMPANY_RULES:
+        rule = env.ref(xmlid, raise_if_not_found=False)
+        if not rule:
+            continue
+        if (rule.domain_force or "").strip() == MULTI_COMPANY_DOMAIN:
+            continue
+        _logger.info(
+            "l10n_br_fiscal: resetting the multi-company domain of %r (was %s)",
+            rule.name,
+            rule.domain_force,
+        )
+        cr.execute(
+            "UPDATE ir_rule SET domain_force = %s WHERE id = %s",
+            (MULTI_COMPANY_DOMAIN, rule.id),
+        )
