@@ -1170,3 +1170,35 @@ class TestMoveEdition(TransactionCase):
         move.action_post()
         with self.assertRaises(UserError):
             wizard.create({}).action_remap()
+
+    def test_update_fiscal_operation_lines(self):
+        """Changing the operation of the invoice does not change the lines that
+        have one; the Update Lines button gives it to all of them."""
+        self._setup_fiscal_user()
+        venda = self.env.ref("l10n_br_fiscal.fo_venda")
+        bonificacao = self.env.ref("l10n_br_fiscal.fo_bonificacao")
+        move_form = self._create_fiscal_invoice_form(
+            self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        )
+        with move_form.invoice_line_ids.new() as line_form:
+            line_form.product_id = self.env.ref("product.product_product_6")
+        move = move_form.save()
+        line = move.invoice_line_ids
+        self.assertEqual(line.fiscal_operation_id, venda)
+        cfop_venda = line.cfop_id
+
+        move_form = Form(move)
+        move_form.fiscal_operation_id = bonificacao
+        self.assertTrue(move_form.show_update_fiscal_operation)
+        move_form.save()
+        self.assertEqual(line.fiscal_operation_id, venda)
+
+        move.action_update_fiscal_operation_lines()
+        self.assertEqual(line.fiscal_operation_id, bonificacao)
+        self.assertEqual(line.fiscal_operation_line_id.fiscal_operation_id, bonificacao)
+        self.assertNotEqual(line.cfop_id, cfop_venda)
+        self.assertAlmostEqual(
+            sum(move.line_ids.mapped("debit")),
+            sum(move.line_ids.mapped("credit")),
+            places=2,
+        )

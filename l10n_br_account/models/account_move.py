@@ -76,6 +76,13 @@ class AccountMove(models.Model):
         """,
     )
 
+    show_update_fiscal_operation = fields.Boolean(
+        string="Fiscal Operation Changed",
+        store=False,
+        help="Technical field: the fiscal operation of the invoice was changed "
+        "and some product lines keep another one.",
+    )
+
     fiscal_operation_type = fields.Selection(
         selection=FISCAL_IN_OUT_ALL,
         related=None,
@@ -238,8 +245,38 @@ class AccountMove(models.Model):
             if line.ind_final != self.ind_final:
                 line.ind_final = self.ind_final
 
-    def _remap_fiscal_lines(self, document_date):
-        """Map the lines again on the fiscal rules in force on document_date."""
+    @api.onchange("fiscal_operation_id")
+    def _onchange_fiscal_operation_id_show_update(self):
+        """Offer to give the new operation of the invoice to the product lines
+        that keep another one (they are not changed silently: a refund or a
+        document with several operations depends on it)."""
+        self.show_update_fiscal_operation = bool(
+            self.fiscal_operation_id
+            and self._origin.fiscal_operation_id != self.fiscal_operation_id
+            and self.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product"
+                and line.fiscal_operation_id
+                and line.fiscal_operation_id != self.fiscal_operation_id
+            )
+        )
+
+    def action_update_fiscal_operation_lines(self):
+        """Give the fiscal operation of the invoice to all its product lines
+        and map them again (CFOP, taxes, accounts and amounts)."""
+        self._remap_fiscal_lines(operation_from_header=True)
+        for move in self:
+            move.message_post(
+                body=self.env._(
+                    "The product lines got the fiscal operation %(operation)s "
+                    "and their taxes were computed again.",
+                    operation=move.fiscal_operation_id.display_name,
+                )
+            )
+
+    def _remap_fiscal_lines(self, document_date=None, operation_from_header=False):
+        """Map the lines again on the fiscal rules in force on document_date
+        or, with operation_from_header, after giving them the fiscal operation
+        of the invoice."""
         not_draft = self.filtered(
             lambda move: (
                 move.state != "draft"
@@ -259,14 +296,19 @@ class AccountMove(models.Model):
         container = {"records": self}
         with self._check_balanced(container), self._sync_dynamic_lines(container):
             for move in self:
-                vals = {"document_date": document_date}
-                if move.date_in_out and move.date_in_out < document_date:
-                    vals["date_in_out"] = document_date
-                if move.invoice_date:
-                    vals["invoice_date"] = fields.Datetime.context_timestamp(
-                        move, document_date
-                    ).date()
-                move.write(vals)
+                if document_date:
+                    vals = {"document_date": document_date}
+                    if move.date_in_out and move.date_in_out < document_date:
+                        vals["date_in_out"] = document_date
+                    if move.invoice_date:
+                        vals["invoice_date"] = fields.Datetime.context_timestamp(
+                            move, document_date
+                        ).date()
+                    move.write(vals)
+                if operation_from_header:
+                    move.invoice_line_ids.filtered(
+                        lambda line: line.display_type == "product"
+                    ).write({"fiscal_operation_id": move.fiscal_operation_id.id})
                 move.fiscal_document_id._onchange_document_date()
 
     def ensure_one_doc(self):
