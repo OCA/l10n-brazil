@@ -1,6 +1,7 @@
 # Copyright (C) 2009 - TODAY Renato Lima - Akretion
 # Copyright (C) 2019 - TODAY Raphaël Valyi - Akretion
 # Copyright (C) 2020 - TODAY Luis Felipe Mileo - KMEE
+# Copyright 2026 - TODAY Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 from contextlib import contextmanager
@@ -74,6 +75,11 @@ class AccountMove(models.Model):
         help="""In some rare cases (NFS-e, CT-e...) a single account.move
         may have several different fiscal documents related to its account.move.lines.
         """,
+    )
+
+    fiscal_document_import_pending = fields.Boolean(
+        compute="_compute_fiscal_document_import_pending",
+        help="The fiscal document was imported and its lines are not on this bill yet.",
     )
 
     fiscal_operation_type = fields.Selection(
@@ -1124,6 +1130,40 @@ class AccountMove(models.Model):
             AccountMove, self.with_context(in_button_cancel=True)
         ).button_cancel()
 
+    def _importable_invoice_lines(self):
+        """Product lines that can be paired with an imported fiscal line."""
+        return self.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        )
+
+    def _fiscal_lines_already_applied(self):
+        """True when every product line already points at this imported document."""
+        self.ensure_one()
+        if not self.imported_document or not self.fiscal_document_id:
+            return False
+        lines = self._importable_invoice_lines()
+        if not lines:
+            return False
+        return all(
+            line.fiscal_document_line_id.document_id == self.fiscal_document_id
+            for line in lines
+        )
+
+    @api.depends(
+        "imported_document",
+        "fiscal_document_id",
+        "fiscal_document_id.fiscal_line_ids",
+        "invoice_line_ids.fiscal_document_line_id",
+        "invoice_line_ids.display_type",
+    )
+    def _compute_fiscal_document_import_pending(self):
+        for move in self:
+            move.fiscal_document_import_pending = bool(
+                move.imported_document
+                and move.fiscal_document_id
+                and not move._fiscal_lines_already_applied()
+            )
+
     def button_import_fiscal_document(self):
         """
         Import move fields and invoice lines from
@@ -1132,21 +1172,37 @@ class AccountMove(models.Model):
         You can typically set fiscal_document_id to some l10n_br_fiscal.document
         record that was imported previously and import its lines into the
         current move.
+
+        An official imported document replaces the current product lines.
+        ``import_fiscal_document`` would append a second set of lines.
         """
         for move in self:
             if move.state != "draft":
                 raise UserError(self.env._("Cannot import in non draft Account Move!"))
-            elif (
+            if move.imported_document:
+                if move._fiscal_lines_already_applied():
+                    raise UserError(
+                        self.env._(
+                            "The imported fiscal document is already applied "
+                            "to this bill."
+                        )
+                    )
+                move._apply_imported_fiscal_document(
+                    move.fiscal_document_id,
+                    confirm_divergence=False,
+                )
+                continue
+            if (
                 move.partner_id
                 and move.partner_id != move.fiscal_document_id.partner_id
             ):
                 raise UserError(self.env._("Partner mismatch!"))
-            elif (
+            if (
                 MOVE_TO_OPERATION[move.move_type]
                 != move.fiscal_document_id.fiscal_operation_type
             ):
                 raise UserError(self.env._("Fiscal Operation Type mismatch!"))
-            elif move.company_id != move.fiscal_document_id.company_id:
+            if move.company_id != move.fiscal_document_id.company_id:
                 raise UserError(self.env._("Company mismatch!"))
 
             move_fiscal_lines = set(
@@ -1158,7 +1214,70 @@ class AccountMove(models.Model):
 
             self.import_fiscal_document(move.fiscal_document_id, move_id=move.id)
 
-    @api.model
+    def _product_lines_amount(self, lines):
+        return sum((line.quantity or 0.0) * (line.price_unit or 0.0) for line in lines)
+
+    def _apply_imported_fiscal_document(
+        self, fiscal_document, confirm_divergence=False
+    ):
+        """Replace this draft bill's product lines with the official document.
+
+        A difference above 0.01 between the shell total and the XML total
+        requires ``confirm_divergence``. A draft with no product lines has
+        nothing to compare, so it is completed without that confirmation.
+        The replacement uses ``import_fiscal_document``, the same path as a
+        new vendor bill, so the taxes match the XML.
+        """
+        self.ensure_one()
+        if self.state != "draft":
+            raise UserError(self.env._("Cannot import in non draft Account Move!"))
+        already_applied = (
+            self._fiscal_lines_already_applied()
+            and self.fiscal_document_id == fiscal_document
+        )
+        if already_applied:
+            raise UserError(
+                self.env._(
+                    "The imported fiscal document is already applied to this bill."
+                )
+            )
+        bill_lines = self._importable_invoice_lines()
+        bill_amount = self._product_lines_amount(bill_lines)
+        xml_amount = self._product_lines_amount(fiscal_document.fiscal_line_ids)
+        differs = bill_lines and (
+            self.currency_id.compare_amounts(abs(bill_amount - xml_amount), 0.01) > 0
+        )
+        if differs and not confirm_divergence:
+            raise UserError(
+                self.env._(
+                    "Confirm the quantity or amount difference before "
+                    "applying the XML.\n"
+                    "Bill total %(bill)s, XML total %(xml)s.",
+                    bill=bill_amount,
+                    xml=xml_amount,
+                )
+            )
+        previous = self.fiscal_document_id
+        product_lines = self.invoice_line_ids
+        if product_lines:
+            product_lines.with_context(check_move_validity=False).unlink()
+        if previous and previous != fiscal_document:
+            self.with_context(check_move_validity=False).write(
+                {"fiscal_document_id": False}
+            )
+        self.import_fiscal_document(fiscal_document, move_id=self.id)
+        if (
+            previous
+            and previous != fiscal_document
+            and previous.exists()
+            and not previous.move_ids
+        ):
+            # A fiscal user may import the bill without the right to delete
+            # a fiscal document. The shell is empty once the official
+            # document replaces it.
+            previous.sudo().unlink()
+        return self
+
     def import_fiscal_document(
         self,
         fiscal_document,
