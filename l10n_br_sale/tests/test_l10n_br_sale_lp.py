@@ -112,3 +112,18 @@ class TestL10nBrSale(L10nBrSaleBaseTest, TransactionCase):
         self.assertEqual(2, sale_order.invoice_count)
         for invoice in sale_order.invoice_ids:
             self.assertEqual(1, len(invoice.invoice_line_ids.mapped("product_id")))
+
+    def test_fiscal_position_from_operation_or_partner(self):
+        sale = self.so_products.with_company(self.so_products.company_id)
+        fpos_partner, fpos_operation = self.env["account.fiscal.position"].create(
+            [
+                {"name": "Partner", "company_id": sale.company_id.id},
+                {"name": "Operation", "company_id": sale.company_id.id},
+            ]
+        )
+        sale.partner_id.property_account_position_id = fpos_partner
+        sale._onchange_fiscal_operation_id()
+        self.assertEqual(sale.fiscal_position_id, fpos_partner)
+        sale.fiscal_operation_id.fiscal_position_id = fpos_operation
+        sale._onchange_fiscal_operation_id()
+        self.assertEqual(sale.fiscal_position_id, fpos_operation)
