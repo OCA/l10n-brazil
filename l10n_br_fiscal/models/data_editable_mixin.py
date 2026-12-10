@@ -209,7 +209,7 @@ class EditableDataMixin(models.AbstractModel):
                 ]
             )
         )
-        declared = declared_xml_ids(self._xml_id_module)
+        declared = declared_xml_ids(self.env, self._xml_id_module)
         shipped = imds.filtered(lambda imd: imd.name in declared)
         unshipped = imds - shipped
         if unshipped:

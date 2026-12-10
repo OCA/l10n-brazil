@@ -16,38 +16,66 @@ from odoo import SUPERUSER_ID, api, tools
 from odoo.modules.module import get_manifest, get_module_path
 
 from .constants.fiscal import EVENT_ENV_HML, EVENT_ENV_PROD
+from .demo import DEMO_CEST, DEMO_NBM, DEMO_NBS, DEMO_NCM
 
 _logger = logging.getLogger(__name__)
 
+# The very large fiscal CSV files are trimmed down to these ids in demo mode;
+# the loader (see convert_csv_import in the module __init__) and the check of
+# the editable-data mixin must agree on that list, hence the single mapping.
+DEMO_IDS = {
+    "l10n_br_fiscal.ncm": DEMO_NCM,
+    "l10n_br_fiscal.nbm": DEMO_NBM,
+    "l10n_br_fiscal.nbs": DEMO_NBS,
+    "l10n_br_fiscal.cest": DEMO_CEST,
+}
+
+
+def demo_mode(env):
+    """Tell whether the fiscal data is loaded in demo/test mode.
+
+    At this early stage of the module loading, the demo flag of the fiscal
+    module itself can still be False, that's why the loader considers it is the
+    demo/test mode if the demo flag is set for l10n_br_base.
+    """
+    modules = (
+        env["ir.module.module"]
+        .sudo()
+        .search([("name", "in", ("l10n_br_base", "l10n_br_fiscal"))])
+    )
+    return any(module.demo for module in modules)
+
 
 @cache
-def declared_xml_ids(module):
-    """xml_ids the data and demo files of ``module`` declare.
-
-    Odoo keeps no record of the data file an xml_id comes from, while the end of
-    a module update deletes the records whose xml_id was not reloaded by a data
-    file (when that xml_id is not in noupdate mode). Reading the declared files
-    is therefore the only way to tell a record the module ships from a record
-    entered by hand, before handing the latter to the update.
-    """
+def _declared_xml_ids(module, demo):
     manifest = get_manifest(module) or {}
     module_path = get_module_path(module)
+    data_files = list(manifest.get("data", []))
+    if demo:
+        # the demo files are not loaded at all on a database without demo data
+        data_files += manifest.get("demo", [])
     names = set()
-    for data_file in manifest.get("data", []) + manifest.get("demo", []):
+    for data_file in data_files:
         path = os.path.join(module_path, data_file)
         try:
             if data_file.endswith(".csv"):
+                model = os.path.splitext(os.path.basename(data_file))[0].split("-")[0]
+                demo_ids = DEMO_IDS.get(model) if demo else None
                 with open(path, newline="", encoding="utf-8") as stream:
                     reader = csv.reader(stream)
                     header = next(reader, None)
                     if not header or "id" not in header:
                         continue
                     index = header.index("id")
-                    names.update(
+                    ids = [
                         row[index].strip()
                         for row in reader
                         if len(row) > index and row[index].strip()
-                    )
+                    ]
+                    if demo_ids is not None:
+                        # the loader keeps only the DEMO_* lines of this file
+                        ids = [name for name in ids if name.strip('"') in demo_ids]
+                    names.update(ids)
             elif data_file.endswith(".xml"):
                 names.update(
                     element.get("id")
@@ -57,6 +85,22 @@ def declared_xml_ids(module):
         except Exception:  # noqa: BLE001 - a file we cannot read declares nothing
             _logger.warning("could not read the xml_ids declared by %s", path)
     return frozenset(names)
+
+
+def declared_xml_ids(env, module):
+    """xml_ids the data and demo files of ``module`` declare.
+
+    Odoo keeps no record of the data file an xml_id comes from, while the end of
+    a module update deletes the records whose xml_id was not reloaded by a data
+    file (when that xml_id is not in noupdate mode). Reading the declared files
+    is therefore the only way to tell a record the module ships from a record
+    entered by hand, before handing the latter to the update.
+
+    The answer depends on the database: a demo database loads the demo files and
+    only the DEMO_* lines of the large fiscal CSVs, so the xml_ids the loader
+    filters out must not be reported here either.
+    """
+    return _declared_xml_ids(module, demo_mode(env))
 
 
 def domain_field_codes(

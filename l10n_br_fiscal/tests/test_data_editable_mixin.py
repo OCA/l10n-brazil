@@ -8,6 +8,7 @@ from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
 from .. import _attach_declared_xml_ids
+from ..tools import demo_mode
 
 _logger = logging.getLogger(__name__)
 
@@ -291,6 +292,23 @@ class TestIrModelDataEditableMixinOnNcm(TransactionCase):
         self.assertFalse(self._get_xml_id(shipped).noupdate)
         shipped.with_user(manager).button_set_noupdate()
         self.assertTrue(self._get_xml_id(shipped).noupdate)
+
+    def test_19_xml_id_filtered_out_by_the_demo_load(self):
+        """An xml_id the loader filters out is not reloaded by an update.
+
+        In demo mode the NCM CSV is trimmed down to the DEMO_NCM lines, so the
+        other xml_ids of the file are not shipped by the update of this
+        database: allowing the update on a record holding one of them would
+        have the update cleanup delete that record.
+        """
+        self.assertTrue(demo_mode(self.env), "this test needs a demo database")
+        # declared by data/l10n_br_fiscal.ncm.csv, outside DEMO_NCM
+        ncm = self.Ncm.create({"code": "0410.90.00", "name": "- Outros"})
+        xml_id = self._get_xml_id(ncm)
+        self.assertEqual(xml_id.name, "ncm_04109000")
+        with self.assertRaises(UserError):
+            ncm.button_set_update()
+        self.assertTrue(xml_id.noupdate)
 
     def test_10_archive_unarchive(self):
         """Test update / nopupdate toggle"""

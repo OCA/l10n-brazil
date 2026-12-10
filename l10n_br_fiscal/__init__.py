@@ -12,7 +12,8 @@ import os
 import re
 from odoo import SUPERUSER_ID, api
 from odoo.tools import convert
-from .demo import DEMO_NCM, DEMO_NBM, DEMO_NBS, DEMO_CEST
+
+from .tools import DEMO_IDS, demo_mode
 
 _logger = logging.getLogger(__name__)
 
@@ -27,21 +28,10 @@ def convert_csv_import(
     filename, _ext = os.path.splitext(os.path.basename(fname))
     model = filename.split("-")[0]
     # is is one of the very large fiscal CSV data files?
-    if model in (
-        "l10n_br_fiscal.ncm",
-        "l10n_br_fiscal.nbm",
-        "l10n_br_fiscal.nbs",
-        "l10n_br_fiscal.cest",
-    ):
+    if model in DEMO_IDS:
         noupdate = True
-        # now we will figure out if we are in demo/test mode
-        # at this early stage of data module loading, the demo flag of the fiscal module
-        # can still be False, that's why we will consider it's the demo/test mode
-        # if the demo flag is set for the l10n_br_base module.
-        modules = env["ir.module.module"].search(
-            [("name", "in", ("l10n_br_base", "l10n_br_fiscal"))]
-        )
-        if any(module.demo for module in modules):
+        # now we will figure out if we are in demo/test mode (see demo_mode)
+        if demo_mode(env):
             # Then we will filter and load only the demo records:
             input_stream = StringIO(csvcontent.decode())
             output_stream = StringIO()
@@ -51,7 +41,7 @@ def convert_csv_import(
             csv_writer.writerow(header)
 
             # Filter and write rows matching the IDs
-            id_column_values = globals().get(f"DEMO_{model.split('.')[-1].upper()}")
+            id_column_values = DEMO_IDS[model]
             line_count = 0
             for row in csv_reader:
                 if row[0].replace('"', "") in id_column_values:
