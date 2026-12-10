@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 from lxml import etree
-from nfelib.nfse.bindings.v1_0.dps_v1_01 import Dps
+from nfelib.nfse.bindings.v1_0.dps_v1_02 import Dps
 
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import mute_logger
@@ -23,7 +23,7 @@ def _find(root, path):
 # inside an at_install test transaction: it would roll back their tables.
 @tagged("post_install", "-at_install")
 class TestNfseIbscbs(TransactionCase):
-    """The IBSCBS group of the DPS (leiaute 1.01, RTC) fed by the line taxes."""
+    """The IBSCBS group of the DPS (leiaute 1.02, RTC) fed by the line taxes."""
 
     def setUp(self):
         super().setUp()
@@ -97,7 +97,7 @@ class TestNfseIbscbs(TransactionCase):
         """The serialized DPS carries the RTC group of the line."""
         xml = self.nfse._serialize([])[0].to_xml()
 
-        # leiaute 1.04.01: finNFSe belongs to infDPS, after cMotivoEmisTI
+        # leiaute 1.04.02: finNFSe belongs to infDPS, after cMotivoEmisTI
         self.assertEqual(_find(xml, "./nfse:infDPS/nfse:finNFSe").text, "0")
         ibscbs = _find(xml, "./nfse:infDPS/nfse:IBSCBS")
         self.assertIsNotNone(ibscbs)
@@ -116,15 +116,16 @@ class TestNfseIbscbs(TransactionCase):
         self.assertIsNone(_find(trib, "./nfse:gIBSCBS"))
 
     def test_dps_without_rtc_data_has_no_ibscbs(self):
-        """A DPS with no RTC data keeps the legacy 1.00 shape."""
+        """A DPS with no RTC data omits the group but still uses versao 1.02."""
         self.line.tax_classification_id = False
         xml = self.nfse._serialize([])[0].to_xml()
         self.assertIsNone(_find(xml, "./nfse:infDPS/nfse:IBSCBS"))
         # indDest is mandatory in every DPS, with or without the RTC group
         self.assertEqual(_find(xml, "./nfse:infDPS/nfse:indDest").text, "0")
+        self.assertIn('versao="1.02"', xml)
         self.assertEqual(Dps.schema_validation(xml), [])
 
-    def test_dps_with_ibscbs_validates_against_the_101_schema(self):
+    def test_dps_with_ibscbs_validates_against_the_102_schema(self):
         xml = self.nfse._serialize([])[0].to_xml()
-        self.assertTrue(Dps._get_schema_path().endswith("DPS_v1.01.xsd"))
+        self.assertTrue(Dps._get_schema_path().endswith("DPS_v1.02.xsd"))
         self.assertEqual(Dps.schema_validation(xml), [])

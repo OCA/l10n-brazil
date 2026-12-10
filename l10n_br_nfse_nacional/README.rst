@@ -186,10 +186,12 @@ Known issues / Roadmap
   não informou o indicador nem o CST recebe a DPS sem o grupo, com o
   motivo registrado no log.
 - No grupo ``IBSCBS``, ``CST`` e ``cClassTrib`` saem direto em
-  ``valores/trib`` e o ``indDest`` sai como ``"0"``: o leiaute 1.04.01
-  (NT 009) tirou o ``finNFSe`` do grupo (ele agora vai em ``infDPS``,
-  obrigatório e sempre ``"0"``) e o ``indDest = "1"`` depende do grupo
-  ``dest``, ainda não exportado.
+  ``valores/trib``. O leiaute 1.04.01 (NT 009) tirou o ``finNFSe`` do
+  grupo (ele agora vai em ``infDPS``, obrigatório e sempre ``"0"``), e o
+  pacote de esquemas da produção restrita de 24/11/2026 (item 2.11 da NT
+  009) levou o ``indDest`` para a raiz do ``infDPS``, logo depois do
+  ``toma``, obrigatório em toda DPS. Ele sai como ``"0"``: o
+  ``indDest = "1"`` depende do grupo ``dest``, ainda não exportado.
 - CNAB e cobrança bancária não se aplicam a este módulo.
 - Não existe inutilização de numeração para a NFS-e Nacional (a
   numeração da DPS é livre).
@@ -199,8 +201,8 @@ Known issues / Roadmap
 - Reconciliação de resposta perdida (``GET /nfse/{chave}`` e
   ``GET /dps/{id}`` antes de reenviar a DPS).
 - Eventos de substituição (``e105xxx``) e os demais tipos de evento.
-- Grupos ``dest``, ``gRefNFSe``, ``cCredPres``, ``gTribRegular`` e
-  ``gDif`` do ``IBSCBS``.
+- Grupo ``dest`` do ``infDPS`` e grupos ``gRefNFSe``, ``cCredPres``,
+  ``gTribRegular`` e ``gDif`` do ``IBSCBS``.
 - Distribuição de documentos recebidos, contingência e envio assíncrono
   com fila (``queue_job``).
 

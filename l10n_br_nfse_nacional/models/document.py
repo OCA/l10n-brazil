@@ -11,13 +11,13 @@ import tempfile
 
 import pytz
 from nfelib import CommonMixin
-from nfelib.nfse.bindings.v1_0.dps_v1_01 import Dps
-from nfelib.nfse.bindings.v1_0.ped_reg_evento_v1_01 import PedRegEvento
-from nfelib.nfse.bindings.v1_0.tipos_complexos_v1_01 import (
+from nfelib.nfse.bindings.v1_0.dps_v1_02 import Dps
+from nfelib.nfse.bindings.v1_0.ped_reg_evento_v1_02 import PedRegEvento
+from nfelib.nfse.bindings.v1_0.tipos_complexos_v1_02 import (
     TcrtcinfoTribIbscbs,
     TcrtcinfoValoresIbscbs,
 )
-from nfelib.nfse.bindings.v1_0.tipos_eventos_v1_01 import (
+from nfelib.nfse.bindings.v1_0.tipos_eventos_v1_02 import (
     TcinfPedReg,
     Te101101,
     Te101101XDesc,
@@ -118,9 +118,9 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
     _inherit = ["l10n_br_fiscal.document", "nfse.10.tcinfdps"]
 
     _nfse10_odoo_module = (
-        "odoo.addons.l10n_br_nfse_spec.models.v1_0.tipos_complexos_v1_01"
+        "odoo.addons.l10n_br_nfse_spec.models.v1_0.tipos_complexos_v1_02"
     )
-    _nfse10_binding_module = "nfelib.nfse.bindings.v1_0.tipos_complexos_v1_01"
+    _nfse10_binding_module = "nfelib.nfse.bindings.v1_0.tipos_complexos_v1_02"
     _nfse10_binding_type = "TcinfDps"
     _nfse10_stacking_mixin = "nfse.10.tcinfdps"
     # Groups the schema declares as optional (so they are not stacked by
@@ -128,14 +128,20 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
     # would send their values to a side table, outside the fiscal document.
     _nfse10_stacking_force_paths = (
         "tcinfdps.valores.vDescCondIncond",
+        "tcinfdps.valores.trib",
         "tcinfdps.valores.trib.tribFed",
         "tcinfdps.valores.trib.tribFed.piscofins",
         "tcinfdps.valores.trib.totTrib.pTotTrib",
     )
     # totTrib is an xs:choice: vTotTrib and pTotTrib are exclusive, so the
     # unused member must stay out of the stack or it would be exported empty
-    # next to the other one.
-    _nfse10_stacking_skip_paths = ("nfse10_vTotTrib",)
+    # next to the other one. exigSusp and BM became reachable through the
+    # now-optional trib group forced above, but are not used by this mapping.
+    _nfse10_stacking_skip_paths = (
+        "nfse10_vTotTrib",
+        "nfse10_exigSusp",
+        "nfse10_BM",
+    )
 
     # When dynamic stacking is applied the DPS structure is:
     # (+ content of the m2o is stacked in the parent / - standard m2o /
@@ -160,8 +166,6 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         - <vAjusteBC>
         + <trib>
             + <tribMun>
-                - <exigSusp>
-                - <BM>
             + <tribFed>
                 + <piscofins>
             + <totTrib>
@@ -655,12 +659,9 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         for record in self.filtered(filter_nfse_nacional):
             record._prepare_nfse10_service()
             inf_dps = record._build_binding("nfse", "10")
-            # Leiaute 1.04.01 (NT 009): the ADN only accepts the IBSCBS
-            # group from DPS version 1.01 on (E0854), so the version
-            # follows the group instead of being a constant. A document
-            # without RTC data keeps the legacy 1.00 shape.
-            versao = "1.01" if record._nfse_export_ibscbs() else "1.00"
-            nfse = Dps(infDPS=inf_dps, versao=versao, signature=None)
+            # Leiaute 1.04.02 (NT 009 v1.02): TVerNFSe accepts only 1.02,
+            # regardless of whether the optional IBSCBS group is present.
+            nfse = Dps(infDPS=inf_dps, versao="1.02", signature=None)
             edocs.append(nfse)
         return edocs
 
@@ -958,7 +959,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             ),
             Id=self._cancel_event_id(),
         )
-        return PedRegEvento(infPedReg=inf, versao="1.00")
+        return PedRegEvento(infPedReg=inf, versao="1.02")
 
     @staticmethod
     def _serialize_pedreg(ped):

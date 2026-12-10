@@ -24,13 +24,13 @@ PEDREG_SCHEMA = os.path.join(
     "nfse",
     "schemas",
     "v1_0",
-    "pedRegEvento_v1.01.xsd",
+    "pedRegEvento_v1.02.xsd",
 )
 
-# A 50-digit NFS-e access key. TSIdPedRegEvt now spells the key out (leiaute
-# 1.04.01): 8 digits, the federal inscription type (1 = CNPJ, 2 = CPF) and its
-# 14 digits, then 27 digits -- the event type completes the 33-digit tail.
-NFSE_KEY = "42024042" + "1" + "5" * 41
+# A 50-character NFS-e access key (leiaute 1.04.02): 9 digits for city,
+# environment and federal inscription type, the 14-character inscription,
+# 22 digits, a four-character alphanumeric random code and the check digit.
+NFSE_KEY = "420240421" + "5" * 14 + "6" * 22 + "A1B2" + "9"
 
 AUTHORIZED = {
     "chaveAcesso": NFSE_KEY,
@@ -123,7 +123,12 @@ class TestNfseLifecycle(TransactionCase):
         self.doc.nfse_key = NFSE_KEY
         event_id = self.doc._cancel_event_id()
         self.assertEqual(len(event_id), 59)
-        self.assertTrue(re.fullmatch(r"PRE[0-9]{56}", event_id))
+        self.assertTrue(
+            re.fullmatch(
+                r"PRE[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9][0-9]{6}",
+                event_id,
+            )
+        )
         self.assertEqual(event_id, "PRE" + NFSE_KEY + "101101")
 
     def test_cancel_pedreg_validates_against_schema(self):

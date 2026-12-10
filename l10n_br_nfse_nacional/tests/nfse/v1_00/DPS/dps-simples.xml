@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00">
+<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
     <infDPS Id="DPS140015920176113500013200900000000000000006">
         <tpAmb>2</tpAmb>
         <dhEmi>2022-09-28T13:50:29-03:00</dhEmi>
