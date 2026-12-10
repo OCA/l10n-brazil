@@ -117,7 +117,12 @@ class SaleOrder(models.Model):
     @api.onchange("fiscal_operation_id")
     def _onchange_fiscal_operation_id(self):
         if self.fiscal_operation_id:
-            self.fiscal_position_id = self.fiscal_operation_id.fiscal_position_id
+            self.fiscal_position_id = (
+                self.fiscal_operation_id.fiscal_position_id
+                or self.env["account.fiscal.position"]
+                .with_company(self.company_id)
+                ._get_fiscal_position(self.partner_id, self.partner_shipping_id)
+            )
         else:
             # Caso de uso onde o Pedido foi criado com a Operação Fiscal tanto
             # no Pedido quanto na Linha, os metodo default podem preencher porém
