@@ -82,7 +82,7 @@ mostrar só o que o esquema mudou.
    export XSDATA_LANG=portuguese
    export XSDATA_HEADER=$'Copyright 2026 - TODAY, Marcel Savegnago <marcel.savegnago@escodoo.com.br>\nLicense LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.en.html).'
    export XSDATA_SCHEMA_NOTE="DeRE layout 1.2.0 / D-1011"
-   xsdata generate evtPGCC-v1_0_3.xsd --output=odoo
+   xsdata generate evtPGCC-v1_0_4.xsd --output=odoo
 
 Troque o código do evento na nota. No arquivo gerado, substitua
 ``dere.12.`` por ``dere.12.d1011.`` em ``_name``, ``comodel_name`` e no

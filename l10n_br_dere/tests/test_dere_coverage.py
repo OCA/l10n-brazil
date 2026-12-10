@@ -211,6 +211,7 @@ class TestDereCoverage(DereCommon):
             {**header, "nrReciboReab": "1199-202601-" + "0" * 19}
         )
         self.assertIn("<nrReciboReab>", d1198)
+        self.assertIn("evtReabertMensal/v1_0_0", d1198)
         d1199 = xml_builder.build_d1199(header)
         self.assertIn("evtFechMensal/v1_0_0", d1199)
         self.assertNotIn("indInexistDedu", d1199)

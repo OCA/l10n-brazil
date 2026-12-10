@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
            xmlns:xs="http://www.w3.org/2001/XMLSchema"
-           xmlns="http://www.dere.gov.br/schemas/evtReabertMensal/v0_0_1"
-           targetNamespace="http://www.dere.gov.br/schemas/evtReabertMensal/v0_0_1"
+           xmlns="http://www.dere.gov.br/schemas/evtReabertMensal/v1_0_0"
+           targetNamespace="http://www.dere.gov.br/schemas/evtReabertMensal/v1_0_0"
            elementFormDefault="qualified"
            attributeFormDefault="unqualified">
   <xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmldsig-core-schema.xsd"/>
@@ -140,7 +140,7 @@
                   <xs:restriction base="xs:string">
                     <xs:whiteSpace value="preserve"/>
                     <xs:length value="31"/>
-                    <xs:pattern value="[0-9]{4}-20[0-9]{2}(0[1-9]|1[0-2])-[0-9A-Z]{19}"/>
+                    <xs:pattern value="[0-9]{4}-20[0-9]{2}(0[1-9]|1[0-2])-[0-9]{19}"/>
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
@@ -156,7 +156,7 @@
               <xs:restriction base="xs:string">
                 <xs:whiteSpace value="preserve"/>
                 <xs:length value="42"/>
-                <xs:pattern value="DeRE[0-9]{4}[1-2][0-9A-Z]{14}[0-9]{19}"/>
+                <xs:pattern value="DeRE11981[0-9A-Z]{14}[0-9]{19}"/>
               </xs:restriction>
             </xs:simpleType>
           </xs:attribute>

@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
 		   xmlns:xs="http://www.w3.org/2001/XMLSchema"
-		   xmlns="http://www.dere.gov.br/schemas/evtPGCC/v1_0_3"
-		   targetNamespace="http://www.dere.gov.br/schemas/evtPGCC/v1_0_3"
+		   xmlns="http://www.dere.gov.br/schemas/evtPGCC/v1_0_4"
+		   targetNamespace="http://www.dere.gov.br/schemas/evtPGCC/v1_0_4"
 		   elementFormDefault="qualified"
 		   attributeFormDefault="unqualified">
 
@@ -245,11 +245,16 @@
 							<xs:documentation>SPED</xs:documentation>
 						</xs:annotation>
 					</xs:enumeration>
-          <xs:enumeration value="5">
-            <xs:annotation>
-              <xs:documentation>PREVIC</xs:documentation>
-            </xs:annotation>
-          </xs:enumeration>
+					<xs:enumeration value="5">
+						<xs:annotation>
+							<xs:documentation>PREVIC</xs:documentation>
+						</xs:annotation>
+					</xs:enumeration>
+					<xs:enumeration value="6">
+						<xs:annotation>
+							<xs:documentation>COFI</xs:documentation>
+						</xs:annotation>
+					</xs:enumeration>
 					<xs:pattern value="\d{1}"/>
 				  </xs:restriction>
 				</xs:simpleType>
@@ -291,7 +296,7 @@
 					</xs:annotation>
 				  <xs:complexType>
 					  <xs:sequence>
-				        <xs:element name="infoConta" minOccurs="1" maxOccurs="150000">
+				        <xs:element name="infoConta" minOccurs="1" maxOccurs="220000">
                         <xs:annotation>
                             <xs:documentation>Detalhamento de informações da conta contábil.</xs:documentation>
                         </xs:annotation>
@@ -385,7 +390,7 @@
                                 </xs:restriction>
                             </xs:simpleType>
                             </xs:element>
-                            <xs:element name="cCtaRef" minOccurs="1" maxOccurs="1">
+                            <xs:element name="cCtaRef" minOccurs="0" maxOccurs="1">
                             <xs:annotation>
                                 <xs:documentation>
 									Código da conta do plano de contas referencial, conforme opção selecionada no evento Informações do Contribuinte.
@@ -395,7 +400,8 @@
 									Se [2] (ANS): Tabela 32 – Plano de Contas Referencial – ANS
 									Se [3] (SUSEP): Tabela 23 – Plano de Contas Referencial – SUSEP
 									Se [4] (SPED): Tabela 14 – Plano de Contas Referencial – SPED
-									Se [5] (PREVIC): Tabela 24 – Plano de Contas Referencial – PREVIC
+									Se [5] (PREVIC): [[Tabela 24 – Plano de Contas Referencial – PREVIC]]
+									Se [6] (COFI): [[Tabela 25 – Plano de Contas Referencial – COFI]]
 									Caso o {cDbrMista} seja maior que zero, o {cCtaRef} desta {cCta} deve ser igual ao {cCtaRef} da {cCtaSup}
 								</xs:documentation>
                             </xs:annotation>
@@ -463,6 +469,16 @@
 								<xs:enumeration value="5">
 									<xs:annotation>
 										<xs:documentation>Contas de despesa</xs:documentation>
+									</xs:annotation>
+								</xs:enumeration>
+								<xs:enumeration value="6">
+									<xs:annotation>
+										<xs:documentation>Contas de compensação</xs:documentation>
+									</xs:annotation>
+								</xs:enumeration>
+								<xs:enumeration value="7">
+									<xs:annotation>
+										<xs:documentation>Outras</xs:documentation>
 									</xs:annotation>
 								</xs:enumeration>
 							    <xs:pattern value="\d{1}"/>

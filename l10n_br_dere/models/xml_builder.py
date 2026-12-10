@@ -162,7 +162,7 @@ def build_d1011(vals, accounts):
         _text(node, "indCta", acc["indCta"], required=True)
         _text(node, "descCta", acc.get("descCta"))
         _text(node, "cCtaSup", acc.get("cCtaSup"))
-        _text(node, "cCtaRef", acc["cCtaRef"], required=True)
+        _text(node, "cCtaRef", acc.get("cCtaRef"))
         _text(node, "nivelCta", acc["nivelCta"], required=True)
         _text(node, "natCta", acc["natCta"], required=True)
         _text(node, "codNat", acc["codNat"], required=True)

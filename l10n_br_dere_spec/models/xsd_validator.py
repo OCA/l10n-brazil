@@ -11,11 +11,11 @@ DS_NS = "http://www.w3.org/2000/09/xmldsig#"
 
 EVENT_SCHEMA = {
     "D-1001": "evtInfoContrib-v1_0_1.xsd",
-    "D-1011": "evtPGCC-v1_0_3.xsd",
+    "D-1011": "evtPGCC-v1_0_4.xsd",
     "D-1101": "evtBalancete-v1_0_1.xsd",
     "D-1106": "evtAplicResTec-v1_0_0.xsd",
     "D-1121": "evtRelDeducoes-v0_0_1.xsd",
-    "D-1198": "evtReabertMensal-v0_0_1.xsd",
+    "D-1198": "evtReabertMensal-v1_0_0.xsd",
     "D-1199": "evtFechMensal-v1_0_0.xsd",
 }
 LOTE_SCHEMA = "envioLoteDere-v1_0_1.xsd"
