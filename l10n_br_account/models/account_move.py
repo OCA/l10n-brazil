@@ -7,7 +7,7 @@ from contextlib import contextmanager
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import frozendict
+from odoo.tools import format_date, frozendict
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_COMPANY,
@@ -17,6 +17,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     FISCAL_IN_OUT_ALL,
     FISCAL_OUT,
     MODELO_FISCAL_NFE,
+    PIS_COFINS_SUNSET_DATE,
     SITUACAO_EDOC_DENEGADA,
 )
 
@@ -237,6 +238,41 @@ class AccountMove(models.Model):
         for line in self.invoice_line_ids:
             if line.ind_final != self.ind_final:
                 line.ind_final = self.ind_final
+
+    def _has_pis_cofins_after_sunset(self):
+        """True when any line carries PIS/COFINS on or after the tax reform's
+        sunset date. invoice_date is passed explicitly: the fiscal
+        document_date of company-issued documents is not synced from it."""
+        self.ensure_one()
+        return any(
+            line.fiscal_document_line_id._has_pis_cofins_after_sunset(self.invoice_date)
+            for line in self.invoice_line_ids
+            if line.fiscal_document_line_id
+        )
+
+    def _check_pis_cofins_sunset_block(self):
+        """Block posting any invoice/credit note carrying PIS/COFINS taxes
+        after the tax reform's sunset date, when the company opts in
+        (res.company.pis_cofins_sunset_block). Applies to both customer and
+        vendor documents."""
+        for move in self:
+            if (
+                move.company_id.pis_cofins_sunset_block
+                and move.is_invoice(include_receipts=True)
+                and move._has_pis_cofins_after_sunset()
+            ):
+                raise UserError(
+                    self.env._(
+                        "Cannot post %(move)s: it has PIS/COFINS taxes dated on "
+                        'or after %(date)s. Uncheck "%(setting)s" in the '
+                        "fiscal settings to allow it.",
+                        move=move.display_name,
+                        date=format_date(self.env, PIS_COFINS_SUNSET_DATE),
+                        setting=move.company_id._fields[
+                            "pis_cofins_sunset_block"
+                        ]._description_string(self.env),
+                    )
+                )
 
     def ensure_one_doc(self):
         self.ensure_one()
@@ -791,6 +827,8 @@ class AccountMove(models.Model):
             return move.fiscal_document_id.action_view_invoice()
 
     def _post(self, soft=True):
+        self._check_pis_cofins_sunset_block()
+
         for move in self.with_context(skip_post=True):
             move.fiscal_document_ids.filtered(
                 lambda d: d.document_type_id

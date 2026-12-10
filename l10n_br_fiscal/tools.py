@@ -5,15 +5,37 @@
 import logging
 import os
 import re
+from datetime import datetime
 from unicodedata import normalize
 
+import pytz
 from erpbrasil.base.misc import punctuation_rm
 
-from odoo import SUPERUSER_ID, api, tools
+from odoo import SUPERUSER_ID, api, fields, tools
 
 from .constants.fiscal import EVENT_ENV_HML, EVENT_ENV_PROD
 
 _logger = logging.getLogger(__name__)
+
+
+def fiscal_reference_date(company, reference_date=None):
+    """Return the calendar date, in the company's timezone, of
+    ``reference_date`` (a naive UTC datetime as stored by Odoo, or a date;
+    defaults to now).
+
+    Validity windows stored as dates are civil dates: comparing them with a
+    UTC datetime would move a document issued late in the evening in Brazil
+    to the next day.
+    """
+    if not reference_date:
+        reference_date = fields.Datetime.now()
+    if not isinstance(reference_date, datetime):
+        return reference_date
+    tz_name = (company and company.partner_id.tz) or "America/Sao_Paulo"
+    utc_dt = reference_date
+    if utc_dt.tzinfo is None:
+        utc_dt = pytz.utc.localize(utc_dt)
+    return utc_dt.astimezone(pytz.timezone(tz_name)).date()
 
 
 def domain_field_codes(

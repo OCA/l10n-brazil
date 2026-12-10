@@ -196,6 +196,11 @@ class ResCompany(models.Model):
         domain="[('piscofins_type', '=', 'company')]",
     )
 
+    pis_cofins_sunset_block = fields.Boolean(
+        string="Block PIS/COFINS after the tax reform sunset date",
+        default=False,
+    )
+
     # Computed domains replace parent.tax_framework (Odoo 17 client-side JS).
     # Odoo 18 evaluates Many2one domains server-side; parent. is invalid there.
     piscofins_id_domain = fields.Json(compute="_compute_piscofins_id_domain")
