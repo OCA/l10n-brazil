@@ -298,7 +298,8 @@ class NFeLine(spec_models.StackedModel):
     # Grupo I07. Produtos e Serviços / Grupo Diversos
     #################################################
 
-    # TODO
+    # O nFCI é exportado pelo módulo l10n_br_fiscal_fci, quando instalado,
+    # no hook de tag _export_tag_nfe_40_nfci (este módulo não depende dele).
 
     #######################################
     # NF-e tag: rastro
