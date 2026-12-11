@@ -246,6 +246,13 @@ class NFe(spec_models.StackedModel):
         inverse="_inverse_nfe40_Id",
     )
 
+    @api.model
+    def _get_document_type_form_views(self):
+        views = super()._get_document_type_form_views()
+        for document_type in (MODELO_FISCAL_NFE, MODELO_FISCAL_NFCE):
+            views[document_type] = "l10n_br_nfe.nfe_document_form_inherit"
+        return views
+
     ##########################
     # NF-e tag: id
     # Compute Methods
