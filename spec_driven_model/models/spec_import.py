@@ -47,7 +47,9 @@ class SpecMixinImport(models.AbstractModel):
         # record created (or skipped) while building the object is collected
         # here, in the order it happened, for an audit trail posted once at
         # the end (see _spec_import_finalize).
-        events = self.env.context.get("spec_import_events") or []
+        events = self.env.context.get("spec_import_events")
+        if events is None:
+            events = []
         self = self.with_context(
             spec_schema=spec_schema,
             spec_version=spec_version,
@@ -74,9 +76,9 @@ class SpecMixinImport(models.AbstractModel):
 
         It dispatches to :meth:`_spec_import_audit` and
         :meth:`_spec_import_review` so that independent modules can extend the
-        import without depending on each other: same-named ``_inherit`` methods
-        do not chain through ``super()`` in Odoo, so each concern gets its own
-        hook.
+        import without depending on each other. Each concern owns its own hook
+        (audit trail vs. validation flag) rather than piling both behaviours
+        into a single method.
         """
         self._spec_import_audit(events)
         self._spec_import_review(events)
@@ -498,18 +500,22 @@ class SpecMixinImport(models.AbstractModel):
         return False
 
     @api.model
-    def _spec_import_get_placeholder(self, model):
+    def _spec_import_get_placeholder(self, model=None):
         """Return the id of a placeholder record for ``model``, or ``False``.
 
         A placeholder is a record a consumer module created once to stand in
         for a missing record, so a required many2one can be set instead of
-        leaving it empty. Loose coupling: the consumer defines the same method
-        on the concrete target model (``product.product``, ``res.partner``,
-        ...); the spec layer stays unaware of any placeholder data.
+        leaving it empty. Loose coupling: the consumer defines a
+        ``_spec_import_placeholder_id`` method on the concrete target model
+        (``product.product``, ``res.partner``, ...); the spec layer stays
+        unaware of any placeholder data.
         """
-        if hasattr(model, "_spec_import_get_placeholder"):
-            return model._spec_import_get_placeholder()
-        return False
+        if model is None:
+            return False
+        placeholder = getattr(model, "_spec_import_placeholder_id", None)
+        if placeholder is None:
+            return False
+        return placeholder()
 
     @api.model
     def _spec_import_search_info(self, model, rec_dict):
