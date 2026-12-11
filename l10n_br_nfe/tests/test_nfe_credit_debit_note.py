@@ -267,6 +267,12 @@ class TestNFeCreditDebitNote(TransactionCase):
 
         # the credit note of value reduction keeps the other taxes
         document.edoc_refund_credit_type = "04"
+        line.write(
+            {
+                "pis_cst_id": self.env.ref("l10n_br_fiscal.cst_pis_08").id,
+                "cofins_cst_id": self.env.ref("l10n_br_fiscal.cst_cofins_08").id,
+            }
+        )
         det = line._build_binding(
             spec_schema="nfe", spec_version="40", class_name="nfe.40.det"
         )

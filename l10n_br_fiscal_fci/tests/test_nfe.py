@@ -84,6 +84,9 @@ class TestNFeFCI(TransactionCase):
                 "document_id": self.document.id,
                 "product_id": self.product.id,
                 "icms_cst_id": self.env.ref("l10n_br_fiscal.cst_icms_00").id,
+                # the PIS/COFINS groups cannot be exported without CST
+                "pis_cst_id": self.env.ref("l10n_br_fiscal.cst_pis_08").id,
+                "cofins_cst_id": self.env.ref("l10n_br_fiscal.cst_cofins_08").id,
                 "quantity": 1.0,
                 "price_unit": 100.0,
                 **values,
