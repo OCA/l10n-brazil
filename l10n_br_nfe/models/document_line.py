@@ -428,6 +428,11 @@ class NFeLine(spec_models.StackedModel):
             if tag in xsd_fields:
                 xsd_fields.remove(tag)
 
+        if self._nfe_omit_pis_cofins():
+            for tag in ("nfe40_PIS", "nfe40_COFINS"):
+                if tag in xsd_fields:
+                    xsd_fields.remove(tag)
+
     ##################################################
     # NF-e tag: ICMS
     # Grupo N01. ICMS Normal e ST
@@ -854,9 +859,25 @@ class NFeLine(spec_models.StackedModel):
             if tag_to_remove in xsd_fields:
                 xsd_fields.remove(tag_to_remove)
 
+    def _nfe_omit_pis_cofins(self):
+        """PIS and COFINS are not informed: NF-e issued from 2027 on, with no
+        CST of either tax (NT 2025.002 v1.60, rules Q01-20 and S01-20,
+        exception 2). Whether an item gets a CST (e.g. "no incidence") or not is
+        data: the company definitions."""
+        self.ensure_one()
+        document = self.document_id
+        if document.document_type != "55" or not document.document_date:
+            return False
+        local_date = fields.Datetime.context_timestamp(document, document.document_date)
+        return (
+            local_date.year >= 2027 and not self.pis_cst_id and not self.cofins_cst_id
+        )
+
     def _nfe_missing_pis_cofins_cst(self):
         """Names of the taxes (PIS, COFINS) of the item that have no CST."""
         self.ensure_one()
+        if self._nfe_omit_pis_cofins():
+            return []
         missing = []
         if not self.pis_cst_id:
             missing.append("PIS")

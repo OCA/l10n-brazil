@@ -1574,10 +1574,13 @@ class NFe(spec_models.StackedModel):
         """Every item that informs PIS and COFINS needs the CST of both.
 
         An item without CST used to be exported as ``<CST>false</CST>``, which
-        the schema rejects. The group cannot be omitted either (NT 2025.002,
+        the schema rejects. Until 2026 the group cannot be omitted (NT 2025.002,
         rules Q01-20 and S01-20), so the document must not be sent until the
         item has the taxes, e.g. through the company definitions of "PIS/COFINS
-        no incidence" that carry the CST (data, not code).
+        no incidence" that carry the CST (data, not code). From 2027 on, a
+        model 55 item with no CST of either tax is exported without the PIS and
+        COFINS groups (exception 2 of the rules, NT v1.60); an item with only
+        one of the two CST is still blocked.
         """
         self.ensure_one()
         if self.issuer != DOCUMENT_ISSUER_COMPANY:
