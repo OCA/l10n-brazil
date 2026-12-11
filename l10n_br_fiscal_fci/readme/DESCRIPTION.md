@@ -24,4 +24,7 @@ O módulo oferece:
 - um assistente para ler o arquivo de retorno baixado do sistema web da
   FCI, que preenche o número de controle da FCI de cada mercadoria;
 - o número de controle da última FCI de cada produto, na aba *Fiscal* do
-  produto.
+  produto;
+- quando o módulo `l10n_br_nfe` está instalado, o número de controle da
+  última FCI do produto no campo `nFCI` dos itens da NF-e com origem 3, 5 ou
+  8 (o `l10n_br_nfe` não depende deste módulo).
