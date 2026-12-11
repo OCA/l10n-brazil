@@ -132,6 +132,17 @@ class ResCompany(spec_models.SpecModel):
         string="NF-e Default Serie",
     )
 
+    nfe_import_map_piscofins = fields.Boolean(
+        string="Map PIS/COFINS on Incoming NF-e Import",
+        help="When enabled, the PIS and COFINS of an imported incoming NF-e "
+        "line are taken from the fiscal mapping of the company (fiscal "
+        "operation line, NCM, company PIS/COFINS regime) instead of the rates "
+        "declared by the supplier. The value is the base declared in the XML "
+        "times the mapped rate, with the incoming CST of the mapped tax. Useful "
+        "for non-cumulative (Lucro Real) companies, whose PIS/COFINS credit "
+        "does not depend on the supplier's rates.",
+    )
+
     nfe_authorize_accountant_download_xml = fields.Boolean(
         string="Include Accountant Partner data in persons authorized to "
         "download NFe XML",
