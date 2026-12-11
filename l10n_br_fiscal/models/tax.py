@@ -278,6 +278,14 @@ class Tax(models.Model):
             else:
                 tax.cst_tax_domain = tax.tax_domain
 
+    def copy_data(self, default=None):
+        # the name is unique, so the copy needs one of its own
+        vals_list = super().copy_data(default=default)
+        for tax, vals in zip(self, vals_list, strict=False):
+            if "name" not in (default or {}):
+                vals["name"] = tax.name + self.env._(" (Copy)")
+        return vals_list
+
     @api.model
     def cst_from_tax(self, fiscal_operation_type=FISCAL_OUT):
         self.ensure_one()
@@ -330,12 +338,27 @@ class Tax(models.Model):
         insurance_value = kwargs.get("insurance_value", 0.00)
         freight_value = kwargs.get("freight_value", 0.00)
         other_value = kwargs.get("other_value", 0.00)
+        operation_line = kwargs.get("operation_line", False)
 
+        additional_values = [freight_value, insurance_value]
+        if not self._is_import_entry(**kwargs):
+            additional_values.append(other_value)
+
+        # Initialize additional value to be added to the base
+        add_value_to_base = 0
+
+        # Check if the tax group allows additional values to be included in the base
         if tax.tax_group_id.base_with_additional_values:
-            additional_values = [freight_value, insurance_value]
-            if not self._is_import_entry(**kwargs):
-                additional_values.append(other_value)
-            tax_dict["add_to_base"] += sum(additional_values)
+            add_value_to_base = sum(additional_values)
+
+        # If oper. line is set, adjust the additional values based on its definition
+        if operation_line:
+            if operation_line.additional_values_definition == "do_not_add":
+                add_value_to_base = 0
+            elif operation_line.additional_values_definition == "add":
+                add_value_to_base = sum(additional_values)
+
+        tax_dict["add_to_base"] += add_value_to_base
         tax_dict["remove_from_base"] += sum([discount_value])
 
         base = 0.00
