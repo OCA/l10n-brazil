@@ -2,14 +2,27 @@
 <odoo>
     <data noupdate="1">
 
-        <!-- An imported fiscal document must be reviewed by a fiscal manager. -->
+        <!-- An imported fiscal document must be reviewed by a fiscal manager.
+             A document whose line needs review must be reviewed too. -->
         <record id="tier_definition_document" model="tier.definition">
             <field name="name">Imported fiscal document</field>
             <field name="model_id" ref="model_l10n_br_fiscal_document"/>
             <field name="review_type">group</field>
             <field name="reviewer_group_id" ref="l10n_br_fiscal.group_manager"/>
             <field name="definition_type">domain</field>
-            <field name="definition_domain">[('imported_document', '=', True)]</field>
+            <field name="definition_domain">['|', ('imported_document', '=', True), ('fiscal_line_ids.fiscal_review', '=', True)]</field>
+            <field name="company_id" eval="False"/>
+            <field name="notify_on_create" eval="True"/>
+        </record>
+
+        <!-- A fiscal document line with placeholder/missing master data. -->
+        <record id="tier_definition_document_line" model="tier.definition">
+            <field name="name">Fiscal document line needing review</field>
+            <field name="model_id" ref="model_l10n_br_fiscal_document_line"/>
+            <field name="review_type">group</field>
+            <field name="reviewer_group_id" ref="l10n_br_fiscal.group_manager"/>
+            <field name="definition_type">domain</field>
+            <field name="definition_domain">[('fiscal_review', '=', True)]</field>
             <field name="company_id" eval="False"/>
             <field name="notify_on_create" eval="True"/>
         </record>
@@ -32,7 +45,7 @@
             <field name="review_type">group</field>
             <field name="reviewer_group_id" ref="l10n_br_fiscal.group_manager"/>
             <field name="definition_type">domain</field>
-            <field name="definition_domain">[('fiscal_import_review', '=', True)]</field>
+            <field name="definition_domain">[('fiscal_review', '=', True)]</field>
             <field name="company_id" eval="False"/>
             <field name="notify_on_create" eval="True"/>
         </record>
@@ -44,7 +57,7 @@
             <field name="review_type">group</field>
             <field name="reviewer_group_id" ref="l10n_br_fiscal.group_manager"/>
             <field name="definition_type">domain</field>
-            <field name="definition_domain">[('fiscal_import_review', '=', True)]</field>
+            <field name="definition_domain">[('fiscal_review', '=', True)]</field>
             <field name="company_id" eval="False"/>
             <field name="notify_on_create" eval="True"/>
         </record>

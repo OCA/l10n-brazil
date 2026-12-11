@@ -49,6 +49,13 @@ _logger = logging.getLogger(__name__)
 class ResCompany(models.Model):
     _inherit = "res.company"
 
+    fiscal_import_placeholder = fields.Boolean(
+        string="Use placeholders on fiscal import",
+        help="When importing a fiscal document, link a missing product or "
+        "partner to a placeholder record instead of failing, so the document "
+        "can be imported and reviewed later.",
+    )
+
     simplified_tax_ids = fields.Many2many(
         comodel_name="l10n_br_fiscal.simplified.tax",
         string="Effective Taxes",
@@ -102,7 +109,7 @@ class ResCompany(models.Model):
 
     cnae_secondary_ids = fields.Many2many(
         comodel_name="l10n_br_fiscal.cnae",
-        domain="[('internal_type', '=', 'normal'), " "('id', '!=', cnae_main_id)]",
+        domain="[('internal_type', '=', 'normal'), ('id', '!=', cnae_main_id)]",
         string="Secondary CNAE",
     )
 

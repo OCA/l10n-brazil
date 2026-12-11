@@ -10,15 +10,18 @@ class ResPartner(models.Model):
 
     _tier_validation_manual_config = True
 
-    fiscal_import_review = fields.Boolean(
+    fiscal_review = fields.Boolean(
         string="Requires Fiscal Review",
         copy=False,
-        help="Set when the partner is created from a fiscal document import "
-        "and must be reviewed by a fiscal manager.",
+        default=lambda self: not self.env.user.has_group(
+            "l10n_br_fiscal.group_user"
+        ),
+        help="Set when the partner must be reviewed by a fiscal manager: "
+        "created by a non-fiscal user, or imported with missing data.",
     )
 
     def _check_state_from_condition(self):
         # res.partner has no lifecycle state; a review is only requested from
         # the import hook, gated by the tier definition domain on
-        # ``fiscal_import_review``.
+        # ``fiscal_review``.
         return True

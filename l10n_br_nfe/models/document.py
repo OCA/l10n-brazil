@@ -2135,19 +2135,31 @@ class NFe(spec_models.StackedModel):
         context key (default: False). When False, importing an unmapped product
         raises a UserError with diagnostic information. When True, products are
         auto-created as before.
+
+        With the ``fiscal_import_placeholder`` company option, a missing
+        product or partner is linked to a placeholder record instead of
+        raising/being created, so the import can complete and be reviewed.
         """
         ctx = {
             "tracking_disable": True,
             "edoc_type": edoc_type,
         }
         forbidden = {name: "skip" for name in self.NFE_IMPORT_FORBIDDEN_MODELS}
+        use_placeholder = self.env.company.fiscal_import_placeholder
         if edoc_type == "in" and not self.env.context.get(
             "allow_product_creation", False
         ):
             # By default, forbid product creation and raise a clear error
             # so the user maps products in the wizard instead of getting
-            # partial auto-created records.
-            forbidden["product.product"] = "raise"
+            # partial auto-created records. With the placeholder option, link
+            # the missing product to a placeholder instead of raising.
+            forbidden["product.product"] = (
+                "placeholder" if use_placeholder else "raise"
+            )
+        if edoc_type == "in" and use_placeholder:
+            # Link a missing issuer partner to a placeholder instead of
+            # creating it on the fly.
+            forbidden["res.partner"] = "placeholder"
         ctx["spec_create_forbidden_models"] = forbidden
         return ctx
 

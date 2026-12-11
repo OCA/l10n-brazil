@@ -39,6 +39,10 @@ class FiscalDocument(models.Model):
         # The document itself is under review when its import created or
         # skipped master data.
         self.request_validation()
+        # Lines whose product (or other business m2o) fell to a placeholder are
+        # flagged for review too; the document tier definition aggregates them
+        # (a line needing review makes the whole document need review).
+        self.fiscal_line_ids._l10n_br_fiscal_flag_placeholders()
         for event in events:
             if event["kind"] != "created":
                 continue
@@ -48,6 +52,6 @@ class FiscalDocument(models.Model):
             record = model.browse(event["res_id"])
             if not record.exists():
                 continue
-            if "fiscal_import_review" in model._fields:
-                record.fiscal_import_review = True
+            if "fiscal_review" in model._fields:
+                record.fiscal_review = True
             record.request_validation()
