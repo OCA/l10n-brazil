@@ -186,6 +186,11 @@ class SpecMixinExport(models.AbstractModel):
         Stacking points never get a per tag hook: they are exported through
         their own class and already get the _export_fields_CLASS_NAME
         dispatch.
+
+        A simple (non relational) field can also have a per tag hook, see
+        _export_field_via_tag_hook. As the record does not know the parent
+        tag of a simple field, only the generic hook applies to it: a tag
+        found in several groups (e.g. vBC) gets the same hook in all of them.
         """
         schema, version = self._spec_prefix(split=True)
         if not schema or xsd_field in self._get_stacking_points():
@@ -298,6 +303,12 @@ class SpecMixinExport(models.AbstractModel):
         )
         xsd_required = field.xsd_required if hasattr(field, "xsd_required") else None
         xsd_type = field.xsd_type if hasattr(field, "xsd_type") else None
+        if field.type not in ("many2one", "one2many"):
+            hook = self._get_tag_export_hook(xsd_field)
+            if hook is not None:
+                return self._export_field_via_tag_hook(
+                    hook, xsd_field, class_obj, xsd_type, export_value
+                )
         if field.type == "many2one":
             if (not self._get_stacking_points().get(xsd_field)) and (
                 not self[xsd_field] and not xsd_required
@@ -332,6 +343,37 @@ class SpecMixinExport(models.AbstractModel):
             return self[xsd_field].strip()
         else:
             return self[xsd_field]
+
+    def _export_field_via_tag_hook(
+        self, hook, xsd_field, class_obj, xsd_type, export_value=None
+    ):
+        """
+        Export a simple field through its per tag export hook.
+
+        The hook (e.g. _export_tag_nfe_40_nfci for the nfe40_nFCI field) is
+        called as hook(xsd_field, class_obj, export_value) and returns the
+        value of the tag, so a module can compute the value of a single tag
+        without overriding _export_field. It does not even need to depend on
+        the module of the spec models: the hook is looked up by name, the
+        load order of the modules does not matter.
+
+        export_value is the value an _export_fields_CLASS_NAME hook may have
+        put in the export dict for the tag. A False or None value omits the
+        tag, even when the field holds a value. Float values are formatted
+        according to the field xsd_type.
+        """
+        value = hook(xsd_field, class_obj, export_value)
+        if value is None or value is False:
+            return None
+        if (
+            self._fields[xsd_field].type in ("float", "monetary")
+            and isinstance(value, int | float)
+            and not isinstance(value, bool)
+        ):
+            return self._format_float_xsd(value, xsd_type)
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
     def _export_many2one(self, field_name, xsd_required, class_obj=None):
         self.ensure_one()
