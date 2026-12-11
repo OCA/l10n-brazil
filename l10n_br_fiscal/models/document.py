@@ -5,6 +5,7 @@
 from ast import literal_eval
 
 from erpbrasil.base.fiscal.edoc import ChaveEdoc
+from markupsafe import escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -622,7 +623,7 @@ class Document(models.Model):
         body = self._spec_import_audit_html(events)
         if body:
             self.message_post(body=body)
-        return super()._spec_import_audit(events)
+        return
 
     def _spec_import_audit_html(self, events):
         """Turn the ``{model, kind, res_id}`` import events into one HTML block.
@@ -644,36 +645,42 @@ class Document(models.Model):
                 lines.append(self._spec_import_skipped_line(event))
         if not lines:
             return False
-        return "<h3>%s</h3><ul>%s</ul>" % (_("Import summary"), "".join(lines))
+        return "<h3>{}</h3><ul>{}</ul>".format(_("Import summary"), "".join(lines))
 
     def _spec_import_record_link(self, model_name, res_id, label):
         return (
-            '<a href="/web#model=%(model)s&amp;id=%(id)s&amp;view_type=form">'
-            "%(label)s</a>"
-        ) % {"model": model_name, "id": res_id, "label": label}
+            f'<a href="/web#model={model_name}&amp;id={res_id}&amp;view_type=form">'
+            f"{label}</a>"
+        )
 
     def _spec_import_created_line(self, event):
         model = self.env.get(event["model"])
-        record = model.browse(event["res_id"]) if model else self.env["base"]
-        label = (record.display_name or "") if record else ""
-        label = label or event["model"]
-        return "<li>%s: %s</li>" % (
+        record = model.browse(event["res_id"]) if model is not None else None
+        label = (
+            escape(record.display_name)
+            if record and record.display_name
+            else event["model"]
+        )
+        return "<li>{}: {}</li>".format(
             _("Created"),
             self._spec_import_record_link(event["model"], event["res_id"], label),
         )
 
     def _spec_import_placeholder_line(self, event):
         model = self.env.get(event["model"])
-        record = model.browse(event["res_id"]) if model else self.env["base"]
-        label = (record.display_name or "") if record else ""
-        label = label or event["model"]
-        return "<li>%s: %s</li>" % (
+        record = model.browse(event["res_id"]) if model is not None else None
+        label = (
+            escape(record.display_name)
+            if record and record.display_name
+            else event["model"]
+        )
+        return "<li>{}: {}</li>".format(
             _("Missing record, linked to placeholder"),
             self._spec_import_record_link(event["model"], event["res_id"], label),
         )
 
     def _spec_import_skipped_line(self, event):
-        return "<li>%s: %s (%s)</li>" % (
+        return "<li>{}: {} ({})</li>".format(
             _("Not created"),
             event["model"],
             _("no matching record found, field left empty"),

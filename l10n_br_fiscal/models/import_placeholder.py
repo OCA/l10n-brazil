@@ -4,25 +4,19 @@
 from odoo import models
 
 
-class ResPartner(models.Model):
-    _inherit = "res.partner"
-
-    def _spec_import_get_placeholder(self):
-        """Placeholder partner used when a partner cannot be created during an
-        import (spec_driven_model 'placeholder' create-policy action)."""
-        partner = self.env.ref(
-            "l10n_br_fiscal.import_placeholder_partner", raise_if_not_found=False
-        )
-        return partner.id if partner else False
-
-
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
-    def _spec_import_get_placeholder(self):
+    def _spec_import_placeholder_id(self):
         """Placeholder product used when a product cannot be created during an
-        import. The placeholder is a product.template; return its variant."""
+        import. The placeholder is a product.template; return its variant.
+
+        ``active_test=False``: the placeholder is archived so it never matches
+        a real search, but its variant stays resolvable for the many2one.
+        """
         template = self.env.ref(
             "l10n_br_fiscal.import_placeholder_product", raise_if_not_found=False
         )
-        return template.product_variant_id.id if template else False
+        if not template:
+            return False
+        return template.with_context(active_test=False).product_variant_id.id
