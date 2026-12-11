@@ -444,11 +444,19 @@ class TestNFeVItemVNFTot(TransactionCase):
             "document_id": self.document.id,
             "product_id": self.product.id,
             "icms_cst_id": self.icms_cst_00.id,
+            # the PIS/COFINS groups cannot be exported without CST
+            "pis_cst_id": self._cst("pis", "08").id,
+            "cofins_cst_id": self._cst("cofins", "08").id,
             "quantity": 1.0,
             "price_unit": 100.0,
         }
         vals.update(extra_vals)
         return self.env["l10n_br_fiscal.document.line"].create(vals)
+
+    def _cst(self, tax_domain, code):
+        return self.env["l10n_br_fiscal.cst"].search(
+            [("tax_domain", "=", tax_domain), ("code", "=", code)], limit=1
+        )
 
     def _build_det_binding(self, line):
         """Build the real det binding for a document line"""

@@ -1305,6 +1305,7 @@ class NFe(spec_models.StackedModel):
         result = super()._document_check()
         for record in self.filtered(filter_processador_edoc_nfe):
             record._check_nfe_credit_debit_note()
+            record._check_nfe_pis_cofins_cst()
         return result
 
     def _nfe_note_forbidden_tax_groups(self):
@@ -1566,6 +1567,44 @@ class NFe(spec_models.StackedModel):
                     f"Nf-e environment: {self.nfe_environment}"
                     " cannot be different from what is configured "
                     f"in the company: {company_nfe_environment}"
+                )
+            )
+
+    def _check_nfe_pis_cofins_cst(self):
+        """Every item that informs PIS and COFINS needs the CST of both.
+
+        An item without CST used to be exported as ``<CST>false</CST>``, which
+        the schema rejects. The group cannot be omitted either (NT 2025.002,
+        rules Q01-20 and S01-20), so the document must not be sent until the
+        item has the taxes, e.g. through the company definitions of "PIS/COFINS
+        no incidence" that carry the CST (data, not code).
+        """
+        self.ensure_one()
+        if self.issuer != DOCUMENT_ISSUER_COMPANY:
+            return
+        # credit and debit notes without PIS/COFINS (Q01-20 and S01-20, exception 1)
+        if "nfe40_PIS" in self._nfe_note_forbidden_tax_groups():
+            return
+        errors = []
+        for number, line in enumerate(self.fiscal_line_ids, start=1):
+            missing = line._nfe_missing_pis_cofins_cst()
+            if missing:
+                errors.append(
+                    _(
+                        "%(number)s: %(taxes)s (%(product)s)",
+                        number=number,
+                        taxes=" / ".join(missing),
+                        product=line.name or line.product_id.display_name,
+                    )
+                )
+        if errors:
+            raise UserError(
+                _(
+                    "The items below have no CST of PIS or COFINS, so the NF-e"
+                    " cannot be sent. Set the PIS and COFINS of the item (or the"
+                    ' company definitions of "PIS/COFINS no incidence"):\n'
+                    "%(errors)s",
+                    errors="\n".join(errors),
                 )
             )
 

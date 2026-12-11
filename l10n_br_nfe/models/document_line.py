@@ -9,6 +9,7 @@ from enum import Enum
 from xsdata.models.datatype import XmlPeriod
 
 from odoo import _, api, fields
+from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     CFOP_DESTINATION_EXTERNAL,
@@ -853,7 +854,29 @@ class NFeLine(spec_models.StackedModel):
             if tag_to_remove in xsd_fields:
                 xsd_fields.remove(tag_to_remove)
 
+    def _nfe_missing_pis_cofins_cst(self):
+        """Names of the taxes (PIS, COFINS) of the item that have no CST."""
+        self.ensure_one()
+        missing = []
+        if not self.pis_cst_id:
+            missing.append("PIS")
+        if not self.cofins_cst_id:
+            missing.append("COFINS")
+        return missing
+
+    def _nfe_raise_no_cst(self, tax_name):
+        raise UserError(
+            _(
+                "%(item)s: %(tax)s has no CST. The item cannot be exported to"
+                " the NF-e without it.",
+                item=self.name or self.product_id.display_name,
+                tax=tax_name,
+            )
+        )
+
     def _export_fields_pis(self, xsd_fields, class_obj, export_dict):
+        if not self.pis_cst_id:
+            self._nfe_raise_no_cst("PIS")
         export_dict["CST"] = self.pis_cst_id.code
         export_dict["vBC"] = self.pis_base
 
@@ -986,6 +1009,8 @@ class NFeLine(spec_models.StackedModel):
                 xsd_fields.remove(tag_to_remove)
 
     def _export_fields_cofins(self, xsd_fields, class_obj, export_dict):
+        if not self.cofins_cst_id:
+            self._nfe_raise_no_cst("COFINS")
         export_dict["CST"] = self.cofins_cst_id.code
         export_dict["vBC"] = self.cofins_base
         export_dict["vCOFINS"] = self.cofins_value
