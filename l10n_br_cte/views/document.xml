@@ -3,44 +3,38 @@
      Copyright 2024 - TODAY, Marcel Savegnago <marcel.savegnago@escodoo.com.br>
      License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
 <odoo>
+    <!-- CT-e form: a primary view, so it changes neither the generic form nor
+         the forms of the other document types (see
+         _get_document_type_form_views). Its priority must stay above the one
+         of the generic form, the default form of the fiscal documents. -->
     <record model="ir.ui.view" id="cte_document_form_view">
         <field name="name">cte.document.form.view (in l10n_br_cte)</field>
         <field name="model">l10n_br_fiscal.document</field>
-        <field name="inherit_id" ref="l10n_br_fiscal.document_form" />
-        <field name="priority">5</field>
+        <field name="inherit_id" ref="l10n_br_fiscal_edi.document_form" />
+        <field name="mode">primary</field>
+        <field name="priority">20</field>
         <field name="arch" type="xml">
             <field name="document_serie_id" position="after">
-                <field
-                    name="service_provider"
-                    invisible="document_type != '57'"
-                    required="document_type == '57'"
-                />
-                <field name="cte40_tpServ" invisible="document_type != '57'" />
-                <field name="cte40_tpPer" invisible="document_type != '57'" />
-                <field name="cte40_dProg" invisible="document_type != '57'" />
-                <field name="cte40_tpHor" invisible="document_type != '57'" />
+                <field name="service_provider" required="1" />
+                <field name="cte40_tpServ" />
+                <field name="cte40_tpPer" />
+                <field name="cte40_dProg" />
+                <field name="cte40_tpHor" />
             </field>
             <field name="partner_shipping_id" position="before">
                 <!--cte40_dest-->
-                <field name="partner_sendering_id" invisible="document_type != '57'" />
+                <field name="partner_sendering_id" />
                 <!--cte40_rem-->
-                <field name="partner_shippering_id" invisible="document_type != '57'" />
+                <field name="partner_shippering_id" />
                 <!--cte40_exped-->
             </field>
             <field name="partner_shipping_id" position="after">
-                <field
-                    name="partner_receivering_id"
-                    invisible="document_type != '57'"
-                />
+                <field name="partner_receivering_id" />
                 <!--cte40_receb-->
             </field>
             <page name="delivery" position="inside">
-                <separator
-                    name="cargo_infos_sep"
-                    string="Cargo Infos"
-                    invisible="document_type != '57'"
-                />
-                <group name="cargo_infos" invisible="document_type != '57'">
+                <separator name="cargo_infos_sep" string="Cargo Infos" />
+                <group name="cargo_infos">
                     <field name="cte40_vCarga" />
                     <field name="cte40_proPred" />
                     <field name="cte40_xOutCat" />
@@ -66,13 +60,9 @@
                 <separator
                     name="transported_vehicles_infos_sep"
                     string="Transported Vehicles"
-                    invisible="document_type != '57'"
                 />
-                <group
-                    name="transported_vehicles_infos"
-                    invisible="document_type != '57'"
-                >
-                    <field name="cte40_veicNovos" invisible="document_type != '57'">
+                <group name="transported_vehicles_infos">
+                    <field name="cte40_veicNovos">
                         <list>
                             <field name="cte40_chassi" />
                             <field name="cte40_cCor" />
@@ -95,11 +85,7 @@
                 </group>
             </page>
             <page name="others" position="inside">
-                <group
-                    name="cte_autxml"
-                    string="Authorized to Download the XML"
-                    invisible="document_type not in ('57',)"
-                >
+                <group name="cte_autxml" string="Authorized to Download the XML">
                     <field name="cte40_autXML" nolabel="1" colspan="2">
                         <list editable="bottom">
                             <field name="partner_id" />
@@ -110,7 +96,7 @@
                 </group>
             </page>
             <page name="delivery" position="after">
-                <page string="Modais" name="modais" invisible="document_type != '57'">
+                <page string="Modais" name="modais">
                     <group>
                         <field name="transport_modal" widget="radio" />
                     </group>

@@ -77,6 +77,23 @@
         </field>
     </record>
 
+    <!-- List of the actions showing documents of several types: a document is
+         opened with the form of its own type (see get_formview_id), as the
+         electronic document modules define their form as a primary view -->
+    <record id="document_tree_all_types" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal.document.tree.all.types</field>
+        <field name="model">l10n_br_fiscal.document</field>
+        <field name="inherit_id" ref="document_tree" />
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list position="attributes">
+                <attribute name="action">get_formview_action</attribute>
+                <attribute name="type">object</attribute>
+            </list>
+        </field>
+    </record>
+
     <record id="document_form" model="ir.ui.view">
         <field name="name">l10n_br_fiscal.document.form</field>
         <field name="model">l10n_br_fiscal.document</field>
@@ -96,7 +113,7 @@
                         string="Confirm"
                         groups="l10n_br_fiscal.group_user"
                         class="btn-primary"
-                        invisible="state_edoc != 'em_digitacao'"
+                        invisible="state_edoc != 'em_digitacao' or imported_document"
                     />
                     <button
                         name="action_document_send"
@@ -120,14 +137,14 @@
                         string="Set to Draft"
                         groups="l10n_br_fiscal.group_user"
                         class="btn-secondary"
-                        invisible="state_edoc in ('em_digitacao', 'autorizada')"
+                        invisible="state_edoc in ('em_digitacao', 'autorizada') or imported_document"
                     />
                     <button
                         name="action_document_cancel"
                         type="object"
                         string="Cancel"
                         groups="l10n_br_fiscal.group_user"
-                        invisible="state_edoc == 'cancelada'"
+                        invisible="state_edoc == 'cancelada' or imported_document"
                     />
                     <button
                         name="action_document_invalidate"
@@ -141,7 +158,7 @@
                         type="object"
                         string="Devolver"
                         groups="l10n_br_fiscal.group_user"
-                        invisible="state_edoc != 'autorizada'"
+                        invisible="state_edoc != 'autorizada' or imported_document"
                     />
                     <field
                         name="state_edoc"

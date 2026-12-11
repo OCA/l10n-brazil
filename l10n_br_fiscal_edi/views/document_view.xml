@@ -76,7 +76,7 @@
                     type="object"
                     string="Carta de Correção"
                     groups="l10n_br_fiscal.group_user"
-                    invisible="state_edoc != 'autorizada'"
+                    invisible="state_edoc != 'autorizada' or imported_document"
                 />
             </button>
             <button name="action_document_back2draft" position="before">
