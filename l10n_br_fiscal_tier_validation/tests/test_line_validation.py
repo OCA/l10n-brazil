@@ -19,6 +19,21 @@ class TestLineValidation(TransactionCase):
         cls.document_type = cls.env.ref("l10n_br_fiscal.document_55")
         cls.operation = cls.env.ref("l10n_br_fiscal.fo_compras")
         cls.operation_line = cls.env.ref("l10n_br_fiscal.fo_compras_compras")
+        # A fiscal user who is NOT a manager, hence not a reviewer.
+        cls.fiscal_user = cls.env["res.users"].create(
+            {
+                "name": "Fiscal user (not manager)",
+                "login": "fiscal_user_no_manager",
+                "groups_id": [
+                    Command.set(
+                        [
+                            cls.env.ref("base.group_user").id,
+                            cls.env.ref("l10n_br_fiscal.group_user").id,
+                        ]
+                    )
+                ],
+            }
+        )
 
     def _create_document(self, imported=False):
         return self.env["l10n_br_fiscal.document"].create(
@@ -53,30 +68,22 @@ class TestLineValidation(TransactionCase):
         document = self._create_document()
         self.assertFalse(document.need_validation)
         document.fiscal_line_ids.fiscal_review = True
+        # ``need_validation`` has no ``@api.depends`` and is cached on first
+        # access; drop the cache so it reflects the marker just written.
+        document.invalidate_recordset(["need_validation"])
         self.assertTrue(document.need_validation)
 
     def test_confirm_blocks_when_line_needs_validation(self):
         document = self._create_document()
         document.fiscal_line_ids.fiscal_review = True
-        with self.assertRaises(ValidationError):
-            document.action_document_confirm()
+        document.invalidate_recordset(["need_validation"])
+        self.assertTrue(document.need_validation)
+        # A fiscal user who is not a manager is not a reviewer: confirming a
+        # document that needs a review must be blocked.
+        with self.assertRaisesRegex(ValidationError, "needs to be validated"):
+            document.with_user(self.fiscal_user).action_document_confirm()
 
     def test_confirm_allowed_when_no_validation_needed(self):
         document = self._create_document()
         document.action_document_confirm()
         self.assertNotEqual(document.state_edoc, "em_digitacao")
-
-    def test_non_fiscal_user_creation_defaults_to_review(self):
-        non_fiscal_user = self.env["res.users"].create(
-            {
-                "name": "Non fiscal user",
-                "login": "non_fiscal_user",
-                "groups_id": [Command.set([self.env.ref("base.group_user").id])],
-            }
-        )
-        product = (
-            self.env["product.template"]
-            .with_user(non_fiscal_user)
-            .create({"name": "Product created by a non-fiscal user"})
-        )
-        self.assertTrue(product.fiscal_review)

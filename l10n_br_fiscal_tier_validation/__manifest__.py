@@ -1,10 +1,10 @@
 {
     "name": "Fiscal Tier Validation",
-    "summary": "Require a fiscal manager review of fiscal documents, definitions, products and partners.",
+    "summary": "Require fiscal manager review of imported fiscal records.",
     "version": "16.0.1.0.0",
-    "category": "Localization",
+    "category": "Localisation",
     "license": "AGPL-3",
-    "author": "Akretion",
+    "author": "Akretion, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-brazil",
     "depends": [
         "base_tier_validation",
@@ -13,7 +13,6 @@
     "data": [
         "data/tier_definition.xml",
     ],
-    "demo": [],
     "installable": True,
     "auto_install": False,
 }
