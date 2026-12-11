@@ -5,6 +5,7 @@ from . import test_nfe_import_wizard
 from . import test_nfe_serialize
 from . import test_nfe_serialize_lc
 from . import test_nfe_serialize_sn
+from . import test_nfe_simples_regime
 from . import test_nfe_webservices
 from . import test_nfe_xml_validation
 from . import test_nfe_payment_group
@@ -26,3 +27,4 @@ from . import test_nfe_duplicate
 from . import test_product_match
 from . import test_uom_match
 from . import test_nfe_import_datetime
+from . import test_nfe_simples_activity

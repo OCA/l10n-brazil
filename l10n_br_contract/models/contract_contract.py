@@ -108,6 +108,10 @@ class ContractContract(models.Model):
         self.ensure_one()
         invoice_vals = super()._prepare_invoice(date_invoice, journal)
         invoice_vals.update(self._prepare_br_fiscal_dict())
+        if self.manual_customer_additional_data:
+            invoice_vals["manual_customer_additional_data"] = (
+                self.manual_customer_additional_data
+            )
         return invoice_vals
 
     def _recurring_create_invoice(self, date_ref=False):

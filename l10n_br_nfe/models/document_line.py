@@ -12,9 +12,12 @@ from odoo import _, api, fields
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     CFOP_DESTINATION_EXTERNAL,
+    DOCUMENT_ISSUER_COMPANY,
     EDOC_PURPOSE_COMPLEMENTAR,
     EDOC_PURPOSE_DEVOLUCAO,
     FINAL_CUSTOMER_NO,
+    TAX_FRAMEWORK_SIMPLES,
+    TAX_FRAMEWORK_SIMPLES_EX,
 )
 from odoo.addons.l10n_br_fiscal.constants.icms import ICMS_CST, ICMS_SN_CST
 from odoo.addons.l10n_br_fiscal.tools import remove_non_ascii_characters
@@ -269,6 +272,25 @@ class NFeLine(spec_models.StackedModel):
 
         nfe40_cEAN = self.product_id.barcode or "SEM GTIN"
         export_dict["cEAN"] = export_dict["cEANTrib"] = nfe40_cEAN
+
+        simples_activity = self._nfe_simples_activity()
+        if simples_activity:
+            export_dict["cAtivSN"] = simples_activity
+
+    def _nfe_simples_activity(self):
+        """Activity code of the Simples Nacional of the item (cAtivSN).
+
+        Only the Simples Nacional issuer (CRT 1 or 2) informs it (NT 2026.005),
+        and it comes from the fiscal operation of the line. The pending Simples
+        Nacional option of a regular regime company is not handled.
+        """
+        self.ensure_one()
+        is_simples_issuer = (
+            self.document_id.issuer == DOCUMENT_ISSUER_COMPANY
+            and self.company_id.tax_framework
+            in (TAX_FRAMEWORK_SIMPLES, TAX_FRAMEWORK_SIMPLES_EX)
+        )
+        return is_simples_issuer and self.fiscal_operation_id.simples_ibs_cbs_activity
 
     ###########################################################
     # NF-e tag: DI

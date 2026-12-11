@@ -166,7 +166,8 @@ msgstr "07 - Equiparado a industrial - Por lei específica"
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__industry_type__08
 msgid "08 - Equiparado a industrial - Não enquadrado nos códigos 05, 06 ou 07"
-msgstr "08 - Equiparado a industrial - Não enquadrado nos códigos 05, 06 ou 07"
+msgstr ""
+"08 - Equiparado a industrial - Não enquadrado nos códigos 05, 06 ou 07"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__industry_type__09
@@ -257,6 +258,8 @@ msgid ""
 "1. Default taxes of the <strong>company</strong> <small class=\"text-"
 "muted\">(according to the tax framework)</small>"
 msgstr ""
+"1. Impostos padrão da <strong>empresa</strong> <small class=\"text-"
+"muted\">(conforme o regime tributário)</small>"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
@@ -264,6 +267,8 @@ msgid ""
 "1. You create an order or an invoice<br/><small class=\"text-muted\">sale, "
 "purchase, transfer...</small>"
 msgstr ""
+"1. Você cria um pedido ou uma fatura<br/><small class=\"text-muted\">venda, "
+"compra, transferência...</small>"
 
 #. module: l10n_br_fiscal
 #: model:uom.uom,name:l10n_br_fiscal.UOM_UN1000
@@ -320,9 +325,11 @@ msgstr "2 - Redução de base de cálculo"
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__sale_report__icms_origin__2
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__stock_move__icms_origin__2
 msgid ""
-"2 – Estrangeira – adquirida no mercado interno, exceto a indicada no código 7"
+"2 – Estrangeira – adquirida no mercado interno, exceto a indicada no código "
+"7"
 msgstr ""
-"2 - Estrangeira - adquirida no mercado interno, exceto a indicada no código 7"
+"2 - Estrangeira - adquirida no mercado interno, exceto a indicada no código "
+"7"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
@@ -337,6 +344,8 @@ msgid ""
 "2. You pick the operation<br/><small class=\"text-muted\">e.g. \"Venda\" "
 "(sale), \"Bonificação\" (bonus)</small>"
 msgstr ""
+"2. Você escolhe a operação<br/><small class=\"text-muted\">ex.: \"Venda\", "
+"\"Bonificação\"</small>"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation_line__company_tax_framework__3
@@ -388,13 +397,17 @@ msgid ""
 "3. Rules of the <strong>operation line</strong> <small class=\"text-"
 "muted\">(e.g. shipment without PIS/COFINS)</small>"
 msgstr ""
+"3. Regras da <strong>linha da operação</strong> <small class=\"text-"
+"muted\">(ex.: remessa sem PIS/COFINS)</small>"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 msgid ""
-"3. The system picks the right line<br/><small class=\"text-muted\">according "
-"to the customer, the product and the tax framework of your company</small>"
+"3. The system picks the right line<br/><small class=\"text-muted\">according"
+" to the customer, the product and the tax framework of your company</small>"
 msgstr ""
+"3. O sistema escolhe a linha certa<br/><small class=\"text-muted\">conforme "
+"o cliente, o produto e o regime tributário da sua empresa</small>"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_operation_line__company_tax_framework__4
@@ -435,17 +448,17 @@ msgstr "4 - Suspensão"
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__stock_move__icms_origin__4
 msgid ""
 "4 – Nacional – cuja produção tenha sido feita em conformidade com os "
-"processos produtivos básicos de que tratam o Decreto-lei n° 288/67 e as Leis "
-"(federais) nos 8.428/91, 8.397/91, 10.176/2001 e 11.484/2007"
+"processos produtivos básicos de que tratam o Decreto-lei n° 288/67 e as Leis"
+" (federais) nos 8.428/91, 8.397/91, 10.176/2001 e 11.484/2007"
 msgstr ""
 "4 - Nacional - cuja produção tenha sido feita em conformidade com os "
-"processos produtivos básicos de que tratam o Decreto-Lei nº 288/67 e as Leis "
-"(federais) nºs 8.248/91, 8.387/91, 10.176/2001 e 11.484/2007"
+"processos produtivos básicos de que tratam o Decreto-Lei nº 288/67 e as Leis"
+" (federais) nºs 8.248/91, 8.387/91, 10.176/2001 e 11.484/2007"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid "4. Rules of the <strong>CFOP</strong>"
-msgstr ""
+msgstr "4. Regras do <strong>CFOP</strong>"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
@@ -453,6 +466,8 @@ msgid ""
 "4. The invoice comes out ready<br/><small class=\"text-muted\">CFOP, taxes "
 "and messages filled in</small>"
 msgstr ""
+"4. A nota sai pronta<br/><small class=\"text-muted\">CFOP, impostos e "
+"mensagens preenchidos</small>"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_tax_definition__benefit_type__5
@@ -493,9 +508,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid ""
 "5. Rules of the <strong>fiscal profile of the\n"
-"                                    partner</strong> <small class=\"text-"
-"muted\">(the final word)</small>"
+"                                    partner</strong> <small class=\"text-muted\">(the final word)</small>"
 msgstr ""
+"5. Regras do <strong>perfil fiscal do parceiro</strong> <small class=\"text-"
+"muted\">(a palavra final)</small>"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__account_invoice_report__icms_origin__6
@@ -612,18 +628,18 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid ""
 "<strong>A tax definition is an exception rule</strong>:\n"
-"                                it says \"in this situation, this tax "
-"behaves like\n"
-"                                this\" (is not levied, is suspended, uses "
-"another\n"
-"                                rate...). Where there is no exception rule, "
-"the\n"
-"                                default taxes of the company apply and, in "
-"normal\n"
-"                                regime companies, those of the NCM of the "
-"product and\n"
+"                                it says \"in this situation, this tax behaves like\n"
+"                                this\" (is not levied, is suspended, uses another\n"
+"                                rate...). Where there is no exception rule, the\n"
+"                                default taxes of the company apply and, in normal\n"
+"                                regime companies, those of the NCM of the product and\n"
 "                                of the ICMS regulation."
 msgstr ""
+"<strong>Uma definição tributária é uma regra de exceção</strong>: ela diz "
+"\"nesta situação, este imposto se comporta assim\" (não incide, fica "
+"suspenso, usa outra alíquota...). Onde não há regra de exceção, valem os "
+"impostos padrão da empresa e, nas empresas do regime normal, os do NCM do "
+"produto e do regulamento do ICMS."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.document_form
@@ -635,25 +651,28 @@ msgstr "<strong>Autorizada</strong>"
 msgid ""
 "<strong>Be careful when editing:</strong> changing the\n"
 "                                percentage here changes the calculation in\n"
-"                                <em>every</em> place that uses this rate. If "
-"the change\n"
-"                                applies to a single case, the right way is "
-"to create a\n"
+"                                <em>every</em> place that uses this rate. If the change\n"
+"                                applies to a single case, the right way is to create a\n"
 "                                new rate and point the specific rule to it."
 msgstr ""
+"<strong>Cuidado ao editar:</strong> alterar o percentual aqui muda o cálculo"
+" em <em>todos</em> os lugares que usam esta alíquota. Se a mudança vale para"
+" um único caso, o caminho certo é criar uma nova alíquota e apontar a regra "
+"específica para ela."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 msgid ""
 "<strong>Before creating a new operation</strong>,\n"
-"                                check whether a similar one already exists. "
-"The most\n"
-"                                common operations (sale, purchase, return, "
-"transfer,\n"
-"                                bonus, simple shipment, industrialization "
-"on\n"
+"                                check whether a similar one already exists. The most\n"
+"                                common operations (sale, purchase, return, transfer,\n"
+"                                bonus, simple shipment, industrialization on\n"
 "                                order...) are already registered."
 msgstr ""
+"<strong>Antes de criar uma nova operação</strong>, verifique se já não "
+"existe uma parecida. As operações mais comuns (venda, compra, devolução, "
+"transferência, bonificação, simples remessa, industrialização por "
+"encomenda...) já estão cadastradas."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.document_form
@@ -669,163 +688,166 @@ msgstr "<strong>Operação fiscal</strong>"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 msgid ""
 "<strong>Several companies in the same database?</strong>\n"
-"                                An operation with no company set is valid "
-"for all of\n"
-"                                them. What changes with the tax framework of "
-"each\n"
-"                                company (CST in the normal regime, CSOSN in "
-"the\n"
-"                                Simples Nacional) comes from the default "
-"taxes of the\n"
-"                                company itself and from the lines specific "
-"to each\n"
-"                                framework, when the operation has them. If a "
-"company\n"
-"                                needs a behavior of its own, duplicate the "
-"operation\n"
-"                                and fill in the Company field on the copy: "
-"the change\n"
+"                                An operation with no company set is valid for all of\n"
+"                                them. What changes with the tax framework of each\n"
+"                                company (CST in the normal regime, CSOSN in the\n"
+"                                Simples Nacional) comes from the default taxes of the\n"
+"                                company itself and from the lines specific to each\n"
+"                                framework, when the operation has them. If a company\n"
+"                                needs a behavior of its own, duplicate the operation\n"
+"                                and fill in the Company field on the copy: the change\n"
 "                                does not affect the others."
 msgstr ""
+"<strong>Várias empresas no mesmo banco de dados?</strong> Uma operação sem "
+"empresa definida vale para todas. O que muda com o regime tributário de cada"
+" empresa (CST no regime normal, CSOSN no Simples Nacional) vem dos impostos "
+"padrão da própria empresa e das linhas específicas de cada regime, quando a "
+"operação as tem. Se uma empresa precisar de um comportamento próprio, "
+"duplique a operação e preencha o campo Empresa na cópia: a mudança não afeta"
+" as demais."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_icms_regulation_form
 msgid ""
 "<strong>Simples Nacional</strong> companies do not\n"
-"                                use this table: their ICMS is paid in the "
-"DAS, with\n"
-"                                the percentage of the annex and range "
-"computed on the\n"
+"                                use this table: their ICMS is paid in the DAS, with\n"
+"                                the percentage of the annex and range computed on the\n"
 "                                company."
 msgstr ""
+"Empresas do <strong>Simples Nacional</strong> não usam esta tabela: o ICMS "
+"delas é pago no DAS, com o percentual do anexo e da faixa calculados na "
+"empresa."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.fiscal_res_company_form
 msgid ""
 "<strong>Simples Nacional</strong> company: fill\n"
-"                                in the gross revenue of the last 12 months "
-"and the\n"
-"                                payroll. With them and the main CNAE, the "
-"system\n"
-"                                computes the annex, the range and the R "
-"factor, and\n"
+"                                in the gross revenue of the last 12 months and the\n"
+"                                payroll. With them and the main CNAE, the system\n"
+"                                computes the annex, the range and the R factor, and\n"
 "                                the DAS percentage comes from them."
 msgstr ""
+"Empresa do <strong>Simples Nacional</strong>: preencha a receita bruta dos "
+"últimos 12 meses e a folha de pagamento. Com elas e o CNAE principal, o "
+"sistema calcula o anexo, a faixa e o fator R, e o percentual do DAS sai "
+"deles."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid "<strong>Tax substitution</strong>"
-msgstr ""
+msgstr "<strong>Substituição tributária</strong>"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_icms_regulation_form
 msgid ""
 "<strong>The ICMS regulation is the table that answers:\n"
-"                                \"leaving state X for state Y, what is the "
-"ICMS?\"</strong>\n"
-"                                The ICMS of ordinary sales and purchases "
-"comes from\n"
-"                                here, with nothing to configure per "
-"operation."
+"                                \"leaving state X for state Y, what is the ICMS?\"</strong>\n"
+"                                The ICMS of ordinary sales and purchases comes from\n"
+"                                here, with nothing to configure per operation."
 msgstr ""
+"<strong>O regulamento do ICMS é a tabela que responde: \"saindo do estado X "
+"para o estado Y, qual é o ICMS?\"</strong> O ICMS das vendas e compras "
+"comuns vem daqui, sem nada a configurar por operação."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.ncm_form
 msgid ""
 "<strong>The NCM is the fiscal classification of the\n"
-"                                product.</strong> In normal regime "
-"companies, the IPI\n"
-"                                of each item comes from it and, when the NCM "
-"has its\n"
-"                                own PIS/COFINS rule (Custom PIS/COFINS tab), "
-"so do\n"
-"                                these taxes. Register a single PIS/COFINS "
-"rule per\n"
-"                                NCM. A product with the wrong NCM means the "
-"wrong tax\n"
+"                                product.</strong> In normal regime companies, the IPI\n"
+"                                of each item comes from it and, when the NCM has its\n"
+"                                own PIS/COFINS rule (Custom PIS/COFINS tab), so do\n"
+"                                these taxes. Register a single PIS/COFINS rule per\n"
+"                                NCM. A product with the wrong NCM means the wrong tax\n"
 "                                on every invoice."
 msgstr ""
+"<strong>O NCM é a classificação fiscal do produto.</strong> Nas empresas do "
+"regime normal, o IPI de cada item vem dele e, quando o NCM tem regra própria"
+" de PIS/COFINS (aba PIS/COFINS personalizado), esses impostos também. "
+"Cadastre uma única regra de PIS/COFINS por NCM. Produto com NCM errado "
+"significa imposto errado em todas as notas."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 msgid ""
 "<strong>The fiscal operation tells the system what your\n"
-"                                company is doing</strong>: selling, buying, "
-"returning,\n"
-"                                transferring between branches, sending goods "
-"for\n"
-"                                industrialization... The system uses it to "
-"fill in the\n"
-"                                CFOP, the taxes and the messages of the "
-"invoice by\n"
+"                                company is doing</strong>: selling, buying, returning,\n"
+"                                transferring between branches, sending goods for\n"
+"                                industrialization... The system uses it to fill in the\n"
+"                                CFOP, the taxes and the messages of the invoice by\n"
 "                                itself."
 msgstr ""
+"<strong>A operação fiscal diz ao sistema o que a sua empresa está "
+"fazendo</strong>: vendendo, comprando, devolvendo, transferindo entre "
+"filiais, remetendo mercadoria para industrialização... O sistema a usa para "
+"preencher sozinho o CFOP, os impostos e as mensagens da nota."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid "<strong>The product</strong>"
-msgstr ""
+msgstr "<strong>O produto</strong>"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid ""
 "<strong>The tax framework of\n"
 "                                    your company</strong>"
-msgstr ""
+msgstr "<strong>O regime tributário da sua empresa</strong>"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.fiscal_res_company_form
 msgid ""
 "<strong>The tax framework of the company is the\n"
-"                                central key of the tax calculation.</"
-"strong>\n"
-"                                Everything that depends on the framework "
-"(the invoice\n"
-"                                codes, CST or CSOSN, PIS/COFINS and ICMS) "
-"adjusts\n"
+"                                central key of the tax calculation.</strong>\n"
+"                                Everything that depends on the framework (the invoice\n"
+"                                codes, CST or CSOSN, PIS/COFINS and ICMS) adjusts\n"
 "                                itself from what is configured here."
 msgstr ""
+"<strong>O regime tributário da empresa é a chave central do cálculo dos "
+"impostos.</strong> Tudo o que depende do regime (os códigos da nota, CST ou "
+"CSOSN, PIS/COFINS e ICMS) se ajusta a partir do que está configurado aqui."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_form
 msgid ""
 "<strong>This record is a tax rate</strong>: a\n"
-"                                percentage (or an amount per unit) with the "
-"entry and\n"
-"                                exit tax codes (CST) already defined. Rules "
-"and\n"
-"                                operations point to the rates registered "
-"here."
+"                                percentage (or an amount per unit) with the entry and\n"
+"                                exit tax codes (CST) already defined. Rules and\n"
+"                                operations point to the rates registered here."
 msgstr ""
+"<strong>Este registro é uma alíquota</strong>: um percentual (ou um valor "
+"por unidade) com os códigos de tributação (CST) de entrada e de saída já "
+"definidos. As regras e as operações apontam para as alíquotas cadastradas "
+"aqui."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid "<strong>Who receives</strong>"
-msgstr ""
+msgstr "<strong>Quem recebe</strong>"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid ""
 "<strong>You do not choose the line, the system\n"
-"                                does.</strong> Each operation has one or "
-"more lines,\n"
-"                                and when the document is issued the system "
-"picks by\n"
-"                                itself the one that best matches the "
-"situation."
+"                                does.</strong> Each operation has one or more lines,\n"
+"                                and when the document is issued the system picks by\n"
+"                                itself the one that best matches the situation."
 msgstr ""
+"<strong>Você não escolhe a linha, o sistema escolhe.</strong> Cada operação "
+"tem uma ou mais linhas e, na emissão do documento, o sistema escolhe sozinho"
+" a que melhor corresponde à situação."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.cest_action
 msgid "A CEST is necessary to create fiscal operations for your fiscal moves."
 msgstr ""
-"É necessário um CEST para criar operações fiscais para as suas movimentações "
-"fiscais."
+"É necessário um CEST para criar operações fiscais para as suas movimentações"
+" fiscais."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.cfop_action
 msgid ""
-"A CFOP is necessary to determine the fiscal operations for your fiscal moves."
+"A CFOP is necessary to determine the fiscal operations for your fiscal "
+"moves."
 msgstr ""
 "É necessário um CFOP para determinar as operações fiscais para as suas "
 "movimentações fiscais."
@@ -862,15 +884,15 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.nbm_action
 msgid "A NBM is necessary to create fiscal operations for your fiscal moves."
 msgstr ""
-"É necessária uma NBM para criar operações fiscais para as suas movimentações "
-"fiscais."
+"É necessária uma NBM para criar operações fiscais para as suas movimentações"
+" fiscais."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.nbs_action
 msgid "A NBS is necessary to create fiscal operations for your fiscal moves."
 msgstr ""
-"É necessária uma NBS para criar operações fiscais para as suas movimentações "
-"fiscais."
+"É necessária uma NBS para criar operações fiscais para as suas movimentações"
+" fiscais."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.ncm_action
@@ -920,8 +942,8 @@ msgid ""
 "A Tax IPI control seal is necessary to create fiscal operations for your "
 "fiscal moves."
 msgstr ""
-"É necessário um selo de controle de IPI para criar operações fiscais para as "
-"suas movimentações fiscais."
+"É necessário um selo de controle de IPI para criar operações fiscais para as"
+" suas movimentações fiscais."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.tax_ipi_guideline_class_action
@@ -929,14 +951,14 @@ msgid ""
 "A Tax IPI guideline Class is necessary to create fiscal operations for your "
 "fiscal moves."
 msgstr ""
-"É necessária uma classe de enquadramento de IPI para criar operações fiscais "
-"para as suas movimentações fiscais."
+"É necessária uma classe de enquadramento de IPI para criar operações fiscais"
+" para as suas movimentações fiscais."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.tax_ipi_guideline_action
 msgid ""
-"A Tax IPI guideline is necessary to create fiscal operations for your fiscal "
-"moves."
+"A Tax IPI guideline is necessary to create fiscal operations for your fiscal"
+" moves."
 msgstr ""
 "É necessário um enquadramento de IPI para criar operações fiscais para as "
 "suas movimentações fiscais."
@@ -957,37 +979,38 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid ""
 "A line can be marked to apply only to one company tax\n"
-"                            framework (the tax framework field of the "
-"company, at\n"
+"                            framework (the tax framework field of the company, at\n"
 "                            the top of the line). For an operation to serve\n"
-"                            companies of different frameworks, create one "
-"line for\n"
-"                            each framework, each with its own taxes. When "
-"the\n"
-"                            operation has lines like this, the system uses "
-"the one\n"
-"                            for the framework of <strong>your company</"
-"strong>: the\n"
-"                            Simples Nacional one issues with the Simples own "
-"codes\n"
-"                            (CSOSN) and the normal regime one with the "
-"normal\n"
+"                            companies of different frameworks, create one line for\n"
+"                            each framework, each with its own taxes. When the\n"
+"                            operation has lines like this, the system uses the one\n"
+"                            for the framework of <strong>your company</strong>: the\n"
+"                            Simples Nacional one issues with the Simples own codes\n"
+"                            (CSOSN) and the normal regime one with the normal\n"
 "                            regime codes (CST). <strong>Do not delete these\n"
-"                            lines</strong>: if the company changes "
-"framework, the\n"
-"                            system starts using the other line by itself, "
-"with no\n"
+"                            lines</strong>: if the company changes framework, the\n"
+"                            system starts using the other line by itself, with no\n"
 "                            reconfiguration."
 msgstr ""
+"Uma linha pode ser marcada para valer apenas para um regime tributário da "
+"empresa (o campo de regime tributário da empresa, no topo da linha). Para "
+"que uma operação atenda empresas de regimes diferentes, crie uma linha para "
+"cada regime, cada uma com os seus impostos. Quando a operação tem linhas "
+"assim, o sistema usa a do regime da <strong>sua empresa</strong>: a do "
+"Simples Nacional emite com os códigos próprios do Simples (CSOSN) e a do "
+"regime normal, com os códigos do regime normal (CST). <strong>Não exclua "
+"essas linhas</strong>: se a empresa mudar de regime, o sistema passa a usar "
+"a outra linha sozinho, sem reconfiguração."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_form
 msgid ""
 "A rate with a zero percentage does not mean \"no\n"
-"                                rule\": its tax code (exempt, suspended, not "
-"taxed...)\n"
+"                                rule\": its tax code (exempt, suspended, not taxed...)\n"
 "                                is what goes on the invoice."
 msgstr ""
+"Uma alíquota com percentual zero não significa \"sem regra\": o código de "
+"tributação dela (isento, suspenso, não tributado...) é o que vai na nota."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__report_withholding_display__grouped
@@ -1002,13 +1025,13 @@ msgstr "AMPOLA"
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_uom_uom__code
 msgid ""
-"Abbreviated unit code used in electronic fiscal documents (e.g. NF-e, NFC-"
-"e). Must have a maximum of 6 characters by regulation. e.g. 'UN', 'KG', "
+"Abbreviated unit code used in electronic fiscal documents (e.g. NF-e, "
+"NFC-e). Must have a maximum of 6 characters by regulation. e.g. 'UN', 'KG', "
 "'LITRO', 'CX12UN"
 msgstr ""
-"Código abreviado da unidade usado em documentos fiscais eletrônicos (ex.: NF-"
-"e, NFC-e). Deve ter no máximo 6 caracteres, por regulamentação. Ex.: 'UN', "
-"'KG', 'LITRO', 'CX12UN"
+"Código abreviado da unidade usado em documentos fiscais eletrônicos (ex.: "
+"NF-e, NFC-e). Deve ter no máximo 6 caracteres, por regulamentação. Ex.: "
+"'UN', 'KG', 'LITRO', 'CX12UN"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_cfop__account_move
@@ -1120,6 +1143,15 @@ msgstr "Status da atividade"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_tax_definition__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "Ícone do tipo de atividade"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_operation__simples_ibs_cbs_activity
+msgid ""
+"Activity code of the Simples Nacional for the IBS and the CBS. A Simples "
+"Nacional company informs it in each item of its fiscal documents."
+msgstr ""
+"Código de atividade do Simples Nacional para o IBS e a CBS. A empresa do "
+"Simples Nacional o informa em cada item dos seus documentos fiscais."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.cest_action
@@ -1431,8 +1463,8 @@ msgid ""
 "An Fiscal Product Genre is necessary to create EFD operations for your "
 "fiscal moves."
 msgstr ""
-"É necessário um gênero de produto fiscal para criar operações de EFD para as "
-"suas movimentações fiscais."
+"É necessário um gênero de produto fiscal para criar operações de EFD para as"
+" suas movimentações fiscais."
 
 #. module: l10n_br_fiscal
 #: model:ir.ui.menu,name:l10n_br_fiscal.andresses_menu
@@ -1452,10 +1484,10 @@ msgid ""
 "Annex III and the Annex V, from its R factor. It applies to the operations "
 "whose CFOP does not tell their annex, such as services."
 msgstr ""
-"Anexo do Simples Nacional da atividade principal da empresa, obtido a partir "
-"do seu CNAE principal e, para os serviços, a partir do fator R, que alterna "
-"entre o Anexo III e o Anexo V. Aplica-se às operações cujo CFOP não indica o "
-"anexo, como os serviços."
+"Anexo do Simples Nacional da atividade principal da empresa, obtido a partir"
+" do seu CNAE principal e, para os serviços, a partir do fator R, que alterna"
+" entre o Anexo III e o Anexo V. Aplica-se às operações cujo CFOP não indica "
+"o anexo, como os serviços."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__annual_revenue
@@ -1559,11 +1591,13 @@ msgstr "Autorizada"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid ""
 "Avoid, in the same place, two rules for the same\n"
-"                                tax that apply to the same situation. A "
-"single, well\n"
+"                                tax that apply to the same situation. A single, well\n"
 "                                delimited rule is easier to understand and\n"
 "                                maintain."
 msgstr ""
+"Evite, no mesmo lugar, duas regras para o mesmo imposto que valham para a "
+"mesma situação. Uma regra única e bem delimitada é mais fácil de entender e "
+"de manter."
 
 #. module: l10n_br_fiscal
 #: model:uom.uom,name:l10n_br_fiscal.UOM_BALDE
@@ -1609,12 +1643,13 @@ msgstr "Bebidas alcoólicas, exceto cerveja e chope"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid ""
 "Before creating a new rule, try to understand where\n"
-"                                the current value comes from: often the "
-"right change\n"
-"                                is in the product record (NCM) or in the "
-"operation,\n"
+"                                the current value comes from: often the right change\n"
+"                                is in the product record (NCM) or in the operation,\n"
 "                                not here."
 msgstr ""
+"Antes de criar uma nova regra, procure entender de onde vem o valor atual: "
+"muitas vezes a alteração certa é no cadastro do produto (NCM) ou na "
+"operação, e não aqui."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_tax_definition__benefit_type
@@ -1834,8 +1869,8 @@ msgid ""
 "CFOP below the line description. On quotations the CFOP may still change "
 "until the invoice."
 msgstr ""
-"CFOP abaixo da descrição da linha. Na cotação, o CFOP ainda pode mudar até a "
-"fatura."
+"CFOP abaixo da descrição da linha. Na cotação, o CFOP ainda pode mudar até a"
+" fatura."
 
 #. module: l10n_br_fiscal
 #: model:uom.uom,name:l10n_br_fiscal.UOM_CONJUNTO
@@ -2351,18 +2386,19 @@ msgstr "Cervejas, chopes, refrigerantes, águas e outras bebidas"
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.fiscal_res_company_form
 msgid "Changed framework? The change is made here"
-msgstr ""
+msgstr "Mudou de regime? A alteração é feita aqui"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_icms_regulation_form
 msgid ""
 "Changes here affect <em>all</em> the sales and\n"
-"                                purchases of the companies that use this "
-"regulation.\n"
-"                                When in doubt, confirm with your accountant "
-"before\n"
+"                                purchases of the companies that use this regulation.\n"
+"                                When in doubt, confirm with your accountant before\n"
 "                                changing."
 msgstr ""
+"Alterações aqui afetam <em>todas</em> as vendas e compras das empresas que "
+"usam este regulamento. Na dúvida, confirme com o seu contador antes de "
+"alterar."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_res_partner__is_company
@@ -2647,10 +2683,11 @@ msgstr "Confirmar"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.fiscal_res_company_form
 msgid ""
 "Confirm the change of framework with your\n"
-"                                accountant: the cutoff date matters, and "
-"invoices\n"
+"                                accountant: the cutoff date matters, and invoices\n"
 "                                already issued are not recalculated."
 msgstr ""
+"Confirme a mudança de regime com o seu contador: a data de corte importa, e "
+"as notas já emitidas não são recalculadas."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.invalidate_number_form
@@ -2689,14 +2726,11 @@ msgstr "Preço de custo"
 #. odoo-python
 #: code:addons/l10n_br_fiscal/wizards/document_import_wizard.py:0
 msgid ""
-"Could not read this file as the XML of an electronic fiscal document. Make "
-"sure you uploaded the XML itself, not its printed representation (PDF).\n"
+"Could not read this file as the XML of an electronic fiscal document. Make sure you uploaded the XML itself, not its printed representation (PDF).\n"
 "\n"
 "%(error)s"
 msgstr ""
-"Não foi possível ler este arquivo como o XML de um documento fiscal "
-"eletrônico. Verifique se você enviou o próprio XML, e não a sua "
-"representação impressa (PDF).\n"
+"Não foi possível ler este arquivo como o XML de um documento fiscal eletrônico. Verifique se você enviou o próprio XML, e não a sua representação impressa (PDF).\n"
 "\n"
 "%(error)s"
 
@@ -3084,9 +3118,9 @@ msgstr "Impostos padrão"
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_nbs__operation_indicator_id
 msgid ""
-"Default cIndOp (Operation Indicator) for this NBS, according to Annex VII of "
-"Technical Note No. 004/2025. Automatically propagated to products linked to "
-"this NBS and, from there, to their fiscal document lines."
+"Default cIndOp (Operation Indicator) for this NBS, according to Annex VII of"
+" Technical Note No. 004/2025. Automatically propagated to products linked to"
+" this NBS and, from there, to their fiscal document lines."
 msgstr ""
 "cIndOp (indicador da operação) padrão desta NBS, conforme o Anexo VII da "
 "Nota Técnica nº 004/2025. É propagado automaticamente para os produtos "
@@ -3097,8 +3131,8 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_fiscal.field_product_product__operation_indicator_id
 #: model:ir.model.fields,help:l10n_br_fiscal.field_product_template__operation_indicator_id
 msgid ""
-"Defaults from the NBS' Operation Indicator when the NBS is set. Can still be "
-"selected manually when the NBS has none."
+"Defaults from the NBS' Operation Indicator when the NBS is set. Can still be"
+" selected manually when the NBS has none."
 msgstr ""
 "Vem do indicador da operação da NBS quando a NBS está preenchida. Pode ser "
 "escolhido manualmente quando a NBS não tem indicador."
@@ -3770,10 +3804,11 @@ msgstr "Arquivo a Importar"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid ""
 "Fill in only the conditions you need (destination\n"
-"                                state, NCM, CEST, product...). A blank "
-"condition\n"
+"                                state, NCM, CEST, product...). A blank condition\n"
 "                                applies to all cases."
 msgstr ""
+"Preencha apenas as condições de que precisar (estado de destino, NCM, CEST, "
+"produto...). Uma condição em branco vale para todos os casos."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document__ind_final
@@ -4186,7 +4221,8 @@ msgstr "Linha da operação fiscal abaixo da descrição da linha."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.l10n_br_fiscal_res_config_settings_form
-msgid "Fiscal operation of the document, next to the date and the salesperson."
+msgid ""
+"Fiscal operation of the document, next to the date and the salesperson."
 msgstr "Operação fiscal do documento, ao lado da data e do vendedor."
 
 #. module: l10n_br_fiscal
@@ -4348,14 +4384,15 @@ msgstr "Valor do Frete"
 msgid ""
 "From <strong>Presumed Profit</strong> to\n"
 "                                    <strong>Real Profit</strong>?<br/>\n"
-"                                    <small class=\"text-muted\">Change only "
-"the profit\n"
-"                                    calculation to Real. The default PIS/"
-"COFINS of\n"
-"                                    the company switches by itself from "
-"cumulative to\n"
+"                                    <small class=\"text-muted\">Change only the profit\n"
+"                                    calculation to Real. The default PIS/COFINS of\n"
+"                                    the company switches by itself from cumulative to\n"
 "                                    non-cumulative.</small>"
 msgstr ""
+"Do <strong>Lucro Presumido</strong> para o <strong>Lucro Real</strong>?<br/>"
+" <small class=\"text-muted\">Altere apenas o cálculo do lucro para Real. O "
+"PIS/COFINS padrão da empresa muda sozinho de cumulativo para não "
+"cumulativo.</small>"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_tax_definition__state_from_id
@@ -4394,7 +4431,7 @@ msgstr "Geral"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid "Good practices"
-msgstr ""
+msgstr "Boas práticas"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_line_report__amount_gross
@@ -4416,9 +4453,9 @@ msgid ""
 "invoices, which is the one of the range the company was in the month before "
 "the operation (LC 123/2006, art. 18 and art. 23)."
 msgstr ""
-"Receita bruta acumulada nos 12 meses anteriores ao período de apuração atual "
-"(RBT12). No Simples Nacional, ela define a faixa de cada anexo e, com isso, "
-"as alíquotas efetivas e a alíquota de crédito de ICMS informada nas notas, "
+"Receita bruta acumulada nos 12 meses anteriores ao período de apuração atual"
+" (RBT12). No Simples Nacional, ela define a faixa de cada anexo e, com isso,"
+" as alíquotas efetivas e a alíquota de crédito de ICMS informada nas notas, "
 "que é a da faixa em que a empresa estava no mês anterior à operação (LC "
 "123/2006, art. 18 e art. 23)."
 
@@ -4467,7 +4504,7 @@ msgstr "Tem uma mensagem"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_form
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_icms_regulation_form
 msgid "Help"
-msgstr ""
+msgstr "Ajuda"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document_line__cst_code_prefix_like
@@ -4494,9 +4531,18 @@ msgid "Here you can create NFS-es"
 msgstr "Aqui você pode criar NFS-es"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_res_company__simples_ibs_cbs_regime
+msgid ""
+"How a Simples Nacional company assesses IBS and CBS: within the DAS or under"
+" the regular regime (half-yearly option)."
+msgstr ""
+"Como a empresa do Simples Nacional apura o IBS e a CBS: por dentro do DAS ou"
+" pelo regime regular (opção semestral)."
+
+#. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 msgid "How it works"
-msgstr ""
+msgstr "Como funciona"
 
 #. module: l10n_br_fiscal
 #. odoo-python
@@ -4580,6 +4626,11 @@ msgstr "Código CST do IBS"
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_report_mixin__ibs_value
 msgid "IBS Value"
 msgstr "Valor do IBS"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__simples_ibs_cbs_regime
+msgid "IBS/CBS Regime"
+msgstr "Regime de IBS/CBS"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.fiscal_res_company_form
@@ -6330,17 +6381,18 @@ msgid ""
 msgstr ""
 "Se ativado, os produtos que não correspondem a um cadastro existente serão "
 "criados automaticamente durante a importação. Se desativado (padrão), a "
-"importação exibirá um erro ao encontrar um produto sem correspondência, para "
-"que você o associe nas linhas de produto acima antes de importar."
+"importação exibirá um erro ao encontrar um produto sem correspondência, para"
+" que você o associe nas linhas de produto acima antes de importar."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 msgid ""
 "If you need a variation, <strong>duplicate a\n"
-"                                similar operation</strong> and adjust the "
-"copy. It is\n"
+"                                similar operation</strong> and adjust the copy. It is\n"
 "                                safer than starting from scratch."
 msgstr ""
+"Se precisar de uma variação, <strong>duplique uma operação parecida</strong>"
+" e ajuste a cópia. É mais seguro do que começar do zero."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_res_company__is_industry
@@ -6455,22 +6507,22 @@ msgid ""
 "Indicates that this CFOP is used in operations subject to ICMS Tax "
 "Substitution (Substituição Tributária)."
 msgstr ""
-"Indica que este CFOP é usado em operações sujeitas à Substituição Tributária "
-"do ICMS."
+"Indica que este CFOP é usado em operações sujeitas à Substituição Tributária"
+" do ICMS."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_operation_line__is_icmsst
 msgid ""
-"Indicates that this Operation Line is meant to be used for products/"
-"operations subject to ICMS Tax Substitution (Substituição Tributária), based "
-"on the CFOPs assigned to it. Used to automatically select the right "
-"Operation Line when a Fiscal Operation has separate lines for regular and "
-"ICMS ST scenarios."
+"Indicates that this Operation Line is meant to be used for "
+"products/operations subject to ICMS Tax Substitution (Substituição "
+"Tributária), based on the CFOPs assigned to it. Used to automatically select"
+" the right Operation Line when a Fiscal Operation has separate lines for "
+"regular and ICMS ST scenarios."
 msgstr ""
-"Indica que esta linha de operação se destina a produtos e operações sujeitos "
-"à Substituição Tributária do ICMS, com base nos CFOPs atribuídos a ela. "
-"Usada para selecionar automaticamente a linha de operação correta quando uma "
-"operação fiscal tem linhas separadas para os cenários comuns e de ICMS ST."
+"Indica que esta linha de operação se destina a produtos e operações sujeitos"
+" à Substituição Tributária do ICMS, com base nos CFOPs atribuídos a ela. "
+"Usada para selecionar automaticamente a linha de operação correta quando uma"
+" operação fiscal tem linhas separadas para os cenários comuns e de ICMS ST."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document_line__partner_is_public_entity
@@ -6860,21 +6912,11 @@ msgstr ""
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_tax__withholding_min_value
 msgid ""
-"Legal waiver of withholding (dispensa de retenção): when the value computed "
-"for this withholding tax is equal or lower than this amount, the tax is not "
-"withheld. For instance R$ 10,00 for the IRRF on professional services, per "
-"art. 67 of Lei 9.430/1996 and Solução de Consulta COSIT 258/2024.\n"
-"Kept empty (0,00) means no waiver. It applies to the value computed for one "
-"document line: the Brazilian law sets the limit per payment or credit event, "
-"which the fiscal engine cannot know when it computes the document."
+"Legal waiver of withholding (dispensa de retenção): when the value computed for this withholding tax is equal or lower than this amount, the tax is not withheld. For instance R$ 10,00 for the IRRF on professional services, per art. 67 of Lei 9.430/1996 and Solução de Consulta COSIT 258/2024.\n"
+"Kept empty (0,00) means no waiver. It applies to the value computed for one document line: the Brazilian law sets the limit per payment or credit event, which the fiscal engine cannot know when it computes the document."
 msgstr ""
-"Dispensa legal de retenção: quando o valor calculado para esta retenção for "
-"igual ou inferior a este valor, o imposto não é retido. Por exemplo, R$ "
-"10,00 para o IRRF sobre serviços profissionais, conforme o art. 67 da Lei "
-"9.430/1996 e a Solução de Consulta COSIT 258/2024.\n"
-"Em branco (0,00), não há dispensa. O limite se aplica ao valor calculado "
-"para uma linha do documento: a legislação fixa o limite por pagamento ou "
-"crédito, que o cálculo fiscal não tem como conhecer ao calcular o documento."
+"Dispensa legal de retenção: quando o valor calculado para esta retenção for igual ou inferior a este valor, o imposto não é retido. Por exemplo, R$ 10,00 para o IRRF sobre serviços profissionais, conforme o art. 67 da Lei 9.430/1996 e a Solução de Consulta COSIT 258/2024.\n"
+"Em branco (0,00), não há dispensa. O limite se aplica ao valor calculado para uma linha do documento: a legislação fixa o limite por pagamento ou crédito, que o cálculo fiscal não tem como conhecer ao calcular o documento."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_res_company__report_line_cfop
@@ -6897,7 +6939,7 @@ msgstr "Linha da operação fiscal na linha"
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid "Lines by tax framework"
-msgstr ""
+msgstr "Linhas por regime tributário"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__contract_line__icmsst_base_type__1
@@ -7195,12 +7237,14 @@ msgstr "Tipo de movimento"
 msgid ""
 "Moved from <strong>Simples</strong> to\n"
 "                                    <strong>Presumed Profit</strong>?<br/>\n"
-"                                    <small class=\"text-muted\">Change the "
-"tax\n"
-"                                    framework to \"3 - Regime Normal\" and "
-"the profit\n"
+"                                    <small class=\"text-muted\">Change the tax\n"
+"                                    framework to \"3 - Regime Normal\" and the profit\n"
 "                                    calculation to Presumed.</small>"
 msgstr ""
+"Saiu do <strong>Simples</strong> para o <strong>Lucro "
+"Presumido</strong>?<br/> <small class=\"text-muted\">Altere o regime "
+"tributário para \"3 - Regime Normal\" e o cálculo do lucro para "
+"Presumido.</small>"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__edoc_refund_credit_type__01
@@ -7802,10 +7846,11 @@ msgstr "Objeto"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.comment_action
-msgid "Odoo helps you easily track all activities related to a fiscal comment."
+msgid ""
+"Odoo helps you easily track all activities related to a fiscal comment."
 msgstr ""
-"O Odoo ajuda você a acompanhar facilmente todas as atividades relacionadas a "
-"um comentário fiscal."
+"O Odoo ajuda você a acompanhar facilmente todas as atividades relacionadas a"
+" um comentário fiscal."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.document_all_action
@@ -7816,15 +7861,15 @@ msgstr ""
 msgid ""
 "Odoo helps you easily track all activities related to a fiscal operation."
 msgstr ""
-"O Odoo ajuda você a acompanhar facilmente todas as atividades relacionadas a "
-"uma operação fiscal."
+"O Odoo ajuda você a acompanhar facilmente todas as atividades relacionadas a"
+" uma operação fiscal."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.actions.act_window,help:l10n_br_fiscal.partner_action
 msgid "Odoo helps you easily track all activities related to a partner."
 msgstr ""
-"O Odoo ajuda você a acompanhar facilmente todas as atividades relacionadas a "
-"um parceiro."
+"O Odoo ajuda você a acompanhar facilmente todas as atividades relacionadas a"
+" um parceiro."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__report_withholding_display__detailed
@@ -7835,23 +7880,25 @@ msgstr "Uma linha por imposto"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 msgid ""
 "Only <strong>approved</strong> operations show up\n"
-"                                in documents. Keep the operation in draft "
-"while you\n"
-"                                configure it and approve it when you are "
-"done: its\n"
+"                                in documents. Keep the operation in draft while you\n"
+"                                configure it and approve it when you are done: its\n"
 "                                lines are approved together."
 msgstr ""
+"Somente operações <strong>aprovadas</strong> aparecem nos documentos. "
+"Mantenha a operação em rascunho enquanto a configura e aprove quando "
+"terminar: as linhas dela são aprovadas junto."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_icms_regulation_form
 msgid ""
 "Only <strong>approved</strong> rules apply. When\n"
-"                                more than one fits, the tax benefit comes "
-"first, then\n"
-"                                the specific rule of the NCM, CEST or "
-"product and,\n"
+"                                more than one fits, the tax benefit comes first, then\n"
+"                                the specific rule of the NCM, CEST or product and,\n"
 "                                last, the general rule of the state."
 msgstr ""
+"Somente regras <strong>aprovadas</strong> se aplicam. Quando mais de uma se "
+"encaixa, o benefício fiscal vem primeiro, depois a regra específica do NCM, "
+"do CEST ou do produto e, por último, a regra geral do estado."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__state_edoc__a_enviar
@@ -7933,12 +7980,12 @@ msgstr "Linha de operação"
 #: code:addons/l10n_br_fiscal/models/operation_line.py:0
 msgid ""
 "Operation Line %(line)s: Wildcard Tax Definitions (without NCM, CEST, NBM, "
-"or Taxation Code restrictions) must have at least one Product. Missing on: %"
-"(tax_definitions)s"
+"or Taxation Code restrictions) must have at least one Product. Missing on: "
+"%(tax_definitions)s"
 msgstr ""
 "Linha de operação %(line)s: as definições de imposto genéricas (sem "
-"restrição de NCM, CEST, NBM ou código de tributação) devem ter pelo menos um "
-"produto. Faltando em: %(tax_definitions)s"
+"restrição de NCM, CEST, NBM ou código de tributação) devem ter pelo menos um"
+" produto. Faltando em: %(tax_definitions)s"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_operation_line__line_inverse_id
@@ -7984,18 +8031,18 @@ msgstr "Operações"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.fiscal_res_company_form
 msgid ""
 "Operations that have lines by tax framework\n"
-"                            <strong>do not need to be reconfigured</strong>: "
-"they\n"
-"                            recognize the framework of the company and start "
-"issuing\n"
-"                            with the right codes (CSOSN in the Simples, CST "
-"in the\n"
-"                            normal regime) from the next invoice. Review "
-"with the\n"
-"                            accountant only the operations created for a "
-"specific\n"
+"                            <strong>do not need to be reconfigured</strong>: they\n"
+"                            recognize the framework of the company and start issuing\n"
+"                            with the right codes (CSOSN in the Simples, CST in the\n"
+"                            normal regime) from the next invoice. Review with the\n"
+"                            accountant only the operations created for a specific\n"
 "                            framework."
 msgstr ""
+"As operações que têm linhas por regime tributário <strong>não precisam ser "
+"reconfiguradas</strong>: elas reconhecem o regime da empresa e passam a "
+"emitir com os códigos certos (CSOSN no Simples, CST no regime normal) a "
+"partir da próxima nota. Revise com o contador apenas as operações criadas "
+"para um regime específico."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__account_invoice_report__cfop_destination__2
@@ -8648,8 +8695,8 @@ msgid ""
 "as supplier establishment, acquirer address, recipient address, or other "
 "locations depending on the operation"
 msgstr ""
-"Local do fornecimento a ser identificado no Documento Fiscal Eletrônico (DF-"
-"e), como o estabelecimento do fornecedor, o endereço do adquirente, o "
+"Local do fornecimento a ser identificado no Documento Fiscal Eletrônico "
+"(DF-e), como o estabelecimento do fornecedor, o endereço do adquirente, o "
 "endereço do destinatário ou outros locais, conforme a operação"
 
 #. module: l10n_br_fiscal
@@ -9236,6 +9283,11 @@ msgid "Rejeitada"
 msgstr "Rejeitada"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__simples_ibs_cbs_regime__regular
+msgid "Regular regime (outside the DAS)"
+msgstr "Regime regular (por fora do DAS)"
+
+#. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.ncm_form
 msgid "Related CEST"
 msgstr "CEST relacionado"
@@ -9388,10 +9440,11 @@ msgstr "Revisar"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid ""
 "Review and <strong>approve</strong> the rule as soon\n"
-"                                as you finish configuring it. In the ICMS "
-"regulation,\n"
+"                                as you finish configuring it. In the ICMS regulation,\n"
 "                                only approved rules apply."
 msgstr ""
+"Revise e <strong>aprove</strong> a regra assim que terminar de configurá-la."
+" No regulamento do ICMS, somente as regras aprovadas se aplicam."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_cfop__ind_anula
@@ -9703,6 +9756,11 @@ msgid "Simples Nacional"
 msgstr "Simples Nacional"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_operation__simples_ibs_cbs_activity
+msgid "Simples Nacional Activity (IBS/CBS)"
+msgstr "Atividade do Simples Nacional (IBS/CBS)"
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_res_company__simplified_tax_ids
 msgid ""
 "Simples Nacional effective tax rate for each annex, based on the range the "
@@ -9782,8 +9840,8 @@ msgstr "Origem"
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_operation_indicator__supply_characteristic
 msgid ""
-"Specific characteristic of the supply execution that determines the place of "
-"supply"
+"Specific characteristic of the supply execution that determines the place of"
+" supply"
 msgstr ""
 "Característica específica da execução do fornecimento que determina o local "
 "do fornecimento"
@@ -9862,10 +9920,11 @@ msgstr "Inscrição estadual"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_icms_regulation_form
 msgid ""
 "State benefits (base reduction, exemption for\n"
-"                                certain products) enter here as rules by "
-"state and\n"
+"                                certain products) enter here as rules by state and\n"
 "                                NCM."
 msgstr ""
+"Os benefícios estaduais (redução de base, isenção para determinados "
+"produtos) entram aqui como regras por estado e NCM."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_base_wizard_mixin__document_status
@@ -10244,7 +10303,8 @@ msgstr "Definição de imposto"
 #. odoo-python
 #: code:addons/l10n_br_fiscal/models/tax_definition.py:0
 msgid "Tax Definition already exists for this CFOP and Tax Group !"
-msgstr "Já existe uma definição de imposto para este CFOP e grupo de impostos!"
+msgstr ""
+"Já existe uma definição de imposto para este CFOP e grupo de impostos!"
 
 #. module: l10n_br_fiscal
 #. odoo-python
@@ -10257,7 +10317,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_fiscal/models/tax_definition.py:0
 msgid "Tax Definition already exists for this ICMS and Tax Group !"
-msgstr "Já existe uma definição de imposto para este ICMS e grupo de impostos!"
+msgstr ""
+"Já existe uma definição de imposto para este ICMS e grupo de impostos!"
 
 #. module: l10n_br_fiscal
 #. odoo-python
@@ -10585,7 +10646,7 @@ msgstr "O código do benefício fiscal deve começar com a sigla do estado!"
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid "Tax definitions of the line"
-msgstr ""
+msgstr "Definições fiscais da linha"
 
 #. module: l10n_br_fiscal
 #. odoo-python
@@ -10676,12 +10737,13 @@ msgstr "Mensagem de teste"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_form
 msgid ""
 "The <strong>return operation</strong> links the way\n"
-"                                out to the way back: \"Venda\" (sale), for "
-"example,\n"
-"                                points to \"Devolução de Venda\" (sale "
-"return). The system uses it to fill in the\n"
+"                                out to the way back: \"Venda\" (sale), for example,\n"
+"                                points to \"Devolução de Venda\" (sale return). The system uses it to fill in the\n"
 "                                operation when you return a document."
 msgstr ""
+"A <strong>operação de retorno</strong> liga a ida à volta: \"Venda\", por "
+"exemplo, aponta para \"Devolução de Venda\". O sistema a usa para preencher "
+"a operação quando você devolve um documento."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.l10n_br_fiscal_res_config_settings_form
@@ -10695,28 +10757,31 @@ msgid ""
 "                                whether the product has <strong>tax\n"
 "                                substitution</strong> in each state."
 msgstr ""
+"O NCM, junto com o CEST, também determina se o produto tem "
+"<strong>substituição tributária</strong> em cada estado."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.ncm_form
 msgid ""
 "The complete official table is already\n"
-"                                registered. Your job is to <strong>pick the "
-"right\n"
-"                                NCM on each product</strong>, not to "
-"register\n"
+"                                registered. Your job is to <strong>pick the right\n"
+"                                NCM on each product</strong>, not to register\n"
 "                                NCMs."
 msgstr ""
+"A tabela oficial completa já está cadastrada. O seu trabalho é "
+"<strong>escolher o NCM certo em cada produto</strong>, e não cadastrar NCMs."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_form
 msgid ""
 "The default Brazilian rates (ICMS by state, IPI,\n"
-"                                PIS/COFINS by regime) are already registered "
-"and\n"
-"                                maintained by the community. You normally do "
-"not need\n"
+"                                PIS/COFINS by regime) are already registered and\n"
+"                                maintained by the community. You normally do not need\n"
 "                                to create any."
 msgstr ""
+"As alíquotas padrão brasileiras (ICMS por estado, IPI, PIS/COFINS por "
+"regime) já estão cadastradas e são mantidas pela comunidade. Normalmente "
+"você não precisa criar nenhuma."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.constraint,message:l10n_br_fiscal.constraint_l10n_br_fiscal_cest_dt_end_greater_dt_start
@@ -10754,7 +10819,8 @@ msgstr "A data final deve ser maior ou igual à data inicial."
 msgid ""
 "The fiscal operation %(fiscal_op)s has no return Fiscal Operation defined"
 msgstr ""
-"A operação fiscal %(fiscal_op)s não tem operação fiscal de devolução definida"
+"A operação fiscal %(fiscal_op)s não tem operação fiscal de devolução "
+"definida"
 
 #. module: l10n_br_fiscal
 #. odoo-python
@@ -10766,47 +10832,48 @@ msgstr "A operação fiscal {} não tem operação fiscal de devolução definid
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_icms_regulation_form
 msgid ""
 "The internal and interstate rates of all the\n"
-"                                states are already registered and maintained "
-"by the\n"
-"                                community. Each state has its own tab, with "
-"the ICMS,\n"
+"                                states are already registered and maintained by the\n"
+"                                community. Each state has its own tab, with the ICMS,\n"
 "                                the ICMS ST, the FCP and the tax benefits."
 msgstr ""
+"As alíquotas internas e interestaduais de todos os estados já estão "
+"cadastradas e são mantidas pela comunidade. Cada estado tem a sua aba, com o"
+" ICMS, o ICMS ST, o FCP e os benefícios fiscais."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid ""
 "The line has three CFOPs: one for inside the state,\n"
-"                            one for another state and one for abroad. The "
-"system\n"
+"                            one for another state and one for abroad. The system\n"
 "                            uses the one that matches the address of the\n"
 "                            recipient."
 msgstr ""
+"A linha tem três CFOPs: um para dentro do estado, um para outro estado e um "
+"para o exterior. O sistema usa o que corresponde ao endereço do "
+"destinatário."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid ""
 "The line is only used if it is\n"
-"                            <strong>approved</strong> and within its "
-"validity period\n"
-"                            (start and end dates of the line). When more "
-"than one\n"
-"                            line fits, <strong>the most specific one wins</"
-"strong>,\n"
-"                            that is, the one with the most conditions filled "
-"in."
+"                            <strong>approved</strong> and within its validity period\n"
+"                            (start and end dates of the line). When more than one\n"
+"                            line fits, <strong>the most specific one wins</strong>,\n"
+"                            that is, the one with the most conditions filled in."
 msgstr ""
+"A linha só é usada se estiver <strong>aprovada</strong> e dentro do período "
+"de validade (datas inicial e final da linha). Quando mais de uma linha se "
+"encaixa, <strong>vence a mais específica</strong>, isto é, a que tem mais "
+"condições preenchidas."
 
 #. module: l10n_br_fiscal
 #. odoo-python
 #: code:addons/l10n_br_fiscal/models/document.py:0
 msgid ""
-"The lines of the fiscal document %(document)s must be issued in separate "
-"documents, because they differ in the service:\n"
+"The lines of the fiscal document %(document)s must be issued in separate documents, because they differ in the service:\n"
 "%(groups)s"
 msgstr ""
-"As linhas do documento fiscal %(document)s devem ser emitidas em documentos "
-"separados, porque diferem no serviço:\n"
+"As linhas do documento fiscal %(document)s devem ser emitidas em documentos separados, porque diferem no serviço:\n"
 "%(groups)s"
 
 #. module: l10n_br_fiscal
@@ -10830,30 +10897,31 @@ msgstr "O campo sequência define a ordem em que os impostos são exibidos."
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid ""
 "The system gathers the rules from several places, in\n"
-"                            this order. Each step can override what came "
-"from the\n"
+"                            this order. Each step can override what came from the\n"
 "                            previous one:"
 msgstr ""
+"O sistema reúne as regras de vários lugares, nesta ordem. Cada etapa pode "
+"sobrepor o que veio da anterior:"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid ""
 "The tax definitions tab holds\n"
-"                            <strong>exceptions</strong>: taxes that, on this "
-"line,\n"
-"                            differ from the default (e.g. a shipment that "
-"does not\n"
-"                            pay PIS/COFINS because it is not a sale). If it "
-"is\n"
-"                            empty, the other layers apply: the default taxes "
-"of the\n"
-"                            company, the NCM and the ICMS regulation (in "
-"normal\n"
-"                            regime companies), the CFOP rules and those of "
-"the fiscal\n"
+"                            <strong>exceptions</strong>: taxes that, on this line,\n"
+"                            differ from the default (e.g. a shipment that does not\n"
+"                            pay PIS/COFINS because it is not a sale). If it is\n"
+"                            empty, the other layers apply: the default taxes of the\n"
+"                            company, the NCM and the ICMS regulation (in normal\n"
+"                            regime companies), the CFOP rules and those of the fiscal\n"
 "                            profile of the partner. For ordinary sales and\n"
 "                            purchases, this is enough."
 msgstr ""
+"A aba de definições fiscais guarda <strong>exceções</strong>: impostos que, "
+"nesta linha, diferem do padrão (ex.: uma remessa que não paga PIS/COFINS por"
+" não ser uma venda). Se estiver vazia, valem as outras camadas: os impostos "
+"padrão da empresa, o NCM e o regulamento do ICMS (nas empresas do regime "
+"normal), as regras do CFOP e as do perfil fiscal do parceiro. Para vendas e "
+"compras comuns, isso basta."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_service_type__withholding_at_place
@@ -10870,8 +10938,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_fiscal/models/document.py:0
 msgid ""
-"There is already a fiscal document with this Serie: %(serie)s, Number: %"
-"(number)s!"
+"There is already a fiscal document with this Serie: %(serie)s, Number: "
+"%(number)s!"
 msgstr ""
 "Já existe um documento fiscal com esta série: %(serie)s, número: %(number)s!"
 
@@ -10927,6 +10995,8 @@ msgid ""
 "To retire a rule that no longer applies, set it to\n"
 "                                <strong>Expired</strong>."
 msgstr ""
+"Para aposentar uma regra que não se aplica mais, mude-a para "
+"<strong>Expirado</strong>."
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_dashboard_kanban
@@ -10966,8 +11036,8 @@ msgstr "Valor total antes de quaisquer descontos serem aplicados."
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document_line_report__amount_total
 msgid ""
-"Total before the withholdings, like the vNF of the NF-e. The final amount of "
-"the line, after the withholdings, is its fiscal_amount_total."
+"Total before the withholdings, like the vNF of the NF-e. The final amount of"
+" the line, after the withholdings, is its fiscal_amount_total."
 msgstr ""
 "Total antes das retenções, como o vNF da NF-e. O valor final da linha, "
 "depois das retenções, é o seu fiscal_amount_total."
@@ -11060,6 +11130,11 @@ msgstr "Unidade"
 #: code:addons/l10n_br_fiscal/models/document.py:0
 msgid "Unidentified Consumer"
 msgstr "Consumidor não identificado"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__res_company__simples_ibs_cbs_regime__unified
+msgid "Unified (within the DAS)"
+msgstr "Regime único (por dentro do DAS)"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.constraint,message:l10n_br_fiscal.constraint_uom_uom_unique_code
@@ -11308,20 +11383,20 @@ msgstr "Histórico de comunicação do site"
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid "What the system looks at to pick the line"
-msgstr ""
+msgstr "O que o sistema olha para escolher a linha"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_operation_line__require_product_on_tax_definition
 msgid ""
-"When enabled, every wildcard Tax Definition (without NCM, CEST, NBM, City/"
-"National Taxation Code, or Service Type restrictions) linked to this "
+"When enabled, every wildcard Tax Definition (without NCM, CEST, NBM, "
+"City/National Taxation Code, or Service Type restrictions) linked to this "
 "Operation Line must have at least one Product before the line can be "
 "approved. This validation runs only when the line is set to approved state; "
 "changes to Tax Definitions after approval are not verified."
 msgstr ""
 "Se ativado, toda definição de imposto genérica (sem restrição de NCM, CEST, "
-"NBM, código de tributação municipal/nacional ou tipo de serviço) vinculada a "
-"esta linha de operação deve ter pelo menos um produto antes de a linha ser "
+"NBM, código de tributação municipal/nacional ou tipo de serviço) vinculada a"
+" esta linha de operação deve ter pelo menos um produto antes de a linha ser "
 "aprovada. Esta validação ocorre apenas quando a linha passa para o estado "
 "aprovado; alterações nas definições de imposto após a aprovação não são "
 "verificadas."
@@ -11329,7 +11404,7 @@ msgstr ""
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.tax_definition_form
 msgid "Where a rule can be and which one prevails"
-msgstr ""
+msgstr "Onde uma regra pode estar e qual prevalece"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_operation_indicator__nfse_incidence_location
@@ -11339,7 +11414,7 @@ msgstr "Onde o IBS é devido na NFS-e para este indicador"
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid "Where the goods are going"
-msgstr ""
+msgstr "Para onde vai a mercadoria"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_indicator_form
@@ -11357,12 +11432,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.ncm_form
 msgid ""
 "Whoever defines the correct NCM of a product is\n"
-"                                the <strong>accountant or the supplier</"
-"strong>. The\n"
-"                                purchase invoice is a good reference, but "
-"confirm it,\n"
+"                                the <strong>accountant or the supplier</strong>. The\n"
+"                                purchase invoice is a good reference, but confirm it,\n"
 "                                because suppliers make mistakes too."
 msgstr ""
+"Quem define o NCM correto de um produto é o <strong>contador ou o "
+"fornecedor</strong>. A nota de compra é uma boa referência, mas confirme, "
+"porque fornecedores também erram."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_operation__dashboard_active
@@ -11461,11 +11537,11 @@ msgstr "Você não pode excluir uma Definição de Imposto que não é rascunho 
 #. odoo-python
 #: code:addons/l10n_br_fiscal/models/document.py:0
 msgid ""
-"You cannot delete fiscal document number %(number)s with the status: %"
-"(state)s!"
+"You cannot delete fiscal document number %(number)s with the status: "
+"%(state)s!"
 msgstr ""
-"Você não pode excluir o documento fiscal número %(number)s com o status: %"
-"(state)s!"
+"Você não pode excluir o documento fiscal número %(number)s com o status: "
+"%(state)s!"
 
 #. module: l10n_br_fiscal
 #. odoo-python
@@ -11530,10 +11606,11 @@ msgstr "erpbrasil.edoc"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid ""
 "if the operation has a dedicated line for ICMS\n"
-"                                    ST, it is used when the product has ST "
-"for the\n"
+"                                    ST, it is used when the product has ST for the\n"
 "                                    destination state."
 msgstr ""
+"se a operação tem uma linha dedicada ao ICMS ST, ela é usada quando o "
+"produto tem ST para o estado de destino."
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document_line__icms_relief_type
@@ -11564,15 +11641,18 @@ msgid ""
 "                                    non-taxpayer? And what is its own tax\n"
 "                                    framework?"
 msgstr ""
+"é contribuinte do ICMS, contribuinte isento ou não contribuinte? E qual é o "
+"regime tributário dele?"
 
 #. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.operation_line_form
 msgid ""
 "is it goods for resale, raw material, material\n"
-"                                    for use and consumption, a fixed asset "
-"or a\n"
+"                                    for use and consumption, a fixed asset or a\n"
 "                                    service? Is it domestic or imported?"
 msgstr ""
+"é mercadoria para revenda, matéria-prima, material de uso e consumo, ativo "
+"imobilizado ou serviço? É nacional ou importado?"
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_tax_group__tax_domain__pis_wh
@@ -11663,8 +11743,7 @@ msgstr "PIS RET"
 #~ "Jurídica!"
 
 #~ msgid "Scheduled {} estimate taxes update complete."
-#~ msgstr ""
-#~ "Agendado {} estimativa de impostos atualizados atualização completa."
+#~ msgstr "Agendado {} estimativa de impostos atualizados atualização completa."
 
 #~ msgid "Scheduled {} estimate taxes update..."
 #~ msgstr "Agendado {} estimativa de impostos atualizado..."
@@ -11687,9 +11766,7 @@ msgstr "PIS RET"
 #~ msgid "<i class=\"fa fa-arrow-right\"/> Generate an Access Key"
 #~ msgstr "<i class=\"fa fa-arrow-right\"/> Gerar uma chave de acesso"
 
-#~ msgid ""
-#~ "<i class=\"fa fa-ellipsis-v\" role=\"img\" aria-label=\"Manage\" "
-#~ "title=\"Manage\"/>"
+#~ msgid "<i class=\"fa fa-ellipsis-v\" role=\"img\" aria-label=\"Manage\" title=\"Manage\"/>"
 #~ msgstr ""
 #~ "<i class=\"fa fa-ellipsis-v\" role=\"img\" aria-label=\"Gerenciar\" "
 #~ "title=\"Gerenciar\"/>"
@@ -11882,8 +11959,8 @@ msgstr "PIS RET"
 
 #, python-format
 #~ msgid ""
-#~ "Canceling the document is not allowed: one or more associated documents "
-#~ "have already been authorized."
+#~ "Canceling the document is not allowed: one or more associated documents have"
+#~ " already been authorized."
 #~ msgstr ""
 #~ "O cancelamento do documento não é permitido: um ou mais documentos "
 #~ "associados já foram autorizados."
@@ -12113,18 +12190,17 @@ msgstr "PIS RET"
 #~ msgstr "Operação relacionada"
 
 #~ msgid ""
-#~ "Select the email template that will be sent when this document state "
-#~ "change."
+#~ "Select the email template that will be sent when this document state change."
 #~ msgstr ""
-#~ "Selecione o modelo de e-mail que será enviado quando este documento "
-#~ "enviar alteração."
+#~ "Selecione o modelo de e-mail que será enviado quando este documento enviar "
+#~ "alteração."
 
 #~ msgid ""
 #~ "Select the type of document that will be applied to the email templates "
 #~ "definitions."
 #~ msgstr ""
-#~ "Selecione o tipo de documento que será aplicado às definições de modelos "
-#~ "de e-mail."
+#~ "Selecione o tipo de documento que será aplicado às definições de modelos de "
+#~ "e-mail."
 
 #~ msgid "Send Email"
 #~ msgstr "Enviar E-mail"
@@ -12205,28 +12281,16 @@ msgstr "PIS RET"
 #~ msgstr "<strong style=\"font-size:18px;\">Número do Protocolo:</strong>"
 
 #~ msgid ""
-#~ "A Carta de Correção é disciplinada pelo parágrafo 1o-A do artigo 7o do "
-#~ "Convênio S/N, de 15 de dezembro de 1970 e pode ser utilizada para "
-#~ "regularização de erro ocorrido na emissão de documento fiscal, desde que "
-#~ "o erro não seja relacionado com:<br/>\n"
+#~ "A Carta de Correção é disciplinada pelo parágrafo 1o-A do artigo 7o do Convênio S/N, de 15 de dezembro de 1970 e pode ser utilizada para regularização de erro ocorrido na emissão de documento fiscal, desde que o erro não seja relacionado com:<br/>\n"
 #~ "                  <br/>\n"
-#~ "                  I - as variáveis que determinam o valor do imposto tais "
-#~ "como: base de cálculo, alíquota, diferença de preço, quantidade, valor da "
-#~ "operação ou da prestação;<br/>\n"
-#~ "                  II - a correção de dados cadastrais que impliquem "
-#~ "mudança do remetente ou do destinatário;<br/>\n"
+#~ "                  I - as variáveis que determinam o valor do imposto tais como: base de cálculo, alíquota, diferença de preço, quantidade, valor da operação ou da prestação;<br/>\n"
+#~ "                  II - a correção de dados cadastrais que impliquem mudança do remetente ou do destinatário;<br/>\n"
 #~ "                  III - a data de emissão ou de saída.<br/>"
 #~ msgstr ""
-#~ "A Carta de Correção é disciplinada pelo parágrafo 1o-A do artigo 7o do "
-#~ "Convênio S/N, de 15 de dezembro de 1970 e pode ser utilizada para "
-#~ "regularização de erro ocorrido na emissão de documento fiscal, desde que "
-#~ "o erro não seja relacionado com:<br/>\n"
+#~ "A Carta de Correção é disciplinada pelo parágrafo 1o-A do artigo 7o do Convênio S/N, de 15 de dezembro de 1970 e pode ser utilizada para regularização de erro ocorrido na emissão de documento fiscal, desde que o erro não seja relacionado com:<br/>\n"
 #~ "                  <br/>\n"
-#~ "                  I - as variáveis que determinam o valor do imposto tais "
-#~ "como: base de cálculo, alíquota, diferença de preço, quantidade, valor da "
-#~ "operação ou da prestação;<br/>\n"
-#~ "                  II - a correção de dados cadastrais que impliquem "
-#~ "mudança do remetente ou do destinatário;<br/>\n"
+#~ "                  I - as variáveis que determinam o valor do imposto tais como: base de cálculo, alíquota, diferença de preço, quantidade, valor da operação ou da prestação;<br/>\n"
+#~ "                  II - a correção de dados cadastrais que impliquem mudança do remetente ou do destinatário;<br/>\n"
 #~ "                  III - a data de emissão ou de saída.<br/>"
 
 #~ msgid "Authorization"
@@ -12487,37 +12551,29 @@ msgstr "PIS RET"
 #~ msgstr "Total de Imposto Retido na Fonte"
 
 #~ msgid ""
-#~ "${object.document_type_id.name}: ${object.document_number} Serie: $"
-#~ "{object.document_serie} is: $"
-#~ "{dict(object.fields_get('state').get('state').get('selection')).get(object.state, "
-#~ "'')}"
+#~ "${object.document_type_id.name}: ${object.document_number} Serie: "
+#~ "${object.document_serie} is: "
+#~ "${dict(object.fields_get('state').get('state').get('selection')).get(object.state,"
+#~ " '')}"
 #~ msgstr ""
-#~ "${object.document_type_id.name}: ${object.document_number} Série: $"
-#~ "{object.document_serie} é: $"
-#~ "{dict(object.fields_get('state').get('state').get('selection')).get(object.state, "
-#~ "'')}"
+#~ "${object.document_type_id.name}: ${object.document_number} Série: "
+#~ "${object.document_serie} é: "
+#~ "${dict(object.fields_get('state').get('state').get('selection')).get(object.state,"
+#~ " '')}"
 
 #~ msgid ""
 #~ "<html>\n"
 #~ "                <head></head>\n"
 #~ "                <body style=\"margin: 0; padding: 0;\">\n"
-#~ "                <table border=\"0\" width=\"100%\" cellpadding=\"0\" "
-#~ "bgcolor=\"#ededed\" style=\"padding: 20px; background-color: #ededed; "
-#~ "border-collapse:separate;\">\n"
+#~ "                <table border=\"0\" width=\"100%\" cellpadding=\"0\" bgcolor=\"#ededed\" style=\"padding: 20px; background-color: #ededed; border-collapse:separate;\">\n"
 #~ "                    <tbody>\n"
 #~ "                      <!-- HEADER -->\n"
 #~ "                      <tr>\n"
-#~ "                        <td align=\"center\" style=\"min-width: 590px;"
-#~ "\">\n"
-#~ "                          <table width=\"590\" border=\"0\" "
-#~ "cellpadding=\"0\" bgcolor=\"#875A7B\" style=\"min-width: 590px; "
-#~ "background-color: rgb(135,90,123); padding: 20px; border-"
-#~ "collapse:separate;\">\n"
+#~ "                        <td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "                          <table width=\"590\" border=\"0\" cellpadding=\"0\" bgcolor=\"#875A7B\" style=\"min-width: 590px; background-color: rgb(135,90,123); padding: 20px; border-collapse:separate;\">\n"
 #~ "                            <tr>\n"
 #~ "                              <td valign=\"middle\" align=\"right\">\n"
-#~ "                                <img src=\"/logo.png?company=$"
-#~ "{object.company_id}\" style=\"padding: 0px; margin: 0px; height: auto; "
-#~ "width: 80px;\" alt=\"${object.company_id.name}\">\n"
+#~ "                                <img src=\"/logo.png?company=${object.company_id}\" style=\"padding: 0px; margin: 0px; height: auto; width: 80px;\" alt=\"${object.company_id.name}\">\n"
 #~ "                              </td>\n"
 #~ "                            </tr>\n"
 #~ "                          </table>\n"
@@ -12525,52 +12581,33 @@ msgstr "PIS RET"
 #~ "                      </tr>\n"
 #~ "                      <!-- CONTENT -->\n"
 #~ "                      <tr>\n"
-#~ "                        <td align=\"center\" style=\"min-width: 590px;"
-#~ "\">\n"
-#~ "                          <table width=\"590\" border=\"0\" "
-#~ "cellpadding=\"0\" bgcolor=\"#ffffff\" style=\"min-width: 590px; "
-#~ "background-color: rgb(255, 255, 255); padding: 20px; border-"
-#~ "collapse:separate;\">\n"
+#~ "                        <td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "                          <table width=\"590\" border=\"0\" cellpadding=\"0\" bgcolor=\"#ffffff\" style=\"min-width: 590px; background-color: rgb(255, 255, 255); padding: 20px; border-collapse:separate;\">\n"
 #~ "                            <tbody>\n"
 #~ "                              <tr>\n"
-#~ "                                <td valign=\"top\" style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\">\n"
-#~ "                                  <p>Hello ${object.partner_id.name},</"
-#~ "p>\n"
-#~ "                                  <p>The Fiscal Document $"
-#~ "{object.document_number} has changed.</p>\n"
+#~ "                                <td valign=\"top\" style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\">\n"
+#~ "                                  <p>Hello ${object.partner_id.name},</p>\n"
+#~ "                                  <p>The Fiscal Document ${object.document_number} has changed.</p>\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                              <tr>\n"
-#~ "                                <td style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" "
-#~ "valign=\"top\">\n"
-#~ "                                  Document Number: $"
-#~ "{object.document_number}\n"
+#~ "                                <td style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" valign=\"top\">\n"
+#~ "                                  Document Number: ${object.document_number}\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                              <tr>\n"
-#~ "                                <td style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" "
-#~ "valign=\"top\">\n"
-#~ "                                  Document Serie: $"
-#~ "{object.document_serie}\n"
+#~ "                                <td style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" valign=\"top\">\n"
+#~ "                                  Document Serie: ${object.document_serie}\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                              <tr>\n"
-#~ "                                <td style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" "
-#~ "valign=\"top\">\n"
+#~ "                                <td style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" valign=\"top\">\n"
 #~ "                                  Document Key: ${object.document_key}\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                              <tr>\n"
-#~ "                                <td style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" "
-#~ "valign=\"top\">\n"
-#~ "                                  Document Status: $"
-#~ "{dict(object.fields_get('state').get('state').get('selection')).get(object.state, "
-#~ "'')}\n"
+#~ "                                <td style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" valign=\"top\">\n"
+#~ "                                  Document Status: ${dict(object.fields_get('state').get('state').get('selection')).get(object.state, '')}\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                            </tbody>\n"
@@ -12579,26 +12616,16 @@ msgstr "PIS RET"
 #~ "                      </tr>\n"
 #~ "                      <!-- FOOTER -->\n"
 #~ "                      <tr>\n"
-#~ "                        <td align=\"center\" style=\"min-width: 590px;"
-#~ "\">\n"
-#~ "                          <table width=\"590\" border=\"0\" "
-#~ "cellpadding=\"0\" bgcolor=\"#875A7B\" style=\"min-width: 590px; "
-#~ "background-color: rgb(135,90,123); padding: 20px; border-"
-#~ "collapse:separate;\">\n"
+#~ "                        <td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "                          <table width=\"590\" border=\"0\" cellpadding=\"0\" bgcolor=\"#875A7B\" style=\"min-width: 590px; background-color: rgb(135,90,123); padding: 20px; border-collapse:separate;\">\n"
 #~ "                            <tr>\n"
-#~ "                              <td valign=\"middle\" align=\"left\" "
-#~ "style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: "
-#~ "12px;\">\n"
+#~ "                              <td valign=\"middle\" align=\"left\" style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: 12px;\">\n"
 #~ "                                ${object.company_id.phone}\n"
 #~ "                              </td>\n"
-#~ "                              <td valign=\"middle\" align=\"left\" "
-#~ "style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: "
-#~ "12px;\">\n"
+#~ "                              <td valign=\"middle\" align=\"left\" style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: 12px;\">\n"
 #~ "                                ${object.company_id.email}\n"
 #~ "                              </td>\n"
-#~ "                              <td valign=\"middle\" align=\"left\" "
-#~ "style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: "
-#~ "12px;\">\n"
+#~ "                              <td valign=\"middle\" align=\"left\" style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: 12px;\">\n"
 #~ "                                ${object.company_id.website}\n"
 #~ "                              </td>\n"
 #~ "                            </tr>\n"
@@ -12614,23 +12641,15 @@ msgstr "PIS RET"
 #~ "<html>\n"
 #~ "                <head></head>\n"
 #~ "                <body style=\"margin: 0; padding: 0;\">\n"
-#~ "                <table border=\"0\" width=\"100%\" cellpadding=\"0\" "
-#~ "bgcolor=\"#ededed\" style=\"padding: 20px; background-color: #ededed; "
-#~ "border-collapse:separate;\">\n"
+#~ "                <table border=\"0\" width=\"100%\" cellpadding=\"0\" bgcolor=\"#ededed\" style=\"padding: 20px; background-color: #ededed; border-collapse:separate;\">\n"
 #~ "                    <tbody>\n"
 #~ "                      <!-- HEADER -->\n"
 #~ "                      <tr>\n"
-#~ "                        <td align=\"center\" style=\"min-width: 590px;"
-#~ "\">\n"
-#~ "                          <table width=\"590\" border=\"0\" "
-#~ "cellpadding=\"0\" bgcolor=\"#875A7B\" style=\"min-width: 590px; "
-#~ "background-color: rgb(135,90,123); padding: 20px; border-"
-#~ "collapse:separate;\">\n"
+#~ "                        <td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "                          <table width=\"590\" border=\"0\" cellpadding=\"0\" bgcolor=\"#875A7B\" style=\"min-width: 590px; background-color: rgb(135,90,123); padding: 20px; border-collapse:separate;\">\n"
 #~ "                            <tr>\n"
 #~ "                              <td valign=\"middle\" align=\"right\">\n"
-#~ "                                <img src=\"/logo.png?company=$"
-#~ "{object.company_id}\" style=\"padding: 0px; margin: 0px; height: auto; "
-#~ "width: 80px;\" alt=\"${object.company_id.name}\">\n"
+#~ "                                <img src=\"/logo.png?company=${object.company_id}\" style=\"padding: 0px; margin: 0px; height: auto; width: 80px;\" alt=\"${object.company_id.name}\">\n"
 #~ "                              </td>\n"
 #~ "                            </tr>\n"
 #~ "                          </table>\n"
@@ -12638,52 +12657,33 @@ msgstr "PIS RET"
 #~ "                      </tr>\n"
 #~ "                      <!-- CONTENT -->\n"
 #~ "                      <tr>\n"
-#~ "                        <td align=\"center\" style=\"min-width: 590px;"
-#~ "\">\n"
-#~ "                          <table width=\"590\" border=\"0\" "
-#~ "cellpadding=\"0\" bgcolor=\"#ffffff\" style=\"min-width: 590px; "
-#~ "background-color: rgb(255, 255, 255); padding: 20px; border-"
-#~ "collapse:separate;\">\n"
+#~ "                        <td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "                          <table width=\"590\" border=\"0\" cellpadding=\"0\" bgcolor=\"#ffffff\" style=\"min-width: 590px; background-color: rgb(255, 255, 255); padding: 20px; border-collapse:separate;\">\n"
 #~ "                            <tbody>\n"
 #~ "                              <tr>\n"
-#~ "                                <td valign=\"top\" style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\">\n"
+#~ "                                <td valign=\"top\" style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\">\n"
 #~ "                                  <p>Olá ${object.partner_id.name},</p>\n"
-#~ "                                  <p>O Documento Fiscal $"
-#~ "{object.document_number} foi alterado.</p>\n"
+#~ "                                  <p>O Documento Fiscal ${object.document_number} foi alterado.</p>\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                              <tr>\n"
-#~ "                                <td style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" "
-#~ "valign=\"top\">\n"
-#~ "                                  Número do Documento: $"
-#~ "{object.document_number}\n"
+#~ "                                <td style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" valign=\"top\">\n"
+#~ "                                  Número do Documento: ${object.document_number}\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                              <tr>\n"
-#~ "                                <td style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" "
-#~ "valign=\"top\">\n"
-#~ "                                  Série do Documento: $"
-#~ "{object.document_serie}\n"
+#~ "                                <td style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" valign=\"top\">\n"
+#~ "                                  Série do Documento: ${object.document_serie}\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                              <tr>\n"
-#~ "                                <td style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" "
-#~ "valign=\"top\">\n"
-#~ "                                  Chave do Documento: $"
-#~ "{object.document_key}\n"
+#~ "                                <td style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" valign=\"top\">\n"
+#~ "                                  Chave do Documento: ${object.document_key}\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                              <tr>\n"
-#~ "                                <td style=\"font-"
-#~ "family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" "
-#~ "valign=\"top\">\n"
-#~ "                                  Status do Documento: $"
-#~ "{dict(object.fields_get('state').get('state').get('selection')).get(object.state, "
-#~ "'')}\n"
+#~ "                                <td style=\"font-family:Arial,Helvetica,sans-serif; color: #555; font-size: 14px;\" valign=\"top\">\n"
+#~ "                                  Status do Documento: ${dict(object.fields_get('state').get('state').get('selection')).get(object.state, '')}\n"
 #~ "                                </td>\n"
 #~ "                              </tr>\n"
 #~ "                            </tbody>\n"
@@ -12692,26 +12692,16 @@ msgstr "PIS RET"
 #~ "                      </tr>\n"
 #~ "                      <!-- FOOTER -->\n"
 #~ "                      <tr>\n"
-#~ "                        <td align=\"center\" style=\"min-width: 590px;"
-#~ "\">\n"
-#~ "                          <table width=\"590\" border=\"0\" "
-#~ "cellpadding=\"0\" bgcolor=\"#875A7B\" style=\"min-width: 590px; "
-#~ "background-color: rgb(135,90,123); padding: 20px; border-"
-#~ "collapse:separate;\">\n"
+#~ "                        <td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "                          <table width=\"590\" border=\"0\" cellpadding=\"0\" bgcolor=\"#875A7B\" style=\"min-width: 590px; background-color: rgb(135,90,123); padding: 20px; border-collapse:separate;\">\n"
 #~ "                            <tr>\n"
-#~ "                              <td valign=\"middle\" align=\"left\" "
-#~ "style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: "
-#~ "12px;\">\n"
+#~ "                              <td valign=\"middle\" align=\"left\" style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: 12px;\">\n"
 #~ "                                ${object.company_id.phone}\n"
 #~ "                              </td>\n"
-#~ "                              <td valign=\"middle\" align=\"left\" "
-#~ "style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: "
-#~ "12px;\">\n"
+#~ "                              <td valign=\"middle\" align=\"left\" style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: 12px;\">\n"
 #~ "                                ${object.company_id.email}\n"
 #~ "                              </td>\n"
-#~ "                              <td valign=\"middle\" align=\"left\" "
-#~ "style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: "
-#~ "12px;\">\n"
+#~ "                              <td valign=\"middle\" align=\"left\" style=\"color: #fff; padding-top: 10px; padding-bottom: 10px; font-size: 12px;\">\n"
 #~ "                                ${object.company_id.website}\n"
 #~ "                              </td>\n"
 #~ "                            </tr>\n"
@@ -12831,8 +12821,8 @@ msgstr "PIS RET"
 #~ msgstr "Envio"
 
 #~ msgid ""
-#~ "If activated, allows new manifestations to be automatically searched with "
-#~ "a Cron"
+#~ "If activated, allows new manifestations to be automatically searched with a "
+#~ "Cron"
 #~ msgstr ""
 #~ "Se ativado, permite que novas manifestações sejam automaticamente "
 #~ "pesquisadas com um Cron"
@@ -12992,8 +12982,8 @@ msgstr "PIS RET"
 #~ "Python Library erpbrasil.assinatura not installed, please install ex: pip "
 #~ "install erpbrasil.assinatura."
 #~ msgstr ""
-#~ "Python Library erpbrasil.assinatura não instalada, por favor instale ex: "
-#~ "pip install erpbrasil.assinatura."
+#~ "Python Library erpbrasil.assinatura não instalada, por favor instale ex: pip"
+#~ " install erpbrasil.assinatura."
 
 #~ msgid "file"
 #~ msgstr "arquivo"
@@ -13153,8 +13143,8 @@ msgstr "PIS RET"
 #~ "Replication failed: document attachments [id =% s] is not present in the "
 #~ "database."
 #~ msgstr ""
-#~ "Falha na replicação: os anexos do documento [id =% s] não estão presentes "
-#~ "no banco de dados."
+#~ "Falha na replicação: os anexos do documento [id =% s] não estão presentes no"
+#~ " banco de dados."
 
 #~ msgid "Simplified Tax ID"
 #~ msgstr "ID de imposto simplificado"
@@ -13209,12 +13199,12 @@ msgstr "PIS RET"
 
 #~ msgid ""
 #~ "Obrigatório o preenchimento do Grupo Informações de Pagamento para NF-e e "
-#~ "NFC-e. Para as notas com finalidade de Ajuste ou Devolução o campo Forma "
-#~ "de Pagamento deve ser preenchido com 90 - Sem Pagamento."
+#~ "NFC-e. Para as notas com finalidade de Ajuste ou Devolução o campo Forma de "
+#~ "Pagamento deve ser preenchido com 90 - Sem Pagamento."
 #~ msgstr ""
 #~ "Obrigatório o preenchimento do Grupo Informações de Pagamento para NF-e e "
-#~ "NFC-e. Para as notas com finalidade de Ajuste ou Devolução o campo Forma "
-#~ "de Pagamento deve ser preenchido com 90 - Sem Pagamento."
+#~ "NFC-e. Para as notas com finalidade de Ajuste ou Devolução o campo Forma de "
+#~ "Pagamento deve ser preenchido com 90 - Sem Pagamento."
 
 #~ msgid "Pagamento à Prazo"
 #~ msgstr "Pagamento à Prazo"
@@ -13515,8 +13505,7 @@ msgstr "PIS RET"
 #~ msgid "Série"
 #~ msgstr "Série"
 
-#~ msgid ""
-#~ "There is already a fiscal document with this Serie: {0}, Number: {1} !"
+#~ msgid "There is already a fiscal document with this Serie: {0}, Number: {1} !"
 #~ msgstr "Já existe um documento fiscal com esta Série: {0}, Número: {1} !"
 
 #~ msgid "Time"
@@ -13554,8 +13543,8 @@ msgstr "PIS RET"
 #~ msgstr "Volume"
 
 #~ msgid ""
-#~ "WARNING - When importing a document, you will be informing the issuance "
-#~ "of the corresponding manifest. Do you wish to continue?"
+#~ "WARNING - When importing a document, you will be informing the issuance of "
+#~ "the corresponding manifest. Do you wish to continue?"
 #~ msgstr ""
 #~ "AVISO - Ao importar um documento, você estará informando a emissão do "
 #~ "manifesto correspondente. Você deseja continuar?"
@@ -13564,8 +13553,8 @@ msgstr "PIS RET"
 #~ "WARNING - When saving the XML of a document, you will be informing the "
 #~ "corresponding manifest about the issue. Do you wish to continue?"
 #~ msgstr ""
-#~ "AVISO - Ao salvar o XML de um documento, você estará informando o "
-#~ "manifesto correspondente sobre o problema. Você deseja continuar?"
+#~ "AVISO - Ao salvar o XML de um documento, você estará informando o manifesto "
+#~ "correspondente sobre o problema. Você deseja continuar?"
 
 #~ msgid "Weight"
 #~ msgstr "Peso"

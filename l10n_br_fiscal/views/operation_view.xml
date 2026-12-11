@@ -111,6 +111,7 @@
                                 name="inverse_fiscal_operation_id"
                                 readonly="state != 'draft'"
                             />
+                            <field name="simples_ibs_cbs_activity" />
                         </group>
                     </group>
                     <notebook>

@@ -1,5 +1,6 @@
 import {PosOrder} from "@point_of_sale/app/models/pos_order";
 import {PosStore} from "@point_of_sale/app/store/pos_store";
+import {deserializeDateTime} from "@web/core/l10n/dates";
 import {patch} from "@web/core/utils/patch";
 
 patch(PosOrder.prototype, {
@@ -132,7 +133,12 @@ patch(PosStore.prototype, {
             document_key: move.document_key,
             document_number: move.document_number,
             document_serie: move.document_serie,
-            authorization_date_string: move.authorization_date,
+            // The authorization_date comes in UTC, the receipt shows the local time
+            authorization_date_string: move.authorization_date
+                ? deserializeDateTime(move.authorization_date).toFormat(
+                      "dd/MM/yyyy HH:mm:ss"
+                  )
+                : false,
             document_date_string: move.document_date,
             qr_code: supplement ? supplement.qrcode : false,
             url_consulta: supplement ? supplement.url_key : false,

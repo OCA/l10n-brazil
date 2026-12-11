@@ -66,34 +66,26 @@ msgstr "13 - Por reboque"
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_config_settings__nfe_transmission
 msgid ""
 "1=Emissão normal (não em contingência);\n"
-"2=Contingência FS-IA, com impressão do DANFE em Formulário de Segurança - "
-"Impressor Autônomo;\n"
-"3=Contingência SCAN (Sistema de Contingência do Ambiente Nacional); "
-"*Desativado * NT 2015/002\n"
+"2=Contingência FS-IA, com impressão do DANFE em Formulário de Segurança - Impressor Autônomo;\n"
+"3=Contingência SCAN (Sistema de Contingência do Ambiente Nacional); *Desativado * NT 2015/002\n"
 "4=Contingência EPEC (Evento Prévio da Emissão em Contingência);\n"
-"5=Contingência FS-DA, com impressão do DANFE em Formulário de Segurança - "
-"Documento Auxiliar;\n"
+"5=Contingência FS-DA, com impressão do DANFE em Formulário de Segurança - Documento Auxiliar;\n"
 "6=Contingência SVC-AN (SEFAZ Virtual de Contingência do AN);\n"
 "7=Contingência SVC-RS (SEFAZ Virtual de Contingência do RS);\n"
 "9=Contingência off-line da NFC-e;\n"
 "Observação: Para a NFC-e somente é válida a opção de contingência:\n"
-"9-Contingência Off-Line e, a critério da UF, opção 4-Contingência EPEC. (NT "
-"2015/002)"
+"9-Contingência Off-Line e, a critério da UF, opção 4-Contingência EPEC. (NT 2015/002)"
 msgstr ""
 "1=Emissão normal (não em contingência);\n"
-"2=Contingência FS-IA, com impressão do DANFE em Formulário de Segurança - "
-"Impressor Autônomo;\n"
-"3=Contingência SCAN (Sistema de Contingência do Ambiente Nacional); "
-"*Desativado * NT 2015/002\n"
+"2=Contingência FS-IA, com impressão do DANFE em Formulário de Segurança - Impressor Autônomo;\n"
+"3=Contingência SCAN (Sistema de Contingência do Ambiente Nacional); *Desativado * NT 2015/002\n"
 "4=Contingência EPEC (Evento Prévio da Emissão em Contingência);\n"
-"5=Contingência FS-DA, com impressão do DANFE em Formulário de Segurança - "
-"Documento Auxiliar;\n"
+"5=Contingência FS-DA, com impressão do DANFE em Formulário de Segurança - Documento Auxiliar;\n"
 "6=Contingência SVC-AN (SEFAZ Virtual de Contingência do AN);\n"
 "7=Contingência SVC-RS (SEFAZ Virtual de Contingência do RS);\n"
 "9=Contingência off-line da NFC-e;\n"
 "Observação: Para a NFC-e somente é válida a opção de contingência:\n"
-"9-Contingência Off-Line e, a critério da UF, opção 4-Contingência EPEC. (NT "
-"2015/002)"
+"9-Contingência Off-Line e, a critério da UF, opção 4-Contingência EPEC. (NT 2015/002)"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__nfe_40_di__nfe40_tpViaTransp__2
@@ -149,57 +141,37 @@ msgstr "9 - Meios próprios"
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_res_config_settings_form
 msgid ""
 "<span class=\"o_form_label\">DANFE Print Layout</span>\n"
-"                                <span class=\"fa fa-lg fa-building-o\" "
-"title=\"Values set here are company-specific.\" aria-label=\"Values set here "
-"are company-specific.\" role=\"img\"/>"
+"                                <span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-specific.\" aria-label=\"Values set here are company-specific.\" role=\"img\"/>"
 msgstr ""
 "<span class=\"o_form_label\">Layout de impressão do DANFE</span>\n"
-"                                <span class=\"fa fa-lg fa-building-o\" "
-"title=\"Os valores definidos aqui são específicos de cada empresa.\" aria-"
-"label=\"Os valores definidos aqui são específicos de cada empresa.\" "
-"role=\"img\"/>"
+"                                <span class=\"fa fa-lg fa-building-o\" title=\"Os valores definidos aqui são específicos de cada empresa.\" aria-label=\"Os valores definidos aqui são específicos de cada empresa.\" role=\"img\"/>"
 
 #. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_res_config_settings_form
 msgid ""
 "<span class=\"o_form_label\">NF-e Default Environment</span>\n"
-"                                <span class=\"fa fa-lg fa-building-o\" "
-"title=\"Values set here are company-specific.\" aria-label=\"Values set here "
-"are company-specific.\" role=\"img\"/>"
+"                                <span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-specific.\" aria-label=\"Values set here are company-specific.\" role=\"img\"/>"
 msgstr ""
 "<span class=\"o_form_label\">Ambiente padrão da NF-e</span>\n"
-"                                <span class=\"fa fa-lg fa-building-o\" "
-"title=\"Os valores definidos aqui são específicos de cada empresa.\" aria-"
-"label=\"Os valores definidos aqui são específicos de cada empresa.\" "
-"role=\"img\"/>"
+"                                <span class=\"fa fa-lg fa-building-o\" title=\"Os valores definidos aqui são específicos de cada empresa.\" aria-label=\"Os valores definidos aqui são específicos de cada empresa.\" role=\"img\"/>"
 
 #. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_res_config_settings_form
 msgid ""
 "<span class=\"o_form_label\">NF-e Default Transmission</span>\n"
-"                                <span class=\"fa fa-lg fa-building-o\" "
-"title=\"Values set here are company-specific.\" aria-label=\"Values set here "
-"are company-specific.\" role=\"img\"/>"
+"                                <span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-specific.\" aria-label=\"Values set here are company-specific.\" role=\"img\"/>"
 msgstr ""
 "<span class=\"o_form_label\">Transmissão padrão da NF-e</span>\n"
-"                                <span class=\"fa fa-lg fa-building-o\" "
-"title=\"Os valores definidos aqui são específicos de cada empresa.\" aria-"
-"label=\"Os valores definidos aqui são específicos de cada empresa.\" "
-"role=\"img\"/>"
+"                                <span class=\"fa fa-lg fa-building-o\" title=\"Os valores definidos aqui são específicos de cada empresa.\" aria-label=\"Os valores definidos aqui são específicos de cada empresa.\" role=\"img\"/>"
 
 #. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_res_config_settings_form
 msgid ""
 "<span class=\"o_form_label\">NF-e Default Version</span>\n"
-"                                <span class=\"fa fa-lg fa-building-o\" "
-"title=\"Values set here are company-specific.\" aria-label=\"Values set here "
-"are company-specific.\" role=\"img\"/>"
+"                                <span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-specific.\" aria-label=\"Values set here are company-specific.\" role=\"img\"/>"
 msgstr ""
 "<span class=\"o_form_label\">Versão padrão da NF-e</span>\n"
-"                                <span class=\"fa fa-lg fa-building-o\" "
-"title=\"Os valores definidos aqui são específicos de cada empresa.\" aria-"
-"label=\"Os valores definidos aqui são específicos de cada empresa.\" "
-"role=\"img\"/>"
+"                                <span class=\"fa fa-lg fa-building-o\" title=\"Os valores definidos aqui são específicos de cada empresa.\" aria-label=\"Os valores definidos aqui são específicos de cada empresa.\" role=\"img\"/>"
 
 #. module: l10n_br_nfe
 #: model_terms:ir.actions.act_window,help:l10n_br_nfe.danfe_profile_action
@@ -221,13 +193,13 @@ msgstr "AAMM da emissão"
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_uCom
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_uTrib
 msgid ""
-"Abbreviated unit code used in electronic fiscal documents (e.g. NF-e, NFC-"
-"e). Must have a maximum of 6 characters by regulation. e.g. 'UN', 'KG', "
+"Abbreviated unit code used in electronic fiscal documents (e.g. NF-e, "
+"NFC-e). Must have a maximum of 6 characters by regulation. e.g. 'UN', 'KG', "
 "'LITRO', 'CX12UN"
 msgstr ""
-"Código abreviado da unidade usado em documentos fiscais eletrônicos (ex.: NF-"
-"e, NFC-e). Deve ter no máximo 6 caracteres, por regulamentação. Ex.: 'UN', "
-"'KG', 'LITRO', 'CX12UN"
+"Código abreviado da unidade usado em documentos fiscais eletrônicos (ex.: "
+"NF-e, NFC-e). Deve ter no máximo 6 caracteres, por regulamentação. Ex.: "
+"'UN', 'KG', 'LITRO', 'CX12UN"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event__access_key
@@ -317,13 +289,13 @@ msgstr "Alíquota interestadual das UF envolvidas"
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pICMSInter
 msgid ""
 "Alíquota interestadual das UF envolvidas: - 4% alíquota interestadual para "
-"produtos importados; - 7% para os Estados de origem do Sul e Sudeste (exceto "
-"ES), destinado para os Estados do Norte e Nordeste  ou ES; - 12% para os "
+"produtos importados; - 7% para os Estados de origem do Sul e Sudeste (exceto"
+" ES), destinado para os Estados do Norte e Nordeste  ou ES; - 12% para os "
 "demais casos."
 msgstr ""
 "Alíquota interestadual das UF envolvidas: - 4% alíquota interestadual para "
-"produtos importados; - 7% para os Estados de origem do Sul e Sudeste (exceto "
-"ES), destinado para os Estados do Norte e Nordeste  ou ES; - 12% para os "
+"produtos importados; - 7% para os Estados de origem do Sul e Sudeste (exceto"
+" ES), destinado para os Estados do Norte e Nordeste  ou ES; - 12% para os "
 "demais casos."
 
 #. module: l10n_br_nfe
@@ -380,12 +352,10 @@ msgstr "Assinatura digital padrão RSA"
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_paasignature__nfe40_signatureValue
 msgid ""
 "Assinatura digital padrão RSA\n"
-"Converter o atributo Id do DFe para array de bytes e assinar com a chave "
-"privada do RSA com algoritmo SHA1 gerando um valor no formato base64."
+"Converter o atributo Id do DFe para array de bytes e assinar com a chave privada do RSA com algoritmo SHA1 gerando um valor no formato base64."
 msgstr ""
 "Assinatura digital padrão RSA\n"
-"Converter o atributo Id do DFe para array de bytes e assinar com a chave "
-"privada do RSA com algoritmo SHA1 gerando um valor no formato base64."
+"Converter o atributo Id do DFe para array de bytes e assinar com a chave privada do RSA com algoritmo SHA1 gerando um valor no formato base64."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__partner_id
@@ -858,13 +828,13 @@ msgstr "Chave de acesso das NF-e referenciadas"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_refNFe
 msgid ""
-"Chave de acesso das NF-e referenciadas. Chave de acesso compostas por Código "
-"da UF (tabela do IBGE) + AAMM da emissão + CNPJ do Emitente + modelo, série "
-"e número da NF-e Referenciada + Código Numérico + DV."
+"Chave de acesso das NF-e referenciadas. Chave de acesso compostas por Código"
+" da UF (tabela do IBGE) + AAMM da emissão + CNPJ do Emitente + modelo, série"
+" e número da NF-e Referenciada + Código Numérico + DV."
 msgstr ""
-"Chave de acesso das NF-e referenciadas. Chave de acesso compostas por Código "
-"da UF (tabela do IBGE) + AAMM da emissão + CNPJ do Emitente + modelo, série "
-"e número da NF-e Referenciada + Código Numérico + DV."
+"Chave de acesso das NF-e referenciadas. Chave de acesso compostas por Código"
+" da UF (tabela do IBGE) + AAMM da emissão + CNPJ do Emitente + modelo, série"
+" e número da NF-e Referenciada + Código Numérico + DV."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__invoice_display
@@ -1110,11 +1080,11 @@ msgstr "Código de desembaraço aduaneiro"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_company__nfce_csc_code
 msgid ""
-"Código CSC (Código de Segurança do Contribuinte) fornecido pela SEFAZ para a "
-"NFC-e"
+"Código CSC (Código de Segurança do Contribuinte) fornecido pela SEFAZ para a"
+" NFC-e"
 msgstr ""
-"Código CSC (código de segurança do contribuinte) fornecido pela SEFAZ para a "
-"NFC-e"
+"Código CSC (código de segurança do contribuinte) fornecido pela SEFAZ para a"
+" NFC-e"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move_line__nfe40_EXTIPI
@@ -1153,16 +1123,18 @@ msgstr "Código NCM (8 posições)"
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_NCM
 msgid ""
 "Código NCM (8 posições), será permitida a informação do gênero (posição do "
-"capítulo do NCM) quando a operação não for de comércio exterior (importação/"
-"exportação) ou o produto não seja tributado pelo IPI. Em caso de item de "
-"serviço ou item que não tenham produto (Ex. transferência de crédito, "
-"crédito do ativo imobilizado, etc.), informar o código 00 (zeros) (v2.0)"
+"capítulo do NCM) quando a operação não for de comércio exterior "
+"(importação/exportação) ou o produto não seja tributado pelo IPI. Em caso de"
+" item de serviço ou item que não tenham produto (Ex. transferência de "
+"crédito, crédito do ativo imobilizado, etc.), informar o código 00 (zeros) "
+"(v2.0)"
 msgstr ""
 "Código NCM (8 posições), será permitida a informação do gênero (posição do "
-"capítulo do NCM) quando a operação não for de comércio exterior (importação/"
-"exportação) ou o produto não seja tributado pelo IPI. Em caso de item de "
-"serviço ou item que não tenham produto (ex. transferência de crédito, "
-"crédito do ativo imobilizado, etc.), informar o código 00 (zeros) (v2.0)"
+"capítulo do NCM) quando a operação não for de comércio exterior "
+"(importação/exportação) ou o produto não seja tributado pelo IPI. Em caso de"
+" item de serviço ou item que não tenham produto (ex. transferência de "
+"crédito, crédito do ativo imobilizado, etc.), informar o código 00 (zeros) "
+"(v2.0)"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_veicprod__nfe40_cCorDENATRAN
@@ -1172,15 +1144,11 @@ msgstr "Código da cor segundo as regras"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_veicprod__nfe40_cCorDENATRAN
 msgid ""
-"Código da Cor Segundo as regras de pré-cadastro do DENATRAN: 01-AMARELO;02-"
-"AZUL;03-BEGE;04-BRANCA;05-CINZA;06-DOURADA;07-GRENA \n"
-"08-LARANJA;09-MARROM;10-PRATA;11-PRETA;12-ROSA;13-ROXA;14-VERDE;15-"
-"VERMELHA;16-FANTASIA"
+"Código da Cor Segundo as regras de pré-cadastro do DENATRAN: 01-AMARELO;02-AZUL;03-BEGE;04-BRANCA;05-CINZA;06-DOURADA;07-GRENA \n"
+"08-LARANJA;09-MARROM;10-PRATA;11-PRETA;12-ROSA;13-ROXA;14-VERDE;15-VERMELHA;16-FANTASIA"
 msgstr ""
-"Código da Cor Segundo as regras de pré-cadastro do DENATRAN: 01-AMARELO;02-"
-"AZUL;03-BEGE;04-BRANCA;05-CINZA;06-DOURADA;07-GRENA \n"
-"08-LARANJA;09-MARROM;10-PRATA;11-PRETA;12-ROSA;13-ROXA;14-VERDE;15-"
-"VERMELHA;16-FANTASIA"
+"Código da Cor Segundo as regras de pré-cadastro do DENATRAN: 01-AMARELO;02-AZUL;03-BEGE;04-BRANCA;05-CINZA;06-DOURADA;07-GRENA \n"
+"08-LARANJA;09-MARROM;10-PRATA;11-PRETA;12-ROSA;13-ROXA;14-VERDE;15-VERMELHA;16-FANTASIA"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_tretconsrecinfe__nfe40_cMsg
@@ -1226,7 +1194,8 @@ msgstr "Código de benefício fiscal"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_gcred__nfe40_cCredPresumido
 msgid "Código de Benefício Fiscal de Crédito Presumido na UF aplicado ao item"
-msgstr "Código de benefício fiscal de crédito presumido na UF aplicado ao item"
+msgstr ""
+"Código de benefício fiscal de crédito presumido na UF aplicado ao item"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move_line__nfe40_cEnq
@@ -1286,17 +1255,12 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cAtivSN
 msgid ""
 "Código de atividade do Simples Nacional:\n"
-"01 - Revenda de mercadorias, venda de mercadorias industrializadas pelo "
-"contribuinte - Anexo I.\n"
-"02 - Operações com os demais bens materiais, sem incidência de ICMS – Anexo "
-"I.\n"
-"03 - Venda de mercadorias industrializadas pelo contribuinte, com "
-"industrialização incentivada na Zona Franca de Manaus - Anexo II.\n"
-"04 - Operações com os demais bens materiais, com industrialização "
-"incentivada na Zona Franca de Manaus, sem incidência de ICMS - Anexo II.\n"
+"01 - Revenda de mercadorias, venda de mercadorias industrializadas pelo contribuinte - Anexo I.\n"
+"02 - Operações com os demais bens materiais, sem incidência de ICMS – Anexo I.\n"
+"03 - Venda de mercadorias industrializadas pelo contribuinte, com industrialização incentivada na Zona Franca de Manaus - Anexo II.\n"
+"04 - Operações com os demais bens materiais, com industrialização incentivada na Zona Franca de Manaus, sem incidência de ICMS - Anexo II.\n"
 "90 - Operações não Tributáveis.\n"
-"Observação: informar somente quando o emitente for optante do Simples "
-"Nacional ou estiver com opção pendente."
+"Observação: informar somente quando o emitente for optante do Simples Nacional ou estiver com opção pendente."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -1333,11 +1297,11 @@ msgstr "Código de produto da ANP"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_comb__nfe40_cProdANP
 msgid ""
-"Código de produto da ANP. codificação de produtos do SIMP (http://"
-"www.anp.gov.br)"
+"Código de produto da ANP. codificação de produtos do SIMP "
+"(http://www.anp.gov.br)"
 msgstr ""
-"Código de produto da ANP. codificação de produtos do SIMP (http://"
-"www.anp.gov.br)"
+"Código de produto da ANP. codificação de produtos do SIMP "
+"(http://www.anp.gov.br)"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move_line__nfe40_cMun
@@ -1365,9 +1329,11 @@ msgstr "Código do município de ocorrência"
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cMunFG
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_rettransp__nfe40_cMunFG
 msgid ""
-"Código do Município de Ocorrência do Fato Gerador (utilizar a tabela do IBGE)"
+"Código do Município de Ocorrência do Fato Gerador (utilizar a tabela do "
+"IBGE)"
 msgstr ""
-"Código do município de ocorrência do fato gerador (utilizar a tabela do IBGE)"
+"Código do município de ocorrência do fato gerador (utilizar a tabela do "
+"IBGE)"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_di__nfe40_cExportador
@@ -1435,14 +1401,10 @@ msgstr "Código do produto ou serviço"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cProd
 msgid ""
-"Código do produto ou serviço. Preencher com CFOP caso se trate de itens não "
-"relacionados com mercadorias/produto e que o contribuinte não possua "
-"codificação própria\n"
+"Código do produto ou serviço. Preencher com CFOP caso se trate de itens não relacionados com mercadorias/produto e que o contribuinte não possua codificação própria\n"
 "Formato ”CFOP9999”."
 msgstr ""
-"Código do produto ou serviço. Preencher com CFOP caso se trate de itens não "
-"relacionados com mercadorias/produto e que o contribuinte não possua "
-"codificação própria\n"
+"Código do produto ou serviço. Preencher com CFOP caso se trate de itens não relacionados com mercadorias/produto e que o contribuinte não possua codificação própria\n"
 "Formato \"CFOP9999\"."
 
 #. module: l10n_br_nfe
@@ -1817,12 +1779,12 @@ msgstr "Descrição completa da arma"
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_arma__nfe40_descr
 msgid ""
 "Descrição completa da arma, compreendendo: calibre, marca, capacidade, tipo "
-"de funcionamento, comprimento e demais elementos que permitam a sua perfeita "
-"identificação."
+"de funcionamento, comprimento e demais elementos que permitam a sua perfeita"
+" identificação."
 msgstr ""
 "Descrição completa da arma, compreendendo: calibre, marca, capacidade, tipo "
-"de funcionamento, comprimento e demais elementos que permitam a sua perfeita "
-"identificação."
+"de funcionamento, comprimento e demais elementos que permitam a sua perfeita"
+" identificação."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_deduc__nfe40_xDed
@@ -1855,12 +1817,12 @@ msgstr "Descrição do produto conforme ANP"
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_comb__nfe40_descANP
 msgid ""
 "Descrição do Produto conforme ANP. Utilizar a descrição de produtos do "
-"Sistema de Informações de Movimentação de Produtos - SIMP (http://"
-"www.anp.gov.br/simp/)."
+"Sistema de Informações de Movimentação de Produtos - SIMP "
+"(http://www.anp.gov.br/simp/)."
 msgstr ""
 "Descrição do produto conforme ANP. Utilizar a descrição de produtos do "
-"sistema de informações de movimentação de produtos - SIMP (http://"
-"www.anp.gov.br/simp/)."
+"sistema de informações de movimentação de produtos - SIMP "
+"(http://www.anp.gov.br/simp/)."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_xLocDespacho
@@ -1937,7 +1899,7 @@ msgstr "Exibir PIS/COFINS"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_partner_order
 msgid "Display Partner Order Data"
-msgstr ""
+msgstr "Exibir Dados do Pedido do Parceiro"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_product_additional_info
@@ -2145,11 +2107,13 @@ msgstr "Exibilidade do ISS"
 #: model:ir.model.fields,help:l10n_br_nfe.field_account_move_line__nfe40_indISS
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indISS
 msgid ""
-"Exibilidade do ISS:1-Exigível;2-Não incidente;3-Isenção;4-Exportação;5-"
-"Imunidade;6-Exig.Susp. Judicial;7-Exig.Susp. ADM"
+"Exibilidade do ISS:1-Exigível;2-Não "
+"incidente;3-Isenção;4-Exportação;5-Imunidade;6-Exig.Susp. "
+"Judicial;7-Exig.Susp. ADM"
 msgstr ""
-"Exibilidade do ISS:1-Exigível;2-Não incidente;3-Isenção;4-Exportação;5-"
-"Imunidade;6-Exig.Susp. Judicial;7-Exig.Susp. ADM"
+"Exibilidade do ISS:1-Exigível;2-Não "
+"incidente;3-Isenção;4-Exportação;5-Imunidade;6-Exig.Susp. "
+"Judicial;7-Exig.Susp. ADM"
 
 #. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.document_import_wizard_form
@@ -2268,12 +2232,10 @@ msgstr "Forma de importação quanto"
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_di__nfe40_tpIntermedio
 msgid ""
 "Forma de Importação quanto a intermediação \n"
-"\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t1-por conta propria;2-por conta e ordem;3-"
-"encomenda"
+"\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t1-por conta propria;2-por conta e ordem;3-encomenda"
 msgstr ""
 "Forma de Importação quanto a intermediação \n"
-"\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t1-por conta propria;2-por conta e ordem;3-"
-"encomenda"
+"\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t1-por conta propria;2-por conta e ordem;3-encomenda"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_detpag__nfe40_tPag
@@ -2760,11 +2722,11 @@ msgstr "Identificador de local de destino"
 #: model:ir.model.fields,help:l10n_br_nfe.field_account_move__nfe40_idDest
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_idDest
 msgid ""
-"Identificador de Local de destino da operação (1-Interna;2-Interestadual;3-"
-"Exterior)"
+"Identificador de Local de destino da operação "
+"(1-Interna;2-Interestadual;3-Exterior)"
 msgstr ""
-"Identificador de local de destino da operação (1-Interna;2-Interestadual;3-"
-"Exterior)"
+"Identificador de local de destino da operação "
+"(1-Interna;2-Interestadual;3-Exterior)"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_idCSRT
@@ -2865,8 +2827,8 @@ msgstr "Identificação do vagão (v2.0)"
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_company__nfe_separate_async_process
 msgid ""
 "If enabled, the system will send the NF-e and store the receipt without "
-"immediately consulting it. The user must manually consult the receipt later. "
-"This option is valid only in asynchronous mode."
+"immediately consulting it. The user must manually consult the receipt later."
+" This option is valid only in asynchronous mode."
 msgstr ""
 "Se ativado, o sistema enviará a NF-e e armazenará o recibo sem consultá-lo "
 "imediatamente. O usuário deverá consultar o recibo manualmente depois. Esta "
@@ -2921,8 +2883,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfe_authorize_technical_download_xml
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_config_settings__nfe_authorize_technical_download_xml
 msgid ""
-"Include Technical Support Partner data in persons authorized to download NFe "
-"XML"
+"Include Technical Support Partner data in persons authorized to download NFe"
+" XML"
 msgstr ""
 "Incluir os dados do suporte técnico nas pessoas autorizadas a baixar o XML "
 "da NF-e"
@@ -2973,19 +2935,13 @@ msgstr "Indica se o valor do ICMS desonerado"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indDeduzDeson
 msgid ""
-"Indica se o valor do ICMS desonerado (vICMSDeson) deduz do valor do item "
-"(vProd):\n"
-"0=Valor do ICMS desonerado (vICMSDeson) não deduz do valor do item (vProd) / "
-"total da NF-e;\n"
-"1=Valor do ICMS desonerado (vICMSDeson) deduz do valor do item (vProd) / "
-"total da NF-e."
+"Indica se o valor do ICMS desonerado (vICMSDeson) deduz do valor do item (vProd):\n"
+"0=Valor do ICMS desonerado (vICMSDeson) não deduz do valor do item (vProd) / total da NF-e;\n"
+"1=Valor do ICMS desonerado (vICMSDeson) deduz do valor do item (vProd) / total da NF-e."
 msgstr ""
-"Indica se o valor do ICMS desonerado (vICMSDeson) deduz do valor do item "
-"(vProd):\n"
-"0=Valor do ICMS desonerado (vICMSDeson) não deduz do valor do item (vProd) / "
-"total da NF-e;\n"
-"1=Valor do ICMS desonerado (vICMSDeson) deduz do valor do item (vProd) / "
-"total da NF-e."
+"Indica se o valor do ICMS desonerado (vICMSDeson) deduz do valor do item (vProd):\n"
+"0=Valor do ICMS desonerado (vICMSDeson) não deduz do valor do item (vProd) / total da NF-e;\n"
+"1=Valor do ICMS desonerado (vICMSDeson) deduz do valor do item (vProd) / total da NF-e."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_indSomaPISST
@@ -3068,16 +3024,12 @@ msgstr "Indicador de intermediador/marketplace"
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_indIntermed
 msgid ""
 "Indicador de intermediador/marketplace \n"
-"\t\t\t\t\t\t\t\t\t\t\t0=Operação sem intermediador (em site ou plataforma "
-"própria) \n"
-"\t\t\t\t\t\t\t\t\t\t\t1=Operação em site ou plataforma de terceiros "
-"(intermediadores/marketplace)"
+"\t\t\t\t\t\t\t\t\t\t\t0=Operação sem intermediador (em site ou plataforma própria) \n"
+"\t\t\t\t\t\t\t\t\t\t\t1=Operação em site ou plataforma de terceiros (intermediadores/marketplace)"
 msgstr ""
 "Indicador de intermediador/marketplace \n"
-"\t\t\t\t\t\t\t\t\t\t\t0=Operação sem intermediador (em site ou plataforma "
-"própria) \n"
-"\t\t\t\t\t\t\t\t\t\t\t1=Operação em site ou plataforma de terceiros "
-"(intermediadores/marketplace)"
+"\t\t\t\t\t\t\t\t\t\t\t0=Operação sem intermediador (em site ou plataforma própria) \n"
+"\t\t\t\t\t\t\t\t\t\t\t1=Operação em site ou plataforma de terceiros (intermediadores/marketplace)"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_indPres
@@ -3091,25 +3043,21 @@ msgstr "Indicador de presença do comprador"
 #: model:ir.model.fields,help:l10n_br_nfe.field_account_move__nfe40_indPres
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_indPres
 msgid ""
-"Indicador de presença do comprador no estabelecimento comercial no momento "
-"da oepração:\n"
+"Indicador de presença do comprador no estabelecimento comercial no momento da oepração:\n"
 "0 - Não se aplica (ex.: Nota Fiscal complementar ou de ajuste);\n"
 "1 - Operação presencial;\n"
 "2 - Operação não presencial, internet;\n"
 "3 - Operação não presencial, teleatendimento;\n"
-"4 - Operação não presencial com NFC-e e NFe com DANFE Simplificado Tipo 2 "
-"(com entrega);\n"
+"4 - Operação não presencial com NFC-e e NFe com DANFE Simplificado Tipo 2 (com entrega);\n"
 "5 - Operação presencial, fora do estabelecimento;\n"
 "9 - Operação não presencial, outros."
 msgstr ""
-"Indicador de presença do comprador no estabelecimento comercial no momento "
-"da operação:\n"
+"Indicador de presença do comprador no estabelecimento comercial no momento da operação:\n"
 "0 - Não se aplica (ex.: Nota Fiscal complementar ou de ajuste);\n"
 "1 - Operação presencial;\n"
 "2 - Operação não presencial, internet;\n"
 "3 - Operação não presencial, teleatendimento;\n"
-"4 - Operação não presencial com NFC-e e NF-e com DANFE Simplificado Tipo 2 "
-"(com entrega);\n"
+"4 - Operação não presencial com NFC-e e NF-e com DANFE Simplificado Tipo 2 (com entrega);\n"
 "5 - Operação presencial, fora do estabelecimento;\n"
 "9 - Operação não presencial, outros."
 
@@ -3130,7 +3078,8 @@ msgstr "Indicador do tipo de arma de fogo"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_arma__nfe40_tpArma
-msgid "Indicador do tipo de arma de fogo (0 - Uso permitido; 1 - Uso restrito)"
+msgid ""
+"Indicador do tipo de arma de fogo (0 - Uso permitido; 1 - Uso restrito)"
 msgstr ""
 "Indicador do tipo de arma de fogo (0 - Uso permitido; 1 - Uso restrito)"
 
@@ -3173,11 +3122,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_gPagAntecipado
 msgid ""
-"Informado para abater as parcelas de antecipação de pagamento, conforme Art. "
-"10. § 4º"
+"Informado para abater as parcelas de antecipação de pagamento, conforme Art."
+" 10. § 4º"
 msgstr ""
-"Informado para abater as parcelas de antecipação de pagamento, conforme art. "
-"10. § 4º"
+"Informado para abater as parcelas de antecipação de pagamento, conforme art."
+" 10. § 4º"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_comb
@@ -3397,12 +3346,12 @@ msgstr "Inscrição do emitente na SUFRAMA"
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_users__nfe40_ISUF
 msgid ""
 "Inscrição na SUFRAMA (Obrigatório nas operações com as áreas com benefícios "
-"de incentivos fiscais sob controle da SUFRAMA) PL_005d - 11/08/09 - alterado "
-"para aceitar 8 ou 9 dígitos"
+"de incentivos fiscais sob controle da SUFRAMA) PL_005d - 11/08/09 - alterado"
+" para aceitar 8 ou 9 dígitos"
 msgstr ""
 "Inscrição na SUFRAMA (obrigatório nas operações com as áreas com benefícios "
-"de incentivos fiscais sob controle da SUFRAMA) PL_005d - 11/08/09 - alterado "
-"para aceitar 8 ou 9 dígitos"
+"de incentivos fiscais sob controle da SUFRAMA) PL_005d - 11/08/09 - alterado"
+" para aceitar 8 ou 9 dígitos"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_partner__nfe40_ISUF
@@ -3446,7 +3395,8 @@ msgstr "Item da lista de serviços da LC 116/03"
 #: model:ir.model.fields,help:l10n_br_nfe.field_account_move_line__nfe40_cListServ
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_cListServ
 msgid "Item da lista de serviços da LC 116/03 em que se classifica o serviço."
-msgstr "Item da lista de serviços da LC 116/03 em que se classifica o serviço."
+msgstr ""
+"Item da lista de serviços da LC 116/03 em que se classifica o serviço."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_xJust
@@ -3804,11 +3754,11 @@ msgstr "Motivo da desoneração do ICMS"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_motDesICMS
 msgid ""
-"Motivo da desoneração do ICMS:9-Outros;10=Deficiente Condutor (Convênio ICMS "
-"38/12) 11=Deficiente Não Condutor (Convênio ICMS 38/12)"
+"Motivo da desoneração do ICMS:9-Outros;10=Deficiente Condutor (Convênio ICMS"
+" 38/12) 11=Deficiente Não Condutor (Convênio ICMS 38/12)"
 msgstr ""
-"Motivo da desoneração do ICMS:9-Outros;10=Deficiente Condutor (Convênio ICMS "
-"38/12) 11=Deficiente Não Condutor (Convênio ICMS 38/12)"
+"Motivo da desoneração do ICMS:9-Outros;10=Deficiente Condutor (Convênio ICMS"
+" 38/12) 11=Deficiente Não Condutor (Convênio ICMS 38/12)"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_cana__nfe40_ref
@@ -4357,7 +4307,8 @@ msgstr "Número do processo administrativo"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_nProcesso
 msgid "Número do Processo administrativo ou judicial de suspenção do processo"
-msgstr "Número do processo administrativo ou judicial de suspensão do processo"
+msgstr ""
+"Número do processo administrativo ou judicial de suspensão do processo"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_nRECOPI
@@ -4605,11 +4556,11 @@ msgstr "Percentual adicional inserido"
 #: model:ir.model.fields,help:l10n_br_nfe.field_account_move_line__nfe40_pFCPUFDest
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pFCPUFDest
 msgid ""
-"Percentual adicional inserido na alíquota interna da UF de destino, relativo "
-"ao Fundo de Combate à Pobreza (FCP) naquela UF."
+"Percentual adicional inserido na alíquota interna da UF de destino, relativo"
+" ao Fundo de Combate à Pobreza (FCP) naquela UF."
 msgstr ""
-"Percentual adicional inserido na alíquota interna da UF de destino, relativo "
-"ao Fundo de Combate à Pobreza (FCP) naquela UF."
+"Percentual adicional inserido na alíquota interna da UF de destino, relativo"
+" ao Fundo de Combate à Pobreza (FCP) naquela UF."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_account_move_line__nfe40_pMVAST
@@ -4631,12 +4582,12 @@ msgstr "Percentual de FCP retido por substituição tributária."
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_comb__nfe40_pGNi
 msgid ""
 "Percentual de gás natural importado GLGNi para o produto GLP "
-"(cProdANP=210203001). Informar em número deciaml o percentual do Gás Natural "
-"Importado - GLGNi para o produto GLP. Valores de 0 a 100."
+"(cProdANP=210203001). Informar em número deciaml o percentual do Gás Natural"
+" Importado - GLGNi para o produto GLP. Valores de 0 a 100."
 msgstr ""
 "Percentual de gás natural importado GLGNi para o produto GLP "
-"(cProdANP=210203001). Informar em número deciaml o percentual do Gás Natural "
-"Importado - GLGNi para o produto GLP. Valores de 0 a 100."
+"(cProdANP=210203001). Informar em número deciaml o percentual do Gás Natural"
+" Importado - GLGNi para o produto GLP. Valores de 0 a 100."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_comb__nfe40_pGNn
@@ -4647,12 +4598,12 @@ msgstr "Percentual de gás natural nacional"
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_comb__nfe40_pGNn
 msgid ""
 "Percentual de gás natural nacional - GLGNn para o produto GLP "
-"(cProdANP=210203001). Informar em número decimal o percentual do Gás Natural "
-"Nacional - GLGNn para o produto GLP. Valores de 0 a 100."
+"(cProdANP=210203001). Informar em número decimal o percentual do Gás Natural"
+" Nacional - GLGNn para o produto GLP. Valores de 0 a 100."
 msgstr ""
 "Percentual de gás natural nacional - GLGNn para o produto GLP "
-"(cProdANP=210203001). Informar em número decimal o percentual do Gás Natural "
-"Nacional - GLGNn para o produto GLP. Valores de 0 a 100."
+"(cProdANP=210203001). Informar em número decimal o percentual do Gás Natural"
+" Nacional - GLGNn para o produto GLP. Valores de 0 a 100."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_impostodevol__nfe40_pDevol
@@ -4725,7 +4676,8 @@ msgid ""
 "Percentual para determinação do valor  da Base de Cálculo da operação "
 "própria."
 msgstr ""
-"Percentual para determinação do valor da base de cálculo da operação própria."
+"Percentual para determinação do valor da base de cálculo da operação "
+"própria."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_pFCPSTRet
@@ -4825,7 +4777,8 @@ msgstr "Preço máximo ao consumidor"
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__carrier_receipt
 msgid ""
 "Print an extra receipt for the carrier to sign when collecting the goods, "
-"besides the delivery receipt. It is only printed when the NF-e has a carrier."
+"besides the delivery receipt. It is only printed when the NF-e has a "
+"carrier."
 msgstr ""
 "Imprime um canhoto adicional para a transportadora assinar na retirada da "
 "mercadoria, além do canhoto de entrega. Só é impresso quando a NF-e possui "
@@ -4834,8 +4787,8 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_anp
 msgid ""
-"Print the ANP fuel data (product code, description and state of consumption) "
-"in the product description."
+"Print the ANP fuel data (product code, description and state of consumption)"
+" in the product description."
 msgstr ""
 "Imprime os dados de combustível da ANP (código do produto, descrição e "
 "estado de consumo) na descrição do produto."
@@ -4865,9 +4818,11 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_partner_order
 msgid ""
-"Print the partner's order number and item (xPed and nItemPed) in the product "
-"description."
+"Print the partner's order number and item (xPed and nItemPed) in the product"
+" description."
 msgstr ""
+"Imprime o número e o item do pedido do parceiro (xPed e nItemPed) na "
+"descrição do produto."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_product_additional_info
@@ -4900,8 +4855,8 @@ msgid ""
 "Printing options of the DANFE. When empty, the DANFE is printed with the "
 "default options."
 msgstr ""
-"Opções de impressão do DANFE. Quando vazio, o DANFE é impresso com as opções "
-"padrão."
+"Opções de impressão do DANFE. Quando vazio, o DANFE é impresso com as opções"
+" padrão."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__processador_edoc
@@ -4923,8 +4878,7 @@ msgid ""
 "Processo de emissão utilizado com a seguinte codificação:\n"
 "0 - emissão de NF-e com aplicativo do contribuinte;\n"
 "1 - emissão de NF-e avulsa pelo Fisco;\n"
-"2 - emissão de NF-e avulsa, pelo contribuinte com seu certificado digital, "
-"através do site\n"
+"2 - emissão de NF-e avulsa, pelo contribuinte com seu certificado digital, através do site\n"
 "do Fisco;\n"
 "3 - emissão de NF-e pelo contribuinte com aplicativo fornecido pelo Fisco;\n"
 "4 - emissão de NF-e por Provedor de Assinatura e Autorização - PAA."
@@ -4932,8 +4886,7 @@ msgstr ""
 "Processo de emissão utilizado com a seguinte codificação:\n"
 "0 - emissão de NF-e com aplicativo do contribuinte;\n"
 "1 - emissão de NF-e avulsa pelo Fisco;\n"
-"2 - emissão de NF-e avulsa, pelo contribuinte com seu certificado digital, "
-"através do site\n"
+"2 - emissão de NF-e avulsa, pelo contribuinte com seu certificado digital, através do site\n"
 "do Fisco;\n"
 "3 - emissão de NF-e pelo contribuinte com aplicativo fornecido pelo Fisco;\n"
 "4 - emissão de NF-e por Provedor de Assinatura e Autorização - PAA."
@@ -5474,7 +5427,8 @@ msgstr "Tempo médio de resposta do serviço"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_infrec__nfe40_tMed
 msgid "Tempo médio de resposta do serviço (em segundos) dos últimos 5 minutos"
-msgstr "Tempo médio de resposta do serviço (em segundos) dos últimos 5 minutos"
+msgstr ""
+"Tempo médio de resposta do serviço (em segundos) dos últimos 5 minutos"
 
 #. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.danfe_profile_form
@@ -5561,11 +5515,11 @@ msgstr "Tipo da guia: 1 - GTA; 2 - TTA; 3"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_guiatransito__nfe40_tpGuia
 msgid ""
-"Tipo da Guia: 1 - GTA; 2 - TTA; 3 - DTA; 4 - ATV; 5 - PTV; 6 - GTV; 7 - Guia "
-"Florestal (DOF, SisFlora - PA e MT, SIAM - MG)"
+"Tipo da Guia: 1 - GTA; 2 - TTA; 3 - DTA; 4 - ATV; 5 - PTV; 6 - GTV; 7 - Guia"
+" Florestal (DOF, SisFlora - PA e MT, SIAM - MG)"
 msgstr ""
-"Tipo da guia: 1 - GTA; 2 - TTA; 3 - DTA; 4 - ATV; 5 - PTV; 6 - GTV; 7 - Guia "
-"florestal (DOF, SisFlora - PA e MT, SIAM - MG)"
+"Tipo da guia: 1 - GTA; 2 - TTA; 3 - DTA; 4 - ATV; 5 - PTV; 6 - GTV; 7 - Guia"
+" florestal (DOF, SisFlora - PA e MT, SIAM - MG)"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_veicprod__nfe40_tpOp
@@ -5602,19 +5556,13 @@ msgstr "Tipo de integração do processo"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_card__nfe40_tpIntegra
 msgid ""
-"Tipo de Integração do processo de pagamento com o sistema de automação da "
-"empresa:\n"
-"1 - Pagamento integrado com o sistema de automação da empresa (Ex.: "
-"equipamento TEF, Comércio Eletrônico, POS Integrado);\n"
-"2 - Pagamento não integrado com o sistema de automação da empresa (Ex.: "
-"equipamento POS Simples)."
+"Tipo de Integração do processo de pagamento com o sistema de automação da empresa:\n"
+"1 - Pagamento integrado com o sistema de automação da empresa (Ex.: equipamento TEF, Comércio Eletrônico, POS Integrado);\n"
+"2 - Pagamento não integrado com o sistema de automação da empresa (Ex.: equipamento POS Simples)."
 msgstr ""
-"Tipo de Integração do processo de pagamento com o sistema de automação da "
-"empresa:\n"
-"1 - Pagamento integrado com o sistema de automação da empresa (Ex.: "
-"equipamento TEF, Comércio Eletrônico, POS Integrado);\n"
-"2 - Pagamento não integrado com o sistema de automação da empresa (Ex.: "
-"equipamento POS Simples)."
+"Tipo de Integração do processo de pagamento com o sistema de automação da empresa:\n"
+"1 - Pagamento integrado com o sistema de automação da empresa (Ex.: equipamento TEF, Comércio Eletrônico, POS Integrado);\n"
+"2 - Pagamento não integrado com o sistema de automação da empresa (Ex.: equipamento POS Simples)."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_tpNFCredito
@@ -5645,15 +5593,10 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_company__nfe40_tpRegimeIBSCBS
 msgid ""
 "Tipo de Regime de Apuração do IBS e da CBS:\n"
-"1 - Contribuinte do Simples Nacional (CRT=1 ou 2) com opção pelo regime "
-"regular do IBS e da CBS;\n"
-"2 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='1-"
-"Simples Nacional' sem regime regular do IBS e da CBS;\n"
-"3 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='2-"
-"Simples Nacional, excesso sublimite de receita bruta' sem regime regular do "
-"IBS e da CBS;\n"
-"4 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo Simples "
-"Nacional (CRT=1 ou 2), com regime regular do IBS e da CBS."
+"1 - Contribuinte do Simples Nacional (CRT=1 ou 2) com opção pelo regime regular do IBS e da CBS;\n"
+"2 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='1-Simples Nacional' sem regime regular do IBS e da CBS;\n"
+"3 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT='2-Simples Nacional, excesso sublimite de receita bruta' sem regime regular do IBS e da CBS;\n"
+"4 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo Simples Nacional (CRT=1 ou 2), com regime regular do IBS e da CBS."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5676,11 +5619,11 @@ msgstr "Tipo de combustível-Tabela RENAVAM"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_veicprod__nfe40_tpComb
 msgid ""
-"Tipo de combustível-Tabela RENAVAM: 01-Álcool; 02-Gasolina; 03-Diesel; 16-"
-"Álcool/Gas.; 17-Gas./Álcool/GNV; 18-Gasolina/Elétrico"
+"Tipo de combustível-Tabela RENAVAM: 01-Álcool; 02-Gasolina; 03-Diesel; "
+"16-Álcool/Gas.; 17-Gas./Álcool/GNV; 18-Gasolina/Elétrico"
 msgstr ""
-"Tipo de combustível-Tabela RENAVAM: 01-Álcool; 02-Gasolina; 03-Diesel; 16-"
-"Álcool/Gas.; 17-Gas./Álcool/GNV; 18-Gasolina/Elétrico"
+"Tipo de combustível-Tabela RENAVAM: 01-Álcool; 02-Gasolina; 03-Diesel; "
+"16-Álcool/Gas.; 17-Gas./Álcool/GNV; 18-Gasolina/Elétrico"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_veicprod__nfe40_tpPint
@@ -5720,8 +5663,7 @@ msgstr "Tipo do ato concessório"
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_procref__nfe40_tpAto
 msgid ""
 "Tipo do ato concessório\n"
-"\t\t\t\t\t\t\t\t\t\t\t\t\t\tPara origem do Processo na SEFAZ (indProc=0), "
-"informar o\n"
+"\t\t\t\t\t\t\t\t\t\t\t\t\t\tPara origem do Processo na SEFAZ (indProc=0), informar o\n"
 "tipo de ato concessório:\n"
 "08 - Termo de Acordo;\n"
 "10 - Regime Especial;\n"
@@ -5730,8 +5672,7 @@ msgid ""
 "15 - Convênio ICMS."
 msgstr ""
 "Tipo do ato concessório\n"
-"\t\t\t\t\t\t\t\t\t\t\t\t\t\tPara origem do Processo na SEFAZ (indProc=0), "
-"informar o\n"
+"\t\t\t\t\t\t\t\t\t\t\t\t\t\tPara origem do Processo na SEFAZ (indProc=0), informar o\n"
 "tipo de ato concessório:\n"
 "08 - Termo de Acordo;\n"
 "10 - Regime Especial;\n"
@@ -5912,11 +5853,11 @@ msgstr "UF do CNPJ do estabelecimento onde"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_detpag__nfe40_UFPag
 msgid ""
-"UF do CNPJ do estabelecimento onde o pagamento foi processado/transacionado/"
-"recebido."
+"UF do CNPJ do estabelecimento onde o pagamento foi "
+"processado/transacionado/recebido."
 msgstr ""
-"UF do CNPJ do estabelecimento onde o pagamento foi processado/transacionado/"
-"recebido."
+"UF do CNPJ do estabelecimento onde o pagamento foi "
+"processado/transacionado/recebido."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_guiatransito__nfe40_UFGuia
@@ -6283,7 +6224,8 @@ msgstr "Valor total do seguro"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vServ
-msgid "Valor Total dos Serviços sob não-incidência ou não tributados pelo ICMS"
+msgid ""
+"Valor Total dos Serviços sob não-incidência ou não tributados pelo ICMS"
 msgstr ""
 "Valor total dos serviços sob não-incidência ou não tributados pelo ICMS"
 
@@ -6831,11 +6773,11 @@ msgstr "Valor unitário de tributação"
 #: model:ir.model.fields,help:l10n_br_nfe.field_account_move_line__nfe40_vUnTrib
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_line__nfe40_vUnTrib
 msgid ""
-"Valor unitário de tributação - alterado para aceitar 0 a 10 casas decimais e "
-"11 inteiros"
+"Valor unitário de tributação - alterado para aceitar 0 a 10 casas decimais e"
+" 11 inteiros"
 msgstr ""
-"Valor unitário de tributação - alterado para aceitar 0 a 10 casas decimais e "
-"11 inteiros"
+"Valor unitário de tributação - alterado para aceitar 0 a 10 casas decimais e"
+" 11 inteiros"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_ISTot
@@ -6898,18 +6840,12 @@ msgstr "Via"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_nfe_40_di__nfe40_tpViaTransp
 msgid ""
-"Via de transporte internacional informada na DI ou na Declaração Única de "
-"Importação (DUImp):\n"
-"\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t1-Maritima;2-Fluvial;3-Lacustre;4-Aerea;5-"
-"Postal;6-Ferroviaria;7-Rodoviaria;8-Conduto;9-Meios Proprios;10-Entrada/"
-"Saida Ficta;\n"
+"Via de transporte internacional informada na DI ou na Declaração Única de Importação (DUImp):\n"
+"\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t1-Maritima;2-Fluvial;3-Lacustre;4-Aerea;5-Postal;6-Ferroviaria;7-Rodoviaria;8-Conduto;9-Meios Proprios;10-Entrada/Saida Ficta;\n"
 "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t11-Courier;12-Em maos;13-Por reboque."
 msgstr ""
-"Via de transporte internacional informada na DI ou na Declaração Única de "
-"Importação (DUImp):\n"
-"\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t1-Marítima;2-Fluvial;3-Lacustre;4-Aérea;5-"
-"Postal;6-Ferroviária;7-Rodoviária;8-Conduto;9-Meios Próprios;10-Entrada/"
-"Saída Ficta;\n"
+"Via de transporte internacional informada na DI ou na Declaração Única de Importação (DUImp):\n"
+"\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t1-Marítima;2-Fluvial;3-Lacustre;4-Aérea;5-Postal;6-Ferroviária;7-Rodoviária;8-Conduto;9-Meios Próprios;10-Entrada/Saída Ficta;\n"
 "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t11-Courier;12-Em mãos;13-Por reboque."
 
 #. module: l10n_br_nfe
@@ -6931,8 +6867,9 @@ msgid ""
 "of the primary web services."
 msgstr ""
 "Quando ativado, todos os serviços relacionados à NF-e passam a usar os web "
-"services de contingência. Assim, operações como emitir, cancelar e consultar "
-"NF-e usam os web services de contingência em vez dos web services principais."
+"services de contingência. Assim, operações como emitir, cancelar e consultar"
+" NF-e usam os web services de contingência em vez dos web services "
+"principais."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_company__nfe_enable_sync_transmission
@@ -6940,25 +6877,25 @@ msgstr ""
 msgid ""
 "When enabled, this option configures the system to transmit the NFe "
 "(Electronic Invoice) using a synchronous method instead of an asynchronous "
-"one. This means that the system will wait for an immediate response from the "
-"tax authority's system (SEFAZ) upon submission of the NFe, providing quicker "
-"feedback on the submission status. Before activating this option, please "
-"ensure that the SEFAZ in your state supports synchronous processing for NFe "
-"submissions. Failure to verify compatibility may result in transmission "
-"errors or rejections."
+"one. This means that the system will wait for an immediate response from the"
+" tax authority's system (SEFAZ) upon submission of the NFe, providing "
+"quicker feedback on the submission status. Before activating this option, "
+"please ensure that the SEFAZ in your state supports synchronous processing "
+"for NFe submissions. Failure to verify compatibility may result in "
+"transmission errors or rejections."
 msgstr ""
 "Quando ativada, esta opção faz o sistema transmitir a NF-e (Nota Fiscal "
 "Eletrônica) de forma síncrona em vez de assíncrona. Isso significa que o "
-"sistema aguarda a resposta imediata da SEFAZ no envio da NF-e, dando retorno "
-"mais rápido sobre a situação do envio. Antes de ativar esta opção, confirme "
-"que a SEFAZ do seu estado oferece processamento síncrono para o envio de NF-"
-"e. Sem essa verificação, podem ocorrer erros de transmissão ou rejeições."
+"sistema aguarda a resposta imediata da SEFAZ no envio da NF-e, dando retorno"
+" mais rápido sobre a situação do envio. Antes de ativar esta opção, confirme"
+" que a SEFAZ do seu estado oferece processamento síncrono para o envio de "
+"NF-e. Sem essa verificação, podem ocorrer erros de transmissão ou rejeições."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_paper_width
 msgid ""
-"Width of the label paper in mm. The NT 2020.004 requires at least 55 mm; 100 "
-"x 150 mm is the usual shipping label format."
+"Width of the label paper in mm. The NT 2020.004 requires at least 55 mm; 100"
+" x 150 mm is the usual shipping label format."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -7038,11 +6975,11 @@ msgstr "E-mail do expedidor/Recebedor"
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_partner__nfe40_email
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_users__nfe40_email
 msgid ""
-"e-mail do expedidor/Recebedor. O campo pode ser utilizado para informar o e-"
-"mail de recepção da NF-e indicada pelo expedidor"
+"e-mail do expedidor/Recebedor. O campo pode ser utilizado para informar o "
+"e-mail de recepção da NF-e indicada pelo expedidor"
 msgstr ""
-"E-mail do expedidor/Recebedor. O campo pode ser utilizado para informar o e-"
-"mail de recepção da NF-e indicada pelo expedidor"
+"E-mail do expedidor/Recebedor. O campo pode ser utilizado para informar o "
+"e-mail de recepção da NF-e indicada pelo expedidor"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__processador_edoc__oca
@@ -7119,21 +7056,17 @@ msgid ""
 "campos B12, C10 ou E10” v2.0"
 msgstr ""
 "Município de ocorrência do fato gerador do ISSQN. Utilizar a tabela do IBGE "
-"(Anexo VII - Tabela de UF, município e país). \"Atenção, não vincular com os "
-"campos B12, C10 ou E10\" v2.0"
+"(Anexo VII - Tabela de UF, município e país). \"Atenção, não vincular com os"
+" campos B12, C10 ou E10\" v2.0"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_cMunFGIBS
 msgid ""
 "município de ocorrência do fato gerador do fato gerador do IBS / CBS.\n"
-"Campo preenchido somente quando 'indPres = 5 (Operação presencial, fora do "
-"estabelecimento)', e não estiver preenchido o endereço do destinatário "
-"(grupo: E05) nem o local de entrega (grupo: G01)."
+"Campo preenchido somente quando 'indPres = 5 (Operação presencial, fora do estabelecimento)', e não estiver preenchido o endereço do destinatário (grupo: E05) nem o local de entrega (grupo: G01)."
 msgstr ""
 "Município de ocorrência do fato gerador do fato gerador do IBS / CBS.\n"
-"Campo preenchido somente quando 'indPres = 5 (Operação presencial, fora do "
-"estabelecimento)', e não estiver preenchido o endereço do destinatário "
-"(grupo: E05) nem o local de entrega (grupo: G01)."
+"Campo preenchido somente quando 'indPres = 5 (Operação presencial, fora do estabelecimento)', e não estiver preenchido o endereço do destinatário (grupo: E05) nem o local de entrega (grupo: G01)."
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move_line__nfe40_qCom
@@ -7631,39 +7564,24 @@ msgstr "Órgão emitente"
 
 #~ msgid ""
 #~ "<span class=\"o_form_label\">NF-e Default Environment</span>\n"
-#~ "                            <span class=\"fa fa-lg fa-building-o\" "
-#~ "title=\"Values set here are company-specific.\" aria-label=\"Values set "
-#~ "here are company-specific.\" role=\"img\"/>"
+#~ "                            <span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-specific.\" aria-label=\"Values set here are company-specific.\" role=\"img\"/>"
 #~ msgstr ""
 #~ "<span class=\"o_form_label\">Ambiente padrão NF-e</span>\n"
-#~ "                            <span class=\"fa fa-lg fa-building-o\" "
-#~ "title=\"Valores definidor aqui são específicos da empresa.\" aria-"
-#~ "label=\"Valores definidor aqui são específicos da empresa.\" role=\"img\"/"
-#~ ">"
+#~ "                            <span class=\"fa fa-lg fa-building-o\" title=\"Valores definidor aqui são específicos da empresa.\" aria-label=\"Valores definidor aqui são específicos da empresa.\" role=\"img\"/>"
 
 #~ msgid ""
 #~ "<span class=\"o_form_label\">NF-e Default Transmission</span>\n"
-#~ "                              <span class=\"fa fa-lg fa-building-o\" "
-#~ "title=\"Values set here are company-specific.\" aria-label=\"Values set "
-#~ "here are company-specific.\" role=\"img\"/>"
+#~ "                              <span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-specific.\" aria-label=\"Values set here are company-specific.\" role=\"img\"/>"
 #~ msgstr ""
 #~ "<span class=\"o_form_label\">Transmissão padrão NF-e </span>\n"
-#~ "                              <span class=\"fa fa-lg fa-building-o\" "
-#~ "title=\"Valores definidor aqui são específicos da empresa.\" aria-"
-#~ "label=\"Valores definidor aqui são específicos da empresa.\" role=\"img\"/"
-#~ ">"
+#~ "                              <span class=\"fa fa-lg fa-building-o\" title=\"Valores definidor aqui são específicos da empresa.\" aria-label=\"Valores definidor aqui são específicos da empresa.\" role=\"img\"/>"
 
 #~ msgid ""
 #~ "<span class=\"o_form_label\">NF-e Default Version</span>\n"
-#~ "                            <span class=\"fa fa-lg fa-building-o\" "
-#~ "title=\"Values set here are company-specific.\" aria-label=\"Values set "
-#~ "here are company-specific.\" role=\"img\"/>"
+#~ "                            <span class=\"fa fa-lg fa-building-o\" title=\"Values set here are company-specific.\" aria-label=\"Values set here are company-specific.\" role=\"img\"/>"
 #~ msgstr ""
 #~ "<span class=\"o_form_label\">Versão padrão NF-e</span>\n"
-#~ "                            <span class=\"fa fa-lg fa-building-o\" "
-#~ "title=\"Valores definidor aqui são específicos da empresa.\" aria-"
-#~ "label=\"Valores definidor aqui são específicos da empresa.\" role=\"img\"/"
-#~ ">"
+#~ "                            <span class=\"fa fa-lg fa-building-o\" title=\"Valores definidor aqui são específicos da empresa.\" aria-label=\"Valores definidor aqui são específicos da empresa.\" role=\"img\"/>"
 
 #~ msgid "Alíquota interestadual"
 #~ msgstr "Alíquota interestadual"
