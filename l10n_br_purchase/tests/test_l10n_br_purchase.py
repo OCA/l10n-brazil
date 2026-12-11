@@ -4,7 +4,7 @@
 
 from lxml import etree
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.tests import Form, TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -317,6 +317,114 @@ class L10nBrPurchaseBaseTest(TransactionCase):
             self.invoice_action,
             "Error opening invoice !",
         )
+
+    def _prepare_importable_order(self, partner_ref=""):
+        order = self.po_products.copy({"partner_ref": partner_ref})
+        self._change_user_company(order.company_id)
+        self._run_purchase_order_onchanges(order)
+        for line in order.order_line:
+            self._run_purchase_line_onchanges(line)
+        order.partner_ref = partner_ref
+        order.button_confirm()
+        return order
+
+    def _import_bill_for_reference(self, order, product, reference, item):
+        document = self.env["l10n_br_fiscal.document"].create(
+            {
+                "company_id": order.company_id.id,
+                "fiscal_operation_id": order.fiscal_operation_id.id,
+                "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+                "document_serie": "1",
+                "document_number": "4953",
+                "document_date": fields.Date.today(),
+                "issuer": "partner",
+                "partner_id": order.partner_id.id,
+                "fiscal_operation_type": "in",
+                "imported_document": True,
+            }
+        )
+        self.env["l10n_br_fiscal.document.line"].create(
+            {
+                "document_id": document.id,
+                "name": product.name,
+                "product_id": product.id,
+                "quantity": 1.0,
+                "uom_id": product.uom_id.id,
+                "price_unit": 10.0,
+                "fiscal_operation_type": "in",
+                "fiscal_operation_id": order.fiscal_operation_id.id,
+                "fiscal_operation_line_id": self.fsc_op_line_purchase.id,
+                "partner_order": reference,
+                "partner_order_line": item,
+            }
+        )
+        move_form = (
+            self.env["account.move"]
+            .with_company(order.company_id)
+            .sudo()
+            .import_fiscal_document(document, move_type="in_invoice")
+        )
+        return self.env["account.move"].sudo().browse(move_form.id)
+
+    def test_import_links_purchase_line_by_canonical_reference(self):
+        order = self._prepare_importable_order()
+        product_lines = order.order_line.filtered(lambda line: not line.display_type)
+        product_lines[0].sequence = 10
+        product_lines[1].sequence = 30
+        self.env["purchase.order.line"].create(
+            {
+                "order_id": order.id,
+                "display_type": "line_section",
+                "name": "Section is not a supplier item",
+                "product_qty": 0.0,
+                "sequence": 20,
+            }
+        )
+        target = product_lines[1]
+
+        move = self._import_bill_for_reference(
+            order, target.product_id, order.name, "002"
+        )
+
+        self.assertEqual(move.invoice_line_ids.purchase_line_id, target)
+        self.assertIn(move, order.invoice_ids)
+
+    def test_import_links_purchase_line_by_partner_reference(self):
+        order = self._prepare_importable_order(partner_ref="SUPPLIER-PO")
+        target = order.order_line.filtered(lambda line: not line.display_type)[0]
+
+        move = self._import_bill_for_reference(
+            order, target.product_id, order.partner_ref, "1"
+        )
+
+        self.assertEqual(move.invoice_line_ids.purchase_line_id, target)
+
+    def test_import_does_not_link_a_different_product(self):
+        order = self._prepare_importable_order()
+        product_lines = order.order_line.filtered(lambda line: not line.display_type)
+
+        move = self._import_bill_for_reference(
+            order, product_lines[1].product_id, order.name, "1"
+        )
+
+        self.assertFalse(move.invoice_line_ids.purchase_line_id)
+
+    def test_import_does_not_guess_between_ambiguous_orders(self):
+        first = self._prepare_importable_order(partner_ref="SHARED-SUPPLIER-PO")
+        second = self._prepare_importable_order(partner_ref="SHARED-SUPPLIER-PO")
+        product = first.order_line.filtered(lambda line: not line.display_type)[
+            0
+        ].product_id
+        self.assertEqual(
+            second.order_line.filtered(lambda line: not line.display_type)[
+                0
+            ].product_id,
+            product,
+        )
+
+        move = self._import_bill_for_reference(first, product, first.partner_ref, "1")
+
+        self.assertFalse(move.invoice_line_ids.purchase_line_id)
 
     def test_invoice_fiscal_quantity_not_from_po(self):
         """Test that fiscal_quantity on invoice is computed from invoice qty,
