@@ -9,7 +9,7 @@ from erpbrasil.edoc.provedores.cidades import NFSeFactory
 from erpbrasil.transmissao import TransmissaoSOAP
 from requests import Session
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -94,6 +94,12 @@ class Document(models.Model):
         help="Authorized NFS-e this one replaces: it is sent as a substitution, "
         "and the old NFS-e is cancelled when the substitution is accepted.",
     )
+
+    @api.model
+    def _get_document_type_form_views(self):
+        views = super()._get_document_type_form_views()
+        views[MODELO_FISCAL_NFSE] = "l10n_br_nfse.nfse_document_form_inherit"
+        return views
 
     def _compute_nfse_replace_supported(self):
         """Overridden by the providers that can replace an NFS-e."""

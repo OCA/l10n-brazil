@@ -2,10 +2,16 @@
 <!-- Copyright 2019 KMEE INFORMATICA LTDA
      License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo>
+    <!-- NFS-e form: a primary view, so it changes neither the generic form nor
+         the forms of the other document types (see
+         _get_document_type_form_views). Its priority must stay above the one
+         of the generic form, the default form of the fiscal documents. -->
     <record id="nfse_document_form_inherit" model="ir.ui.view">
-        <field name="name">l10n_br_nfse.document.form.inherit</field>
+        <field name="name">l10n_br_nfse.document.form</field>
         <field name="model">l10n_br_fiscal.document</field>
-        <field name="inherit_id" ref="l10n_br_fiscal.document_form" />
+        <field name="inherit_id" ref="l10n_br_fiscal_edi.document_form" />
+        <field name="mode">primary</field>
+        <field name="priority">20</field>
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <field name="nfse_replace_supported" invisible="1" />
@@ -30,12 +36,12 @@
                 <field name="edoc_error_message" />
             </field>
             <group name="document_numbers" position="before">
-                <group name="nfse_operation" invisible="document_type != 'SE'">
+                <group name="nfse_operation">
                     <field name="operation_nature" />
                     <field name="taxation_special_regime" />
                 </group>
-                <group name="nfse_info" invisible="document_type != 'SE'">
-                    <field name="verify_code" invisible="document_type != 'SE'" />
+                <group name="nfse_info">
+                    <field name="verify_code" />
                     <field name="rps_number" force_save="1" readonly="1" />
                     <field name="rps_type" />
                     <field name="nfse_environment" readonly="1" />
@@ -49,5 +55,26 @@
                 </group>
             </group>
         </field>
+    </record>
+    <!-- NFS-e action of the Fiscal menu: open the documents with the NFS-e form -->
+
+    <record
+        id="fiscal_nfse_document_action_view_list"
+        model="ir.actions.act_window.view"
+    >
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="l10n_br_fiscal.document_tree" />
+        <field name="act_window_id" ref="l10n_br_fiscal.nfse_document_action" />
+    </record>
+
+    <record
+        id="fiscal_nfse_document_action_view_form"
+        model="ir.actions.act_window.view"
+    >
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="nfse_document_form_inherit" />
+        <field name="act_window_id" ref="l10n_br_fiscal.nfse_document_action" />
     </record>
 </odoo>
