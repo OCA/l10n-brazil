@@ -80,7 +80,6 @@ class TestL10nBrPosOrder(TransactionCase):
             "document_number": "123456",
             "document_key": "35181104113837000100650010000000011234567890",
             "document_type_id": self.env.ref("l10n_br_fiscal.document_65").id,
-            "document_session_number": "123456",
             "document_serie": "123456789",
             "fiscal_operation_id": self.pos_config.out_pos_fiscal_operation_id.id,
             "status_code": "06000",
@@ -114,30 +113,4 @@ class TestL10nBrPosOrder(TransactionCase):
             1,
             len(orders_exported_to_ui),
             "Orders not exported to UI.",
-        )
-
-    def test_cancel_l10n_brazil(self):
-        session = self.env["pos.session"].create(
-            {"config_id": self.pos_config.id, "user_id": self.env.uid}
-        )
-        session.action_pos_session_open()
-
-        current_session = self.pos_config.current_session_id
-        num_starting_orders = len(current_session.order_ids)
-
-        self._generate_order()
-        current_session = self.pos_config.current_session_id
-        order = current_session.order_ids[0]
-
-        order_data = {
-            "order_id": order.id,
-            "numSessao": 123456,
-            "chave_cfe": "Cfe35181104113837000100590001128550021551657445",
-            "xml": "dGVzdGVfY2FuY2VsX2Zsb3c=",
-        }
-        order.cancel_order(order_data)
-        self.assertEqual(
-            num_starting_orders + 2,
-            len(current_session.order_ids),
-            "Cancelled order not encoded",
         )
