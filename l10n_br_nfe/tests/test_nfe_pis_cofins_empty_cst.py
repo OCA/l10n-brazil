@@ -81,7 +81,9 @@ class TestNFePisCofinsEmptyCst(TransactionCase):
             line.write(taxes)
         return line
 
-    def _create_no_incidence_definitions(self, date_start, tax_pis=None, tax_cofins=None):
+    def _create_no_incidence_definitions(
+        self, date_start, tax_pis=None, tax_cofins=None
+    ):
         """Company definitions of PIS and COFINS "no incidence" valid from a
         date: the way the 2027 configuration is delivered (data, not code)."""
         definitions = self.env["l10n_br_fiscal.tax.definition"]
@@ -173,13 +175,27 @@ class TestNFePisCofinsEmptyCst(TransactionCase):
         with self.assertRaisesRegex(UserError, "COFINS has no CST"):
             document.serialize()
 
-    def test_item_without_pis_cofins_in_2027(self):
-        """The error does not depend on the year: the group is not omitted."""
+    def test_item_without_pis_cofins_in_2027_omits_the_groups(self):
+        """NF-e issued from 2027 on: no CST of either tax means the PIS and
+        COFINS groups are not informed (rules Q01-20/S01-20, exception 2)."""
         document = self._create_document(document_date="2027-01-05 15:00:00")
         self._create_line(document, taxes=NO_PIS_COFINS)
-        with self.assertRaisesRegex(UserError, "PIS / COFINS"):
-            document.action_document_confirm()
-        self.assertEqual(document.state_edoc, SITUACAO_EDOC_EM_DIGITACAO)
+        document.action_document_confirm()
+        self.assertEqual(document.state_edoc, SITUACAO_EDOC_A_ENVIAR)
+        xml = self.assertValidNfeXml(document)
+        for tag in ("PIS", "COFINS"):
+            self.assertNotIn(f"<{tag}>", xml)
+            self.assertNotIn(f"<{tag}NT>", xml)
+            self.assertNotIn(f"<{tag}Aliq>", xml)
+            self.assertNotIn(f"<{tag}Outr>", xml)
+
+    def test_item_with_one_cst_only_in_2027_is_blocked(self):
+        document = self._create_document(document_date="2027-01-05 15:00:00")
+        self._create_line(
+            document, taxes={"pis_tax_id": self.tax_pis.id, "cofins_tax_id": False}
+        )
+        with self.assertRaisesRegex(UserError, "COFINS"):
+            document._document_check()
 
     # --------------------------------------------------------------------
     # No incidence, CST from the data: valid XML with PISNT / COFINSNT
