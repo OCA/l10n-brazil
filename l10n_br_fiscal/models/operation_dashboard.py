@@ -191,13 +191,20 @@ class Operation(models.Model):
                     "default_fiscal_operation_id": self.id,
                 }
             )
+        # An outgoing document takes the document type of the company: show
+        # the form of that type when it has one.
+        view_id = False
+        if self.fiscal_operation_type == "out":
+            view_id = self.env[model]._get_document_type_form_view_id(
+                self.env.company.document_type_id.code
+            )
         return {
             "name": self.env._("Create invoice/bill"),
             "type": "ir.actions.act_window",
             "view_type": "form",
             "view_mode": "form",
             "res_model": model,
-            "view_id": self.env.ref("l10n_br_fiscal.document_form").id,
+            "view_id": view_id or self.env.ref("l10n_br_fiscal.document_form").id,
             "context": ctx,
         }
 
