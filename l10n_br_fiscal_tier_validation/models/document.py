@@ -1,0 +1,39 @@
+# Copyright 2026 Akretion
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl-3.0.en.html).
+
+from odoo import models
+
+
+class FiscalDocument(models.Model):
+    _name = "l10n_br_fiscal.document"
+    _inherit = ["l10n_br_fiscal.document", "tier.validation"]
+
+    _tier_validation_manual_config = True
+    _state_field = "state_edoc"
+    _state_from = ["em_digitacao"]
+
+    def _spec_import_review(self, events):
+        """Flag the imported document and the records created on the fly for a
+        fiscal-manager review.
+
+        Called by ``spec.mixin_import._spec_import_finalize`` right after an
+        import. This module is not a dependency of the spec layer nor of the
+        import wizard: the hook is found by name on the created document.
+        """
+        if not events:
+            return
+        # The document itself is under review when its import created or
+        # skipped master data.
+        self.request_validation()
+        for event in events:
+            if event["kind"] != "created":
+                continue
+            model = self.env.get(event["model"])
+            if model is None or not hasattr(model, "request_validation"):
+                continue
+            record = model.browse(event["res_id"])
+            if not record.exists():
+                continue
+            if "fiscal_import_review" in model._fields:
+                record.fiscal_import_review = True
+            record.request_validation()
