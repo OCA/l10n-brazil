@@ -627,9 +627,10 @@ class Document(models.Model):
     def _spec_import_audit_html(self, events):
         """Turn the ``{model, kind, res_id}`` import events into one HTML block.
 
-        ``created`` events link to the form view of the record; ``skipped``
-        events name the model whose creation was forbidden and whose many2one
-        was therefore left empty.
+        ``created`` events link to the form view of the record; ``placeholder``
+        events name the placeholder the record was linked to; ``skipped`` events
+        name the model whose creation was forbidden and whose many2one was
+        therefore left empty.
         """
         if not events:
             return False
@@ -637,22 +638,39 @@ class Document(models.Model):
         for event in events:
             if event["kind"] == "created":
                 lines.append(self._spec_import_created_line(event))
+            elif event["kind"] == "placeholder":
+                lines.append(self._spec_import_placeholder_line(event))
             else:
                 lines.append(self._spec_import_skipped_line(event))
         if not lines:
             return False
         return "<h3>%s</h3><ul>%s</ul>" % (_("Import summary"), "".join(lines))
 
+    def _spec_import_record_link(self, model_name, res_id, label):
+        return (
+            '<a href="/web#model=%(model)s&amp;id=%(id)s&amp;view_type=form">'
+            "%(label)s</a>"
+        ) % {"model": model_name, "id": res_id, "label": label}
+
     def _spec_import_created_line(self, event):
         model = self.env.get(event["model"])
         record = model.browse(event["res_id"]) if model else self.env["base"]
         label = (record.display_name or "") if record else ""
         label = label or event["model"]
-        link = (
-            '<a href="/web#model=%(model)s&amp;id=%(id)s&amp;view_type=form">'
-            "%(label)s</a>"
-        ) % {"model": event["model"], "id": event["res_id"], "label": label}
-        return "<li>%s: %s</li>" % (_("Created"), link)
+        return "<li>%s: %s</li>" % (
+            _("Created"),
+            self._spec_import_record_link(event["model"], event["res_id"], label),
+        )
+
+    def _spec_import_placeholder_line(self, event):
+        model = self.env.get(event["model"])
+        record = model.browse(event["res_id"]) if model else self.env["base"]
+        label = (record.display_name or "") if record else ""
+        label = label or event["model"]
+        return "<li>%s: %s</li>" % (
+            _("Missing record, linked to placeholder"),
+            self._spec_import_record_link(event["model"], event["res_id"], label),
+        )
 
     def _spec_import_skipped_line(self, event):
         return "<li>%s: %s (%s)</li>" % (

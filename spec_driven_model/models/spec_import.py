@@ -465,6 +465,9 @@ class SpecMixinImport(models.AbstractModel):
         found. The action is resolved via :meth:`_spec_import_forbidden_action`:
 
         * ``'raise'``: raise a UserError (useful for strict integrations).
+        * ``'placeholder'``: set the many2one to a placeholder record when one
+          is configured for the model (see :meth:`_spec_import_get_placeholder`);
+          otherwise fall back to 'skip'.
         * any other value (default): leave the many2one unset (return False),
           exactly as the historical ``return False`` overrides did.
         """
@@ -486,6 +489,26 @@ class SpecMixinImport(models.AbstractModel):
                     "values": rec_dict,
                 }
             )
+        if action == "placeholder":
+            rec_id = self._spec_import_get_placeholder(model)
+            if rec_id:
+                self._spec_import_record_event(model, "placeholder", rec_id, rec_dict)
+                return rec_id
+        self._spec_import_record_event(model, "skipped", False, rec_dict)
+        return False
+
+    @api.model
+    def _spec_import_get_placeholder(self, model):
+        """Return the id of a placeholder record for ``model``, or ``False``.
+
+        A placeholder is a record a consumer module created once to stand in
+        for a missing record, so a required many2one can be set instead of
+        leaving it empty. Loose coupling: the consumer defines the same method
+        on the concrete target model (``product.product``, ``res.partner``,
+        ...); the spec layer stays unaware of any placeholder data.
+        """
+        if hasattr(model, "_spec_import_get_placeholder"):
+            return model._spec_import_get_placeholder()
         return False
 
     @api.model
@@ -534,7 +557,6 @@ class SpecMixinImport(models.AbstractModel):
             rec_id = self.match_record(rec_dict, parent_dict, model)
         if not rec_id:
             if not self._spec_import_can_create(model):
-                self._spec_import_record_event(model, "skipped", False, rec_dict)
                 return self._spec_import_forbidden(model, rec_dict)
             vals = self._prepare_import_dict(
                 rec_dict, model=model, parent_dict=parent_dict, defaults_model=model

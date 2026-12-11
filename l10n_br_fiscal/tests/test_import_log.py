@@ -21,3 +21,13 @@ class TestFiscalDocumentImportLog(TransactionCase):
     def test_audit_html_is_empty_without_events(self):
         document = self.env["l10n_br_fiscal.document"].new({})
         self.assertFalse(document._spec_import_audit_html([]))
+
+    def test_audit_html_renders_placeholder(self):
+        document = self.env["l10n_br_fiscal.document"].new({})
+        partner = self.env["res.partner"].search([], limit=1)
+        events = [
+            {"model": "res.partner", "kind": "placeholder", "res_id": partner.id},
+        ]
+        html = document._spec_import_audit_html(events)
+        self.assertIn("res.partner", html)
+        self.assertIn("placeholder", html)

@@ -27,6 +27,7 @@
         "data/product_data.xml",
         "data/l10n_br_fiscal.partner.profile.csv",
         "data/res_partner_data.xml",
+        "data/import_placeholder.xml",
         "data/l10n_br_fiscal.tax.group.csv",
         "data/l10n_br_fiscal.icms.relief.csv",
         "data/l10n_br_fiscal.document.type.csv",

@@ -36,3 +36,9 @@ class TestSpecImportEvents(TransactionCase):
             events,
             [{"model": "res.partner", "kind": "skipped", "res_id": 0}],
         )
+
+    def test_get_placeholder_defaults_to_false(self):
+        mixin = self.env["spec.mixin_import"]
+        # res.partner has no _spec_import_get_placeholder in this module, so the
+        # generic hook must answer False (nothing to link to).
+        self.assertFalse(mixin._spec_import_get_placeholder(self.env["res.partner"]))
