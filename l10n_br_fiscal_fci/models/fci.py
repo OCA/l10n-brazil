@@ -314,6 +314,19 @@ class FCI(models.Model):
             )
         return errors
 
+    @api.model
+    def _get_last_fci(self, product, company):
+        """Return the goods line with the last FCI control number of the
+        product in the company: the one of the most recent FCI file."""
+        fcis = self.search(
+            [
+                ("product_id", "=", product.id),
+                ("company_id", "=", company.id),
+                ("fci_code", "!=", False),
+            ]
+        )
+        return fcis.sorted(key=lambda fci: (fci.fci_file_id.date, fci.id))[-1:]
+
     def _prepare_register_5020(self):
         self.ensure_one()
         return FCI_FIELD_SEPARATOR.join(

@@ -58,7 +58,10 @@ O módulo oferece:
 - um assistente para ler o arquivo de retorno baixado do sistema web da
   FCI, que preenche o número de controle da FCI de cada mercadoria;
 - o número de controle da última FCI de cada produto, na aba *Fiscal* do
-  produto.
+  produto;
+- quando o módulo ``l10n_br_nfe`` está instalado, o número de controle
+  da última FCI do produto no campo ``nFCI`` dos itens da NF-e com
+  origem 3, 5 ou 8 (o ``l10n_br_nfe`` não depende deste módulo).
 
 **Table of contents**
 
@@ -117,6 +120,14 @@ O número de controle da última FCI de um produto é exibido na aba
 *Fiscal* do formulário do produto e todo o histórico fica disponível em
 *Fiscal > Produto e Serviço > Mercadorias da FCI*.
 
+Quando o módulo ``l10n_br_nfe`` está instalado, o número de controle da
+última FCI do produto na empresa do documento é informado no campo
+``nFCI`` dos itens da NF-e cuja origem do ICMS é 3, 5 ou 8 (mercadoria
+nacional com Conteúdo de Importação). O número é obtido na geração do
+XML. Um número informado no campo *nFCI* da linha do documento fiscal
+(por exemplo, o recebido do fornecedor na revenda da mercadoria, ou o de
+uma NF-e importada) tem prioridade.
+
 Known issues / Roadmap
 ======================
 
@@ -124,9 +135,10 @@ Known issues / Roadmap
   validado e transmitido com o aplicativo *Validador/Transmissor* da
   SEFAZ, que é um programa desktop para Windows (não existe web service
   para a FCI).
-- O número de controle da FCI ainda não é informado na NF-e: o campo
-  ``nFCI`` (grupo I07 do leiaute da NF-e) ainda é um TODO do módulo
-  ``l10n_br_nfe``.
+- O número de controle da FCI do produto é obtido na geração do XML da
+  NF-e, ele não é exibido no campo *nFCI* da linha do documento fiscal
+  antes disso. Na revenda de mercadorias com Conteúdo de Importação, o
+  número recebido do fornecedor não é informado automaticamente.
 - As linhas de mercadorias não são preenchidas automaticamente a partir
   dos documentos fiscais do período, os valores devem ser informados
   pelo usuário.
