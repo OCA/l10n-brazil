@@ -2019,6 +2019,22 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(fiscal_line.partner_order, order.name)
         self.assertEqual(fiscal_line.partner_order_line, "1")
 
+    def test_import_does_not_link_a_product_from_another_position(self):
+        supplier = self._hook_partner()
+        other = self.env["product.product"].create(
+            {"name": "Second position item", "purchase_ok": True, "type": "consu"}
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product),
+                self._purchase_line(other, price=50.0),
+            ],
+            confirm=True,
+        )
+        move = self._import_bill(supplier, other, order.name, "1", "94023")
+        self.assertFalse(move.invoice_line_ids.purchase_line_id)
+
     def test_a_linked_bill_line_stays_out_of_the_new_order(self):
         supplier = self._hook_partner()
         other = self.env["product.product"].create(

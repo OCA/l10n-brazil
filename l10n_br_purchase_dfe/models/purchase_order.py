@@ -317,9 +317,11 @@ class PurchaseOrder(models.Model):
         """Link bill lines to this order when the target is unique.
 
         ``xPed`` and ``nItemPed`` win. Otherwise a product links only when
-        it remains on one bill line and one purchase line. Amount is not
-        used. An ambiguous pair, including the last remaining pair of the
-        same product, stays unlinked. A line already invoiced is ignored.
+        it remains on one bill line and one purchase line. A line already
+        judged by the order name and the item position is left as the
+        purchase module decided. Amount is not used. An ambiguous pair,
+        including the last remaining pair of the same product, stays
+        unlinked. A line already invoiced is ignored.
         """
         self.ensure_one()
         invoice_lines = move.invoice_line_ids.filtered(
@@ -340,7 +342,9 @@ class PurchaseOrder(models.Model):
                 invoice_line.purchase_line_id = targets
                 matched_purchase |= targets
                 matched_invoice |= invoice_line
-        remaining_invoice = invoice_lines - matched_invoice
+        remaining_invoice = (invoice_lines - matched_invoice).filtered(
+            lambda line: not self._cited_by_position(line)
+        )
         remaining_purchase = purchase_lines - matched_purchase
         for product in remaining_invoice.mapped("product_id"):
             same_invoice = remaining_invoice.filtered(
@@ -363,6 +367,21 @@ class PurchaseOrder(models.Model):
             }
         else:
             self.dfe_line_warning = False
+
+    def _cited_by_position(self, invoice_line):
+        """True when the purchase module already judged this line.
+
+        An order name or vendor reference plus an item is the position
+        rule. A product that does not sit at that position stays
+        unlinked. Matching the same product on another line would undo
+        that refusal.
+        """
+        xped, item = self._invoice_line_xped(invoice_line)
+        if not xped or not item:
+            return False
+        refs = {(self.name or "").strip(), (self.partner_ref or "").strip()}
+        refs.discard("")
+        return xped in refs
 
     def _invoice_line_xped(self, invoice_line):
         fiscal = invoice_line.fiscal_document_line_id
