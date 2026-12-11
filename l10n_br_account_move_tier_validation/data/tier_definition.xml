@@ -1,19 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <data noupdate="1">
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
 
-        <!-- A bill generated from an imported fiscal document must be reviewed
-             by a fiscal manager before it can be posted. -->
-        <record id="tier_definition_account_move" model="tier.definition">
-            <field name="name">Bill generated from an imported fiscal document</field>
-            <field name="model_id" ref="model_account_move"/>
-            <field name="review_type">group</field>
-            <field name="reviewer_group_id" ref="l10n_br_fiscal.group_manager"/>
-            <field name="definition_type">domain</field>
-            <field name="definition_domain">[('fiscal_document_id.imported_document', '=', True)]</field>
-            <field name="company_id" eval="False"/>
-            <field name="notify_on_create" eval="True"/>
-        </record>
+    <!-- A bill generated from a degraded imported fiscal document (one that
+         needs a fiscal review) must be reviewed by a fiscal manager before
+         it can be posted. -->
+    <record id="tier_definition_account_move" model="tier.definition">
+        <field name="name">Bill generated from an imported fiscal document</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="review_type">group</field>
+        <field name="reviewer_group_id" ref="l10n_br_fiscal.group_manager" />
+        <field name="definition_type">domain</field>
+        <field
+            name="definition_domain"
+        >[('fiscal_document_id.fiscal_review', '=', True)]</field>
+        <field name="company_id" eval="False" />
+        <field name="notify_on_create" eval="True" />
+    </record>
 
-    </data>
 </odoo>
