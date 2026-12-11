@@ -3,8 +3,41 @@
     <template
         id="portal_address"
         name="Brazilian checkout address"
-        inherit_id="website_sale.address"
+        inherit_id="l10n_br_website_sale.address"
     >
+        <!-- Brazilian sites use the OCA form's district and state-filtered city. -->
+        <xpath expr="//div[@id='div_street_name']/.." position="after">
+            <xpath expr="//div[@id='div_street2']" position="move" />
+        </xpath>
+        <xpath expr="//div[@id='div_street_name']/.." position="attributes">
+            <attribute name="t-if">
+                not br_company and res_company.account_fiscal_country_id.code == 'BR'
+            </attribute>
+        </xpath>
+        <xpath expr="//select[@id='o_city_id']" position="attributes">
+            <attribute name="t-if">
+                not br_company and res_company.account_fiscal_country_id.code == 'BR'
+            </attribute>
+        </xpath>
+        <xpath expr="//label[@for='o_street2' and not(@t-if)]" position="attributes">
+            <attribute name="t-attf-class">
+                col-form-label label-optional #{'' if br_company else 'o_standard_address'}
+            </attribute>
+        </xpath>
+        <xpath expr="//label[@for='o_street2' and @t-if]" position="attributes">
+            <attribute name="t-if">
+                not br_company and res_company.account_fiscal_country_id.code == 'BR'
+            </attribute>
+        </xpath>
+        <xpath
+            expr="//select[@name='l10n_latam_identification_type_id']/ancestor::div[1]"
+            position="attributes"
+        >
+            <attribute name="class" add="o_br_address_field" separator=" " />
+            <attribute
+                name="t-att-style"
+            >br_company and not br_address and 'display: none'</attribute>
+        </xpath>
         <xpath
             expr="//t[@t-if='website._display_partner_b2b_fields()']"
             position="attributes"

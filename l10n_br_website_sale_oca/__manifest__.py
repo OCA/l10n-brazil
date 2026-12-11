@@ -12,6 +12,7 @@
     "website": "https://github.com/OCA/l10n-brazil",
     "depends": [
         "website_sale",
+        "l10n_br_website_sale",
         "l10n_br_sale",
         "l10n_br_portal",
         "payment",

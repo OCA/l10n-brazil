@@ -35,7 +35,19 @@ const submit = {trigger: "#save_address", run: "click", expectUnloadPage: true};
 registry.category("web_tour.tours").add("l10n_br_website_sale_oca_tour", {
     steps: () => [
         ...addToCart("checkout-br@example.com"),
-        {trigger: 'input[name="street_name"]:visible'},
+        {
+            trigger: 'input[name="street_name"]:visible',
+            run: () => {
+                const form = document.querySelector("form.checkout_autoformat");
+                for (const field of ["city_id", "street_name", "street_number"]) {
+                    if (form.querySelectorAll(`[name="${field}"]`).length !== 1) {
+                        throw new Error(
+                            `Expected exactly one checkout input for ${field}`
+                        );
+                    }
+                }
+            },
+        },
         fill("zip", "12246250"),
         fill("street_number", "200"),
         checkCity(),

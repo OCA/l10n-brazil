@@ -7,14 +7,14 @@ from odoo import _, http
 from odoo.exceptions import UserError
 from odoo.http import request
 
+from odoo.addons.l10n_br_website_sale.controllers.main import L10nBRWebsiteSale
 from odoo.addons.portal.controllers.portal import CustomerPortal
-from odoo.addons.website_sale.controllers.main import WebsiteSale
 
 BR_ADDRESS_FIELDS = {"city_id", "district", "street_name", "street_number"}
 BR_TAX_REGISTRATIONS = ("l10n_br_ie_code", "l10n_br_im_code")
 
 
-class L10nBrWebsiteSale(WebsiteSale):
+class L10nBrWebsiteSale(L10nBRWebsiteSale):
     def _is_br_checkout(self, country):
         return (
             request.website.sudo().company_id.country_id.code == "BR"
@@ -29,6 +29,12 @@ class L10nBrWebsiteSale(WebsiteSale):
             )
         return fields
 
+    def _get_mandatory_delivery_address_fields(self, country_sudo):
+        fields = super()._get_mandatory_delivery_address_fields(country_sudo)
+        if self._is_br_checkout(country_sudo):
+            fields.discard("street2")
+        return fields
+
     def _get_mandatory_billing_address_fields(self, country_sudo):
         fields = super()._get_mandatory_billing_address_fields(country_sudo)
         # The portal profile adds its Brazilian fields to CustomerPortal, which the
@@ -38,7 +44,7 @@ class L10nBrWebsiteSale(WebsiteSale):
         fields -= portal_fields - standard_portal_fields
         fields |= self._get_mandatory_address_fields(country_sudo)
         if self._is_br_checkout(country_sudo):
-            fields -= {"street", "city"}
+            fields -= {"street", "city", "street2", "l10n_latam_identification_type_id"}
             fields.add("vat")
         return fields
 
@@ -46,7 +52,11 @@ class L10nBrWebsiteSale(WebsiteSale):
         self, order_sudo, partner_sudo, address_type, use_delivery_as_billing, **kwargs
     ):
         values = super()._prepare_address_form_values(
-            order_sudo, partner_sudo, address_type, use_delivery_as_billing, **kwargs
+            order_sudo,
+            partner_sudo,
+            address_type=address_type,
+            use_delivery_as_billing=use_delivery_as_billing,
+            **kwargs,
         )
         br_company = order_sudo.company_id.country_id.code == "BR"
         if not br_company:

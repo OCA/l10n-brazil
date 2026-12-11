@@ -21,6 +21,7 @@ class TestUi(HttpCase):
                 "city_id": cls.city.id,
             }
         )
+        cls.website.company_id.account_fiscal_country_id = cls.env.ref("base.br")
         cls.website.account_on_checkout = "optional"
         cls.website.viewref("website_sale.address_b2b").active = False
         cls.website.user_id.partner_id.country_id = False
