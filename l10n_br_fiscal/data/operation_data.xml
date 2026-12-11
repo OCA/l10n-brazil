@@ -867,7 +867,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_pis_seminc" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_pis" />
-        <field name="cst_id" ref="l10n_br_fiscal.cst_pis_08" />
+        <field name="cst_id" ref="l10n_br_fiscal.cst_pis_74" />
         <field
             name="fiscal_operation_line_id"
             ref="l10n_br_fiscal.fo_entrada_industrializacao_entrada_industrializacao"
@@ -885,7 +885,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_cofins_seminc" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_cofins" />
-        <field name="cst_id" ref="l10n_br_fiscal.cst_cofins_08" />
+        <field name="cst_id" ref="l10n_br_fiscal.cst_cofins_74" />
         <field
             name="fiscal_operation_line_id"
             ref="l10n_br_fiscal.fo_entrada_industrializacao_entrada_industrializacao"
