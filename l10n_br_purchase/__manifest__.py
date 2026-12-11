@@ -8,7 +8,7 @@
     "author": "Akretion, Odoo Community Association (OCA)",
     "maintainers": ["renatonlima", "rvalyi"],
     "website": "https://github.com/OCA/l10n-brazil",
-    "version": "18.0.2.3.1",
+    "version": "18.0.2.4.0",
     "depends": ["purchase", "l10n_br_account"],
     "data": [
         # Security
