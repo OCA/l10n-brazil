@@ -208,6 +208,12 @@ class CTe(spec_models.StackedModel):
         inverse="_inverse_cte40_id",
     )
 
+    @api.model
+    def _get_document_type_form_views(self):
+        views = super()._get_document_type_form_views()
+        views[MODELO_FISCAL_CTE] = "l10n_br_cte.cte_document_form_view"
+        return views
+
     ##########################
     # CT-e tag: Id
     # Compute Methods
