@@ -670,7 +670,11 @@ class AccountMove(models.Model):
         action = self.env["ir.actions.act_window"]._for_xml_id(xmlid)
 
         if len(self.fiscal_document_ids) == 1:
-            form_view = [(self.env.ref("l10n_br_fiscal.document_form").id, "form")]
+            view_id = (
+                self.fiscal_document_ids.get_formview_id()
+                or self.env.ref("l10n_br_fiscal.document_form").id
+            )
+            form_view = [(view_id, "form")]
             if "views" in action:
                 action["views"] = form_view + [
                     (state, view) for state, view in action["views"] if view != "form"
