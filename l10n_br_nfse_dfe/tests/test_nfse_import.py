@@ -226,6 +226,14 @@ class TestNfseImport(TransactionCase):
         self.assertAlmostEqual(line.cofins_wh_value, 117.42)
         self.assertEqual(line.pis_cst_id.code, "01")
         self.assertEqual(line.cofins_cst_id.code, "01")
+        self.assertEqual(
+            line.pis_wh_tax_id, self.env.ref("l10n_br_fiscal.tax_pis_wh_0_65")
+        )
+        self.assertEqual(
+            line.cofins_wh_tax_id, self.env.ref("l10n_br_fiscal.tax_cofins_wh_3")
+        )
+        self.assertIn(line.pis_wh_tax_id, line.fiscal_tax_ids)
+        self.assertIn(line.cofins_wh_tax_id, line.fiscal_tax_ids)
         self.assertAlmostEqual(line.irpj_wh_value, 58.71)
         self.assertAlmostEqual(line.irpj_wh_percent, 1.5)
         self.assertAlmostEqual(line.csll_wh_value, 39.14)
