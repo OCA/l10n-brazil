@@ -43,16 +43,75 @@ class SpecMixinImport(models.AbstractModel):
 
         Defaults values and control options are meant to be passed in the context.
         """
+        # A mutable list threaded through the context so that every related
+        # record created (or skipped) while building the object is collected
+        # here, in the order it happened, for an audit trail posted once at
+        # the end (see _spec_import_finalize).
+        events = self.env.context.get("spec_import_events") or []
         self = self.with_context(
-            spec_schema=spec_schema, spec_version=spec_version, dry_run=dry_run
+            spec_schema=spec_schema,
+            spec_version=spec_version,
+            dry_run=dry_run,
+            spec_import_events=events,
         )
         self._register_hook()
         model = self._get_concrete_model(self._name)
         attrs = model.build_attrs(binding)
         if dry_run:
             return model.new(attrs)
-        else:
-            return model.create(attrs)
+        record = model.create(attrs)
+        record._spec_import_finalize(events)
+        return record
+
+    def _spec_import_finalize(self, events):
+        """Template hook called once on the record created by
+        :meth:`build_from_binding`.
+
+        ``events`` is the list of ``{model, kind, res_id}`` entries accumulated
+        during the import: ``kind`` is ``created`` when a related record was
+        created on the fly, or ``skipped`` when creation was forbidden and the
+        many2one was left empty (the historical 'skip' action).
+
+        It dispatches to :meth:`_spec_import_audit` and
+        :meth:`_spec_import_review` so that independent modules can extend the
+        import without depending on each other: same-named ``_inherit`` methods
+        do not chain through ``super()`` in Odoo, so each concern gets its own
+        hook.
+        """
+        self._spec_import_audit(events)
+        self._spec_import_review(events)
+
+    def _spec_import_audit(self, events):
+        """Post an audit trail of the import (e.g. a chatter message on the
+        imported record, ``self``). No-op by default; overridden by the module
+        that owns the chatter of the record."""
+        return
+
+    def _spec_import_review(self, events):
+        """Flag the created/skipped records (or the imported record, ``self``)
+        for review. No-op by default; overridden by a validation module."""
+        return
+
+    def _spec_import_record_event(self, model, kind, res_id, rec_dict):
+        """Accumulate one create/skip event into the audit list threaded in the
+        context by :meth:`build_from_binding`.
+
+        ``rec_dict`` is passed so that consumers overriding this method may
+        react to what was searched/received; it is intentionally NOT stored in
+        the event itself to keep the audit trail small.
+        """
+        if self.env.context.get("dry_run"):
+            return
+        events = self.env.context.get("spec_import_events")
+        if events is None:
+            return
+        events.append(
+            {
+                "model": model._name,
+                "kind": kind,
+                "res_id": res_id or 0,
+            }
+        )
 
     @api.model
     def build_attrs(self, node, path="", defaults_model=None):
@@ -475,6 +534,7 @@ class SpecMixinImport(models.AbstractModel):
             rec_id = self.match_record(rec_dict, parent_dict, model)
         if not rec_id:
             if not self._spec_import_can_create(model):
+                self._spec_import_record_event(model, "skipped", False, rec_dict)
                 return self._spec_import_forbidden(model, rec_dict)
             vals = self._prepare_import_dict(
                 rec_dict, model=model, parent_dict=parent_dict, defaults_model=model
@@ -504,4 +564,5 @@ class SpecMixinImport(models.AbstractModel):
                     .create(vals)
                     .id
                 )
+                self._spec_import_record_event(model, "created", rec_id, vals)
         return rec_id

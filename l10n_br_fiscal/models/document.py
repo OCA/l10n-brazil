@@ -609,3 +609,54 @@ class Document(models.Model):
                 d.__document_comment_vals(), d.manual_customer_additional_data
             )
             d.fiscal_line_ids._document_comment()
+
+    def _spec_import_audit(self, events):
+        """Post one aggregated chatter message listing the records that were
+        created or skipped while this document was imported from its XML.
+
+        This is the consumer side of the ``spec.mixin_import`` import hook
+        (``_spec_import_finalize`` dispatches here). It is defined on the
+        fiscal document, not in ``spec_driven_model``, so the spec layer stays
+        free of any ``mail`` dependency.
+        """
+        body = self._spec_import_audit_html(events)
+        if body:
+            self.message_post(body=body)
+        return super()._spec_import_audit(events)
+
+    def _spec_import_audit_html(self, events):
+        """Turn the ``{model, kind, res_id}`` import events into one HTML block.
+
+        ``created`` events link to the form view of the record; ``skipped``
+        events name the model whose creation was forbidden and whose many2one
+        was therefore left empty.
+        """
+        if not events:
+            return False
+        lines = []
+        for event in events:
+            if event["kind"] == "created":
+                lines.append(self._spec_import_created_line(event))
+            else:
+                lines.append(self._spec_import_skipped_line(event))
+        if not lines:
+            return False
+        return "<h3>%s</h3><ul>%s</ul>" % (_("Import summary"), "".join(lines))
+
+    def _spec_import_created_line(self, event):
+        model = self.env.get(event["model"])
+        record = model.browse(event["res_id"]) if model else self.env["base"]
+        label = (record.display_name or "") if record else ""
+        label = label or event["model"]
+        link = (
+            '<a href="/web#model=%(model)s&amp;id=%(id)s&amp;view_type=form">'
+            "%(label)s</a>"
+        ) % {"model": event["model"], "id": event["res_id"], "label": label}
+        return "<li>%s: %s</li>" % (_("Created"), link)
+
+    def _spec_import_skipped_line(self, event):
+        return "<li>%s: %s (%s)</li>" % (
+            _("Not created"),
+            event["model"],
+            _("no matching record found, field left empty"),
+        )
