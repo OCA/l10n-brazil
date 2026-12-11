@@ -1456,9 +1456,10 @@ class NFe(spec_models.StackedModel):
                 and inf_nfe.ide.tpAmb == "2"
                 and inf_nfe.det
             ):
-                inf_nfe.det[0].prod.xProd = (
-                    "NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO "
-                    "- SEM VALOR FISCAL"
+                inf_nfe.det[
+                    0
+                ].prod.xProd = (
+                    "NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL"
                 )
 
             inf_nfe_supl = None
@@ -2137,15 +2138,14 @@ class NFe(spec_models.StackedModel):
         auto-created as before.
 
         With the ``fiscal_import_placeholder`` company option, a missing
-        product or partner is linked to a placeholder record instead of
-        raising/being created, so the import can complete and be reviewed.
+        product is linked to a placeholder record instead of raising/being
+        created, so the import can complete and be reviewed.
         """
         ctx = {
             "tracking_disable": True,
             "edoc_type": edoc_type,
         }
         forbidden = {name: "skip" for name in self.NFE_IMPORT_FORBIDDEN_MODELS}
-        use_placeholder = self.env.company.fiscal_import_placeholder
         if edoc_type == "in" and not self.env.context.get(
             "allow_product_creation", False
         ):
@@ -2153,13 +2153,8 @@ class NFe(spec_models.StackedModel):
             # so the user maps products in the wizard instead of getting
             # partial auto-created records. With the placeholder option, link
             # the missing product to a placeholder instead of raising.
-            forbidden["product.product"] = (
-                "placeholder" if use_placeholder else "raise"
-            )
-        if edoc_type == "in" and use_placeholder:
-            # Link a missing issuer partner to a placeholder instead of
-            # creating it on the fly.
-            forbidden["res.partner"] = "placeholder"
+            use_placeholder = self.env.company.fiscal_import_placeholder
+            forbidden["product.product"] = "placeholder" if use_placeholder else "raise"
         ctx["spec_create_forbidden_models"] = forbidden
         return ctx
 
