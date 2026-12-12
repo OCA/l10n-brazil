@@ -579,6 +579,16 @@ class TestNFeVItemVNFTot(TransactionCase):
             f"{self.document.fiscal_amount_total:.2f}",
         )
 
+    def test_export_dest_without_a_destinatario(self):
+        """<dest> is optional: no destinatário means no tag, not an empty group"""
+        self.document.partner_id = False
+        self.assertFalse(self.document.nfe40_dest)
+        export = self.document.with_context(spec_schema="nfe", spec_version="40")
+        self.assertFalse(
+            export._export_field("nfe40_dest", self.env["nfe.40.infnfe"], None)
+        )
+        self.assertIsNone(self.document._build_binding("nfe", "40").dest)
+
 
 @tagged("post_install", "-at_install")
 class TestNFeIBSCBSFiscalOperation(TransactionCase):

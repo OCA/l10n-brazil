@@ -79,16 +79,6 @@ from ..constants.cte import (
 )
 from ..constants.modal import CTE_MODAL_VERSION_DEFAULT
 
-TOMA4_PARTNER_FIELDS = (
-    "cte40_CNPJ",
-    "cte40_CPF",
-    "cte40_IE",
-    "cte40_xNome",
-    "cte40_xFant",
-    "cte40_fone",
-    "cte40_email",
-)
-
 CTE_XML_NAMESPACE = {"cte": "http://www.portalfiscal.inf.br/cte"}
 
 ICMS_SUB_TAGS = [
@@ -137,6 +127,13 @@ class CTe(spec_models.StackedModel):
         "infcte.compl",
         # "infcte.compl.entrega",
     )
+    # drop the non required stacked groups whose denormalized leaves are
+    # all empty (e.g. avoid creating an inner tag for a m2o if none of the
+    # denormalized inner attribute has been set). The attribute is checked
+    # by spec_driven_model only when the cte40 leiaute is the one being
+    # exported, so sibling schemas stacked on this same model are not
+    # affected.
+    _cte40_export_m2o_prune_empty_groups = True
     _cte_search_keys = ["cte40_Id"]
 
     # When dynamic stacking is applied the CTe structure is:
@@ -1449,116 +1446,122 @@ class CTe(spec_models.StackedModel):
             return partner.email or False
         return False
 
-    def _export_field(self, xsd_field, class_obj, member_spec, export_value=None):
-        if class_obj._name == "cte.40.tcte_toma4" and xsd_field in TOMA4_PARTNER_FIELDS:
-            return self._export_toma4_field(xsd_field)
-        if xsd_field == "cte40_tpAmb":
-            self.env.context = dict(self.env.context)
-            self.env.context.update({"tpAmb": self[xsd_field]})
-            self.env.context.update({"doc": self.id})
+    def _export_value_cte40_CNPJ(self, class_obj, member_spec, export_value=None):
+        return self._export_toma4_value("cte40_CNPJ", class_obj)
 
+    def _export_value_cte40_CPF(self, class_obj, member_spec, export_value=None):
+        return self._export_toma4_value("cte40_CPF", class_obj)
+
+    def _export_value_cte40_IE(self, class_obj, member_spec, export_value=None):
+        return self._export_toma4_value("cte40_IE", class_obj)
+
+    def _export_value_cte40_xNome(self, class_obj, member_spec, export_value=None):
+        return self._export_toma4_value("cte40_xNome", class_obj)
+
+    def _export_value_cte40_xFant(self, class_obj, member_spec, export_value=None):
+        return self._export_toma4_value("cte40_xFant", class_obj)
+
+    def _export_value_cte40_fone(self, class_obj, member_spec, export_value=None):
+        return self._export_toma4_value("cte40_fone", class_obj)
+
+    def _export_value_cte40_email(self, class_obj, member_spec, export_value=None):
+        return self._export_toma4_value("cte40_email", class_obj)
+
+    def _export_toma4_value(self, xsd_field, class_obj):
+        if class_obj._name == "cte.40.tcte_toma4":
+            return self._export_toma4_field(xsd_field)
+        return None
+
+    def _export_value_cte40_tpAmb(self, class_obj, member_spec, export_value=None):
+        # make the environment and the document id visible to the other
+        # export hooks (homologation renames, comment templating)
+        self.env.context = dict(self.env.context)
+        self.env.context.update({"tpAmb": self.cte40_tpAmb})
+        self.env.context.update({"doc": self.id})
+        return None
+
+    def _export_value_cte40_infGlobalizado(
+        self, class_obj, member_spec, export_value=None
+    ):
         # TODO: Força a remoção da tag infGlobalizado já que o
         # campo xObs está no l10n_br_fiscal.document
-        if xsd_field == "cte40_infGlobalizado":
+        return False
+
+    def _export_value_cte40_toma3(self, class_obj, member_spec, export_value=None):
+        if self.cte40_choice_toma == "cte40_toma4":
             return False
-        if xsd_field == "cte40_toma4" and self.cte40_choice_toma == "cte40_toma3":
+        return None
+
+    def _export_value_cte40_toma4(self, class_obj, member_spec, export_value=None):
+        if self.cte40_choice_toma == "cte40_toma3":
             return False
-        elif xsd_field == "cte40_toma3" and self.cte40_choice_toma == "cte40_toma4":
+        return None
+
+    def _export_value_cte40_IBSCBS(self, class_obj, member_spec, export_value=None):
+        if not (self.cte40_vIBS or self.cte40_vCBS):
             return False
-        if xsd_field == "cte40_IBSCBS":
-            if not (self.cte40_vIBS or self.cte40_vCBS):
-                return False
-            lines = self.fiscal_line_ids
-            first = lines[0]
-            c_class_trib = (
-                first.tax_classification_id.code.zfill(6)
-                if first.tax_classification_id and first.tax_classification_id.code
-                else "000001"
+        lines = self.fiscal_line_ids
+        first = lines[0]
+        c_class_trib = (
+            first.tax_classification_id.code.zfill(6)
+            if first.tax_classification_id and first.tax_classification_id.code
+            else "000001"
+        )
+        cst = (
+            first.ibs_cst_id.code
+            if first.ibs_cst_id and first.ibs_cst_id.code
+            else (
+                first.cbs_cst_id.code
+                if first.cbs_cst_id and first.cbs_cst_id.code
+                else "000"
             )
-            cst = (
-                first.ibs_cst_id.code
-                if first.ibs_cst_id and first.ibs_cst_id.code
-                else (
-                    first.cbs_cst_id.code
-                    if first.cbs_cst_id and first.cbs_cst_id.code
-                    else "000"
-                )
-            )
-            return TtribCte(
-                CST=cst,
-                cClassTrib=c_class_trib,
-                gIBSCBS=CTeTcibs(
-                    vBC=f"{self.cte40_vBCIBSCBS:.2f}",
-                    gIBSUF=CTeTcibs.GIbsuf(
-                        pIBSUF=f"{self.cte40_pIBSUF:.4f}",
-                        vIBSUF=f"{self.cte40_vIBSUF:.2f}",
-                    ),
-                    gIBSMun=CTeTcibs.GIbsmun(
-                        pIBSMun=f"{self.cte40_pIBSMun:.4f}",
-                        vIBSMun=f"{self.cte40_vIBSMun:.2f}",
-                    ),
-                    vIBS=f"{self.cte40_vIBS:.2f}",
-                    gCBS=CTeTcibs.GCbs(
-                        pCBS=f"{self.cte40_pCBS:.4f}",
-                        vCBS=f"{self.cte40_vCBS:.2f}",
-                    ),
+        )
+        return TtribCte(
+            CST=cst,
+            cClassTrib=c_class_trib,
+            gIBSCBS=CTeTcibs(
+                vBC=f"{self.cte40_vBCIBSCBS:.2f}",
+                gIBSUF=CTeTcibs.GIbsuf(
+                    pIBSUF=f"{self.cte40_pIBSUF:.4f}",
+                    vIBSUF=f"{self.cte40_vIBSUF:.2f}",
                 ),
-            )
-        return super()._export_field(xsd_field, class_obj, member_spec, export_value)
+                gIBSMun=CTeTcibs.GIbsmun(
+                    pIBSMun=f"{self.cte40_pIBSMun:.4f}",
+                    vIBSMun=f"{self.cte40_vIBSMun:.2f}",
+                ),
+                vIBS=f"{self.cte40_vIBS:.2f}",
+                gCBS=CTeTcibs.GCbs(
+                    pCBS=f"{self.cte40_pCBS:.4f}",
+                    vCBS=f"{self.cte40_vCBS:.2f}",
+                ),
+            ),
+        )
 
-    def _export_many2one(self, field_name, xsd_required, class_obj=None):
-        """
-        Overriden to avoid creating inner tag for m2o if none of the
-        denormalized inner attribute has been set.
-        """
-        self.ensure_one()
-        if (
-            field_name.startswith("cte40_")
-            and field_name in self._get_stacking_points()
+    def _export_m2o_cte40_ISSQNtot(self, xsd_required, class_obj):
+        if not any(
+            t == "issqn" for t in self.cte40_det.mapped("product_id.tax_icms_or_issqn")
         ):
-            if field_name == "cte40_ISSQNtot" and not any(
-                t == "issqn"
-                for t in self.cte40_det.mapped("product_id.tax_icms_or_issqn")
-            ):
-                return False
-            if field_name == "cte40_IBSCBS" and not (
-                self.cte40_vIBS or self.cte40_vCBS
-            ):
-                return False
+            return False
+        # the hook exempts the group from the generic pruning of the empty
+        # optional stacked groups: keep leaving the optional totals out
+        # while none of their denormalized leaves is set
+        if not xsd_required and self._export_m2o_stacking_point_empty("cte40_ISSQNtot"):
+            return False
+        return None
 
-            elif (not xsd_required) and field_name not in ["cte40_enderDest"]:
-                comodel = self.env[
-                    self._get_stacking_points().get(field_name).comodel_name
-                ]
-                fields = [
-                    f
-                    for f in comodel._fields
-                    if f.startswith(self._spec_prefix())
-                    and f in self._fields.keys()
-                    and f
-                    # don't try to cte40_fat id when reading cte40_cobr for instance
-                    not in self._get_stacking_points().keys()
-                ]
-                sub_tag_read = self.read(fields)[0]
-                if not any(
-                    v
-                    for k, v in sub_tag_read.items()
-                    if k.startswith(self._spec_prefix())
-                ):
-                    return False
+    def _export_m2o_cte40_enderDest(self, xsd_required, class_obj):
+        # enderDest is always declared, even when empty: the hook exempts
+        # the field from the pruning of empty optional stacked groups
+        return None
 
-        if (
-            field_name == "cte40_emit"
-            and self.fiscal_operation_type == "out"
-            and self.issuer == "company"
-        ):
+    def _export_m2o_cte40_emit(self, xsd_required, class_obj):
+        if self.fiscal_operation_type == "out" and self.issuer == "company":
             self._set_cte40_IEST()
-            res = super()._export_many2one(field_name, xsd_required, class_obj)
+            res = self._export_m2o_generic("cte40_emit", xsd_required, class_obj)
             if self.company_l10n_br_ie_code_st:
                 res.IEST = self.company_l10n_br_ie_code_st
             return res
-
-        return super()._export_many2one(field_name, xsd_required, class_obj)
+        return None
 
     @api.model
     def _prepare_import_dict(
