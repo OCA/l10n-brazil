@@ -1501,7 +1501,15 @@ class CTe(spec_models.StackedModel):
             ):
                 return False
 
-            elif (not xsd_required) and field_name not in ["cte40_enderDest"]:
+            elif (
+                not xsd_required
+                or getattr(class_obj._fields.get(field_name), "choice", None)
+            ) and field_name not in ["cte40_enderDest"]:
+                # choice branches stacked in the doc (e.g. the NT2026.004
+                # cte40_gICMSPrevistoPagtoAntecip alternative to ICMS, which is
+                # xsd_choice_required) are checked like optional tags: an
+                # unset one must not be exported at all, otherwise an empty
+                # element makes the whole group schema-invalid.
                 comodel = self.env[
                     self._get_stacking_points().get(field_name).comodel_name
                 ]

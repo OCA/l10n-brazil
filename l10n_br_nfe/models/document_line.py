@@ -1272,11 +1272,22 @@ class NFeLine(spec_models.StackedModel):
             self._import_ibscbs_attrs(value, vals)
             return
 
-        if key.startswith("nfe40_ICMS") and key not in [
-            "nfe40_ICMS",
-            "nfe40_ICMSTot",
-            "nfe40_ICMSUFDest",
-        ]:
+        if (
+            value is not None
+            and key.startswith("nfe40_ICMS")
+            and key
+            not in [
+                "nfe40_ICMS",
+                "nfe40_ICMSTot",
+                "nfe40_ICMSUFDest",
+            ]
+        ):
+            # Only the ICMS branch actually present in the XML selects the
+            # choice. Without the None guard, every absent (None) branch
+            # overwrites it, and the LAST branch in dataclass order wins:
+            # with nfelib 3.4.0 that is the new ICMSPrevistoPagtoAntecip
+            # branch (NT2026.004), which is not in ICMS_SELECTION and crashes
+            # the import with a "Wrong value for ... nfe40_choice_icms" error.
             vals["nfe40_choice_icms"] = key
 
         if key == "nfe40_vUnCom":
