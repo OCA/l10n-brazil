@@ -185,6 +185,7 @@ class TestDfeBase(TransactionCase):
                 "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
                 "partner_id": self.env.ref("l10n_br_base.res_partner_cliente1_sp").id,
                 "document_key": access_key,
+                "imported_document": True,
             }
         )
         other_company = self.env.ref("l10n_br_base.empresa_simples_nacional")
