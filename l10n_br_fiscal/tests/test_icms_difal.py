@@ -17,7 +17,7 @@ class TestIcmsDifal(TransactionCase):
     """ICMS DIFAL on interstate sales of 100.00 from a company in SP.
 
     Rates from the ICMS regulation data: SP to MG and RJ 12%, SP to PE 7%;
-    internal MG 18%, PE 20.5%, RJ 22%; FCP MG 2%, RJ 4%.
+    internal MG 18%, PE 20.5%, RJ 22%. FCP given by hand: MG 2%, RJ 4%.
     """
 
     @classmethod
@@ -133,6 +133,22 @@ class TestIcmsDifal(TransactionCase):
         taxes = self._compute(self.tax_icms_12, self.mg_non_taxpayer)
         self.assertAlmostEqual(taxes["icms"]["icms_dest_base"], 121.95, places=2)
         self.assertAlmostEqual(taxes["icms"]["icms_dest_value"], 7.32, places=2)
+
+    def test_fcp_definition_by_state(self):
+        """Only the states that charge the FCP on goods in general map it."""
+        regulation = self.company.icms_regulation_id
+        operation_line = self.env.ref("l10n_br_fiscal.fo_venda_venda")
+        product = self.env.ref("product.product_product_12")
+        expected = {
+            self.rj_non_taxpayer: self.tax_icmsfcp_2,
+            self.mg_non_taxpayer: self.env["l10n_br_fiscal.tax"],
+            self.pe_non_taxpayer: self.env["l10n_br_fiscal.tax"],
+        }
+        for partner, tax in expected.items():
+            definitions = regulation._map_tax_def_icmsfcp(
+                self.company, partner, product, operation_line=operation_line
+            )
+            self.assertEqual(definitions.tax_id, tax, partner.state_id.code)
 
     def test_difal_non_taxpayer_simple_base(self):
         """Non-taxpayer in PE: the operation value is the base.
