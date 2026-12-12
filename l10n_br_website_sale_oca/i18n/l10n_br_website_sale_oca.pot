@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -36,7 +36,6 @@ msgstr ""
 #. module: l10n_br_website_sale_oca
 #. odoo-python
 #: code:addons/l10n_br_website_sale_oca/controllers/main.py:0
-#, python-format
 msgid "Invalid CPF or CNPJ."
 msgstr ""
 
@@ -53,6 +52,17 @@ msgstr ""
 #. module: l10n_br_website_sale_oca
 #: model_terms:ir.ui.view,arch_db:l10n_br_website_sale_oca.portal_address
 msgid "Nº"
+msgstr ""
+
+#. module: l10n_br_website_sale_oca
+#: model:ir.model,name:l10n_br_website_sale_oca.model_sale_order
+msgid "Sales Order"
+msgstr ""
+
+#. module: l10n_br_website_sale_oca
+#. odoo-python
+#: code:addons/l10n_br_website_sale_oca/controllers/main.py:0
+msgid "Select a city in the chosen state."
 msgstr ""
 
 #. module: l10n_br_website_sale_oca
