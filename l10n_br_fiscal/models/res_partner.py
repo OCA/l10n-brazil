@@ -193,3 +193,11 @@ class ResPartner(models.Model):
             "l10n_br_ie_code",
             "l10n_br_im_code",
         ]
+
+    def _spec_import_placeholder_id(self):
+        """Placeholder partner used when a partner cannot be created during an
+        import (spec_driven_model 'placeholder' create-policy action)."""
+        partner = self.env.ref(
+            "l10n_br_fiscal.import_placeholder_partner", raise_if_not_found=False
+        )
+        return partner.id if partner else False

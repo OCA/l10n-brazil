@@ -19,6 +19,21 @@
                     <div class="row mt16 o_settings_container">
                         <div class="col-12 col-lg-6 o_setting_box">
                             <div class="o_setting_left_pane">
+                                <field name="fiscal_import_placeholder" />
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <label for="fiscal_import_placeholder" />
+                                <div class="text-muted">
+                                    Link a missing product or partner to a
+                                    placeholder record on import, to be
+                                    reviewed by a fiscal manager later.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt16 o_settings_container">
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_left_pane">
                                 <field name="ibpt_api" />
                             </div>
                             <div class="o_setting_right_pane" id="ibpt_api_settings">

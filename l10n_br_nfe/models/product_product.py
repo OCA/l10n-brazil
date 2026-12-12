@@ -55,6 +55,9 @@ class ProductProduct(models.Model):
             rec_id = self.new(rec_dict).id
         else:
             rec_id = self.with_context(parent_dict=parent_dict).create(rec_dict).id
+            self.env["spec.mixin"]._spec_import_record_event(
+                self, "created", rec_id, rec_dict
+            )
         return rec_id
 
     @api.model

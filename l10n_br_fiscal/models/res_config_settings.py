@@ -8,6 +8,12 @@ from odoo import fields, models
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
+    fiscal_import_placeholder = fields.Boolean(
+        string="Use placeholders on fiscal import",
+        related="company_id.fiscal_import_placeholder",
+        readonly=False,
+    )
+
     ibpt_api = fields.Boolean(
         string="Use IBPT API",
         related="company_id.ibpt_api",

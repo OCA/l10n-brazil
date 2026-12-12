@@ -44,6 +44,7 @@ from . import operation_document_type
 from . import partner_profile
 from . import res_partner
 from . import res_company
+from . import import_placeholder
 from . import document
 from . import document_related
 from . import document_line
