@@ -148,7 +148,45 @@ class TestICMSRegulation(TransactionCase):
         )
         self.assertFalse(tax_definitions)
 
-    def find_icms_tax(self, in_state_id, out_state_id, ncm_id, ind_final):
+    def _find_return_in_icms_tax(self, icms_origin, in_state_id):
+        """Return the ICMS of a "return in" entry and of the matching sale."""
+        return_line = self.env.ref("l10n_br_fiscal.fo_devolucao_venda_devolucao_venda")
+        return_line.fiscal_operation_id.fiscal_type = "return_in"
+        self.product.icms_origin = icms_origin
+        return_tax = self.find_icms_tax(
+            in_state_id=in_state_id,
+            out_state_id=self.sp_state_id,
+            ncm_id=self.ncm_48191000_id,
+            ind_final=FINAL_CUSTOMER_NO,
+            operation_line=return_line,
+        )
+        sale_tax = self.find_icms_tax(
+            in_state_id=in_state_id,
+            out_state_id=self.sp_state_id,
+            ncm_id=self.ncm_48191000_id,
+            ind_final=FINAL_CUSTOMER_NO,
+        )
+        self.assertTrue(sale_tax)
+        return return_tax, sale_tax
+
+    def test_icms_return_in_national_product_interstate(self):
+        return_tax, sale_tax = self._find_return_in_icms_tax("0", self.sc_state_id)
+        self.assertNotEqual(return_tax, self.icms_regulation.icms_imported_tax_id)
+        self.assertEqual(return_tax, sale_tax)
+
+    def test_icms_return_in_imported_product_internal(self):
+        return_tax, sale_tax = self._find_return_in_icms_tax("1", self.sp_state_id)
+        self.assertNotEqual(return_tax, self.icms_regulation.icms_imported_tax_id)
+        self.assertEqual(return_tax, sale_tax)
+
+    def test_icms_return_in_imported_product_interstate(self):
+        return_tax, sale_tax = self._find_return_in_icms_tax("1", self.sc_state_id)
+        self.assertEqual(return_tax, self.icms_regulation.icms_imported_tax_id)
+        self.assertEqual(return_tax, sale_tax)
+
+    def find_icms_tax(
+        self, in_state_id, out_state_id, ncm_id, ind_final, operation_line=None
+    ):
         self.partner.state_id = in_state_id
         self.company.partner_id.l10n_br_ie_code = False
         self.company.l10n_br_ie_code = False
@@ -160,7 +198,7 @@ class TestICMSRegulation(TransactionCase):
             partner=self.partner,
             product=self.product,
             nbm=self.nbm,
-            operation_line=self.venda_operation_line_id,
+            operation_line=operation_line or self.venda_operation_line_id,
             ind_final=ind_final,
         )
         return tax_icms.filtered(lambda t: t.tax_domain == TAX_DOMAIN_ICMS)
