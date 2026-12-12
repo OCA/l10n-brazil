@@ -7,6 +7,24 @@
         <field name="model">l10n_br_fiscal.document.import.wizard</field>
         <field name="inherit_id" ref="l10n_br_fiscal.document_import_wizard_form" />
         <field name="arch" type="xml">
+            <xpath expr="//footer" position="before">
+                <group
+                    string="Existing Vendor Bill"
+                    invisible="not file and not document_key"
+                >
+                    <field name="candidate_move_ids" invisible="1" />
+                    <field name="create_new_move" />
+                    <field
+                        name="target_move_id"
+                        invisible="create_new_move"
+                        options="{'no_create': True}"
+                    />
+                    <field
+                        name="confirm_divergence"
+                        invisible="not target_move_id or create_new_move"
+                    />
+                </group>
+            </xpath>
             <button name="action_import_and_open_document" position="after">
                 <button
                     name="action_import_and_open_move"
