@@ -443,6 +443,11 @@ msgid "Qualificacao"
 msgstr ""
 
 #. module: l10n_br_sped_base
+#: model:ir.model.fields,field_description:l10n_br_sped_base.field_l10n_br_sped_declaration__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: l10n_br_sped_base
 #: model:ir.model.fields,field_description:l10n_br_sped_base.field_l10n_br_sped_declaration__res_id
 #: model:ir.model.fields,field_description:l10n_br_sped_base.field_l10n_br_sped_mixin__res_id
 msgid "Record ID"
