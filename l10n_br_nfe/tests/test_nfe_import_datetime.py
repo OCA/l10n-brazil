@@ -41,9 +41,16 @@ class TestNFeImportDatetime(TransactionCase):
         self.assertNotIn(SAMPLE_DH, xml)
         binding = XmlParser().from_bytes(xml)
         binding = getattr(binding, "NFe", binding)
+        # the create policy of the NF-e import: reference data that the file
+        # does not fully describe (IPI guideline, NCM...) is matched, never created
+        import_context = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            ._nfe_import_context("in")
+        )
         return (
             self.env["nfe.40.infnfe"]
-            .with_context(tracking_disable=True, edoc_type="in")
+            .with_context(**import_context)
             .build_from_binding("nfe", "40", binding.infNFe)
         )
 
