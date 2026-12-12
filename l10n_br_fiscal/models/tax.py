@@ -28,7 +28,6 @@ from ..constants.icms import (
     ICMS_BASE_TYPE_DEFAULT,
     ICMS_CST_RELIEF,
     ICMS_DIFAL_INSIDE_BASE,
-    ICMS_DIFAL_PARTITION,
     ICMS_ORIGIN_TAX_IMPORTED,
     ICMS_SN_CST_WITH_CREDIT,
     ICMS_ST_BASE_TYPE,
@@ -598,34 +597,16 @@ class Tax(models.Model):
                 difal_icms_base * ((icms_dest_perc - icms_origin_perc) / 100)
             )
 
-            # Difal - Sharing Percent
-            date_year = fields.Date.today().year
-
-            if date_year >= 2019:
-                tax_dict.update(ICMS_DIFAL_PARTITION[2019])
-            else:
-                if date_year == 2018:
-                    tax_dict.update(ICMS_DIFAL_PARTITION[2018])
-                if date_year == 2017:
-                    tax_dict.update(ICMS_DIFAL_PARTITION[2017])
-                else:
-                    tax_dict.update(ICMS_DIFAL_PARTITION[2016])
-
-            difal_share_origin = tax_dict.get("difal_origin_perc")
-
-            difal_share_dest = tax_dict.get("difal_dest_perc")
-
-            difal_origin_value = currency.round(difal_value * difal_share_origin / 100)
-            difal_dest_value = currency.round(difal_value * difal_share_dest / 100)
-
+            # The DIFAL is all due to the destination state since 2019, when
+            # the sharing with the origin state ended (EC 87/2015, art. 2)
             tax_dict.update(
                 {
                     "icms_origin_perc": icms_origin_perc,
                     "icms_dest_perc": icms_dest_perc,
                     "icms_dest_base": difal_icms_base,
-                    "icms_sharing_percent": difal_share_dest,
-                    "icms_origin_value": difal_origin_value,
-                    "icms_dest_value": difal_dest_value,
+                    "icms_sharing_percent": 100.0,
+                    "icms_origin_value": 0.0,
+                    "icms_dest_value": difal_value,
                 }
             )
 
