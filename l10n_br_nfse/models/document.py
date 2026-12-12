@@ -72,6 +72,17 @@ class Document(models.Model):
         string="Civil Construction ART",
     )
 
+    nfse_nacional_municipality_active = fields.Boolean(
+        string="Municipality Active on Sistema Nacional NFS-e",
+        default=True,
+        help=(
+            "Uncheck if the ISSQN municipality of incidence is not yet "
+            "ACTIVE on the Sistema Nacional NFS-e (gov.br/nfse). Affects "
+            "whether the ISSQN rate is sent when issuing the NFS-e "
+            "Nacional for providers opting for Simples Nacional."
+        ),
+    )
+
     def make_pdf(self):
         if not self.filtered(filter_processador_edoc_nfse):
             return super().make_pdf()
@@ -283,6 +294,21 @@ class Document(models.Model):
             "codigo_nbs": self.fiscal_line_ids[0].nbs_id.code,
             "codigo_nbs_unmasked": self.fiscal_line_ids[0].nbs_id.code_unmasked,
             "consumidor_final": self.ind_final,
+            "municipio_ativo_nfse_nacional": self.nfse_nacional_municipality_active,
+            "codigo_indicador_operacao": self.fiscal_line_ids[
+                0
+            ].operation_indicator_id.code,
+            "ibs_cbs_classificacao_tributaria": self.fiscal_line_ids[
+                0
+            ].tax_classification_id.code,
+            "ibs_cbs_situacao_tributaria": self.fiscal_line_ids[0].cbs_cst_code,
+            "ibs_cbs_base_calculo": ibs_cbs_base_calculo,
+            "ibs_uf_aliquota": ibs_uf_aliquota if ibs_uf_aliquota else None,
+            "ibs_mun_aliquota": 0.0,
+            "cbs_aliquota": cbs_aliquota if cbs_aliquota else None,
+            "ibs_uf_valor": ibs_uf_valor if ibs_uf_valor else None,
+            "ibs_mun_valor": 0.0,
+            "cbs_valor": cbs_valor if cbs_valor else None,
             "situacao_tributaria_pis": situacao_tributaria_pis,
             "situacao_tributaria_cofins": situacao_tributaria_cofins,
             "base_calculo_pis": round(base_calculo_pis, 2),
