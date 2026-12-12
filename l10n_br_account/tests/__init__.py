@@ -15,3 +15,4 @@ from . import test_fiscal_tax_deductible
 from . import test_deductible_balance
 from . import test_document_correction_message
 from . import test_search_filters
+from . import test_invoice_refund_taxes
