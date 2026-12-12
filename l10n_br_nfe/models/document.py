@@ -669,8 +669,15 @@ class NFe(spec_models.StackedModel):
     )
 
     # vNF has no IBS nor CBS (NT 2025.002, rule W16-10); the total with the
-    # ones charged on top of the price goes in vNFTot (NT 2026.008)
-    nfe40_vNF = fields.Monetary(related="fiscal_total_without_rtc")
+    # ones charged on top of the price goes in vNFTot (NT 2026.008).
+    # The withholdings go in the retTrib group and do not reduce vNF (MOC,
+    # grupo W, vNF), so they are added back to the net fiscal total.
+    nfe40_vNF = fields.Monetary(compute="_compute_nfe40_vNF")
+
+    @api.depends("fiscal_total_without_rtc", "amount_tax_withholding")
+    def _compute_nfe40_vNF(self):
+        for doc in self:
+            doc.nfe40_vNF = doc.fiscal_total_without_rtc + doc.amount_tax_withholding
 
     nfe40_vTotTrib = fields.Monetary(related="amount_estimate_tax")
 
@@ -1004,7 +1011,9 @@ class NFe(spec_models.StackedModel):
             # total and not vNF, which follows fiscal_total_without_rtc.
             if not self._nfe_export_ibscbs_totals():
                 return False
-            return f"{self.fiscal_amount_total:.2f}"
+            # Withholdings do not reduce the total either (retTrib).
+            amount = self.fiscal_amount_total + self.amount_tax_withholding
+            return f"{amount:.2f}"
 
         return super()._export_field(xsd_field, class_obj, member_spec, export_value)
 
