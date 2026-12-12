@@ -337,9 +337,9 @@ class ResPartner(spec_models.SpecModel):
         return self._nfe_export_cnpj_cpf("nfe40_CPF", class_obj)
 
     def _nfe_export_cnpj_cpf(self, xsd_field, class_obj):
-        # Caso o CNPJ/CPF esteja em branco e o parceiro tenha um parent_id
-        # É exportado o CNPJ/CPF do parent_id é importate para o endereço
-        # de entrega/retirada
+        # when the partner has no CNPJ/CPF and has a parent_id, the CNPJ/CPF
+        # of the parent is exported instead: it matters for the delivery
+        # and pickup addresses
         partner = self
         if class_obj._name == "nfe.40.tlocal" and not self.vat and self.parent_id:
             partner = self.parent_id
