@@ -535,3 +535,17 @@ class InvoicingPickingTest(TestBrPickingInvoicingCommon):
         self.assertEqual(
             picking.document_number, invoice.fiscal_document_id.document_number
         )
+
+    def test_14_return_move_tax_classification(self):
+        """The return move takes the tax classification of the return
+        operation line, not the one copied from the original move."""
+        picking = self.picking_out_br_1
+        classification = self.env.ref("l10n_br_fiscal.tax_classification_410002")
+        return_ops = picking.move_ids.fiscal_operation_id.return_fiscal_operation_id
+        return_ops.line_ids.tax_classification_id = classification
+        self.picking_move_state(picking)
+        self.assertNotIn(classification, picking.move_ids.tax_classification_id)
+
+        picking_devolution = self.run_picking_devolution(picking)
+        for move in picking_devolution.move_ids:
+            self.assertEqual(move.tax_classification_id, classification)
