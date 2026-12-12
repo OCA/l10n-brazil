@@ -171,7 +171,7 @@ class NFe(spec_models.StackedModel):
     # (+ content of the m2o is stacked in the parent / - standard m2o /
     # ≡ o2m; the mapped Odoo model may follow the tag)
     INFNFE_TREE = """
-    + <infnfe>
++ <infnfe>
     + <ide>
         ≡ <NFref> l10n_br_fiscal.document.related
         - <gPagAntecipado>
@@ -1025,6 +1025,11 @@ class NFe(spec_models.StackedModel):
         if not any(
             t == "issqn" for t in self.nfe40_det.mapped("product_id.tax_icms_or_issqn")
         ):
+            return False
+        # the hook exempts the group from the generic pruning of the empty
+        # optional stacked groups: keep leaving the optional totals out
+        # while none of their denormalized leaves is set
+        if not xsd_required and self._export_m2o_stacking_point_empty("nfe40_ISSQNtot"):
             return False
         return None
 
