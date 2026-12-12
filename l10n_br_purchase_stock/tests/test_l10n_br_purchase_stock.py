@@ -3,37 +3,137 @@
 #   Renato Lima <renato.lima@akretion.com.br>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo.tests import Form
+from odoo.tests import Form, tagged
 
-from odoo.addons.l10n_br_purchase.hooks import purchase_set_journal_in_fiscal_operation
-from odoo.addons.l10n_br_stock_account.tests.common import TestBrPickingInvoicingCommon
+from odoo.addons.l10n_br_stock_account.tests.tools import (
+    create_br_journal_and_set_fiscal_ops,
+)
+from odoo.addons.stock_picking_invoicing.tests.tools import (
+    create_with_form_inv_onshipping,
+    create_with_form_return_picking,
+)
+
+from .common import TestBRPurchaseStockPckInvCommon
+from .tools import create_purchase_order
 
 
-class L10nBrPurchaseStockBase(TestBrPickingInvoicingCommon):
+@tagged("post_install", "-at_install")
+class L10nBrPurchaseStockTest(TestBRPurchaseStockPckInvCommon):
+    """Test the l10n_br_purchase_stock module.
+    The parent class creates the company used by the tests and all the data
+    they need -- partners, products, purchase orders, fiscal operations and
+    the purchase journal -- so the tests are independent from demo data.
+    """
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # The demo purchase orders belong to the main company, not to the
-        # test company created by the base class.
-        cls.env.user.company_id = cls.env.ref("base.main_company")
-        purchase_set_journal_in_fiscal_operation(cls.env)
 
-    def test_grouping_pickings(self):
+        # Purchase Orders used only by the tests of this class (the common
+        # only creates the Company configuration, the Suppliers and Products)
+        cls.purchase_order_br_1 = create_purchase_order(
+            cls.env,
+            cls.po_vals,
+            cls.po_line_product_1
+            + cls.po_line_section
+            + cls.po_line_note
+            + cls.po_line_product_2,
+        )
+        cls.purchase_order_br_2 = create_purchase_order(
+            cls.env,
+            cls.po_vals,
+            cls.po_line_product_1
+            + cls.po_line_section
+            + cls.po_line_note
+            + cls.po_line_product_2,
+        )
+        # Service only Order and Service and Product Order, used by the
+        # Create Bill button test
+        cls.purchase_order_br_service = create_purchase_order(
+            cls.env, cls.po_vals, cls.po_line_product_service
+        )
+        cls.purchase_order_br_service_product = create_purchase_order(
+            cls.env,
+            cls.po_vals,
+            cls.po_line_product_service + cls.po_line_product_2,
+        )
+        # International/Commercial case: Order without Fiscal Operation
+        cls.purchase_order_international = create_purchase_order(
+            cls.env,
+            cls.po_vals | {"fiscal_operation_id": False},
+            cls.po_line_product_1,
+        )
+        # Orders with Invoicing and Delivery Contact
+        cls.purchase_order_br_invoice_address = create_purchase_order(
+            cls.env,
+            cls.po_vals | {"partner_id": cls.partner_br_supplier_invoice},
+            cls.po_line_product_1,
+        )
+        # The Order is created with the Supplier Delivery Contact (it is the
+        # one `_prepare_picking` uses as the Picking Partner)
+        cls.purchase_order_br_delivery_address = create_purchase_order(
+            cls.env,
+            cls.po_vals | {"partner_id": cls.partner_br_supplier_delivery_address},
+            cls.po_line_product_1,
+        )
+
+    def create_purchase_invoice(self, pickings):
+        """Invoice the Picking(s) of Purchase Orders and check the Vendor Bill.
+
+        It does not use the common `invoice_pickings`/`check_br_invoice_created`:
+        those Price assertions assume the Cost Price of an Outgoing Picking
+        without a Sale Order, while here the Price comes from the Purchase
+        Order Line (see the stock.move `_get_price_unit_invoice`).
+        The `tax_ids` (accounting tax) is only checked in test_02: the default
+        Company does not load the fiscal group -> account.tax map, so the
+        field is empty; `fiscal_tax_ids` is what covers the localization
+        taxes.
         """
-        Test the invoice generation grouped by partner/product with 2
-        picking and 2 moves per picking.
+        invoices = create_with_form_inv_onshipping(self.env, pickings)
+        self.assertEqual(invoices.move_type, "in_invoice")
+        for picking in pickings:
+            self.assertEqual(picking.invoice_state, "invoiced")
+            self.assertIn(invoices, picking.invoice_ids)
+            self.assertIn(picking, invoices.picking_ids)
+        self.assertTrue(
+            invoices.fiscal_document_id,
+            "Brazilian Purchase Invoice should has Fiscal Document.",
+        )
+        for line in invoices.invoice_line_ids.filtered("product_id"):
+            self.assertTrue(line.purchase_line_id, "Missing Purchase Line.")
+            self.assertTrue(line.fiscal_operation_id, "Missing Fiscal Operation.")
+            self.assertTrue(
+                line.fiscal_operation_line_id, "Missing Fiscal Operation Line."
+            )
+
+        return invoices
+
+    def post_invoice(self, invoice, document_number="123"):
+        """Post the Invoice informing the Fiscal Document Serie/Number."""
+        invoice.document_serie = "1"
+        invoice.document_number = document_number
+        invoice.action_post()
+        self.assertEqual(invoice.state, "posted", "Invoice should be in state Posted")
+
+    def test_01_grouping_pickings(self):
+        """Grouped Invoice of 2 Purchase Orders and the Return of one of them.
+        Two Purchase Orders with two Product Lines each (plus Section and
+        Note) invoiced together by the Wizard: the Invoice is created by the
+        Picking and the Lines are linked to the Order Lines (`_get_move_key`
+        includes the `purchase_line_id`), with the Purchase Order Unit Price.
+        Then one Order is Returned, receiving the return Fiscal Operation
+        ("Purchase Return") and being invoiced as in_refund.
         """
-        purchase_1 = self.env.ref("l10n_br_purchase_stock.main_po_only_products_1")
+        # 1) Two Purchase Orders, their Pickings and the grouped Invoice
+        purchase_1 = self.purchase_order_br_1
         purchase_1.button_confirm()
         picking_1 = purchase_1.picking_ids
         self.assertEqual(
-            picking_1.invoice_state, "2binvoiced", "Error to inform Invoice State."
+            picking_1.invoice_state,
+            "2binvoiced",
+            "Error to inform Invoice State.",
         )
-
-        self.picking_move_state(picking_1)
-
-        self.assertEqual(picking_1.state, "done")
-
+        self.validate_picking(picking_1)
         self.assertEqual(
             purchase_1.invoice_status,
             "to invoice",
@@ -41,129 +141,102 @@ class L10nBrPurchaseStockBase(TestBrPickingInvoicingCommon):
             " before create invoice by Picking.",
         )
 
-        purchase_2 = self.env.ref("l10n_br_purchase_stock.main_po_only_products_2")
+        purchase_2 = self.purchase_order_br_2
         purchase_2.button_confirm()
-
         picking_2 = purchase_2.picking_ids
-        self.picking_move_state(picking_2)
+        self.validate_picking(picking_2)
 
-        pickings = picking_1 | picking_2
-        invoice = self.create_invoice_wizard(pickings)
-        # Fatura Agrupada
+        invoice = self.create_purchase_invoice(picking_1 | picking_2)
+        # Grouped Invoice
         self.assertEqual(len(invoice), 1)
-        self.assertEqual(picking_1.invoice_state, "invoiced")
-        self.assertEqual(picking_2.invoice_state, "invoiced")
-
-        self.assertIn(invoice, picking_1.invoice_ids)
         self.assertIn(picking_1, invoice.picking_ids)
-        self.assertIn(invoice, picking_2.invoice_ids)
         self.assertIn(picking_2, invoice.picking_ids)
+        # The Order manual additional data/Notes are merged into the Invoice
+        # (see `_build_invoice_values_from_pickings`)
+        self.assertIn(purchase_1.notes, invoice.narration)
+        self.assertIn(purchase_2.notes, invoice.narration)
 
-        # Validar o price_unit usado
-        for inv_line in invoice.invoice_line_ids.filtered(lambda ln: ln.product_id):
-            # TODO: A forma de instalação dos modulos feita no CI
-            #  falha o browse aqui
-            #  l10n_br_stock_account/models/stock_invoice_onshipping.py:105
-            #  isso não acontece no caso da empresa de Lucro Presumido
-            #  ou quando é feito o teste apenas instalando os modulos
-            #  l10n_br_account e em seguida o l10n_br_stock_account
-            # self.assertTrue(
-            #    inv_line.tax_ids,
-            #    "Error to map Purchase Tax in invoice.line.",
-            # )
-            # Preço usado na Linha da Invoice deve ser o mesmo
-            # informado no Pedido de Compra
-            self.assertEqual(inv_line.price_unit, inv_line.purchase_line_id.price_unit)
-            # Valida presença dos campos principais para o mapeamento Fiscal
-            self.assertTrue(inv_line.fiscal_operation_id, "Missing Fiscal Operation.")
-            self.assertTrue(
-                inv_line.fiscal_operation_line_id, "Missing Fiscal Operation Line."
+        # Validate the price_unit used in each Invoice line
+        for inv_line in invoice.invoice_line_ids.filtered("product_id"):
+            self.assertEqual(
+                inv_line.price_unit,
+                inv_line.purchase_line_id.price_unit,
+                "The Price Unit of the Invoice Line should be the one of the"
+                " Purchase Order Line.",
             )
+            self.assertTrue(inv_line.fiscal_tax_ids, "Error to map fiscal taxes.")
 
-        # Section Lines
+        # Section and Note Lines: one of each per Purchase Order
         section_lines = invoice.invoice_line_ids.filtered(
             lambda ln: ln.display_type == "line_section"
         )
         self.assertEqual(len(section_lines), 2)
-        # Note Lines
         note_lines = invoice.invoice_line_ids.filtered(
             lambda ln: ln.display_type == "line_note"
         )
         self.assertEqual(len(note_lines), 2)
 
-        if hasattr(invoice, "document_serie"):
-            invoice.document_serie = "1"
-            invoice.document_number = "123"
+        self.post_invoice(invoice)
+        # The Order Invoiced Quantity is updated
+        for line in purchase_1.order_line.filtered("product_id"):
+            self.assertEqual(line.product_qty, line.qty_invoiced)
 
-        # Confirmando a Fatura
-        invoice.action_post()
-        self.assertEqual(invoice.state, "posted", "Invoice should be in state Posted")
-        # Validar Atualização da Quantidade Faturada
-        for line in purchase_1.order_line:
-            # Apenas a linha de Produto tem a qtd faturada dobrada
-            if line.product_id.is_storable:
-                # A quantidade Faturada deve ser igual
-                # a Quantidade do Produto
-                self.assertEqual(line.product_uom_qty, line.qty_invoiced)
-
-        # Teste de Retorno
-        picking_devolution = self.return_picking_wizard(picking_1)
-        self.assertEqual(picking_devolution.invoice_state, "2binvoiced")
+        # 2) Purchase Order Return (in_refund)
+        picking_devolution = self.run_picking_devolution(picking_1)
+        invoice_devolution = create_with_form_inv_onshipping(
+            self.env, picking_devolution
+        )
+        self.assertEqual(invoice_devolution.move_type, "in_refund")
         self.assertTrue(
-            picking_devolution.fiscal_operation_id, "Missing Fiscal Operation."
+            invoice_devolution.fiscal_document_id,
+            "Brazilian Refund should has Fiscal Document.",
         )
-        for line in picking_devolution.move_ids:
-            self.assertEqual(line.invoice_state, "2binvoiced")
-            # Valida presença dos campos principais para o mapeamento Fiscal
-            self.assertTrue(line.fiscal_operation_id, "Missing Fiscal Operation.")
-            self.assertTrue(
-                line.fiscal_operation_line_id, "Missing Fiscal Operation Line."
-            )
-        self.picking_move_state(picking_devolution)
-        self.assertEqual(picking_devolution.state, "done", "Change state fail.")
-
-        invoice_devolution = self.create_invoice_wizard(picking_devolution)
-        # Confirmando a Fatura
-        invoice_devolution.action_post()
-        self.assertEqual(
-            invoice_devolution.state, "posted", "Invoice should be in state Posted"
+        self.post_invoice(invoice_devolution, document_number="124")
+        self.assertGreater(
+            invoice_devolution.amount_total,
+            0.0,
+            "Brazilian Refund Invoice should have a value.",
         )
-        # Validar Atualização da Quantidade Faturada
-        for line in purchase_1.order_line.filtered(
-            lambda ln: ln.product_id.is_storable
-        ):
-            # A Devolução abate a quantidade devolvida da quantidade Faturada
+        # The Return deducts the returned quantity from the Invoiced Quantity
+        for line in purchase_1.order_line.filtered("product_id"):
             returned_qty = sum(
                 picking_devolution.move_ids.filtered(
-                    lambda mv, ln=line: mv.product_id == ln.product_id
+                    lambda mv, line=line: mv.product_id == line.product_id
                 ).mapped("quantity")
             )
             self.assertEqual(line.product_qty - returned_qty, line.qty_invoiced)
 
-    def test_purchase_order_lucro_presumido(self):
-        """Test Purchase Order for company Lucro Presumido."""
+    def test_02_purchase_order_lucro_presumido(self):
+        """Test Purchase Order for company Lucro Presumido.
+        It is the company that has the accounting Taxes (`tax_ids`) mapped
+        from the Fiscal Taxes, so this is where the Fiscal Tax -> Accounting
+        Tax mapping is checked in the Invoice Line.
+        """
+        company_lp = self.create_empresa_lucro_presumido()
+        self._change_user_company(company_lp)
+        company_lp.purchase_invoicing_policy = "stock_picking"
+        company_lp.purchase_fiscal_operation_id = self.op_compras
+        create_br_journal_and_set_fiscal_ops(
+            self.env,
+            company_lp,
+            self.op_compras | self.op_devolucao_compras,
+            journal_type="purchase",
+        )
 
-        self._change_user_company(self.env.ref("l10n_br_base.empresa_lucro_presumido"))
-
-        purchase = self.env.ref(
-            "l10n_br_purchase_stock.lucro_presumido_po_only_products_1"
+        purchase = create_purchase_order(
+            self.env,
+            self.po_vals | {"company_id": company_lp},
+            self.po_line_product_1 + self.po_line_product_2,
         )
         purchase.button_confirm()
         picking = purchase.picking_ids
-
         picking.set_to_be_invoiced()
-        # Testa o caso onde o valor no Picking é diferente do Pedido
-        # TODO: Validar quando esse caso pode ocorrer para saber
-        #  se é necessário manter ou não o código no stock_move.py
-        for move in picking.move_ids_without_package:
-            move.price_unit = 123.0
         self.assertEqual(
-            picking.invoice_state, "2binvoiced", "Error to inform Invoice State."
+            picking.invoice_state,
+            "2binvoiced",
+            "Error to inform Invoice State.",
         )
-
-        self.picking_move_state(picking)
-        self.assertEqual(picking.state, "done")
-
+        self.validate_picking(picking)
         self.assertEqual(
             purchase.invoice_status,
             "to invoice",
@@ -171,316 +244,269 @@ class L10nBrPurchaseStockBase(TestBrPickingInvoicingCommon):
             " before create invoice by Picking.",
         )
 
-        invoice = self.create_invoice_wizard(picking)
-
-        # Validar o price_unit usado
-        for inv_line in invoice.invoice_line_ids.filtered(lambda ln: ln.product_id):
-            # TODO: A forma de instalação dos modulos feita no CI
-            #  falha o browse aqui
-            #  l10n_br_stock_account/models/stock_invoice_onshipping.py:105
-            #  isso não acontece no caso da empresa de Lucro Presumido
-            #  ou quando é feito o teste apenas instalando os modulos
-            #  l10n_br_account e em seguida o l10n_br_stock_account
+        invoice = self.create_purchase_invoice(picking)
+        for inv_line in invoice.invoice_line_ids.filtered("product_id"):
+            # `tax_ids` (ACCOUNTING tax) is only filled in the Company that has
+            # the fiscal group -> account.tax map: `create_empresa_lucro_presumido`
+            # creates the Company through `create_br_minimal_chart`, which loads
+            # the plan taxes (`load_fiscal_taxes`). In the default Company that
+            # map does not exist and the field is empty -- see
+            # `check_br_invoice_created` in the l10n_br_stock_account common.
             self.assertTrue(
                 inv_line.tax_ids,
                 "Error to map Purchase Tax in invoice.line.",
             )
-            # Preço usado na Linha da Invoice deve ser o mesmo
-            # informado no Pedido de Compra
-            # TODO: Por algum motivo o Preço da Linha do Pedido de Compra fica
-            #  diferente da Linha da Fatura, mas somente no caso da empresa
-            #  Lucro Presumido
-            # File "/odoo/external-src/l10n-brazil-MIG-l10n_br_purchase_stock/
-            # l10n_br_purchase_stock/tests/test_l10n_br_purchase_stock.py",
-            # line 263, in test_purchase_order_lucro_presumido
-            #     self.assertEqual(inv_line.price_unit,
-            #     inv_line.purchase_line_id.price_unit)
-            # AssertionError: 82.53 != 100.0
-            # self.assertEqual(inv_line.price_unit,
-            # inv_line.purchase_line_id.price_unit)
-            # Valida presença dos campos principais para o mapeamento Fiscal
-            self.assertTrue(inv_line.fiscal_operation_id, "Missing Fiscal Operation.")
-            self.assertTrue(
-                inv_line.fiscal_operation_line_id, "Missing Fiscal Operation Line."
+            self.assertEqual(
+                inv_line.price_unit,
+                inv_line.purchase_line_id.price_unit,
+                "The Price Unit of the Invoice Line should be the one of the"
+                " Purchase Order Line.",
             )
 
-        if hasattr(invoice, "document_serie"):
-            invoice.document_serie = "1"
-            invoice.document_number = "1234"
+        self.post_invoice(invoice, document_number="1234")
 
-        # Confirmando a Fatura
-        invoice.action_post()
-        self.assertEqual(invoice.state, "posted", "Invoice should be in state Posted")
-
-    def test_button_create_bill_in_view(self):
-        """
-        Test Field to make Button Create Bill invisible.
-        """
-        purchase_products = self.env.ref(
-            "l10n_br_purchase_stock.main_po_only_products_2"
-        )
-        # Caso do Pedido de Compra em Rascunho
+    def test_03_button_create_bill_in_view(self):
+        """Test Field to make Button Create Bill invisible."""
+        # Draft Purchase Order case
         self.assertTrue(
-            purchase_products.button_create_invoice_invisible,
+            self.purchase_order_br_1.button_create_invoice_invisible,
             "Field to make invisible the Button Create Bill should be"
             " invisible when Purchase Order is not in state Purchase or Done.",
         )
-        # Caso somente com Produtos
-        purchase_products.button_confirm()
+        # Products only case: the Invoice is created by the Picking
+        self.purchase_order_br_1.button_confirm()
         self.assertTrue(
-            purchase_products.button_create_invoice_invisible,
+            self.purchase_order_br_1.button_create_invoice_invisible,
             "Field to make invisible the button Create Bill should be"
             " invisible when Purchase Order has only products.",
         )
-
-        # Caso Somente Serviços
-        purchase_only_service = self.env.ref(
-            "l10n_br_purchase_stock.main_po_only_service_stock"
-        )
-        purchase_only_service.button_confirm()
+        # Services only case
+        self.purchase_order_br_service.button_confirm()
         self.assertFalse(
-            purchase_only_service.button_create_invoice_invisible,
+            self.purchase_order_br_service.button_create_invoice_invisible,
             "Field to make invisible the Button Create Bill should be"
             " False when the Purchase Order has only Services.",
         )
-        # Caso Serviço e Produto
-        purchase_service_product = self.env.ref(
-            "l10n_br_purchase_stock.main_po_service_product_stock"
-        )
-        purchase_service_product.button_confirm()
+        # Service and Product case
+        self.purchase_order_br_service_product.button_confirm()
         self.assertFalse(
-            purchase_only_service.button_create_invoice_invisible,
+            self.purchase_order_br_service_product.button_create_invoice_invisible,
             "Field to make invisible the Button Create Bill should be"
             " False when the Purchase Order has Service and Product.",
         )
 
-    def test_compatible_with_international_case(self):
+    def test_04_compatible_with_international_case(self):
         """Test of compatible with international case or without Fiscal Operation,
         create Invoice but not for Brazil."""
-        po_international = self.env.ref("purchase.purchase_order_2")
-        po_international.fiscal_operation_id = False
-        po_international.with_context(tracking_disable=True).button_confirm()
+        po_international = self.purchase_order_international
+        self.assertFalse(po_international.fiscal_operation_id)
+        po_international.button_confirm()
         picking = po_international.picking_ids
-        # Método onchange_invoice_state acaba trazendo a 'Operação Fiscal Padrão'
-        picking.fiscal_operation_id = False
-        self.picking_move_state(picking)
-        picking.fiscal_operation_id = False
-        self.assertEqual(picking.state, "done")
-        invoice = self.create_invoice_wizard(picking)
-        invoice.action_post()
-        for invoice in po_international.invoice_ids:
-            # Caso Internacional não deve ter Documento Fiscal associado
-            self.assertFalse(
-                invoice.fiscal_document_id,
-                "International case should not has Fiscal Document.",
-            )
-        # Teste Retorno
-        picking_devolution = self.return_picking_wizard(picking)
-        self.picking_move_state(picking_devolution)
-        picking_devolution.fiscal_operation_id = False
-        invoice_devolution = self.create_invoice_wizard(picking_devolution)
+        # International/Commercial case: without Fiscal Operation
+        self.assertFalse(picking.fiscal_operation_id)
+        # The Order without Fiscal Operation can not bring a Fiscal Operation
+        # to the Picking (see `_get_default_fiscal_operation`)
+        self.assertFalse(picking._get_default_fiscal_operation())
+        self.validate_picking(picking)
+        for move in picking.move_ids:
+            self.assertFalse(move.fiscal_operation_id)
+            self.assertFalse(move.fiscal_operation_line_id)
+
+        invoice = create_with_form_inv_onshipping(self.env, picking)
+        self.assertEqual(invoice.move_type, "in_invoice")
+        # The Invoice is not Posted, as in the l10n_br_purchase test: without
+        # Fiscal Operation it has no Fiscal Document, which is what is checked
+        # here (the Purchase Journal has no fiscal document numbering)
+        # International case should not have an associated Fiscal Document
+        self.assertFalse(
+            invoice.fiscal_document_id,
+            "International case should not has Fiscal Document.",
+        )
+
+        # Return test
+        picking_devolution = create_with_form_return_picking(self.env, picking)
+        self.validate_picking(picking_devolution)
+        self.assertFalse(picking_devolution.fiscal_operation_id)
+        invoice_devolution = create_with_form_inv_onshipping(
+            self.env, picking_devolution
+        )
+        self.assertEqual(invoice_devolution.move_type, "in_refund")
         self.assertFalse(
             invoice_devolution.fiscal_document_id,
             "International case should not has Fiscal Document.",
         )
 
-    def test_purchase_with_partner_to_invoice(self):
+    def test_05_purchase_with_partner_to_invoice(self):
+        """The Picking Invoice uses the Supplier Invoicing Address.
+        The Purchase Order is created with a Supplier that has an Invoicing
+        Contact: the Invoice is created with that Contact and the Picking
+        Supplier goes to the `partner_shipping_id`.
         """
-        Test Purchase Order with different Partner to Invoice.
-        """
-        # Caso do Pedido criado com um Partner que possui um Partner to Invoice
-        purchase = self.env.ref("l10n_br_purchase.main_company-purchase_2")
-        purchase.with_context(tracking_disable=True).button_confirm()
-        self.assertEqual(purchase.state, "purchase", "Error to confirm Purchase Order.")
-
-        picking = purchase.picking_ids
-        picking.set_to_be_invoiced()
-        self.assertEqual(
-            picking.invoice_state, "2binvoiced", "Error to inform Invoice State."
-        )
-
-        self.picking_move_state(picking)
-        self.assertEqual(picking.state, "done")
-
-        self.assertEqual(
-            purchase.invoice_status,
-            "to invoice",
-            "Error in compute field invoice_status,"
-            " before create invoice by Picking.",
-        )
-        invoice = self.create_invoice_wizard(picking)
-        invoice.action_post()
-
-        self.assertTrue(
-            invoice.fiscal_document_id,
-            "Fiscal Document missing for Purchase.",
-        )
-        partner_invoice = self.env["res.partner"].browse(
-            purchase.partner_id.address_get(["invoice"]).get("invoice")
-        )
-        self.assertEqual(
-            invoice.partner_id,
-            partner_invoice,
-            "The Invoice should be created with the Partner to Invoice",
-        )
-        self.assertNotEqual(
-            invoice.partner_id,
-            purchase.partner_id,
-            "The Invoice should be created with the Partner to Invoice",
-        )
-        # TODO: No l10n_br_purchase quando a Fatura é criada pelo
-        #  Pedido de Compra, deveria criar a Fatura com o
-        #  Endereço de Entrega/partner_shipping_id preenchido com o
-        #  Partner do Pedido como ocorre aqui?
-        self.assertEqual(
-            invoice.partner_shipping_id,
-            picking.partner_id,
-            "The Invoice should be created with Partner to Shipping.",
-        )
-
-        # Caso onde o Pedido é criado com o Partner to Invoice
-        purchase_2 = self.env.ref("l10n_br_purchase.main_company-purchase_3")
-        purchase_2.with_context(tracking_disable=True).button_confirm()
-        self.assertEqual(
-            purchase_2.state, "purchase", "Error to confirm Purchase Order."
-        )
-
-        picking_2 = purchase_2.picking_ids
-        picking_2.set_to_be_invoiced()
-
-        self.picking_move_state(picking_2)
-        self.assertEqual(picking.state, "done")
-        self.assertEqual(
-            picking_2.invoice_state, "2binvoiced", "Error to inform Invoice State."
-        )
-        self.assertEqual(
-            purchase_2.invoice_status,
-            "to invoice",
-            "Error in compute field invoice_status,"
-            " before create invoice by Picking.",
-        )
-
-        invoice = self.create_invoice_wizard(picking_2)
-        invoice.action_post()
-
-        self.assertEqual(
-            invoice.partner_id,
-            purchase_2.partner_id,
-            "The Partner in Purchase and Invoice should be the same.",
-        )
-        self.assertEqual(
-            invoice.partner_shipping_id,
-            picking_2.partner_id,
-            "The Invoice should be created with Partner to Shipping.",
-        )
-        self.assertEqual(
-            invoice.partner_shipping_id,
-            invoice.partner_id,
-            "The Invoice Partner and Partner to Shipping should be the same.",
-        )
-
-    def test_purchase_with_partner_to_shipping(self):
-        """Test brazilian Purchase Order with Partner to Shipping."""
-
-        # Caso do Pedido criado com o Contato de Entrega/Partner to Delivery
-        purchase = self.env.ref("l10n_br_purchase.main_company-purchase_4")
-        purchase.with_context(tracking_disable=True).button_confirm()
-        self.assertEqual(purchase.state, "purchase", "Error to confirm Purchase Order.")
-
-        picking = purchase.picking_ids
-        picking.set_to_be_invoiced()
-        self.assertEqual(
-            picking.invoice_state, "2binvoiced", "Error to inform Invoice State."
-        )
-        self.picking_move_state(picking)
-        self.assertEqual(picking.state, "done")
-        invoice = self.create_invoice_wizard(picking)
-        invoice.action_post()
-
-        self.assertTrue(
-            invoice.fiscal_document_id,
-            "Fiscal Document missing for Purchase.",
-        )
-        partner_delivery = self.env["res.partner"].browse(
-            purchase.partner_id.address_get(["delivery"]).get("delivery")
-        )
-        self.assertEqual(
-            invoice.partner_shipping_id,
-            partner_delivery,
-            "The Invoice should be created with the Partner to Delivery",
-        )
-        self.assertNotEqual(
-            invoice.partner_id,
-            purchase.partner_id,
-            "The Invoice should be created with the Partner to Invoice",
-        )
-        # TODO: No l10n_br_purchase quando a Fatura é criada pelo
-        #  Pedido de Compra, deveria criar a Fatura com o
-        #  Endereço de Entrega/partner_shipping_id preenchido com o
-        #  Partner do Pedido como ocorre aqui?
-        self.assertEqual(
-            invoice.partner_shipping_id,
-            picking.partner_id,
-            "The Invoice should be created with Partner to Shipping.",
-        )
-
-        # Caso do Pedido com um Partner que tem um contato como endereço de entrega
-        purchase_2 = self.env.ref("l10n_br_purchase.main_company-purchase_5")
-        purchase_2.with_context(tracking_disable=True).button_confirm()
-        self.assertEqual(
-            purchase_2.state, "purchase", "Error to confirm Purchase Order."
-        )
-
-        picking_2 = purchase_2.picking_ids
-        picking_2.set_to_be_invoiced()
-
-        self.assertEqual(
-            picking_2.invoice_state, "2binvoiced", "Error to inform Invoice State."
-        )
-
-        self.picking_move_state(picking_2)
-        self.assertEqual(picking.state, "done")
-        self.assertEqual(
-            purchase_2.invoice_status,
-            "to invoice",
-            "Error in compute field invoice_status,"
-            " before create invoice by Picking.",
-        )
-
-        invoice = self.create_invoice_wizard(picking_2)
-        invoice.action_post()
-
-        self.assertEqual(
-            invoice.partner_id,
-            purchase_2.partner_id,
-            "The Partner in Purchase and Invoice should be the same.",
-        )
-        self.assertEqual(
-            invoice.partner_shipping_id,
-            picking_2.partner_id,
-            "The Invoice should be created with Partner to Shipping.",
-        )
-        self.assertEqual(
-            invoice.partner_shipping_id,
-            invoice.partner_id,
-            "The Invoice Partner and Partner to Shipping should be the same.",
-        )
-
-    def test_form_stock_picking(self):
-        """Test Stock Picking with Form"""
-        purchase = self.env.ref("l10n_br_purchase_stock.main_po_only_products_1")
+        purchase = self.purchase_order_br_invoice_address
         purchase.button_confirm()
         picking = purchase.picking_ids
-        self.picking_move_state(picking)
-        picking_form = Form(picking)
+        self.assertEqual(picking.partner_id, self.partner_br_supplier_invoice)
+        self.assertEqual(
+            picking._get_partner_to_invoice(),
+            self.partner_br_supplier_invoice_address.id,
+        )
+        self.validate_picking(picking)
 
-        # Alterando a OP Fiscal apenas para forçar a diferença
+        invoice = self.create_purchase_invoice(picking)
+        self.assertEqual(invoice.partner_id, self.partner_br_supplier_invoice_address)
+        self.assertNotEqual(
+            invoice.partner_id,
+            purchase.partner_id,
+            "The Invoice should be created with the Partner to Invoice.",
+        )
+        self.assertEqual(
+            invoice.partner_shipping_id,
+            picking.partner_id,
+            "The Invoice should be created with Partner to Shipping.",
+        )
+
+        # Case where the Order is created with the Invoicing Contact itself
+        purchase_2 = create_purchase_order(
+            self.env,
+            self.po_vals | {"partner_id": self.partner_br_supplier_invoice_address},
+            self.po_line_product_1,
+        )
+        purchase_2.button_confirm()
+        picking_2 = purchase_2.picking_ids
+        self.validate_picking(picking_2)
+        invoice_2 = self.create_purchase_invoice(picking_2)
+        self.assertEqual(
+            invoice_2.partner_id,
+            purchase_2.partner_id,
+            "The Partner in Purchase and Invoice should be the same.",
+        )
+        self.assertEqual(
+            invoice_2.partner_shipping_id,
+            picking_2.partner_id,
+            "The Invoice should be created with Partner to Shipping.",
+        )
+
+    def test_06_purchase_with_partner_to_shipping(self):
+        """The Picking Invoice uses the Delivery Contact as Address.
+        The Purchase Order is created with a Delivery Contact as Partner,
+        which is the Picking Partner: the Invoice is created with the
+        Supplier Invoicing Address and the Delivery Contact goes to the
+        `partner_shipping_id`.
+        """
+        purchase = self.purchase_order_br_delivery_address
+        purchase.button_confirm()
+        picking = purchase.picking_ids
+        self.assertEqual(
+            picking.partner_id,
+            self.partner_br_supplier_delivery_address,
+            "The Picking should be created with the Partner to Delivery.",
+        )
+        self.validate_picking(picking)
+
+        invoice = self.create_purchase_invoice(picking)
+        self.assertEqual(
+            invoice.partner_shipping_id,
+            self.partner_br_supplier_delivery_address,
+            "The Invoice should be created with the Partner to Delivery.",
+        )
+        self.assertEqual(
+            invoice.partner_id,
+            self.partner_br_supplier_delivery_invoice_address,
+            "The Invoice should be created with the Partner to Invoice.",
+        )
+        self.assertNotEqual(invoice.partner_id, purchase.partner_id)
+
+        # Case where the Order uses the main Partner, which has a Delivery
+        # Contact not informed in the Order: the Picking Partner is the main
+        # one and the Invoice keeps it (there is no Invoicing Contact)
+        purchase_2 = create_purchase_order(
+            self.env,
+            self.po_vals | {"partner_id": self.partner_br_supplier_delivery_only},
+            self.po_line_product_1,
+        )
+        purchase_2.button_confirm()
+        picking_2 = purchase_2.picking_ids
+        self.assertEqual(
+            picking_2.partner_id,
+            self.partner_br_supplier_delivery_only,
+            "The Picking should keep the main Partner.",
+        )
+        self.validate_picking(picking_2)
+        invoice_2 = self.create_purchase_invoice(picking_2)
+        self.assertEqual(
+            invoice_2.partner_id,
+            self.partner_br_supplier_delivery_only,
+            "The Invoice should keep the main Partner.",
+        )
+        self.assertEqual(
+            invoice_2.partner_shipping_id,
+            invoice_2.partner_id,
+            "The Invoice Partner and Partner to Shipping should be the same.",
+        )
+
+    def test_07_default_fiscal_operation_comes_from_purchase_order(self):
+        """The Picking default Fiscal Operation comes from the Purchase Order.
+        - Order without Fiscal Operation: keeps the super decision;
+        - Order with a Fiscal Operation different from the super one: uses
+          the Order one (see the stock.picking `_get_default_fiscal_operation`);
+        - Even if the onchange brings a default Fiscal Operation, when there
+          is an associated Purchase Order it must use the Order one.
+        """
+        purchase = self.purchase_order_br_1
+        purchase.button_confirm()
+        picking = purchase.picking_ids
+        self.assertEqual(
+            picking.fiscal_operation_id,
+            purchase.fiscal_operation_id,
+            "The Picking should get the Fiscal Operation of the Purchase Order.",
+        )
+        self.validate_picking(picking)
+
+        # Changing the Company default Fiscal Operation to force the difference
         picking.company_id.stock_in_fiscal_operation_id = False
-
-        # Apesar do metodo onchange retornar uma OP Fiscal padrão,
-        # quando existe um Pedido de Venda associado deve usar retornar
-        # a mesma OP Fiscal do Pedido.
+        picking_form = Form(picking)
         picking_form.invoice_state = "none"
         picking_form.invoice_state = "2binvoiced"
-        self.assertEqual(purchase.fiscal_operation_id, picking.fiscal_operation_id)
+        self.assertEqual(
+            purchase.fiscal_operation_id,
+            picking.fiscal_operation_id,
+            "The Legal Operation of the Purchase Order should be kept.",
+        )
         picking_form.save()
+
+        # The super decision (Picking Type/Company) is also the Order one
+        picking.picking_type_id.fiscal_operation_id = purchase.fiscal_operation_id
+        self.assertEqual(
+            picking._get_default_fiscal_operation(), purchase.fiscal_operation_id
+        )
+
+    def test_08_move_keeps_price_unit_of_purchase_line(self):
+        """The Invoice uses the Purchase Order Line Price.
+        The stock.move `_get_price_unit_invoice` is covered with a different
+        value informed in the Stock Move: the Purchase Order Line Price has
+        priority (see the module models/stock_move.py).
+        """
+        purchase = self.purchase_order_br_1
+        purchase.button_confirm()
+        picking = purchase.picking_ids
+        for move in picking.move_ids:
+            move.price_unit = 123.0
+        self.validate_picking(picking)
+        for move in picking.move_ids:
+            # The value informed in the Move is kept (the Order is the one
+            # with priority when creating the Invoice)
+            self.assertEqual(move.price_unit, 123.0)
+            self.assertEqual(
+                move._get_price_unit_invoice("in_invoice", picking.partner_id),
+                move.purchase_line_id.price_unit,
+                "The Price Unit of the Purchase Order Line should have priority.",
+            )
+
+        invoice = self.create_purchase_invoice(picking)
+        for inv_line in invoice.invoice_line_ids.filtered("product_id"):
+            self.assertEqual(
+                inv_line.price_unit,
+                inv_line.purchase_line_id.price_unit,
+                "The Invoice Line should use the price of the Purchase Line,"
+                " not the one informed in the Stock Move.",
+            )
