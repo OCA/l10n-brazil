@@ -21,7 +21,7 @@ class NfseStructure(TransactionCase):
         - means a standard m2o (eventually followed by the mapped model)
         and ≡ means an o2m (eventually followed by the mapped model).
         """
-        spec_module = "odoo.addons.l10n_br_nfse_spec.models.v1_0.tipos_complexos_v1_01"
+        spec_module = "odoo.addons.l10n_br_nfse_spec.models.v1_0.tipos_complexos_v1_02"
         spec_prefix = "nfse10"
         stacking_settings = {
             "odoo_module": getattr(klass, f"_{spec_prefix}_odoo_module"),
