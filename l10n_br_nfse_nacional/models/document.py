@@ -37,6 +37,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_EDOC_CANCELADA,
     SITUACAO_EDOC_REJEITADA,
 )
+from odoo.addons.l10n_br_nfse.constants.currency import CURRENCY_BACEN_CODE
 from odoo.addons.spec_driven_model.models import spec_models
 from odoo.addons.spec_driven_model.models.spec_export import SpecMixinExport
 
@@ -98,6 +99,14 @@ NFSE_NACIONAL_FEDERAL_RATE_FIELDS = (
 )
 NFSE_NACIONAL_RATE_FIELDS = NFSE_NACIONAL_FEDERAL_RATE_FIELDS + ("issqn_percent",)
 
+# The DPS is in reais: on an invoice in foreign currency the service and its
+# discounts are converted, the original amount going to comExt/vServMoeda.
+NFSE_NACIONAL_CONVERTED_FIELDS = (
+    "price_gross",
+    "discount_value",
+    "issqn_desc_cond_amount",
+)
+
 # The code the DPS cannot leave empty: two blank values there are a difference
 # like any other, while an optional code a line simply does not inform is not.
 NFSE_NACIONAL_REQUIRED_CODES = ("cTribNac",)
@@ -126,7 +135,10 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
     # Groups the schema declares as optional (so they are not stacked by
     # default) but the DPS always declares: leaving them out of the stack
     # would send their values to a side table, outside the fiscal document.
+    # comExt is stacked for the same reason but only exported when the
+    # service asks for it (see _export_many2one).
     _nfse10_stacking_force_paths = (
+        "tcinfdps.serv.comExt",
         "tcinfdps.valores.vDescCondIncond",
         "tcinfdps.valores.trib.tribFed",
         "tcinfdps.valores.trib.tribFed.piscofins",
@@ -149,7 +161,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
     + <serv>
         + <locPrest>
         + <cServ>
-        - <comExt>
+        + <comExt>
         - <obra>
         - <atvEvento>
         - <infoCompl>
@@ -259,16 +271,20 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         }
         # the PIS/COFINS base of a line falls back to the other contribution
         amounts["pis_base"] = line.pis_base or line.cofins_base or 0.0
-        if not self.nfse_nacional_concat_lines:
-            return amounts
-        lines = self.fiscal_line_ids
-        for field_name in NFSE_NACIONAL_SUMMED_FIELDS:
-            amounts[field_name] = sum(lines.mapped(field_name))
-        amounts["pis_base"] = sum(
-            doc_line.pis_base or doc_line.cofins_base or 0.0 for doc_line in lines
-        )
-        for field_name in NFSE_NACIONAL_RATE_FIELDS:
-            amounts[field_name] = self._nfse10_weighted_percent(field_name)
+        if self.nfse_nacional_concat_lines:
+            lines = self.fiscal_line_ids
+            for field_name in NFSE_NACIONAL_SUMMED_FIELDS:
+                amounts[field_name] = sum(lines.mapped(field_name))
+            amounts["pis_base"] = sum(
+                doc_line.pis_base or doc_line.cofins_base or 0.0 for doc_line in lines
+            )
+            for field_name in NFSE_NACIONAL_RATE_FIELDS:
+                amounts[field_name] = self._nfse10_weighted_percent(field_name)
+        amounts["price_gross_currency"] = amounts["price_gross"]
+        _currency, rate = self._nfse_foreign_currency_rate()
+        if rate != 1.0:
+            for field_name in NFSE_NACIONAL_CONVERTED_FIELDS:
+                amounts[field_name] = round(amounts[field_name] * rate, 2)
         return amounts
 
     def _nfse10_service_description(self):
@@ -416,6 +432,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         self.nfse10_cNBS = codes["cNBS"]
         self.nfse10_cLocPrestacao = codes["cLocPrestacao"]
         self.nfse10_xDescServ = self._nfse10_service_description()
+        self._prepare_nfse10_com_ext(codes, amounts)
         # valores/vServPrest and valores/vDescCondIncond
         self.nfse10_vServ = _nfse10_amount(amounts["price_gross"])
         self.nfse10_vDescIncond = _nfse10_amount(amounts["discount_value"])
@@ -428,6 +445,23 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         self.nfse10_vRetCSLL = _nfse10_amount(amounts["csll_wh_value"])
         self._prepare_nfse10_piscofins(codes, amounts)
         self._prepare_nfse10_tot_trib(amounts)
+
+    def _prepare_nfse10_com_ext(self, codes, amounts):
+        # E0330: an export of service (tribISSQN 3) or a taker abroad must
+        # declare comExt. Without mdPrestacao the group is not exported.
+        if codes["tribISSQN"] != "3" and not self.partner_id._nfse10_is_abroad():
+            self.nfse10_mdPrestacao = False
+            return
+        currency, _rate = self._nfse_foreign_currency_rate()
+        self.nfse10_mdPrestacao = self.nfse_foreign_trade_mode or "1"
+        self.nfse10_vincPrest = self.nfse_foreign_trade_link or "0"
+        self.nfse10_tpMoeda = CURRENCY_BACEN_CODE.get(currency.name or "BRL")
+        self.nfse10_vServMoeda = f"{amounts['price_gross_currency']:.2f}"
+        self.nfse10_mecAFComexP = self.nfse_foreign_trade_support_provider or "01"
+        self.nfse10_mecAFComexT = self.nfse_foreign_trade_support_recipient or "01"
+        # not linked to a temporary movement of goods, not sent to the MDIC
+        self.nfse10_movTempBens = "1"
+        self.nfse10_mdic = "0"
 
     def _prepare_nfse10_trib_mun(self, codes, amounts):
         # issqn_eligibility defaults to "2" (Não incidência) and is rarely set,
@@ -516,9 +550,10 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         they hold no value, so the nfse fields are exported here with the
         generic implementation instead of being pruned by a sibling module.
 
-        The totTrib xs:choice is the only conditional member: the pTotTrib
+        The conditional members are the totTrib xs:choice, where the pTotTrib
         percentages (a company outside the Simples Nacional) must not appear
-        next to pTotTribSN and vice versa.
+        next to pTotTribSN and vice versa, and comExt, declared only by a
+        service that asks for it.
         """
         # the prefix of this module, not the one of the leiaute being exported:
         # while a NF-e, CT-e or MDF-e is serialized the active prefix is
@@ -526,6 +561,8 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         if not field_name.startswith("nfse10_"):
             return super()._export_many2one(field_name, xsd_required, class_obj)
         if field_name == "nfse10_pTotTrib" and not self.nfse10_pTotTribFed:
+            return False
+        if field_name == "nfse10_comExt" and not self.nfse10_mdPrestacao:
             return False
         return SpecMixinExport._export_many2one(
             self, field_name, xsd_required, class_obj
