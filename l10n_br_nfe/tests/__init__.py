@@ -9,6 +9,7 @@ from . import test_nfe_simples_regime
 from . import test_nfe_webservices
 from . import test_nfe_xml_validation
 from . import test_res_partner
+from . import test_product_product
 from . import test_nfe_recipient_manifestation_event
 from . import test_nfe_danfe
 from . import test_nfe_ibscbs
