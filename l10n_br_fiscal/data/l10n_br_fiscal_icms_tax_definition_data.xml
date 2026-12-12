@@ -191,6 +191,24 @@
         <field name="tax_id" ref="l10n_br_fiscal.tax_icms_19" />
         <field name="cst_id" ref="l10n_br_fiscal.cst_icms_00" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icms" />
+        <field name="date_end">2026-04-01 02:59:59</field>
+        <field name="state">approved</field>
+    </record>
+
+    <record
+        id="tax_icms_regulation_al_al_20_50_default"
+        model="l10n_br_fiscal.tax.definition"
+    >
+        <field name="icms_regulation_id" ref="tax_icms_regulation" />
+        <field name="state_from_id" ref="base.state_br_al" />
+        <field name="state_to_ids" eval="[Command.set([ref('base.state_br_al')])]" />
+        <field name="is_taxed" eval="True" />
+        <field name="is_debit_credit" eval="True" />
+        <field name="custom_tax" eval="True" />
+        <field name="tax_id" ref="l10n_br_fiscal.tax_icms_20_50" />
+        <field name="cst_id" ref="l10n_br_fiscal.cst_icms_00" />
+        <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icms" />
+        <field name="date_start">2026-04-01 03:00:00</field>
         <field name="state">approved</field>
     </record>
 
@@ -1243,6 +1261,24 @@
         <field name="tax_id" ref="l10n_br_fiscal.tax_icms_22" />
         <field name="cst_id" ref="l10n_br_fiscal.cst_icms_00" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icms" />
+        <field name="date_end">2025-02-23 02:59:59</field>
+        <field name="state">approved</field>
+    </record>
+
+    <record
+        id="tax_icms_regulation_ma_ma_23_default"
+        model="l10n_br_fiscal.tax.definition"
+    >
+        <field name="icms_regulation_id" ref="tax_icms_regulation" />
+        <field name="state_from_id" ref="base.state_br_ma" />
+        <field name="state_to_ids" eval="[Command.set([ref('base.state_br_ma')])]" />
+        <field name="is_taxed" eval="True" />
+        <field name="is_debit_credit" eval="True" />
+        <field name="custom_tax" eval="True" />
+        <field name="tax_id" ref="l10n_br_fiscal.tax_icms_23" />
+        <field name="cst_id" ref="l10n_br_fiscal.cst_icms_00" />
+        <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icms" />
+        <field name="date_start">2025-02-23 03:00:00</field>
         <field name="state">approved</field>
     </record>
 
@@ -2497,6 +2533,24 @@
         <field name="tax_id" ref="l10n_br_fiscal.tax_icms_21" />
         <field name="cst_id" ref="l10n_br_fiscal.cst_icms_00" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icms" />
+        <field name="date_end">2025-04-01 02:59:59</field>
+        <field name="state">approved</field>
+    </record>
+
+    <record
+        id="tax_icms_regulation_pi_pi_22_50_default"
+        model="l10n_br_fiscal.tax.definition"
+    >
+        <field name="icms_regulation_id" ref="tax_icms_regulation" />
+        <field name="state_from_id" ref="base.state_br_pi" />
+        <field name="state_to_ids" eval="[Command.set([ref('base.state_br_pi')])]" />
+        <field name="is_taxed" eval="True" />
+        <field name="is_debit_credit" eval="True" />
+        <field name="custom_tax" eval="True" />
+        <field name="tax_id" ref="l10n_br_fiscal.tax_icms_22_50" />
+        <field name="cst_id" ref="l10n_br_fiscal.cst_icms_00" />
+        <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icms" />
+        <field name="date_start">2025-04-01 03:00:00</field>
         <field name="state">approved</field>
     </record>
 
@@ -2864,6 +2918,24 @@
         <field name="tax_id" ref="l10n_br_fiscal.tax_icms_18" />
         <field name="cst_id" ref="l10n_br_fiscal.cst_icms_00" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icms" />
+        <field name="date_end">2025-03-20 02:59:59</field>
+        <field name="state">approved</field>
+    </record>
+
+    <record
+        id="tax_icms_regulation_rn_rn_20_default"
+        model="l10n_br_fiscal.tax.definition"
+    >
+        <field name="icms_regulation_id" ref="tax_icms_regulation" />
+        <field name="state_from_id" ref="base.state_br_rn" />
+        <field name="state_to_ids" eval="[Command.set([ref('base.state_br_rn')])]" />
+        <field name="is_taxed" eval="True" />
+        <field name="is_debit_credit" eval="True" />
+        <field name="custom_tax" eval="True" />
+        <field name="tax_id" ref="l10n_br_fiscal.tax_icms_20" />
+        <field name="cst_id" ref="l10n_br_fiscal.cst_icms_00" />
+        <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icms" />
+        <field name="date_start">2025-03-20 03:00:00</field>
         <field name="state">approved</field>
     </record>
 
