@@ -355,7 +355,10 @@ class InvoicingPickingTest(TestBrPickingInvoicingCommon):
         """
         picking = self.picking_out_1
         picking.set_to_be_invoiced()
+        # set_to_be_invoiced gives the picking, and so its moves, the default
+        # operation: the international case has none on both.
         picking.fiscal_operation_id = False
+        picking.move_ids.fiscal_operation_id = False
         # Force product availability
         for move in picking.move_ids_without_package:
             # test split
@@ -436,6 +439,55 @@ class InvoicingPickingTest(TestBrPickingInvoicingCommon):
         self.assertEqual(
             attached_later.fiscal_operation_id, picking.fiscal_operation_id
         )
+        # An operation given on the move is kept, also when the picking
+        # changes to another operation.
+        other_operation = self.env.ref("l10n_br_fiscal.fo_bonificacao")
+        self.assertNotEqual(other_operation, picking.fiscal_operation_id)
+        own_operation = self.env["stock.move"].create(
+            dict(vals, picking_id=picking.id, fiscal_operation_id=other_operation.id)
+        )
+        self.assertEqual(own_operation.fiscal_operation_id, other_operation)
+        operation = picking.fiscal_operation_id
+        picking.fiscal_operation_id = other_operation
+        self.assertEqual(created_in_picking.fiscal_operation_id, operation)
+        # A picking without operation does not change its moves.
+        picking.fiscal_operation_id = False
+        self.assertEqual(created_in_picking.fiscal_operation_id, operation)
+        # A move created before the picking got its operation gets it later.
+        without_operation = self.env["stock.move"].create(
+            dict(vals, picking_id=picking.id)
+        )
+        self.assertFalse(without_operation.fiscal_operation_id)
+        picking.fiscal_operation_id = operation
+        self.assertEqual(without_operation.fiscal_operation_id, operation)
+        # An empty operation in the values (_prepare_br_fiscal_dict of a move
+        # without operation) does not block the one of the picking.
+        empty_operation = self.env["stock.move"].create(
+            dict(vals, picking_id=picking.id, fiscal_operation_id=False)
+        )
+        self.assertEqual(empty_operation.fiscal_operation_id, operation)
+
+    def test_copy_keeps_the_operation_of_the_moves(self):
+        """A copied move keeps its own operation, also in a copy of a picking
+        with moves of different operations."""
+        self._change_user_company(self.env.ref("base.main_company"))
+        picking = self.env.ref("l10n_br_stock_account.main_company-picking_2")
+        operation = picking.fiscal_operation_id
+        other_operation = self.env.ref("l10n_br_fiscal.fo_bonificacao")
+        self.assertNotEqual(other_operation, operation)
+        template = picking.move_ids[0]
+        own_operation = template.copy(
+            {"picking_id": picking.id, "fiscal_operation_id": other_operation.id}
+        )
+        self.assertEqual(own_operation.fiscal_operation_id, other_operation)
+        self.assertEqual(own_operation.copy().fiscal_operation_id, other_operation)
+        new_picking = picking.copy()
+        self.assertEqual(new_picking.fiscal_operation_id, operation)
+        self.assertEqual(
+            sorted(new_picking.move_ids.mapped("fiscal_operation_id.id")),
+            sorted(picking.move_ids.mapped("fiscal_operation_id.id")),
+        )
+        self.assertIn(other_operation, new_picking.move_ids.fiscal_operation_id)
 
     def test_09_form_stock_picking(self):
         """Test Stock Picking with Form"""
