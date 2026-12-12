@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Card fields, and the containers of the 3DS library. Pix and boleto have
+         nothing to type. -->
+    <template id="inline_form">
+        <div
+            t-if="pm_sudo.code == 'card' or pm_sudo.primary_payment_method_id.code == 'card'"
+            name="o_pagarme_inline_form"
+            t-att-data-pagarme-values="json.dumps(provider_sudo._pagarme_get_inline_form_values())"
+        >
+            <t t-call="l10n_br_payment_gateway.card_form" />
+            <div name="o_pagarme_tds_method" style="display: none;" />
+            <div name="o_pagarme_tds_challenge" />
+        </div>
+    </template>
+
+    <!-- The order of a Pix or a boleto is issued before this form is rendered: it
+         only takes the payer to the status page, which shows how to pay. -->
+    <template id="redirect_form">
+        <form t-att-action="api_url" method="get" />
+    </template>
+</odoo>
