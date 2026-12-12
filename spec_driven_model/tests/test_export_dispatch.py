@@ -3,13 +3,14 @@
 
 from unittest.mock import patch
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo_test_helper import FakeModelLoader
 
 from odoo.addons.spec_driven_model.models.spec_export import SpecMixinExport
 from odoo.addons.spec_driven_model.tests.purchase_order_lib import Comment
 
 
+@tagged("post_install", "-at_install")
 class TestExportDispatchContract(TransactionCase):
     """The generic export dispatch methods must not be overridden.
 
@@ -27,6 +28,10 @@ class TestExportDispatchContract(TransactionCase):
     - _export_tag_<schema>_<version>_<tag> (dispatched for tag hooks)
 
     Overriding one of the dispatch methods listed below fails this test.
+
+    The test runs post_install: the consumer modules are loaded after
+    spec_driven_model, so at_install it would only scan the framework
+    mixins and never see their models.
     """
 
     def test_export_dispatch_methods_not_overridden(self):
@@ -81,14 +86,6 @@ class FakePurchaseOrderCase(TransactionCase, FakeModelLoader):
         from .test_spec_model import _load_fake_models
 
         _load_fake_models(cls.loader)
-        # TransactionCase.setUpClass took the snapshot of the model attributes
-        # that check_attrs compares after every test, before the fake models
-        # existed: take it again now that they are loaded.
-        default_attrs = cls.attrs_before["base"]
-        for model in cls.registry.values():
-            cls.attrs_before.setdefault(model._name, set(default_attrs)).update(
-                vars(model)
-            )
 
     def _create_po(self):
         return self.env["fake.purchase.order"].create(
