@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Inline form of every PagBank payment method: the card fields for the
+         card, a note for Pix and boleto (issued after confirming). -->
+    <template id="inline_form">
+        <div
+            t-attf-id="o_pagseguro_form_{{provider_id}}_{{pm_sudo.id}}"
+            name="o_pagseguro_form"
+            class="o_pagseguro_form"
+        >
+            <t t-if="pm_sudo.code == 'card'">
+                <t t-call="l10n_br_payment_gateway.card_form" />
+            </t>
+            <p t-elif="pm_sudo.code == 'pix'" class="small text-muted mb-0">
+                The Pix QR code is shown after you confirm.
+            </p>
+            <p t-elif="pm_sudo.code == 'boleto'" class="small text-muted mb-0">
+                The boleto is shown after you confirm.
+            </p>
+        </div>
+    </template>
+</odoo>
