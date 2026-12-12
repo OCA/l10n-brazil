@@ -323,12 +323,15 @@ class SpecMixinExport(models.AbstractModel):
             if (not self._get_stacking_points().get(xsd_field)) and (
                 not self[xsd_field] and not xsd_required
             ):
-                # a per tag hook can export a field with no record behind
-                # it, so let it reach _export_many2one, the single m2o
-                # entry point, which dispatches to the hooks
+                # a per tag hook or a per field _export_m2o_ hook can export
+                # a field with no record behind it, so let it reach
+                # _export_many2one, the single m2o entry point, which
+                # dispatches to the hooks (a hook with nothing to export
+                # then returns False itself)
                 if (
                     field.comodel_name not in self._get_spec_classes()
                     and self._get_tag_export_hook(xsd_field) is None
+                    and getattr(self, f"_export_m2o_{xsd_field}", None) is None
                 ):
                     return False
             if hasattr(field, "xsd_choice_required"):
@@ -373,6 +376,14 @@ class SpecMixinExport(models.AbstractModel):
           exempts the field from the automatic pruning of empty optional
           stacked groups below, so a hook that always returns None simply
           keeps the generic behavior for its field.
+
+        An optional empty many2one is not skipped by _export_field when a
+        hook is defined: the hook is dispatched even with no record behind
+        the field, like a per tag hook, and owns the decision. Return False
+        to leave the tag out (the generic skip) or build the group from
+        other data; returning None falls back to the generic relation
+        handling, which then reads the record itself instead of the empty
+        relation.
 
         Schemas may also opt into pruning the non required stacked groups
         whose denormalized leaves are all empty by setting a

@@ -1,10 +1,13 @@
 # Copyright 2026 - TODAY, Raphaël Valyi <raphael.valyi@akretion.com>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+from unittest.mock import patch
+
 from odoo.tests import TransactionCase
 from odoo_test_helper import FakeModelLoader
 
 from odoo.addons.spec_driven_model.models.spec_export import SpecMixinExport
+from odoo.addons.spec_driven_model.tests.purchase_order_lib import Comment
 
 
 class TestExportDispatchContract(TransactionCase):
@@ -66,16 +69,8 @@ class TestExportDispatchContract(TransactionCase):
         )
 
 
-class TestExportPruneEmptyGroups(TransactionCase, FakeModelLoader):
-    """The pruning of empty stacked groups must cover the xs:choice branches.
-
-    A choice branch declared with xsd_choice_required (e.g. the
-    ICMSPrevistoPagtoAntecip branch added to the CTe Timp group by
-    NT2026.004) reaches the export with xsd_required=True: exporting an
-    empty element for it anyway would make the whole group schema invalid.
-    When the schema opts into _export_m2o_prune_empty_groups, such a branch
-    must be omitted until one of its denormalized leaves is set.
-    """
+class FakePurchaseOrderCase(TransactionCase, FakeModelLoader):
+    """Load the fake purchase order the export dispatch tests run on."""
 
     @classmethod
     def setUpClass(cls):
@@ -105,6 +100,18 @@ class TestExportPruneEmptyGroups(TransactionCase, FakeModelLoader):
             }
         )
 
+
+class TestExportPruneEmptyGroups(FakePurchaseOrderCase):
+    """The pruning of empty stacked groups must cover the xs:choice branches.
+
+    A choice branch declared with xsd_choice_required (e.g. the
+    ICMSPrevistoPagtoAntecip branch added to the CTe Timp group by
+    NT2026.004) reaches the export with xsd_required=True: exporting an
+    empty element for it anyway would make the whole group schema invalid.
+    When the schema opts into _export_m2o_prune_empty_groups, such a branch
+    must be omitted until one of its denormalized leaves is set.
+    """
+
     def test_choice_required_empty_stacked_group_pruned(self):
         po = self._create_po()
         self.assertTrue(po._poxsd10_stacking_points.get("poxsd10_paymentTerm"))
@@ -120,3 +127,33 @@ class TestExportPruneEmptyGroups(TransactionCase, FakeModelLoader):
         po.poxsd10_days = 30
         po_binding = po._build_binding(spec_schema="poxsd", spec_version="10")
         self.assertEqual(po_binding.payment_term.days, 30)
+
+
+class TestExportM2oHookWithoutRecord(FakePurchaseOrderCase):
+    """A per field _export_m2o_ hook can export a group with no record behind.
+
+    _export_field skips an optional empty many2one that is not a stacking
+    point before reaching _export_many2one. The hook must be dispatched
+    anyway, like a per tag hook: it owns the decision to leave the tag out
+    (False) or to build the group from other data.
+    """
+
+    def test_m2o_hook_dispatched_on_an_empty_optional_m2o(self):
+        po = self._create_po()
+        self.assertFalse(po.poxsd10_comment)
+        self.assertNotIn("poxsd10_comment", po._get_stacking_points())
+        calls = []
+
+        def hook(record, xsd_required, class_obj):
+            calls.append(xsd_required)
+            return Comment(value="built by the hook")
+
+        with patch.object(
+            type(self.env["fake.purchase.order"]),
+            "_export_m2o_poxsd10_comment",
+            hook,
+            create=True,
+        ):
+            binding = po._build_binding(spec_schema="poxsd", spec_version="10")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(binding.comment, Comment(value="built by the hook"))
