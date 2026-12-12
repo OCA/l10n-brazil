@@ -5754,6 +5754,11 @@ msgid "None of the uploaded files is an XML: %(names)s"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__ref_document_item
+msgid "Number of the item (nItem) in the referenced document."
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cte40_nOCA
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cte40_nOCA
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_payment__cte40_nOCA
@@ -6639,6 +6644,16 @@ msgid "Receiver Address"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__ref_document_related_id
+msgid "Referenced Document"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__ref_document_item
+msgid "Referenced Item"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__nfe40_DFeReferenciado
 msgid "Referenciamento de item de outros DFe"
 msgstr ""
@@ -6653,6 +6668,13 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__rejeitada
 msgid "Rejeitada"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_move_line__ref_document_related_id
+msgid ""
+"Related document of this line item. Leave empty when the document has a "
+"single related document."
 msgstr ""
 
 #. module: l10n_br_account
