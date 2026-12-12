@@ -15,7 +15,7 @@ class TestIcmsFcpStTaxMapping(AccountMoveBRCommon):
         path = (
             Path(__file__).resolve().parents[1]
             / "migrations"
-            / "18.0.4.2.7"
+            / "18.0.4.7.1"
             / "post-migration.py"
         )
         spec = importlib.util.spec_from_file_location("fcpst_migration", path)
