@@ -1033,13 +1033,6 @@ class NFe(spec_models.StackedModel):
         self.ensure_one()
         return bool(self.fiscal_line_ids.filtered("tax_classification_id"))
 
-    def _export_value_nfe40_tpAmb(self, class_obj, member_spec, export_value=None):
-        # make the environment visible to the other export hooks: in
-        # homologation the name of the destinatario is anonymized
-        self.env.context = dict(self.env.context)
-        self.env.context.update({"tpAmb": self.nfe40_tpAmb})
-        return None
-
     def _export_value_nfe40_vNFTot(self, class_obj, member_spec, export_value=None):
         # NT 2025.002 (rule W60): total of the NF-e considering the
         # IBS/CBS/IS taxes. This mirrors fiscal_amount_total, which
@@ -1057,6 +1050,11 @@ class NFe(spec_models.StackedModel):
         if not any(
             t == "issqn" for t in self.nfe40_det.mapped("product_id.tax_icms_or_issqn")
         ):
+            return False
+        # the hook exempts the group from the generic pruning of the empty
+        # optional stacked groups: keep leaving the optional totals out
+        # while none of their denormalized leaves is set
+        if not xsd_required and self._export_m2o_stacking_point_empty("nfe40_ISSQNtot"):
             return False
         return None
 
