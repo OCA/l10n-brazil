@@ -445,6 +445,11 @@ msgid "RL Documents"
 msgstr ""
 
 #. module: l10n_br_fiscal_closing
+#: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: l10n_br_fiscal_closing
 #: model:ir.model.fields,field_description:l10n_br_fiscal_closing.field_l10n_br_fiscal_closing__activity_user_id
 msgid "Responsible User"
 msgstr ""
