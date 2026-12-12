@@ -1542,6 +1542,11 @@ class CTe(spec_models.StackedModel):
             t == "issqn" for t in self.cte40_det.mapped("product_id.tax_icms_or_issqn")
         ):
             return False
+        # the hook exempts the group from the generic pruning of the empty
+        # optional stacked groups: keep leaving the optional totals out
+        # while none of their denormalized leaves is set
+        if not xsd_required and self._export_m2o_stacking_point_empty("cte40_ISSQNtot"):
+            return False
         return None
 
     def _export_m2o_cte40_enderDest(self, xsd_required, class_obj):
