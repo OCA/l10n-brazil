@@ -7,6 +7,7 @@ from lxml import etree
 from lxml.builder import E
 
 from odoo import Command, api, fields, models
+from odoo.exceptions import UserError
 
 from ..constants.fiscal import (
     CFOP_DESTINATION_EXPORT,
@@ -314,6 +315,58 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         if default:  # in case you want to use new rather than write later
             return {f"default_{k}": vals[k] for k in vals.keys()}
         return vals
+
+    def _prepare_operation_fiscal_values(self, operation):
+        """Fiscal values of the product of this line under another fiscal
+        operation, such as the simple billing of a sale or purchase for future
+        delivery, which documents the same goods as the order."""
+        self.ensure_one()
+        company = self._get_company()
+        partner = self._get_fiscal_partner()
+        operation_line = operation.line_definition(
+            company=company,
+            partner=partner,
+            product=self.product_id,
+            ind_final=self.ind_final,
+            reference_date=self._get_fiscal_reference_date(),
+        )
+        if not operation_line:
+            raise UserError(
+                self.env._(
+                    "The fiscal operation %(operation)s has no line for the "
+                    "product %(product)s.",
+                    operation=operation.display_name,
+                    product=self.product_id.display_name,
+                )
+            )
+        mapping = operation_line.map_fiscal_taxes(
+            company=company,
+            partner=partner,
+            product=self.product_id,
+            ncm=self.ncm_id,
+            nbm=self.nbm_id,
+            nbs=self.nbs_id,
+            cest=self.cest_id,
+            city_taxation_code=self.city_taxation_code_id,
+            national_taxation_code=self.national_taxation_code_id,
+            service_type=self.service_type_id,
+            ind_final=self.ind_final,
+            reference_date=self._get_fiscal_reference_date(),
+        )
+        taxes = self.env["l10n_br_fiscal.tax"]
+        for tax in mapping["taxes"].values():
+            taxes |= tax
+        return {
+            "fiscal_operation_id": operation.id,
+            "fiscal_operation_line_id": operation_line.id,
+            "cfop_id": mapping["cfop"].id,
+            "ipi_guideline_id": mapping["ipi_guideline"].id,
+            "tax_classification_id": mapping["tax_classification"].id
+            if mapping["tax_classification"]
+            else False,
+            "icms_tax_benefit_id": mapping["icms_tax_benefit_id"],
+            "fiscal_tax_ids": [Command.set(taxes.ids)],
+        }
 
     @api.depends("fiscal_operation_id", "partner_id", "product_id", "ind_final")
     def _compute_fiscal_operation_line_id(self):
