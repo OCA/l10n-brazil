@@ -1010,7 +1010,9 @@ class NFe(spec_models.StackedModel):
             # total and not vNF, which follows fiscal_total_without_rtc.
             if not self._nfe_export_ibscbs_totals():
                 return False
-            return f"{self.nfe40_vNF:.2f}"
+            # Withholdings do not reduce the total either (retTrib).
+            amount = self.fiscal_amount_total + self.amount_tax_withholding
+            return f"{amount:.2f}"
 
         return super()._export_field(xsd_field, class_obj, member_spec, export_value)
 
