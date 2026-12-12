@@ -848,7 +848,7 @@ class MDFe(spec_models.StackedModel):
                 cep_carrega = mdfe_doc.mdfe30_emit.zip
                 cep_descarrega = mdfe_doc.mdfe30_emit.zip
 
-            # Caso não tenha documentos relacionados ou campos específicos
+            # when there are no related documents or specific fields
             if not cep_carrega or not cep_descarrega:
                 cep_carrega = self.mdfe30_emit.zip
                 cep_descarrega = self.mdfe30_emit.zip

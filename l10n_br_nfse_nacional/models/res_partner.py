@@ -145,12 +145,14 @@ class ResPartner(spec_models.SpecModel):
         # none: "S/N" says there is no number.
         if self._nfse10_is_abroad() and not self.street_number:
             return "S/N"
+        return None
 
     def _export_value_nfse10_xBairro(self, class_obj, field_spec, export_value=None):
         # The leiaute asks for a district abroad too, where many addresses
         # have none: the city stands in.
         if self._nfse10_is_abroad() and not self.district:
             return self.city
+        return None
 
     def _export_m2o_nfse10_end(self, xsd_required, class_obj):
         # Extract flattened address fields from self when exporting <end>

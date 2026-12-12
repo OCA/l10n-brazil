@@ -469,7 +469,7 @@ class ResPartner(spec_models.SpecModel):
         return rec_id
 
     def _export_value_cte40_xNome(self, class_obj, member_spec, export_value=None):
-        # Se o CT-e é emitido em homologação altera o nome do destinatário
+        # a CT-e issued in homologation declares a generic recipient name
         if (
             class_obj._name
             in ["cte.40.tcte_rem", "cte.40.tcte_dest", "cte.40.exped", "cte.40.receb"]
@@ -485,9 +485,9 @@ class ResPartner(spec_models.SpecModel):
         return self._cte_export_cnpj_cpf("cte40_CPF")
 
     def _cte_export_cnpj_cpf(self, xsd_field):
-        # Caso o CNPJ/CPF esteja em branco e o parceiro tenha um parent_id
-        # É exportado o CNPJ/CPF do parent_id é importate para o endereço
-        # de entrega/retirada
+        # when the partner has no CNPJ/CPF and has a parent_id, the CNPJ/CPF
+        # of the parent is exported instead: it matters for the delivery
+        # and pickup addresses
         if not self.cnpj_cpf_stripped and self.parent_id:
             cnpj_cpf = self.parent_id.cnpj_cpf_stripped
         else:
