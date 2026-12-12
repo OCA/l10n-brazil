@@ -1075,6 +1075,11 @@ class NFe(spec_models.StackedModel):
         return None
 
     def _export_m2o_nfe40_dest(self, xsd_required, class_obj):
+        if not self.nfe40_dest:
+            # <dest> is optional in the leiaute: leave it out rather than
+            # exporting an empty group. The hook is dispatched even when the
+            # m2o is empty, so it has to make this decision itself.
+            return False
         if self.document_type == MODELO_FISCAL_NFCE:
             if not self.partner_id.vat:
                 return False
