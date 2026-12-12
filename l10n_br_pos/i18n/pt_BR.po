@@ -2481,6 +2481,11 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_pos
+#: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: l10n_br_pos
 #: model:ir.model.fields,field_description:l10n_br_pos.field_pos_order__partner_receivering_id
 msgid "Receiver Address"
 msgstr "Endereço do Recebedor"
