@@ -31,4 +31,6 @@ from . import (
     test_fiscal_validity,
     test_catalog_importacao,
     test_catalog_importacao_especiais,
+    test_document_entry_cst,
+    test_entry_cst_screen,
 )
