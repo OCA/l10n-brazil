@@ -56,6 +56,7 @@
         "data/operation_data.xml",
         "data/fiscal_operation_importacao.xml",
         "data/fiscal_operation_importacao_especiais.xml",
+        "data/fiscal_operation_consignacao.xml",
         "data/l10n_br_fiscal_tax_icms_data.xml",
         # the following csv data files will be loaded as noupdate=True
         # and will be trimmed down when demo mode is True (faster):
@@ -137,6 +138,7 @@
         "demo/res_users_demo.xml",
         "demo/icms_tax_definition_demo.xml",
         "demo/fiscal_document_demo.xml",
+        "demo/fiscal_document_consignacao_demo.xml",
     ],
     "installable": True,
     "application": True,
