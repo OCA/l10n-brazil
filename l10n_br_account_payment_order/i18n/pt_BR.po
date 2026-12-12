@@ -2862,6 +2862,16 @@ msgid "RECIBO"
 msgstr "Recibo"
 
 #. module: l10n_br_account_payment_order
+#: model:ir.model.fields,field_description:l10n_br_account_payment_order.field_account_payment_mode__rating_ids
+#: model:ir.model.fields,field_description:l10n_br_account_payment_order.field_l10n_br_cnab_boleto_fields__rating_ids
+#: model:ir.model.fields,field_description:l10n_br_account_payment_order.field_l10n_br_cnab_code__rating_ids
+#: model:ir.model.fields,field_description:l10n_br_account_payment_order.field_l10n_br_cnab_config__rating_ids
+#: model:ir.model.fields,field_description:l10n_br_account_payment_order.field_l10n_br_cnab_data_abstract__rating_ids
+#: model:ir.model.fields,field_description:l10n_br_account_payment_order.field_l10n_br_cnab_return_log__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: l10n_br_account_payment_order
 #: model:account.account,name:l10n_br_account_payment_order.1_account_template_3010101010200_avoid_ci_error
 msgid ""
 "Receita da Venda no Mercado Interno\n"
