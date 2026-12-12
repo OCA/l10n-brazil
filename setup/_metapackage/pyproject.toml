@@ -1,6 +1,6 @@
 [project]
 name = "odoo-addons-oca-l10n-brazil"
-version = "18.0.20261207.0"
+version = "18.0.20261212.0"
 dependencies = [
     "odoo-addon-l10n_br_account==18.0.*",
     "odoo-addon-l10n_br_account_due_list==18.0.*",
@@ -70,6 +70,7 @@ dependencies = [
     "odoo-addon-l10n_br_stock==18.0.*",
     "odoo-addon-l10n_br_stock_account==18.0.*",
     "odoo-addon-l10n_br_stock_account_report==18.0.*",
+    "odoo-addon-l10n_br_website_sale_oca==18.0.*",
     "odoo-addon-l10n_br_zip==18.0.*",
     "odoo-addon-spec_driven_model==18.0.*",
 ]
