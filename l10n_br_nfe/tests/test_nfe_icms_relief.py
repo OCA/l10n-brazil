@@ -50,8 +50,10 @@ class NFeIcmsReliefTest(TransactionCase):
         self.assertIn(ICMS00, xml)
         xml = xml.replace(ICMS00, ICMS20.format(ind_deduz_deson=tag), 1)
         binding = TnfeProc.from_xml(xml)
-        nfe = self.env["l10n_br_fiscal.document"].import_binding_nfe(
-            binding, edoc_type="in", dry_run=False
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
         )
         return nfe.fiscal_line_ids.sorted("id")[0]
 
