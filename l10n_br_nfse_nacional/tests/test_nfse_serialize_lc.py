@@ -82,18 +82,52 @@ class TestNfseExportLC(TestNfseSerialize):
         self.assertIsNone(re.search(r"<pAliq[ >/]", xml))
 
     def test_empty_groups_are_still_declared(self):
-        """The DPS declares its groups even when they hold no value.
+        """The DPS declares tribFed even when it holds no value.
 
-        vDescCondIncond and tribFed are optional in the leiaute, so a
-        stacking algorithm that prunes empty groups drops them: the DPS then
-        differs from the one the ADN produces, and installing l10n_br_nfe
-        next to this module used to be enough to trigger it because both
-        stack on the same l10n_br_fiscal.document model.
+        tribFed is optional in the leiaute, so a stacking algorithm that
+        prunes empty groups drops it: the DPS then differs from the one the
+        ADN produces, and installing l10n_br_nfe next to this module used to
+        be enough to trigger it because both stack on the same
+        l10n_br_fiscal.document model.
         """
         xml = self._xml()
-        self.assertIn("<vDescCondIncond", xml)
         self.assertIn("<tribFed>", xml)
         self.assertIn("<piscofins>", xml)
+
+    def test_discount_group_goes_out_with_a_discount_only(self):
+        # without a discount it is absent from dps-regime-normal.xml, and both
+        # discounts are in dps-simples.xml: here only the conditional one
+        self.nfse_list[0]["nfse"].fiscal_line_ids.write(
+            {"discount_value": 0.0, "issqn_desc_cond_amount": 7.5}
+        )
+        self.assertIn("<vDescCond>7.50</vDescCond>", self._xml())
+
+    def test_service_description_is_the_line_composed_text(self):
+        nfse = self.nfse_list[0]["nfse"]
+        line = nfse.fiscal_line_ids
+        line.write({"name": "SERVICO", "additional_data": "BOLETIM 057771"})
+        nfse._prepare_nfse10_service()
+        self.assertEqual(nfse.nfse10_xDescServ, "BOLETIM 057771")
+        line.additional_data = "x" * 2500
+        nfse._prepare_nfse10_service()
+        self.assertEqual(len(nfse.nfse10_xDescServ), 2000)
+        line.additional_data = "   "
+        nfse._prepare_nfse10_service()
+        self.assertEqual(nfse.nfse10_xDescServ, "SERVICO")
+
+    def test_service_city_is_the_taker_city(self):
+        """cLocPrestacao follows the taker, not the ISSQN taxable event."""
+        nfse = self.nfse_list[0]["nfse"]
+        line = nfse.fiscal_line_ids
+        elsewhere = self.env["res.city"].search(
+            [("id", "!=", nfse.company_id.city_id.id), ("ibge_code", "!=", False)],
+            limit=1,
+        )
+        line.partner_id.city_id = elsewhere
+        self.assertEqual(line.issqn_service_city_id, elsewhere)
+        self.assertIn(f"<cLocPrestacao>{elsewhere.ibge_code}<", self._xml())
+        line.partner_id.city_id = False
+        self.assertEqual(line.issqn_service_city_id, line.issqn_fg_city_id)
 
     def test_dhemi_matches_local_timezone(self):
         nfse = self.nfse_list[0]["nfse"]
