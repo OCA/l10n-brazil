@@ -144,6 +144,15 @@ class AccountMoveLine(models.Model):
         # PIX pode ser necessário tanto para integragração via CNAB quanto API.
         if self.partner_id.pix_key_ids:
             vals["partner_pix_id"] = self.partner_id.pix_key_ids[0].id
+        # Campos abaixo estão sendo adicionados devido ao problema de
+        # Ordens de Pagto vinculadas devido o ondelete=restrict no
+        # campo move_line_id do account.payment.line. Devem ser preenchidos
+        # para qualquer linha (inclusive lançamentos sem payment_mode_id),
+        # senão a data de vencimento se perde e a ordem usa a data de hoje.
+        # TODO: Aguardando a possibilidade de alteração no
+        #  modulo account_payment_order na v14
+        vals["ml_maturity_date"] = self.date_maturity
+        vals["move_id"] = self.move_id.id
         # Preenchendo apenas nos casos CNAB
         if self.payment_mode_id.payment_method_code in BR_CODES_PAYMENT_ORDER:
             vals.update(
@@ -154,13 +163,6 @@ class AccountMoveLine(models.Model):
                     # Codigo de Instrução do Movimento
                     "instruction_move_code_id": self.instruction_move_code_id.id,
                     "communication_type": "cnab",
-                    # Campos abaixo estão sendo adicionados devido ao problema de
-                    # Ordens de Pagto vinculadas devido o ondelete=restrict no
-                    # campo move_line_id do account.payment.line
-                    # TODO: Aguardando a possibilidade de alteração no
-                    #  modulo account_payment_order na v14
-                    "ml_maturity_date": self.date_maturity,
-                    "move_id": self.move_id.id,
                     "discount_value": self.currency_id.round(
                         self.amount_currency * (self.boleto_discount_perc / 100)
                     ),
