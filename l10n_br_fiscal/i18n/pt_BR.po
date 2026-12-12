@@ -26,6 +26,15 @@ msgstr " (Cópia)"
 
 #. module: l10n_br_fiscal
 #. odoo-python
+#: code:addons/l10n_br_fiscal/models/document_line.py:0
+#, python-format
+msgid ""
+"%(line)s: the referenced document must be one of the related documents of "
+"this fiscal document."
+msgstr ""
+
+#. module: l10n_br_fiscal
+#. odoo-python
 #: code:addons/l10n_br_fiscal/models/data_ncm_nbs_abstract.py:0
 #, python-format
 msgid "%(name)s Tax Estimate Failure"
@@ -8124,6 +8133,11 @@ msgid "Number of messages with delivery error"
 msgstr "Número de mensagens com erro de entrega"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document_line__ref_document_item
+msgid "Number of the item (nItem) in the referenced document."
+msgstr ""
+
+#. module: l10n_br_fiscal
 #. odoo-python
 #: code:addons/l10n_br_fiscal/models/invalidate_number.py:0
 #, python-format
@@ -9784,6 +9798,17 @@ msgid "Reference"
 msgstr "Referência"
 
 #. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_line__ref_document_related_id
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.document_line_form
+msgid "Referenced Document"
+msgstr ""
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,field_description:l10n_br_fiscal.field_l10n_br_fiscal_document_line__ref_document_item
+msgid "Referenced Item"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.fiscal_res_company_form
 msgid "Regime Normal"
 msgstr "Regime Normal"
@@ -9867,6 +9892,13 @@ msgstr "Parceiros Relacionados"
 #: model_terms:ir.ui.view,arch_db:l10n_br_fiscal.service_type_form
 msgid "Related Produts"
 msgstr "Produtos Relacionados"
+
+#. module: l10n_br_fiscal
+#: model:ir.model.fields,help:l10n_br_fiscal.field_l10n_br_fiscal_document_line__ref_document_related_id
+msgid ""
+"Related document of this line item. Leave empty when the document has a "
+"single related document."
+msgstr ""
 
 #. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document__service_provider__0
