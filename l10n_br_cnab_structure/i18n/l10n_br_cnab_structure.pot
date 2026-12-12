@@ -2305,6 +2305,11 @@ msgid "Random Key"
 msgstr ""
 
 #. module: l10n_br_cnab_structure
+#: model:ir.model.fields,field_description:l10n_br_cnab_structure.field_cnab_data_management__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: l10n_br_cnab_structure
 #: model:ir.model.fields.selection,name:l10n_br_cnab_structure.selection__l10n_br_cnab_return_event__state__ready
 msgid "Ready to Genereta Move"
 msgstr ""
