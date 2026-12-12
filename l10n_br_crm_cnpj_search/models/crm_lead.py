@@ -11,6 +11,12 @@ class Lead(models.Model):
         column2="cnae_id",
     )
 
+    def _prepare_cnpj_search_values(self, values):
+        values = dict(values)
+        values["partner_name"] = values.pop("name", False)
+        values["email_from"] = values.pop("email", False)
+        return super()._prepare_cnpj_search_values(values)
+
     def _prepare_customer_values(self, name, is_company, parent_id=False):
         self.ensure_one()
         values = super()._prepare_customer_values(name, is_company, parent_id)
