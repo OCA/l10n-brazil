@@ -3321,6 +3321,13 @@ msgid "RFB validity of this period"
 msgstr "Vigência na RFB deste período"
 
 #. module: l10n_br_dere
+#: model:ir.model.fields,field_description:l10n_br_dere.field_l10n_br_dere_declaration__rating_ids
+#: model:ir.model.fields,field_description:l10n_br_dere.field_l10n_br_dere_event__rating_ids
+#: model:ir.model.fields,field_description:l10n_br_dere.field_l10n_br_dere_table_period__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: l10n_br_dere
 #: model:ir.model.fields,help:l10n_br_dere.field_l10n_br_dere_declaration__pgcc_account_ids
 msgid ""
 "Read-only snapshot of the table period. Edit PGCC on Fiscal → DeRE → Table "
