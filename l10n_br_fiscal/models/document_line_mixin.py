@@ -396,6 +396,22 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                 line.fiscal_tax_ids = taxes
 
     @api.depends("fiscal_operation_line_id")
+    def _compute_issqn_eligibility(self):
+        for line in self:
+            line.issqn_eligibility = (
+                line.fiscal_operation_line_id.issqn_eligibility
+                or ISSQN_ELIGIBILITY_DEFAULT
+            )
+
+    @api.depends("fiscal_operation_line_id", "product_id")
+    def _compute_operation_indicator_id(self):
+        for line in self:
+            line.operation_indicator_id = (
+                line.fiscal_operation_line_id.operation_indicator_id
+                or line.product_id.operation_indicator_id
+            )
+
+    @api.depends("fiscal_operation_line_id")
     def _compute_comment_ids(self):
         for line in self:
             line.comment_ids = [
@@ -671,7 +687,6 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                 line.fiscal_genre_id = False
                 line.service_type_id = False
                 line.national_taxation_code_id = False
-                line.operation_indicator_id = False
                 continue
             p = line.product_id
             line.fiscal_type = p.fiscal_type
@@ -684,7 +699,6 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             line.fiscal_genre_id = p.fiscal_genre_id
             line.service_type_id = p.service_type_id
             line.national_taxation_code_id = p.national_taxation_code_id
-            line.operation_indicator_id = p.operation_indicator_id
 
     @api.depends("product_id")
     def _compute_city_taxation_code_id(self):
@@ -1404,10 +1418,9 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     operation_indicator_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.operation.indicator",
         string="Operation Indicator",
-        compute="_compute_product_fiscal_fields",
+        compute="_compute_operation_indicator_id",
         store=True,
         readonly=False,
-        precompute=True,
     )
 
     partner_order = fields.Char(string="Partner Order (xPed)", size=32)
@@ -1450,7 +1463,9 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     issqn_eligibility = fields.Selection(
         selection=ISSQN_ELIGIBILITY,
         string="ISSQN Eligibility",
-        default=ISSQN_ELIGIBILITY_DEFAULT,
+        compute="_compute_issqn_eligibility",
+        store=True,
+        readonly=False,
     )
 
     # indIncentivo
