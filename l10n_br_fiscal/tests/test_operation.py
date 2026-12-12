@@ -71,7 +71,7 @@ class TestOperation(TransactionCase):
     def test_line_definition_selects_icmsst_line_for_purchase(self):
         """Same behavior on the purchase side, where the regular and ICMS
         ST lines ("Compra para industrialização" / "... com ST") are
-        otherwise equally specific (no ``product_type`` set on either),
+        otherwise equally specific (no ``product_types`` set on either),
         so ``is_icmsst`` is what breaks the tie. Uses ``fiscal_type="04"``
         because it isn't claimed by any of the other, more specific
         "Compras" lines (resale="00", fixed asset="08", consumption="07",
@@ -138,7 +138,7 @@ class TestOperation(TransactionCase):
     def test_bonificacao_line_definition(self):
         """Bonificação resolve linha para destinatário e produto quaisquer.
 
-        ind_ie_dest e product_type são critério de match em _line_domain, onde
+        ind_ie_dest e product_types são critério de match em _line_domain, onde
         vazio funciona como curinga, e a operação tem uma única linha. Se algum
         deles for fixado, a bonificação para não contribuinte, ou para produto
         sem classificação fiscal, fica sem linha e portanto sem CFOP e sem
@@ -154,6 +154,56 @@ class TestOperation(TransactionCase):
         line = operation.line_definition(self.env.company, partner, product)
         self.assertTrue(line, "bonificação ficou sem linha de operação")
         self.assertEqual(line.cfop_internal_id.code, "5910")
+
+    def test_line_definition_tie_follows_sequence(self):
+        operation = self.env["l10n_br_fiscal.operation"].create(
+            {
+                "code": "TESTSEQ",
+                "name": "Test Operation Sequence",
+                "fiscal_operation_type": "out",
+                "fiscal_type": "sale",
+                "state": "approved",
+            }
+        )
+        first, second = self.env["l10n_br_fiscal.operation.line"].create(
+            [
+                {"fiscal_operation_id": operation.id, "name": name, "state": "approved"}
+                for name in ("First", "Second")
+            ]
+        )
+        partner = self.env.ref("l10n_br_base.res_partner_akretion")
+        product = self.env.ref("product.product_product_1")
+        definition = operation.line_definition(self.env.company, partner, product)
+        self.assertEqual(definition, first)
+        second.sequence = 1
+        definition = operation.line_definition(self.env.company, partner, product)
+        self.assertEqual(definition, second)
+
+    def test_line_definition_with_several_origins(self):
+        operation = self.env["l10n_br_fiscal.operation"].create(
+            {
+                "code": "TESTORIG",
+                "name": "Test Operation Origins",
+                "fiscal_operation_type": "out",
+                "fiscal_type": "sale",
+                "state": "approved",
+            }
+        )
+        generic, imported = self.env["l10n_br_fiscal.operation.line"].create(
+            [
+                {"fiscal_operation_id": operation.id, "name": name, "state": "approved"}
+                for name in ("Generic", "Imported")
+            ]
+        )
+        imported.icms_origins = "1, 2, 3, 8"
+        partner = self.env.ref("l10n_br_base.res_partner_akretion")
+        product = self.env.ref("product.product_product_1")
+        for origin, line in (("0", generic), ("2", imported), ("8", imported)):
+            product.icms_origin = origin
+            definition = operation.line_definition(self.env.company, partner, product)
+            self.assertEqual(definition, line)
+        with self.assertRaises(ValidationError):
+            imported.icms_origins = "1,9"
 
     def _create_line_with_tax_definition(
         self, operation, require, with_product=False, ncm_ids=None
