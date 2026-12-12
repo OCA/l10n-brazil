@@ -13,3 +13,8 @@ seção *Simplified DANFE - Label*:
   o endereço de entrega e a lista de itens.
 
 A fonte é a mesma do perfil.
+
+Nessa mesma aba, *Operação padrão de importação* define a operação usada
+quando uma NF-e recebida é importada. O campo nasce vazio. Preenchido, a
+importação usa essa operação. Vazio, a busca pelo CFOP mais frequente
+continua. Uma NF-e emitida pela própria empresa continua nessa busca.
