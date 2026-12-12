@@ -20,3 +20,11 @@ Acesse *Fiscal > Produto e Serviço > FCI* e crie uma nova FCI.
 O número de controle da última FCI de um produto é exibido na aba *Fiscal*
 do formulário do produto e todo o histórico fica disponível em
 *Fiscal > Produto e Serviço > Mercadorias da FCI*.
+
+Quando o módulo `l10n_br_nfe` está instalado, o número de controle da
+última FCI do produto na empresa do documento é informado no campo `nFCI`
+dos itens da NF-e cuja origem do ICMS é 3, 5 ou 8 (mercadoria nacional
+com Conteúdo de Importação). O número é obtido na geração do XML. Um número
+informado no campo *nFCI* da linha do documento fiscal (por exemplo, o
+recebido do fornecedor na revenda da mercadoria, ou o de uma NF-e importada)
+tem prioridade.

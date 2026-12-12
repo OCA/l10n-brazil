@@ -128,3 +128,8 @@ FCI_UOM_CODES = [
 
 # Unit of measure code used when the product unit is not in the table above.
 FCI_UOM_CODE_OTHER = "99"
+
+# ICMS origins (field icms_origin) of the national goods with import content.
+# The items of the NF-e with these origins carry the FCI control number in
+# the field nFCI.
+FCI_ICMS_ORIGINS = ("3", "5", "8")

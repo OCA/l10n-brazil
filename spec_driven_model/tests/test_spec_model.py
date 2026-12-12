@@ -302,6 +302,48 @@ class TestSpecModel(TransactionCase, FakeModelLoader):
         _, product_name = self._export_po_line_name("1234567890123456789 a")
         self.assertEqual(product_name, "1234567890123456789")
 
+    def test_export_simple_field_via_tag_hook(self):
+        """
+        A per tag hook computes the value of a simple field.
+
+        The hook is looked up by name, so a module can export a single tag
+        without overriding _export_field, even if it does not depend on the
+        module of the spec models and is loaded before it.
+        """
+        line_class = type(self.env["fake.purchase.order.line"])
+
+        def product_name_hook(line, xsd_field, class_obj, export_value=None):
+            self.assertEqual(xsd_field, "poxsd10_productName")
+            self.assertEqual(class_obj._name, "poxsd.10.item")
+            return f" {line.name} (hook) "
+
+        with patch.object(
+            line_class,
+            "_export_tag_poxsd_10_productname",
+            product_name_hook,
+            create=True,
+        ):
+            _, product_name = self._export_po_line_name("Some product")
+        self.assertEqual(product_name, "Some product (hook)")
+
+        # a False value omits the tag, even if the field holds a value:
+        with patch.object(
+            line_class,
+            "_export_tag_poxsd_10_productname",
+            lambda *args: False,
+            create=True,
+        ):
+            _, product_name = self._export_po_line_name("Some product")
+        self.assertIsNone(product_name)
+
+        # a float value is formatted according to the field xsd_type:
+        with patch.object(
+            line_class, "_export_tag_poxsd_10_usprice", lambda *args: 21, create=True
+        ):
+            po, _ = self._export_po_line_name("Some product")
+            po_binding = po._build_binding(spec_schema="poxsd", spec_version="10")
+        self.assertEqual(po_binding.items.item[0].usprice, "21")
+
     def _make_binding_with_new_partner(self, partner_name):
         """Build a poxsd binding where billTo/shipTo use a brand new partner."""
         from .purchase_order_lib import (
