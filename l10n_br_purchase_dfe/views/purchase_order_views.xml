@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="purchase_order_form_dfe" model="ir.ui.view">
+        <field name="name">purchase.order.form.dfe</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="l10n_br_purchase.l10n_br_purchase_order_form" />
+        <field name="arch" type="xml">
+            <field name="fiscal_operation_id" position="after">
+                <field name="dfe_document_id" readonly="1" />
+            </field>
+            <xpath expr="//sheet" position="before">
+                <field name="dfe_eligible_count" invisible="1" />
+                <field name="dfe_preselected_id" invisible="1" />
+                <field name="dfe_preselected_currency_id" invisible="1" />
+                <div
+                    class="alert alert-info d-flex align-items-center flex-wrap gap-2 mb-0"
+                    role="status"
+                    invisible="dfe_eligible_count == 0 or not partner_id or state == 'cancel' or invoice_status == 'invoiced'"
+                >
+                    <span
+                        invisible="dfe_eligible_count != 1"
+                        class="d-flex align-items-center flex-wrap gap-2"
+                    >
+                        <field
+                            name="dfe_preselected_type"
+                            nolabel="1"
+                            class="fw-bold"
+                        />
+                        <field name="dfe_preselected_number" nolabel="1" />
+                        <field name="dfe_preselected_date" nolabel="1" />
+                        <field name="dfe_preselected_amount" nolabel="1" />
+                        <span invisible="state in ('purchase', 'done')">
+                            Confirm the purchase order to import this vendor bill.
+                        </span>
+                        <button
+                            name="action_import_preselected_dfe_bill"
+                            type="object"
+                            string="Import Vendor Bill"
+                            class="btn btn-primary"
+                            groups="purchase.group_purchase_user"
+                            invisible="state not in ('purchase', 'done')"
+                        />
+                    </span>
+                    <span
+                        invisible="dfe_eligible_count &lt;= 1"
+                        class="d-flex align-items-center flex-wrap gap-2"
+                    >
+                        <field
+                            name="dfe_eligible_count"
+                            nolabel="1"
+                            class="oe_inline fw-bold"
+                        />
+                        <span>DF-e documents from this supplier.</span>
+                        <button
+                            name="action_view_dfe_candidates"
+                            type="object"
+                            string="Choose DF-e"
+                            class="btn btn-primary"
+                            groups="purchase.group_purchase_user"
+                        />
+                    </span>
+                </div>
+                <div
+                    class="alert alert-warning mb-0"
+                    role="status"
+                    invisible="not dfe_line_warning"
+                >
+                    <field name="dfe_line_warning" nolabel="1" />
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    class="oe_stat_button"
+                    type="object"
+                    name="action_view_dfe_candidates"
+                    icon="fa-file-text-o"
+                    groups="purchase.group_purchase_user"
+                    invisible="dfe_candidate_count == 0 or not partner_id or state == 'cancel' or invoice_status == 'invoiced'"
+                >
+                    <field name="dfe_candidate_count" widget="statinfo" string="DF-e" />
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_dfe_link_list" model="ir.ui.view">
+        <field name="name">purchase.order.dfe.link.list</field>
+        <field name="model">purchase.order</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" edit="false">
+                <field name="name" />
+                <field name="partner_id" />
+                <field name="partner_ref" />
+                <field name="date_order" />
+                <field name="state" />
+                <button
+                    name="action_link_dfe_document"
+                    type="object"
+                    string="Link Purchase Order"
+                    icon="fa-link"
+                    groups="purchase.group_purchase_user"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="l10n_br_fiscal_dfe_document_purchase_candidate_list" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal_dfe.document.purchase.candidate.list</field>
+        <field name="model">l10n_br_fiscal_dfe.document</field>
+        <field name="arch" type="xml">
+            <list
+                create="false"
+                delete="false"
+                edit="false"
+                decoration-info="dfe_is_preselected"
+            >
+                <field name="fiscal_type" />
+                <field name="document_number" />
+                <field name="document_emission_date" />
+                <field name="document_amount" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="utilization" />
+                <field name="dfe_bill_block_reason" />
+                <field name="dfe_is_preselected" column_invisible="1" />
+                <field name="dfe_show_import_bill" column_invisible="1" />
+                <button
+                    name="action_import_vendor_bill_for_purchase"
+                    type="object"
+                    string="Import Vendor Bill"
+                    icon="fa-file-text-o"
+                    groups="purchase.group_purchase_user"
+                    invisible="dfe_bill_block_reason or not dfe_show_import_bill"
+                />
+            </list>
+        </field>
+    </record>
+</odoo>
