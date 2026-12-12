@@ -27,7 +27,6 @@ from ..constants.icms import (
     ICMS_BASE_TYPE,
     ICMS_BASE_TYPE_DEFAULT,
     ICMS_CST_RELIEF,
-    ICMS_DIFAL_INSIDE_BASE,
     ICMS_DIFAL_PARTITION,
     ICMS_ORIGIN_TAX_IMPORTED,
     ICMS_SN_CST_WITH_CREDIT,
@@ -588,7 +587,7 @@ class Tax(models.Model):
             # Difal - Base: the same single base for origin and destination
             # (LC 87/1996, art. 13, X), grossed up in some states (par. 7)
             difal_icms_base = tax_dict.get("base")
-            if partner.state_id.code in ICMS_DIFAL_INSIDE_BASE:
+            if partner.state_id.icms_difal_inside_base:
                 difal_icms_base = currency.round(
                     difal_icms_base / (1 - ((icms_dest_perc + icmsfcp_perc) / 100))
                 )
