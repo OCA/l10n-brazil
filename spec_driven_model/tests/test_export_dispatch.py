@@ -3,13 +3,15 @@
 
 from unittest.mock import patch
 
-from odoo.tests import TransactionCase
-from odoo_test_helper import FakeModelLoader
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.spec_driven_model.models.spec_export import SpecMixinExport
 from odoo.addons.spec_driven_model.tests.purchase_order_lib import Comment
 
+from .fake_registry import FakeRegistryLoader
 
+
+@tagged("post_install", "-at_install")
 class TestExportDispatchContract(TransactionCase):
     """The generic export dispatch methods must not be overridden.
 
@@ -27,6 +29,10 @@ class TestExportDispatchContract(TransactionCase):
     - _export_tag_<schema>_<version>_<tag> (dispatched for tag hooks)
 
     Overriding one of the dispatch methods listed below fails this test.
+
+    The test runs post_install: the consumer modules are loaded after
+    spec_driven_model, so at_install it would only scan the framework
+    mixins and never see their models.
     """
 
     def test_export_dispatch_methods_not_overridden(self):
@@ -69,34 +75,28 @@ class TestExportDispatchContract(TransactionCase):
         )
 
 
-class FakePurchaseOrderCase(TransactionCase, FakeModelLoader):
+class FakePurchaseOrderCase(TransactionCase):
     """Load the fake purchase order the export dispatch tests run on."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.loader = FakeModelLoader(cls.env, cls.__module__)
+        cls.loader = FakeRegistryLoader(cls.env, "spec_driven_model")
         cls.loader.backup_registry()
         cls.addClassCleanup(cls.loader.restore_registry)
+        # base.res_partner_1 is demo data: create the partner the PO needs
+        cls.partner = cls.env["res.partner"].create({"name": "Wood Corner fixture"})
         from .test_spec_model import _load_fake_models
 
         _load_fake_models(cls.loader)
-        # TransactionCase.setUpClass took the snapshot of the model attributes
-        # that check_attrs compares after every test, before the fake models
-        # existed: take it again now that they are loaded.
-        default_attrs = cls.attrs_before["base"]
-        for model in cls.registry.values():
-            cls.attrs_before.setdefault(model._name, set(default_attrs)).update(
-                vars(model)
-            )
 
     def _create_po(self):
         return self.env["fake.purchase.order"].create(
             {
                 "name": "PO XSD",
                 "date_order": "2024-10-08",
-                "partner_id": self.env.ref("base.res_partner_1").id,
-                "dest_address_id": self.env.ref("base.res_partner_1").id,
+                "partner_id": self.partner.id,
+                "dest_address_id": self.partner.id,
             }
         )
 
