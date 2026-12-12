@@ -31,4 +31,5 @@ from . import (
     test_fiscal_validity,
     test_catalog_importacao,
     test_catalog_importacao_especiais,
+    test_taxable_unit,
 )

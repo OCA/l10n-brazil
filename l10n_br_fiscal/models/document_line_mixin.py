@@ -10,9 +10,11 @@ from odoo import Command, api, fields, models
 
 from ..constants.fiscal import (
     CFOP_DESTINATION_EXPORT,
+    CFOP_LINKED_TO_EXPORT,
     FINAL_CUSTOMER,
     FISCAL_COMMENT_LINE,
     FISCAL_IN,
+    FISCAL_OUT,
     FISCAL_TAX_ID_FIELDS,
     PRODUCT_FISCAL_TYPE,
     TAX_BASE_TYPE,
@@ -999,29 +1001,61 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             "cofinsst_value": tax_dict.get("tax_value", 0.00),
         }
 
+    def _get_export_uot_factor(self):
+        """Quantity in the export unit of the NCM for each commercial unit.
+
+        0.0 when the foreign trade table does not apply to the line (NT
+        2016.001, rule I14-10) or when the conversion is not known.
+        """
+        self.ensure_one()
+        cfop = self.cfop_id
+        uoe = self.ncm_id.uoe_id
+        if not uoe or not self.product_id:
+            return 0.0
+        if cfop.code not in CFOP_LINKED_TO_EXPORT and not (
+            cfop.type_in_out == FISCAL_OUT
+            and cfop.destination == CFOP_DESTINATION_EXPORT
+        ):
+            return 0.0
+        if self.uom_id.category_id == uoe.category_id:
+            return self.uom_id._compute_quantity(1.0, uoe, round=False)
+        # 1.0 is the default of the field: between units of different
+        # categories it means the factor was not informed.
+        factor = self.product_id.uoe_factor
+        return factor if factor != 1.0 else 0.0
+
+    def _get_uot_factor(self):
+        self.ensure_one()
+        if self.uot_id == self.ncm_id.uoe_id:
+            factor = self._get_export_uot_factor()
+            if factor:
+                return factor
+        return self.product_id.uot_factor or 1.0
+
     @api.depends("product_id", "uom_id")
     def _compute_uot_id(self):
+        # The CFOP and the NCM are read, not depended on: a later change of
+        # either must not override a taxable unit, quantity or price entered
+        # by hand.
         for line in self:
-            p = line.product_id
-            line.uot_id = (p.uot_id if p else False) or line.uom_id
+            if line._get_export_uot_factor():
+                line.uot_id = line.ncm_id.uoe_id
+            else:
+                line.uot_id = line.product_id.uot_id or line.uom_id
 
-    @api.depends("price_unit")
+    @api.depends("price_unit", "uot_id")
     def _compute_fiscal_price(self):
         for line in self:
             if line.product_id and line.price_unit:
-                line.fiscal_price = line.price_unit / (
-                    line.product_id.uot_factor or 1.0
-                )
+                line.fiscal_price = line.price_unit / line._get_uot_factor()
             else:
                 line.fiscal_price = line.price_unit
 
-    @api.depends("quantity")
+    @api.depends("quantity", "uot_id")
     def _compute_fiscal_quantity(self):
         for line in self:
             if line.product_id and line.quantity:
-                line.fiscal_quantity = line.quantity * (
-                    line.product_id.uot_factor or 1.0
-                )
+                line.fiscal_quantity = line.quantity * line._get_uot_factor()
             else:
                 line.fiscal_quantity = line.quantity
 
