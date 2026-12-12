@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright (C) 2026 Akretion (Raphaël Valyi <raphael.valyi@akretion.com.br>)
+     License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html -->
+<odoo>
+    <record id="document_form" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal.document.form.extra</field>
+        <field name="model">l10n_br_fiscal.document</field>
+        <field name="inherit_id" ref="l10n_br_fiscal.document_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page
+                    string="Utility Document"
+                    name="utility_extra"
+                    attrs="{'invisible': [('document_type', 'not in', ('66', '75', '76', '62'))]}"
+                >
+                    <group>
+                        <group name="utility_identification" string="Identification">
+                            <field name="utility_contract" />
+                            <!-- tpClasse exists on NF3e (acessante) and NFGas
+                                 (instalacao); the other supply fields are
+                                 energy (NF3e) only. -->
+                            <field
+                                name="consumption_class_code"
+                                attrs="{'invisible': [('document_type', 'not in', ('66', '76'))]}"
+                            />
+                            <field
+                                name="connection_type"
+                                attrs="{'invisible': [('document_type', '!=', '66')]}"
+                            />
+                            <field
+                                name="tension_group_code"
+                                attrs="{'invisible': [('document_type', '!=', '66')]}"
+                            />
+                            <field
+                                name="injected_energy"
+                                attrs="{'invisible': [('document_type', '!=', '66')]}"
+                            />
+                        </group>
+                        <group name="utility_billing" string="Billing">
+                            <field name="billing_competence" />
+                            <!-- NFCom gFat has no nFat tag in schema v1.00. -->
+                            <field
+                                name="billing_number"
+                                attrs="{'invisible': [('document_type', '=', '62')]}"
+                            />
+                            <field name="billing_due_date" />
+                            <field
+                                name="other_deductions"
+                                attrs="{'invisible': [('document_type', '!=', '66')]}"
+                            />
+                            <field name="amount_untaxed_services" />
+                            <field name="amount_third_party" />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+            <xpath
+                expr="//field[@name='fiscal_line_ids']/tree/field[@name='name']"
+                position="after"
+            >
+                <!-- prod/cClass of every utility/telco layout (NF3e, NFAg,
+                     NFGas, NFCom) → COD_CLASS of the SPED C510/D510. -->
+                <field
+                    name="classification_code"
+                    attrs="{'column_invisible': [('parent.document_type', 'not in', ('66', '75', '76', '62'))]}"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
