@@ -6,6 +6,7 @@
 import logging
 from unittest import mock
 
+from odoo.exceptions import UserError
 from odoo.fields import Datetime
 from odoo.tests import tagged
 
@@ -146,6 +147,27 @@ class TestNFeWebServices(TestNFeExport):
             self.assertIs(kwargs["fake_certificate"], False, client_name)
             self.assertEqual(kwargs["pkcs12_data"], company.certificate.file)
             self.assertEqual(kwargs["pkcs12_password"], company.certificate.password)
+
+    def test_nfelib_soap_clients_missing(self):
+        """Without nfelib[soap] the nfelib transmission raises a UserError."""
+        self.env["ir.config_parameter"].sudo().set_param(
+            "l10n_br_nfe.nfelib_soap_transmission", "True"
+        )
+        nfe = self.nfe_list[0]["nfe"]
+        invalidate = self.env["l10n_br_fiscal.invalidate.number"].new(
+            {
+                "company_id": nfe.company_id.id,
+                "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+            }
+        )
+        models = "odoo.addons.l10n_br_nfe.models"
+        with mock.patch(f"{models}.document.NfeClient", None), mock.patch(
+            f"{models}.invalidate_number.NfeClient", None
+        ):
+            with self.assertRaisesRegex(UserError, r"nfelib\[soap\]"):
+                nfe._nfelib_edoc_processor()
+            with self.assertRaisesRegex(UserError, r"nfelib\[soap\]"):
+                invalidate._edoc_processor()
 
     @nfe_mock(
         {
