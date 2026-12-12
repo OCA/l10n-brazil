@@ -301,8 +301,20 @@ class AccountMoveLine(models.Model):
 
         return result
 
+    def _is_financial_only_line(self):
+        """Product line with no fiscal document line that must still weigh on
+        the accounting entry and on the payment terms (but not on the fiscal
+        document). Meant to be overridden; no line is financial only by default.
+        """
+        self.ensure_one()
+        return False
+
     def _fiscal_unsigned_amount_currency(self):
         self.ensure_one()
+        if self._is_financial_only_line():
+            # Not part of the fiscal document: only the accounting entry and
+            # the payment terms take it into account.
+            return self.currency_id.round(self.price_subtotal)
         # `deductible_taxes` is company dependent, so reading it off the
         # operation as it comes answers for whatever company sits in the
         # environment. The answer has to follow the company of the move:
