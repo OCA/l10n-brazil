@@ -386,6 +386,7 @@ msgid "Event Type"
 msgstr "Tipo de evento"
 
 #. module: l10n_br_fiscal_dfe
+#: model:ir.model,name:l10n_br_fiscal_dfe.model_l10n_br_fiscal_document
 #: model:ir.model.fields,field_description:l10n_br_fiscal_dfe.field_l10n_br_fiscal_dfe_document__fiscal_document_id
 msgid "Fiscal Document"
 msgstr "Documento Fiscal"
