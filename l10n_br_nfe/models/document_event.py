@@ -54,3 +54,25 @@ class Event(models.Model):
         proc.append(deepcopy(evento))
         proc.append(deepcopy(ret_node[0]))
         return etree.tostring(proc, encoding="unicode")
+
+    def _nfe_store_proc_evento(self):
+        """Store the procEventoNFe of the events that keep the SOAP answer.
+
+        A cancellation or a correction letter registered before the
+        procEventoNFe was stored has the SOAP envelope of the answer in its
+        place. The file that is replaced stays attached to the event. An
+        event that already has the procEventoNFe, or that lacks what it takes
+        to assemble it, is left as it is.
+
+        Returns the events that were changed.
+        """
+        changed = self.browse()
+        for event in self:
+            answer = event.file_response_id.raw
+            proc = event._nfe_build_proc_evento(answer, event.protocol_number)
+            # it cannot be assembled, or the event already has it
+            if not proc or proc.encode() == answer:
+                continue
+            event._save_event_file(proc, "xml", authorization=True)
+            changed |= event
+        return changed
