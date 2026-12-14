@@ -53,6 +53,7 @@ DEFAULT_FISCAL_IMPORT_POLICY = {
     "uom.uom": "skip",
     "l10n_br_fiscal.cest": "skip",
     "l10n_br_fiscal.ncm": "skip",
+    "l10n_br_fiscal.tax": "skip",
     "l10n_br_fiscal.tax.ipi.guideline": "skip",
     "product.product": "placeholder",
 }
