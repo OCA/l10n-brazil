@@ -49,11 +49,20 @@ _logger = logging.getLogger(__name__)
 class ResCompany(models.Model):
     _inherit = "res.company"
 
-    fiscal_import_placeholder = fields.Boolean(
-        string="Use placeholders on fiscal import",
-        help="When importing a fiscal document, link a missing product or "
-        "partner to a placeholder record instead of failing, so the document "
-        "can be imported and reviewed later.",
+    fiscal_import_policy = fields.Selection(
+        selection=[
+            ("lenient", "Lenient"),
+            ("strict", "Strict"),
+            ("create", "Create missing products"),
+        ],
+        string="Fiscal import policy",
+        default="lenient",
+        help="How an imported fiscal document handles master data it cannot "
+        "match. 'Lenient' (default) links a missing product to a placeholder "
+        "and leaves a missing NCM or fiscal tax empty, flagging the document "
+        "for fiscal review so the bill can still be created and paid. "
+        "'Strict' refuses to import the document until the master data is "
+        "fixed. 'Create missing products' creates unmapped products on the fly.",
     )
 
     simplified_tax_ids = fields.Many2many(

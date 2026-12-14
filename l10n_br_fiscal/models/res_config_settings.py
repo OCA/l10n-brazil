@@ -8,9 +8,9 @@ from odoo import fields, models
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
-    fiscal_import_placeholder = fields.Boolean(
-        string="Use placeholders on fiscal import",
-        related="company_id.fiscal_import_placeholder",
+    fiscal_import_policy = fields.Selection(
+        string="Fiscal import policy",
+        related="company_id.fiscal_import_policy",
         readonly=False,
     )
 
