@@ -3,6 +3,7 @@ brazilcep
 email-validator
 erpbrasil-base>=2.4.2
 erpbrasil-base>=2.5.0
+erpbrasil.assinatura
 num2words
 phonenumbers
 xsdata
