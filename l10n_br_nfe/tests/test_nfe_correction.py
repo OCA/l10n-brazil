@@ -14,7 +14,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_EDOC_AUTORIZADA,
 )
 
-from .mock_utils import nfe_mock
+from .mock_utils import load_soap_xml, nfe_mock
 from .test_nfe_serialize import TestNFeExport
 
 NFE_NS = "http://www.portalfiscal.inf.br/nfe"
@@ -233,6 +233,27 @@ class TestNFeCorrection(TestNFeExport):
         self._correct(nfe, VALID_TEXT)
         answer = etree.fromstring(self._last_event(nfe).file_response_id.raw)
         self.assertEqual(etree.QName(answer).localname, "Envelope")
+
+    @nfe_mock(CCE_REGISTERED)
+    def test_old_letter_gets_the_proc_evento(self):
+        """An event that kept the SOAP answer gets the procEventoNFe instead."""
+        nfe = self._authorized_nfe()
+        self._correct(nfe, VALID_TEXT)
+        event = self._last_event(nfe)
+        proc = event.file_response_id
+        # as it was stored before: the SOAP envelope of the answer
+        soap = event._save_event_file(
+            load_soap_xml(CCE_REGISTERED["nfeRecepcaoEvento"]),
+            "xml",
+            authorization=True,
+        )
+        self.assertEqual(event._nfe_store_proc_evento(), event)
+        self.assertEqual(event.file_response_id.raw, proc.raw)
+        self.assertEqual(soap.exists().res_id, event.id)
+        # there is nothing left to do the second time
+        stored = event.file_response_id
+        self.assertFalse(event._nfe_store_proc_evento())
+        self.assertEqual(event.file_response_id, stored)
 
     @nfe_mock(CCE_BATCH_REFUSED)
     def test_refused_batch_is_recorded_and_visible(self):
