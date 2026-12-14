@@ -1,0 +1,394 @@
+# Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+
+import base64
+
+from lxml import etree
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+
+class DfeDocument(models.Model):
+    _inherit = "l10n_br_fiscal_dfe.document"
+
+    purchase_order_ids = fields.One2many(
+        comodel_name="purchase.order",
+        inverse_name="dfe_document_id",
+        string="Purchase Orders",
+    )
+    purchase_order_id = fields.Many2one(
+        comodel_name="purchase.order",
+        compute="_compute_purchase_order_id",
+        string="Purchase Order",
+    )
+    purchase_block_reason = fields.Char(
+        compute="_compute_purchase_block_reason",
+        help="Why this document cannot generate a purchase order. "
+        "Empty when generation can proceed.",
+    )
+    purchase_link_order_id = fields.Many2one(
+        comodel_name="purchase.order",
+        compute="_compute_purchase_link_order_id",
+        string="Cited Purchase Order",
+        help="Open purchase order of this supplier cited by a single xPed "
+        "in the complete XML. Empty when none or several match.",
+    )
+    dfe_bill_block_reason = fields.Char(
+        compute="_compute_dfe_bill_block_reason",
+        help="Why this document cannot be imported as a vendor bill on a "
+        "purchase order. Empty when the import can proceed.",
+    )
+    dfe_is_preselected = fields.Boolean(
+        compute="_compute_dfe_bill_block_reason",
+        help="True when this is the only document that can be imported "
+        "on the purchase order currently open.",
+    )
+    dfe_show_import_bill = fields.Boolean(
+        compute="_compute_dfe_bill_block_reason",
+        help="True when the open purchase order is confirmed and this "
+        "document can become its vendor bill.",
+    )
+    utilization = fields.Selection(
+        selection_add=[("linked", "Linked")],
+        help="Available while the document is still authorized at the "
+        "source and no purchase order or vendor bill is open. Linked "
+        "while a purchase order is open. Posted while a vendor bill is "
+        "posted. Empty when the source cancelled or denied the document.",
+    )
+
+    @api.depends("purchase_order_ids.state")
+    def _compute_purchase_order_id(self):
+        for record in self:
+            record.purchase_order_id = record._open_purchase_orders()[:1]
+
+    @api.depends(
+        "document_state",
+        "access_key",
+        "company_id",
+        "fiscal_document_id",
+        "purchase_order_ids.state",
+    )
+    def _compute_purchase_block_reason(self):
+        for record in self:
+            record.purchase_block_reason = record._get_purchase_block_reason()
+
+    @api.depends(
+        "partner_id",
+        "company_id",
+        "dfe_ids.document_type_dfe",
+        "dfe_ids.attachment_id",
+        "purchase_order_ids.state",
+        "purchase_order_ids.dfe_document_id",
+    )
+    def _compute_purchase_link_order_id(self):
+        for record in self:
+            cited = record._purchase_orders_cited_by_xml()
+            record.purchase_link_order_id = cited if len(cited) == 1 else False
+
+    @api.depends("purchase_order_ids.state")
+    def _compute_utilization(self):
+        return super()._compute_utilization()
+
+    @api.depends(
+        "document_state",
+        "access_key",
+        "company_id",
+        "fiscal_document_id",
+        "purchase_order_ids.state",
+        "dfe_ids.document_type_dfe",
+        "dfe_ids.attachment_id",
+    )
+    def _compute_dfe_bill_block_reason(self):
+        order = self.env["purchase.order"].browse(
+            self.env.context.get("dfe_purchase_order_id")
+        )[:1]
+        preselected_id = self.env.context.get("dfe_preselected_id") or False
+        confirmed = self.env.context.get("dfe_purchase_order_state") in (
+            "purchase",
+            "done",
+        )
+        for record in self:
+            reason = record._get_dfe_bill_block_reason(order)
+            record.dfe_bill_block_reason = reason
+            record.dfe_is_preselected = bool(
+                preselected_id and record.id == preselected_id and not reason
+            )
+            record.dfe_show_import_bill = confirmed and not reason
+
+    def _get_dfe_bill_block_reason(self, order=None):
+        """Return why this document cannot become a vendor bill of ``order``.
+
+        A link to ``order`` itself is not a block: importing again reuses
+        the bill. A link to another open purchase order is.
+        """
+        self.ensure_one()
+        state = self.document_state
+        if state == "3":
+            return _("This document was cancelled at the source.")
+        if state == "2":
+            return _("This document was denied at the source.")
+        if state and state != "1":
+            return _("Only an authorized document can be imported.")
+        if not self._has_complete_xml():
+            return _("You can only import a vendor bill when the DF-e is completed.")
+        document = self._same_company_fiscal_document()
+        utilization_from_bills = getattr(document, "dfe_utilization_from_bills", None)
+        if document and utilization_from_bills and utilization_from_bills() == "posted":
+            return _("This document is already posted on a vendor bill.")
+        if "manifestation_status" in self._fields and self.manifestation_status in (
+            "desconhecido",
+            "nao_realizado",
+        ):
+            return _(
+                "This document cannot be imported because the recipient rejected it."
+            )
+        orders = self._open_purchase_orders()
+        if order:
+            orders = orders - order
+        if orders:
+            return _("This document is already linked to %(order)s.") % {
+                "order": orders[:1].display_name
+            }
+        return False
+
+    def action_import_vendor_bill_for_purchase(self):
+        """Import this document as the vendor bill of the purchase order."""
+        self.ensure_one()
+        order = self.env["purchase.order"].browse(
+            self.env.context.get("purchase_order_id")
+        )
+        if not order:
+            raise UserError(_("Open the purchase order to import this vendor bill."))
+        order.action_import_dfe_bill(self)
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Purchase Order"),
+            "res_model": "purchase.order",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "res_id": order.id,
+            "target": "current",
+        }
+
+    def _open_purchase_orders(self):
+        """Purchase orders generated from this document that are still in use."""
+        self.ensure_one()
+        return self.purchase_order_ids.filtered(lambda order: order.state != "cancel")
+
+    def _get_purchase_block_reason(self):
+        """Return why this inbox document cannot generate a purchase order.
+
+        A cancelled or denied source, a posted vendor bill and a blocking
+        manifestation stop the action. A draft bill does not: the purchase
+        order is created from that bill.
+        """
+        self.ensure_one()
+        state = self.document_state
+        if state == "3":
+            return _("This document was cancelled at the source.")
+        if state == "2":
+            return _("This document was denied at the source.")
+        if state and state != "1":
+            return _("Only an authorized document can generate a purchase order.")
+        if self._has_complete_xml() and state != "1":
+            return _("Only an authorized document can generate a purchase order.")
+        document = self._same_company_fiscal_document()
+        utilization_from_bills = getattr(document, "dfe_utilization_from_bills", None)
+        if document and utilization_from_bills and utilization_from_bills() == "posted":
+            return _("This document is already posted on a vendor bill.")
+        if "manifestation_status" in self._fields and self.manifestation_status in (
+            "desconhecido",
+            "nao_realizado",
+        ):
+            return _(
+                "This document cannot generate a purchase order because "
+                "the recipient rejected it."
+            )
+        return False
+
+    @api.model
+    def _get_view(self, view_id=None, view_type="form", **options):
+        """Show the purchase block on the monitor lists.
+
+        The NF-e and NFS-e monitors use their own lists. Those lists are
+        not extensions of the generic one, so the reason added there would
+        stay on the generic list only.
+        """
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type != "list" or arch.xpath("//field[@name='purchase_block_reason']"):
+            return arch, view
+        anchors = arch.xpath("//field[@name='import_block_reason']")
+        if anchors:
+            anchors[-1].addnext(
+                etree.fromstring(
+                    '<field name="purchase_block_reason" optional="show" '
+                    'groups="purchase.group_purchase_user"/>'
+                )
+            )
+        return arch, view
+
+    def _get_utilization(self):
+        utilization = super()._get_utilization()
+        if not utilization or utilization == "posted":
+            return utilization
+        if self._open_purchase_orders():
+            return "linked"
+        return utilization
+
+    def _action_open_purchase_orders(self, orders):
+        action = self.env["ir.actions.act_window"]._for_xml_id("purchase.purchase_rfq")
+        if len(orders) == 1:
+            action.update(
+                {
+                    "view_mode": "form",
+                    "res_id": orders.id,
+                    "views": [(False, "form")],
+                }
+            )
+        else:
+            action["domain"] = [("id", "in", orders.ids)]
+        return action
+
+    def _xped_values(self):
+        """Buyer order references (``xPed``) in the complete XML.
+
+        A local-name lookup keeps this module independent of the NF-e
+        parser. An NFS-e without that tag, or a file that is not XML,
+        returns nothing and the usual purchase order is created.
+        """
+        self.ensure_one()
+        complete = self.dfe_ids.filtered(
+            lambda item: item.document_type_dfe == "complete"
+        )[:1]
+        attachment = complete.attachment_id
+        if not attachment:
+            return []
+        raw = attachment.with_context(bin_size=False).datas
+        if not raw:
+            return []
+        try:
+            root = etree.fromstring(base64.b64decode(raw))
+        except (etree.XMLSyntaxError, ValueError):
+            return []
+        values = []
+        for node in root.xpath("//*[local-name()='xPed']"):
+            text = (node.text or "").strip()
+            if text and text not in values:
+                values.append(text)
+        return values
+
+    def _purchase_orders_cited_by_xml(self):
+        """Open orders of this supplier cited by ``xPed``.
+
+        The same three keys used to match a bill line apply here: the
+        order name, the vendor reference and the line partner order.
+        A cancelled order, or one already linked to another inbox
+        document, is left out.
+        """
+        self.ensure_one()
+        refs = self._xped_values()
+        if not refs or not self.partner_id:
+            return self.env["purchase.order"]
+        ref_domain = ["|", ("name", "in", refs), ("partner_ref", "in", refs)]
+        if "partner_order" in self.env["purchase.order.line"]._fields:
+            ref_domain = ["|", ("order_line.partner_order", "in", refs), *ref_domain]
+        orders = self.env["purchase.order"].search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("partner_id", "=", self.partner_id.id),
+                ("state", "!=", "cancel"),
+                *ref_domain,
+            ]
+        )
+        return orders.filtered(
+            lambda order: not order.dfe_document_id or order.dfe_document_id == self
+        )
+
+    def _link_cited_purchase_order(self, order):
+        """Attach this document to ``order`` and open it.
+
+        Linking does not import the vendor bill. That stays on the
+        confirmed purchase order.
+        """
+        self.ensure_one()
+        order.ensure_one()
+        order.dfe_document_id = self
+        return self._action_open_purchase_orders(order)
+
+    def _action_choose_cited_purchase_order(self, orders):
+        """Open the cited orders so the user can link one of them."""
+        self.ensure_one()
+        view = self.env.ref("l10n_br_purchase_dfe.purchase_order_dfe_link_list")
+        return {
+            "name": _("Link Purchase Order"),
+            "type": "ir.actions.act_window",
+            "res_model": "purchase.order",
+            "view_mode": "list",
+            "views": [(view.id, "list")],
+            "domain": [("id", "in", orders.ids)],
+            "target": "current",
+            "context": {"link_dfe_document_id": self.id},
+        }
+
+    def _action_for_cited_purchase_orders(self):
+        """Link one cited order, or ask when several match.
+
+        Returns False when the XML does not cite an open order, so the
+        caller creates a purchase order as usual.
+        """
+        self.ensure_one()
+        cited = self._purchase_orders_cited_by_xml()
+        if len(cited) == 1:
+            return self._link_cited_purchase_order(cited)
+        if len(cited) > 1:
+            return self._action_choose_cited_purchase_order(cited)
+        return False
+
+    def action_generate_purchase_order(self):
+        """Open the import wizard, or the purchase order already generated.
+
+        The wizard is the same one that imports the fiscal document and the
+        vendor bill. Import Purchase Order creates the three records. A
+        second call reopens the order that is still in use. An ``xPed``
+        that cites one open order of this supplier links that order
+        instead of creating another.
+        """
+        self.ensure_one()
+        orders = self._open_purchase_orders()
+        if orders:
+            return self._action_open_purchase_orders(orders)
+        reason = self._get_purchase_block_reason()
+        if reason:
+            raise UserError(reason)
+        complete = self.dfe_ids.filtered(
+            lambda item: item.document_type_dfe == "complete"
+        )[:1]
+        if not complete or not complete.attachment_id:
+            raise UserError(
+                _(
+                    "You can only generate a purchase order when the "
+                    "DF-e is completed."
+                )
+            )
+        cited = self._action_for_cited_purchase_orders()
+        if cited:
+            return cited
+        context = {
+            "default_file": complete.attachment_id.with_context(bin_size=False).datas,
+            "default_company_id": self.company_id.id,
+        }
+        company = self.company_id
+        if (
+            "nfse_import_product_id" in company._fields
+            and company.nfse_import_product_id
+        ):
+            context["default_product_id"] = company.nfse_import_product_id.id
+        return {
+            "name": _("Import XML"),
+            "type": "ir.actions.act_window",
+            "res_model": "l10n_br_fiscal.document.import.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": context,
+        }
