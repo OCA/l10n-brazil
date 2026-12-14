@@ -192,7 +192,7 @@ class NFe(spec_models.StackedModel):
     # (+ content of the m2o is stacked in the parent / - standard m2o /
     # ≡ o2m; the mapped Odoo model may follow the tag)
     INFNFE_TREE = """
-+ <infnfe>
+    + <infnfe>
     + <ide>
         ≡ <NFref> l10n_br_fiscal.document.related
         - <gPagAntecipado>
@@ -2480,7 +2480,12 @@ class NFe(spec_models.StackedModel):
                         retevento.infEvento.dhRegEvento
                     ),
                     protocol_number=retevento.infEvento.nProt,
-                    file_response_xml=processo.retorno.content.decode("utf-8"),
+                    file_response_xml=(
+                        self.cancel_event_id._nfe_build_proc_evento(
+                            processo.retorno.content, retevento.infEvento.nProt
+                        )
+                        or processo.retorno.content.decode("utf-8")
+                    ),
                 )
 
     def _document_correction(self, justificative):
