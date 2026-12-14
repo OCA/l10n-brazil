@@ -80,13 +80,11 @@ msgstr "Disponível"
 #. module: l10n_br_fiscal_dfe
 #: model:ir.model.fields,help:l10n_br_fiscal_dfe.field_l10n_br_fiscal_dfe_document__utilization
 msgid ""
-"Available while the document is still authorized at the source and no vendor "
-"bill is posted. Posted while a vendor bill is posted. Empty when the source "
-"cancelled or denied the document."
+"Available while the document is still authorized at the source and no "
+"purchase order or vendor bill is open. Linked while a purchase order is "
+"open. Posted while a vendor bill is posted. Empty when the source cancelled "
+"or denied the document."
 msgstr ""
-"Disponível enquanto o documento continua autorizado na origem e nenhuma "
-"fatura de fornecedor está lançada. Lançado enquanto há uma fatura de "
-"fornecedor lançada. Vazio quando a origem cancelou ou denegou o documento."
 
 #. module: l10n_br_fiscal_dfe
 #: model:ir.model.fields,field_description:l10n_br_fiscal_dfe.field_l10n_br_fiscal_dfe_document__import_block_reason
@@ -873,6 +871,15 @@ msgstr "Anexo XML armazenado no Odoo."
 #: model:ir.model.fields,field_description:l10n_br_fiscal_dfe.field_l10n_br_fiscal_dfe_dfe__xml_pretty
 msgid "XML Pretty"
 msgstr "XML formatado"
+
+#~ msgid ""
+#~ "Available while the document is still authorized at the source and no "
+#~ "vendor bill is posted. Posted while a vendor bill is posted. Empty when "
+#~ "the source cancelled or denied the document."
+#~ msgstr ""
+#~ "Disponível enquanto o documento continua autorizado na origem e nenhuma "
+#~ "fatura de fornecedor está lançada. Lançado enquanto há uma fatura de "
+#~ "fornecedor lançada. Vazio quando a origem cancelou ou denegou o documento."
 
 #~ msgid ""
 #~ "<i class=\"fa fa-calendar text-primary me-2\"/>\n"
