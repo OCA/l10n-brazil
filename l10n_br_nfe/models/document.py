@@ -2337,7 +2337,12 @@ class NFe(spec_models.StackedModel):
                         retevento.infEvento.dhRegEvento
                     ),
                     protocol_number=retevento.infEvento.nProt,
-                    file_response_xml=processo.retorno.content.decode("utf-8"),
+                    file_response_xml=(
+                        self.cancel_event_id._nfe_build_proc_evento(
+                            processo.retorno.content, retevento.infEvento.nProt
+                        )
+                        or processo.retorno.content.decode("utf-8")
+                    ),
                 )
 
     def _document_correction(self, justificative):

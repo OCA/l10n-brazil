@@ -3,8 +3,14 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 
+import base64
+import hashlib
 import logging
+import os
+from copy import deepcopy
 from unittest import mock
+
+from lxml import etree
 
 from odoo.fields import Datetime
 from odoo.tests import tagged
@@ -15,12 +21,39 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_EDOC_CANCELADA,
     SITUACAO_EDOC_ENVIADA,
 )
-from odoo.addons.l10n_br_nfe.models.document import NFe
+from odoo.addons.l10n_br_nfe.models.document import NFE_XML_NAMESPACE, NFe
 
 from .mock_utils import nfe_mock
 from .test_nfe_serialize import TestNFeExport
 
 _logger = logging.getLogger(__name__)
+
+
+def _proc_cancel_schema():
+    import nfelib.nfe_evento_cancel as cancel
+
+    path = os.path.join(
+        os.path.dirname(cancel.__file__),
+        "schemas",
+        "v1_0",
+        "procEventoCancNFe_v1.00.xsd",
+    )
+    return etree.XMLSchema(etree.parse(path))
+
+
+def _digest_in_place(node):
+    """Digest of a signed node, as a validator of the signature computes it.
+
+    The signature uses the inclusive C14N, which renders on the node every
+    namespace in scope, so the digest depends on where the node is. The node
+    is copied to a tree of its own because lxml adds ``xmlns=""`` to the
+    children when it canonicalizes a subelement.
+    """
+    root = etree.Element(node.tag, attrib=dict(node.attrib), nsmap=node.nsmap)
+    root.text = node.text
+    root.extend(deepcopy(child) for child in node)
+    canonical = etree.tostring(root.getroottree(), method="c14n")
+    return base64.b64encode(hashlib.sha1(canonical).digest()).decode()
 
 
 @tagged("post_install", "-at_install")
@@ -88,6 +121,49 @@ class TestNFeWebServices(TestNFeExport):
                 Datetime.to_string(nfe.cancel_event_id.protocol_date),
                 "2023-07-05 19:52:52",
             )
+
+    @nfe_mock(
+        {
+            "nfeAutorizacaoLote": "retEnviNFe/lote_recebido.xml",
+            "nfeRetAutorizacaoLote": "retConsReciNFe/autorizada.xml",
+            "nfeRecepcaoEvento": "retEnvEvento/nfe_cancelamento.xml",
+        }
+    )
+    def test_cancellation_is_stored_as_proc_evento(self):
+        """The stored answer is the procEventoNFe, not the SOAP envelope."""
+        nfe = self.nfe_list[0]["nfe"]
+        nfe.action_document_send()
+        cancel_wizard = (
+            self.env["l10n_br_fiscal.document.cancel.wizard"]
+            .with_context(active_model="l10n_br_fiscal.document", active_id=nfe.id)
+            .create({"document_id": nfe.id, "justification": "Era apenas um teste."})
+        )
+        cancel_wizard.doit()
+        event = nfe.cancel_event_id
+        proc = etree.fromstring(event.file_response_id.raw)
+        self.assertEqual(etree.QName(proc).localname, "procEventoNFe")
+        # the signed event that was sent carries the reason of the cancellation
+        self.assertEqual(
+            proc.findtext(
+                "nfe:evento/nfe:infEvento/nfe:detEvento/nfe:xJust",
+                namespaces=NFE_XML_NAMESPACE,
+            ),
+            "Era apenas um teste.",
+        )
+        # and its signature still stands out of the envelope it was sent in
+        self.assertEqual(
+            _digest_in_place(
+                proc.find("nfe:evento/nfe:infEvento", namespaces=NFE_XML_NAMESPACE)
+            ),
+            next(proc.iter("{http://www.w3.org/2000/09/xmldsig#}DigestValue")).text,
+        )
+        self.assertEqual(
+            proc.findtext(
+                "nfe:retEvento/nfe:infEvento/nfe:nProt", namespaces=NFE_XML_NAMESPACE
+            ),
+            event.protocol_number,
+        )
+        _proc_cancel_schema().assertValid(proc)
 
     @nfe_mock(
         {
