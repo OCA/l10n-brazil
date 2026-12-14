@@ -81,7 +81,7 @@ class MDFe(spec_models.StackedModel):
     # (+ content of the m2o is stacked in the parent / - standard m2o /
     # ≡ o2m; the mapped Odoo model may follow the tag)
     INFMDFE_TREE = """
-    + <tmdfe_infmdfe>
++ <tmdfe_infmdfe>
     + <ide>
         ≡ <infMunCarrega>
         ≡ <infPercurso>
@@ -809,6 +809,13 @@ class MDFe(spec_models.StackedModel):
         return res
 
     def _export_m2o_mdfe30_prodPred(self, xsd_required, class_obj):
+        if not self.mdfe30_prodPred:
+            # no predominant product: the field is optional in the dispatch
+            # (comodel product.product is not one of the record's spec
+            # classes) and _export_field used to skip it before reaching
+            # this hook. Leave the tag out instead of running the
+            # preparation and validation below.
+            return False
         # TODO: this preparation mutates the database during the
         # serialization (unlink/create of the lotacao records and a
         # cross field validation); it should move to a _prepare_ step
