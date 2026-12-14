@@ -31,6 +31,7 @@ def _load_fake_models(loader):
         Comment,
         Item,
         Items,
+        PaymentTerm,
         PurchaseOrderType,
         Usaddress,
     )
@@ -57,6 +58,7 @@ def _load_fake_models(loader):
             Comment,
             CommentExtension,
             PurchaseOrderType,
+            PaymentTerm,
             ResPartner,
             FakePurchaseOrder,
             FakePurchaseOrderLine,
@@ -67,9 +69,11 @@ def _load_fake_models(loader):
 
     # import generated spec mixins
     from .fake_mixin import PoXsdMixin
-    from .spec_poxsd import Item, Items, PurchaseOrderType, Usaddress
+    from .spec_poxsd import Item, Items, PaymentTerm, PurchaseOrderType, Usaddress
 
-    loader.update_registry((PoXsdMixin, Item, Items, Usaddress, PurchaseOrderType))
+    loader.update_registry(
+        (PoXsdMixin, Item, Items, Usaddress, PaymentTerm, PurchaseOrderType)
+    )
 
     # inject the mixins into existing Odoo models
     from .spec_purchase import (
@@ -153,7 +157,7 @@ class TestSpecModel(TransactionCase, FakeModelLoader):
         )
         self.assertEqual(
             list(self.env["fake.purchase.order"]._poxsd10_stacking_points.keys()),
-            ["poxsd10_items"],
+            ["poxsd10_paymentTerm", "poxsd10_items"],
         )
 
         # let's ensure fields are remapped to their proper concrete types:

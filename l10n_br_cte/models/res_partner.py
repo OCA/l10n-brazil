@@ -468,45 +468,61 @@ class ResPartner(spec_models.SpecModel):
             rec_id = self.with_context(parent_dict=parent_dict).create(vals).id
         return rec_id
 
-    def _export_field(self, xsd_field, class_obj, member_spec, export_value=None):
-        # Se a NF-e é emitida em homologação altera o nome do destinatário
+    def _export_value_cte40_xNome(self, class_obj, member_spec, export_value=None):
+        # a CT-e issued in homologation declares a generic recipient name
         if (
-            xsd_field == "cte40_xNome"
-            and class_obj._name
+            class_obj._name
             in ["cte.40.tcte_rem", "cte.40.tcte_dest", "cte.40.exped", "cte.40.receb"]
             and self.env.context.get("tpAmb") == "2"
         ):
             return "CTE EMITIDO EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL"
+        return None
 
-        if xsd_field in ("cte40_CNPJ", "cte40_CPF"):
-            # Caso o CNPJ/CPF esteja em branco e o parceiro tenha um parent_id
-            # É exportado o CNPJ/CPF do parent_id é importate para o endereço
-            # de entrega/retirada
-            if not self.cnpj_cpf_stripped and self.parent_id:
-                cnpj_cpf = self.parent_id.cnpj_cpf_stripped
-            else:
-                cnpj_cpf = self.cnpj_cpf_stripped
+    def _export_value_cte40_CNPJ(self, class_obj, member_spec, export_value=None):
+        return self._cte_export_cnpj_cpf("cte40_CNPJ")
 
-            if xsd_field == self.cte40_choice_tlocal:
-                return cnpj_cpf
+    def _export_value_cte40_CPF(self, class_obj, member_spec, export_value=None):
+        return self._cte_export_cnpj_cpf("cte40_CPF")
 
+    def _cte_export_cnpj_cpf(self, xsd_field):
+        # when the partner has no CNPJ/CPF and has a parent_id, the CNPJ/CPF
+        # of the parent is exported instead: it matters for the delivery
+        # and pickup addresses
+        if not self.cnpj_cpf_stripped and self.parent_id:
+            cnpj_cpf = self.parent_id.cnpj_cpf_stripped
+        else:
+            cnpj_cpf = self.cnpj_cpf_stripped
+
+        if xsd_field == self.cte40_choice_tlocal:
+            return cnpj_cpf
+        return None
+
+    def _export_value_cte40_xBairro(self, class_obj, member_spec, export_value=None):
         if self.country_id.code != "BR":
-            if xsd_field == "cte40_xBairro":
-                return "EX"
+            return "EX"
+        return None
 
-            if xsd_field == "cte40_xMun":
-                return "EXTERIOR"
+    def _export_value_cte40_xMun(self, class_obj, member_spec, export_value=None):
+        if self.country_id.code != "BR":
+            return "EXTERIOR"
+        return None
 
-            if xsd_field == "cte40_cMun":
-                return "9999999"
+    def _export_value_cte40_cMun(self, class_obj, member_spec, export_value=None):
+        if self.country_id.code != "BR":
+            return "9999999"
+        return None
 
-            if xsd_field == "cte40_UF":
-                return "EX"
+    def _export_value_cte40_UF(self, class_obj, member_spec, export_value=None):
+        if self.country_id.code != "BR":
+            return "EX"
+        return None
 
-            if xsd_field == "cte40_idEstrangeiro":
-                return self.vat or self.l10n_br_rg_code or "EXTERIOR"
-
-        return super()._export_field(xsd_field, class_obj, member_spec, export_value)
+    def _export_value_cte40_idEstrangeiro(
+        self, class_obj, member_spec, export_value=None
+    ):
+        if self.country_id.code != "BR":
+            return self.vat or self.l10n_br_rg_code or "EXTERIOR"
+        return None
 
     ##########################
     # NF-e tag: enderXXX

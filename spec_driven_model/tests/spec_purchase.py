@@ -49,6 +49,11 @@ class PurchaseOrder(spec_models.StackedModel):
     _poxsd10_odoo_module = "odoo.addons.spec_driven_model.tests.spec_poxsd"
     _poxsd10_stacking_mixin = "poxsd.10.purchaseordertype"
 
+    # drop the non required stacked groups (and the xs:choice branches,
+    # required by the choice but invalid as empty elements) whose
+    # denormalized leaves are all empty:
+    _poxsd10_export_m2o_prune_empty_groups = True
+
     poxsd10_orderDate = fields.Date(compute="_compute_date")
     poxsd10_confirmDate = fields.Date(
         related="date_approve", string="POXSD Approval Date"

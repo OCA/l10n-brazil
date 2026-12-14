@@ -179,6 +179,13 @@ class NFe(spec_models.StackedModel):
         "infnfe.cobr.fat",
         "infnfe.pag",
     )
+    # drop the non required stacked groups whose denormalized leaves are
+    # all empty (e.g. avoid creating an inner tag for a m2o if none of the
+    # denormalized inner attribute has been set). The attribute is checked
+    # by spec_driven_model only when the nfe40 leiaute is the one being
+    # exported, so sibling schemas stacked on this same model are not
+    # affected.
+    _nfe40_export_m2o_prune_empty_groups = True
     _nfe_search_keys = ["nfe40_Id"]
 
     # When dynamic stacking is applied the NFe structure is:
@@ -1026,96 +1033,74 @@ class NFe(spec_models.StackedModel):
         self.ensure_one()
         return bool(self.fiscal_line_ids.filtered("tax_classification_id"))
 
-    def _export_field(self, xsd_field, class_obj, member_spec, export_value=None):
-        if xsd_field == "nfe40_tpAmb":
-            self.env.context = dict(self.env.context)
-            self.env.context.update({"tpAmb": self[xsd_field]})
-            return super()._export_field(
-                xsd_field, class_obj, member_spec, export_value
-            )
+    def _export_value_nfe40_tpAmb(self, class_obj, member_spec, export_value=None):
+        # make the environment visible to the other export hooks: in
+        # homologation the name of the destinatario is anonymized
+        self.env.context = dict(self.env.context)
+        self.env.context.update({"tpAmb": self.nfe40_tpAmb})
+        return None
 
-        if xsd_field == "nfe40_vNFTot":
-            # NT 2025.002 (rule W60): total of the NF-e considering the
-            # IBS/CBS/IS taxes. This mirrors fiscal_amount_total, which
-            # already honors each tax group's "tax_include" flag: taxes
-            # flagged as included in the price do not add to the total,
-            # taxes flagged as "outside" do. In the 2026 transition the
-            # IBS/CBS/IS groups are set as included, so vNFTot equals vNF;
-            # switching those groups to "outside" makes them compose the
-            # total automatically, with no code change.
-            if not self._nfe_export_ibscbs_totals():
-                return False
-            return f"{self.fiscal_amount_total:.2f}"
+    def _export_value_nfe40_vNFTot(self, class_obj, member_spec, export_value=None):
+        # NT 2025.002 (rule W60): total of the NF-e considering the
+        # IBS/CBS/IS taxes. This mirrors fiscal_amount_total, which
+        # already honors each tax group's "tax_include" flag: taxes
+        # flagged as included in the price do not add to the total,
+        # taxes flagged as "outside" do. In the 2026 transition the
+        # IBS/CBS/IS groups are set as included, so vNFTot equals vNF;
+        # switching those groups to "outside" makes them compose the
+        # total automatically, with no code change.
+        if not self._nfe_export_ibscbs_totals():
+            return False
+        return f"{self.fiscal_amount_total:.2f}"
 
-        return super()._export_field(xsd_field, class_obj, member_spec, export_value)
-
-    def _export_many2one(self, field_name, xsd_required, class_obj=None):
-        """
-        Overriden to avoid creating inner tag for m2o if none of the
-        denormalized inner attribute has been set.
-        """
-        self.ensure_one()
-        if (
-            field_name.startswith("nfe40_")
-            and field_name in self._get_stacking_points()
+    def _export_m2o_nfe40_ISSQNtot(self, xsd_required, class_obj):
+        if not any(
+            t == "issqn" for t in self.nfe40_det.mapped("product_id.tax_icms_or_issqn")
         ):
-            if field_name == "nfe40_ISSQNtot" and not any(
-                t == "issqn"
-                for t in self.nfe40_det.mapped("product_id.tax_icms_or_issqn")
-            ):
-                return False
+            return False
+        # the hook exempts the group from the generic pruning of the empty
+        # optional stacked groups: keep leaving the optional totals out
+        # while none of their denormalized leaves is set
+        if not xsd_required and self._export_m2o_stacking_point_empty("nfe40_ISSQNtot"):
+            return False
+        return None
 
-            if (not xsd_required) and field_name not in ["nfe40_enderDest"]:
-                comodel = self.env[
-                    self._get_stacking_points().get(field_name).comodel_name
-                ]
-                fields = [
-                    f
-                    for f in comodel._fields
-                    if f.startswith(self._spec_prefix())
-                    and f in self._fields.keys()
-                    and f not in self._get_stacking_points().keys()
-                ]
-                sub_tag_read = self.read(fields)[0]
-                if not any(
-                    v
-                    for k, v in sub_tag_read.items()
-                    if k.startswith(self._spec_prefix())
-                ):
-                    return False
+    def _export_m2o_nfe40_enderDest(self, xsd_required, class_obj):
+        # enderDest is always declared, even when empty: the hook exempts
+        # the field from the pruning of empty optional stacked groups
+        return None
 
-        if (
-            field_name == "nfe40_emit"
-            and self.fiscal_operation_type == "out"
-            and self.issuer == "company"
-        ):
+    def _export_m2o_nfe40_emit(self, xsd_required, class_obj):
+        if self.fiscal_operation_type == "out" and self.issuer == "company":
             self._set_nfe40_IEST()
-            res = super()._export_many2one(field_name, xsd_required, class_obj)
+            res = self._export_m2o_generic("nfe40_emit", xsd_required, class_obj)
             if self.company_l10n_br_ie_code_st:
                 res.IEST = self.company_l10n_br_ie_code_st
             return res
+        return None
 
-        if field_name == "nfe40_dest" and self.document_type == MODELO_FISCAL_NFCE:
+    def _export_m2o_nfe40_dest(self, xsd_required, class_obj):
+        if not self.nfe40_dest:
+            # <dest> is optional in the leiaute: leave it out rather than
+            # exporting an empty group. The hook is dispatched even when the
+            # m2o is empty, so it has to make this decision itself.
+            return False
+        if self.document_type == MODELO_FISCAL_NFCE:
             if not self.partner_id.vat:
-                return None
-
+                return False
             # CPF or CNPJ come from the partner, without punctuation
-            res = super()._export_many2one(field_name, xsd_required, class_obj)
+            res = self._export_m2o_generic("nfe40_dest", xsd_required, class_obj)
             res.enderDest = None
             res.xNome = None
-
             return res
+        return None
 
-        return super()._export_many2one(field_name, xsd_required, class_obj)
-
-    def _export_one2many(self, field_name, class_obj=None):
-        res = super()._export_one2many(field_name, class_obj)
+    def _export_o2m_nfe40_det(self, relational_data, class_obj):
         i = 0
-        for field_data in res:
+        for field_data in relational_data:
             i += 1
-            if class_obj._fields[field_name].comodel_name == "nfe.40.det":
-                field_data.nItem = i
-        return res
+            field_data.nItem = i
+        return relational_data
 
     @api.model
     def _prepare_import_dict(
