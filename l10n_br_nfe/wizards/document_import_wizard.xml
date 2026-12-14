@@ -7,6 +7,13 @@
         <field name="model">l10n_br_fiscal.document.import.wizard</field>
         <field name="inherit_id" ref="l10n_br_fiscal.document_import_wizard_form" />
         <field name="arch" type="xml">
+            <field name="fiscal_operation_id" position="after">
+                <field
+                    name="created_product_operation_line_id"
+                    invisible="not allow_product_creation or not fiscal_operation_id"
+                    options="{'no_create': True}"
+                />
+            </field>
             <xpath expr="//field[@name='document_serie']" position="after">
                 <field name="nat_op" readonly="1" />
             </xpath>
@@ -40,6 +47,14 @@
                 />
                 <field name="product_name" readonly="1" />
                 <field name="product_code" readonly="1" />
+                <field
+                    name="operation_line_id"
+                    width="220px"
+                    column_invisible="not parent.allow_product_creation"
+                    readonly="product_id"
+                    domain="[('fiscal_operation_id', '=', parent.fiscal_operation_id), ('product_type', '!=', False)]"
+                    options="{'no_create': True}"
+                />
                 <field name="uom_internal" />
                 <field name="uom_conversion_factor" />
                 <field name="ncm_xml" readonly="1" />
