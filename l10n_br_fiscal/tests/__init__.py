@@ -32,3 +32,4 @@ from . import (
     test_catalog_importacao,
     test_catalog_importacao_especiais,
 )
+from . import test_operation_line_service
