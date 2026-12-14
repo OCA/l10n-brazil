@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 import importlib.resources
+import json
 import re
 
 import nfelib
@@ -10,6 +11,10 @@ from nfelib.nfe.bindings.v4_0.leiaute_nfe_v4_00 import TnfeProc
 from odoo.exceptions import UserError
 from odoo.models import NewId
 from odoo.tests import TransactionCase
+
+from odoo.addons.l10n_br_fiscal.models.res_company import (
+    DEFAULT_FISCAL_IMPORT_POLICY,
+)
 
 
 class NFeImportTest(TransactionCase):
@@ -302,8 +307,10 @@ class NFeImportTest(TransactionCase):
         self.assertEqual(line.icms_tax_id.percent_reduction, 33.33)
 
     def test_import_in_nfe_product_creation_forbidden(self):
-        """Unmapped product raises under the 'strict' fiscal import policy."""
-        self.env.company.fiscal_import_policy = "strict"
+        """Unmapped product raises when the import policy forbids creating it."""
+        policy = dict(DEFAULT_FISCAL_IMPORT_POLICY)
+        policy["product.product"] = "raise"
+        self.env.company.fiscal_import_policy = json.dumps(policy)
         res_items = (
             "nfe",
             "samples",
@@ -320,8 +327,8 @@ class NFeImportTest(TransactionCase):
 
         # The sample NFe has a product code that won't match any existing
         # product in this fresh test DB (the post_init_hook demo import only
-        # runs with demo data). Under the 'strict' policy the import must raise
-        # a UserError instead of silently creating a partial product.
+        # runs with demo data). With 'product.product': 'raise' the import must
+        # raise a UserError instead of silently creating a partial product.
         with self.assertRaises(UserError) as ctx:
             self.env["l10n_br_fiscal.document"].import_binding_nfe(
                 binding, edoc_type="in", dry_run=False
@@ -337,7 +344,8 @@ class NFeImportTest(TransactionCase):
 
     def test_import_in_nfe_product_placeholder_by_default(self):
         """Unmapped product is linked to the placeholder under the default
-        'lenient' policy, so the document imports instead of raising."""
+        policy, so the document imports instead of raising."""
+        self.env.company.fiscal_import_policy = json.dumps(DEFAULT_FISCAL_IMPORT_POLICY)
         res_items = (
             "nfe",
             "samples",

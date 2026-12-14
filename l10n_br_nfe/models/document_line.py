@@ -1287,7 +1287,7 @@ class NFeLine(spec_models.StackedModel):
                 [("code_unmasked", "=", value)], limit=1
             )
             if not ncm:
-                self._nfe_import_strict_check(_("NCM"), value)
+                self._nfe_import_policy_raise("l10n_br_fiscal.ncm", value)
             vals["ncm_id"] = ncm.id
         if key == "nfe40_CEST" and value:
             vals["cest_id"] = (
@@ -1414,23 +1414,26 @@ class NFeLine(spec_models.StackedModel):
         else:
             return super()._build_many2one(comodel, vals, new_value, key, value, path)
 
-    def _nfe_import_strict_check(self, model_desc, value):
-        """Refuse the import under the 'strict' policy when a master-data
-        record declared by the NFe could not be matched, instead of importing
-        the document with missing fiscal data (the lenient default leaves the
-        field empty and flags the document for review)."""
-        if self.env.company.fiscal_import_policy != "strict":
+    def _nfe_import_policy_raise(self, model_name, value):
+        """Refuse the import when the company fiscal import policy sets the
+        action 'raise' for ``model_name`` and the record declared by the NFe
+        could not be matched (the default leaves the field empty and flags the
+        document for review)."""
+        policy = self.env.company._fiscal_import_policy_forbidden()
+        if policy.get(model_name) != "raise":
             return
+        model = self.env.get(model_name)
+        label = (model._description if model else None) or model_name
         raise UserError(
             _(
-                "The fiscal import policy of %(company)s is 'strict' and no "
-                "%(model)s matches the value '%(value)s' declared in the "
-                "document. Fix the master data or switch the policy to "
-                "'lenient' in the fiscal settings."
+                "The fiscal import policy of %(company)s forbids importing "
+                "this document: no %(model)s matches the value '%(value)s' "
+                "declared in the document. Fix the master data or change the "
+                "policy in the fiscal settings."
             )
             % {
                 "company": self.env.company.display_name,
-                "model": model_desc,
+                "model": label,
                 "value": value,
             }
         )
@@ -1554,7 +1557,7 @@ class NFeLine(spec_models.StackedModel):
             # declared value still feeds the line totals, and the document is
             # flagged for fiscal review; the strict policy refuses it here.
             searched = kind + (f" {percent}%" if percent else "")
-            self._nfe_import_strict_check(_("fiscal tax"), searched)
+            self._nfe_import_policy_raise("l10n_br_fiscal.tax", searched)
 
         map_binding_attr(f"v{kind.upper()}", f"{kind}_value")
 

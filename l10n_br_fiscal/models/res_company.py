@@ -3,9 +3,11 @@
 # Copyright (C) 2023  Antônio S. Pereira Neto - Engenere
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+import json
 import logging
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from ..constants.fiscal import (
     CFOP_INDUSTRIALIZATION_FOR_THIRD_PARTY,
@@ -45,25 +47,52 @@ from ..constants.fiscal import (
 
 _logger = logging.getLogger(__name__)
 
+DEFAULT_FISCAL_IMPORT_POLICY = {
+    "res.country.state": "skip",
+    "res.city": "skip",
+    "uom.uom": "skip",
+    "l10n_br_fiscal.cest": "skip",
+    "l10n_br_fiscal.ncm": "skip",
+    "l10n_br_fiscal.tax.ipi.guideline": "skip",
+    "product.product": "placeholder",
+}
+
 
 class ResCompany(models.Model):
     _inherit = "res.company"
 
-    fiscal_import_policy = fields.Selection(
-        selection=[
-            ("lenient", "Lenient"),
-            ("strict", "Strict"),
-            ("create", "Create missing products"),
-        ],
+    fiscal_import_policy = fields.Text(
         string="Fiscal import policy",
-        default="lenient",
-        help="How an imported fiscal document handles master data it cannot "
-        "match. 'Lenient' (default) links a missing product to a placeholder "
-        "and leaves a missing NCM or fiscal tax empty, flagging the document "
-        "for fiscal review so the bill can still be created and paid. "
-        "'Strict' refuses to import the document until the master data is "
-        "fixed. 'Create missing products' creates unmapped products on the fly.",
+        default=lambda self: json.dumps(DEFAULT_FISCAL_IMPORT_POLICY, indent=2),
+        help="JSON object mapping an Odoo model name to the action taken when "
+        "an imported fiscal document cannot match an existing record of that "
+        "model. Actions: 'skip' (leave the field empty and flag the document "
+        "for review), 'raise' (refuse to import the document), 'placeholder' "
+        "(link to the placeholder record and flag for review). It is passed as "
+        "the spec_driven_model import create policy, so each company tunes its "
+        "own import behaviour; for example a strict company sets "
+        '{"product.product": "raise"}.',
     )
+
+    def _fiscal_import_policy_forbidden(self):
+        """Return the import create policy as a {model: action} dict.
+
+        Parses the JSON stored on the company, falling back to the defaults
+        when the field is empty (companies created before this field existed).
+        """
+        self.ensure_one()
+        raw = (self.fiscal_import_policy or "").strip()
+        if not raw:
+            return dict(DEFAULT_FISCAL_IMPORT_POLICY)
+        try:
+            policy = json.loads(raw)
+        except ValueError as exc:
+            raise UserError(
+                _("The fiscal import policy JSON is invalid: %s") % exc
+            ) from exc
+        if not isinstance(policy, dict):
+            raise UserError(_("The fiscal import policy JSON must be an object."))
+        return policy
 
     simplified_tax_ids = fields.Many2many(
         comodel_name="l10n_br_fiscal.simplified.tax",

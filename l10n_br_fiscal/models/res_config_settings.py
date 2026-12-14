@@ -8,7 +8,7 @@ from odoo import fields, models
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
-    fiscal_import_policy = fields.Selection(
+    fiscal_import_policy = fields.Text(
         string="Fiscal import policy",
         related="company_id.fiscal_import_policy",
         readonly=False,

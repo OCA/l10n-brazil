@@ -18,19 +18,24 @@
                     <h2>Geral</h2>
                     <div class="row mt16 o_settings_container">
                         <div class="col-12 col-lg-6 o_setting_box">
-                            <div class="o_setting_left_pane">
-                                <field name="fiscal_import_policy" />
-                            </div>
                             <div class="o_setting_right_pane">
                                 <label for="fiscal_import_policy" />
                                 <div class="text-muted">
-                                    How an imported fiscal document handles
-                                    master data it cannot match. Lenient links a
-                                    missing product to a placeholder and leaves
-                                    missing NCM/tax empty (flagged for review);
-                                    Strict refuses the import; Create missing
-                                    products creates unmapped products on the
-                                    fly.
+                                    JSON object mapping a model to the action
+                                    taken when an imported fiscal document
+                                    cannot match it: 'skip', 'raise' or
+                                    'placeholder'. Passed as the
+                                    spec_driven_model import create policy, so
+                                    each company tunes its own import
+                                    behaviour.
+                                </div>
+                                <div class="content-group">
+                                    <div class="mt16">
+                                        <field
+                                            name="fiscal_import_policy"
+                                            class="o_light_label"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>
