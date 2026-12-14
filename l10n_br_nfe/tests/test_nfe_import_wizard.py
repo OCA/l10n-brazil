@@ -361,6 +361,72 @@ class NFeImportWizardTest(TransactionCase):
                 "product created during import must get the XML unit",
             )
 
+    def _xml_two_new_items(self):
+        """The test NF-e with two items that match no product (the one of the
+        XML is in the demo data), so the import really creates them."""
+        xml = self.xml_1.decode()
+        start = xml.index('<det nItem="1">')
+        end = xml.index("</det>") + len("</det>")
+        det = xml[start:end]
+        items = [
+            det.replace("<cProd>E-COM11</cProd>", "<cProd>TEST-USE-07</cProd>").replace(
+                "<xProd>Cabinet with Doors</xProd>",
+                "<xProd>Coffee for the office</xProd>",
+            ),
+            det.replace('nItem="1"', 'nItem="2"')
+            .replace("<cProd>E-COM11</cProd>", "<cProd>TEST-RESALE-00</cProd>")
+            .replace(
+                "<xProd>Cabinet with Doors</xProd>",
+                "<xProd>Shelf for resale</xProd>",
+            ),
+        ]
+        return (xml[:start] + "".join(items) + xml[end:]).encode()
+
+    def test_import_nfe_created_product_fiscal_type(self):
+        """The products created by the import get the product fiscal type of
+        the operation line chosen for their item, so a purchase that mixes
+        purposes gets the right line (and CFOP) on each item."""
+        line_use = self.env.ref("l10n_br_fiscal.fo_compras_compras_uso_consumo")
+        line_resale = self.env.ref("l10n_br_fiscal.fo_compras_compras_comercializacao")
+        self._prepare_wizard(self._xml_two_new_items())
+        self.wizard.allow_product_creation = True
+        self.wizard.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
+        # the default line is proposed to every item without a product
+        self.wizard.created_product_operation_line_id = line_use
+        self.wizard._onchange_created_product_operation_line_id()
+        items = self.wizard.imported_products_ids
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items.operation_line_id, line_use)
+        # and changed on the item bought for resale
+        items.filtered(
+            lambda i: i.product_code == "TEST-RESALE-00"
+        ).operation_line_id = line_resale
+
+        _binding, edoc = self.wizard._import_edoc()
+        lines = {line.product_id.name: line for line in edoc.fiscal_line_ids}
+        self.assertEqual(lines["Coffee for the office"].product_id.fiscal_type, "07")
+        self.assertEqual(
+            lines["Coffee for the office"].fiscal_operation_line_id, line_use
+        )
+        self.assertEqual(lines["Shelf for resale"].product_id.fiscal_type, "00")
+        self.assertEqual(
+            lines["Shelf for resale"].fiscal_operation_line_id, line_resale
+        )
+
+    def test_import_nfe_operation_line_of_other_operation(self):
+        """Changing the fiscal operation drops a default line of another one."""
+        self._prepare_wizard(self._xml_two_new_items())
+        self.wizard.allow_product_creation = True
+        self.wizard.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
+        self.wizard.created_product_operation_line_id = self.env.ref(
+            "l10n_br_fiscal.fo_compras_compras_uso_consumo"
+        )
+        self.wizard._onchange_created_product_operation_line_id()
+        self.wizard.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
+        self.wizard._onchange_fiscal_operation_id_operation_lines()
+        self.assertFalse(self.wizard.created_product_operation_line_id)
+        self.assertFalse(self.wizard.imported_products_ids.operation_line_id)
+
     def test__parse_xml(self):
         self._prepare_wizard(self.xml_1)
 

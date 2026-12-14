@@ -26,6 +26,19 @@ class DocumentImportWizard(models.TransientModel):
 
     nat_op = fields.Char(string="Natureza da Operação")
 
+    created_product_operation_line_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal.operation.line",
+        string="Default Operation Line of New Products",
+        domain="[('fiscal_operation_id', '=', fiscal_operation_id),"
+        " ('product_type', '!=', False)]",
+        help="Operation line proposed for the XML items that match no product."
+        " The XML only tells why the issuer sold the goods, not why the company"
+        " bought them: the product created for the item gets the product fiscal"
+        " type of the line (resale, use and consumption, fixed asset...), so"
+        " the bill gets that line and its CFOP. Change it item by item in the"
+        " products list below when the purchase mixes purposes.",
+    )
+
     @api.model
     def _detect_binding(self, binding):
         """
@@ -276,12 +289,37 @@ class DocumentImportWizard(models.TransientModel):
 
         return {"vICMS": vICMS, "pICMS": pICMS, "vIPI": vIPI, "pIPI": pIPI}
 
+    @api.onchange("created_product_operation_line_id")
+    def _onchange_created_product_operation_line_id(self):
+        for item in self.imported_products_ids:
+            if not item.product_id:
+                item.operation_line_id = self.created_product_operation_line_id
+
+    @api.onchange("fiscal_operation_id")
+    def _onchange_fiscal_operation_id_operation_lines(self):
+        line = self.created_product_operation_line_id
+        if line and line.fiscal_operation_id != self.fiscal_operation_id:
+            self.created_product_operation_line_id = False
+            self._onchange_created_product_operation_line_id()
+
+    def _created_product_fiscal_types(self):
+        """Product fiscal type of the products the import creates, by XML
+        product code, taken from the operation line chosen for each item."""
+        return {
+            item.product_code: item.operation_line_id.product_type
+            for item in self.imported_products_ids
+            if not item.product_id and item.operation_line_id.product_type
+        }
+
     def _create_edoc_from_file(self):
         if self.document_type == MODELO_FISCAL_NFE:
             binding = self._parse_file()
             edoc = (
                 self.env["l10n_br_fiscal.document"]
-                .with_context(allow_product_creation=self.allow_product_creation)
+                .with_context(
+                    allow_product_creation=self.allow_product_creation,
+                    import_product_fiscal_types=self._created_product_fiscal_types(),
+                )
                 .import_binding_nfe(
                     binding,
                     edoc_type=self.fiscal_operation_type,
@@ -414,6 +452,12 @@ class NfeImportProducts(models.TransientModel):
     new_cfop_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.cfop",
         string="Change CFOP",
+    )
+
+    operation_line_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal.operation.line",
+        help="Purpose of the purchase of this item. The product created for it"
+        " gets the product fiscal type of the line.",
     )
 
     icms_percent = fields.Char(string="Alíquota ICMS")
