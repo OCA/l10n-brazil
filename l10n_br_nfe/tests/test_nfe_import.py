@@ -302,7 +302,8 @@ class NFeImportTest(TransactionCase):
         self.assertEqual(line.icms_tax_id.percent_reduction, 33.33)
 
     def test_import_in_nfe_product_creation_forbidden(self):
-        """Unmapped product raises when allow_product_creation is not set."""
+        """Unmapped product raises under the 'strict' fiscal import policy."""
+        self.env.company.fiscal_import_policy = "strict"
         res_items = (
             "nfe",
             "samples",
@@ -319,8 +320,8 @@ class NFeImportTest(TransactionCase):
 
         # The sample NFe has a product code that won't match any existing
         # product in this fresh test DB (the post_init_hook demo import only
-        # runs with demo data). Importing without allow_product_creation must
-        # raise a UserError instead of silently creating a partial product.
+        # runs with demo data). Under the 'strict' policy the import must raise
+        # a UserError instead of silently creating a partial product.
         with self.assertRaises(UserError) as ctx:
             self.env["l10n_br_fiscal.document"].import_binding_nfe(
                 binding, edoc_type="in", dry_run=False
@@ -333,6 +334,30 @@ class NFeImportTest(TransactionCase):
         self.assertIn("Searched using:", message)
         # The XML values that failed to match are echoed
         self.assertIn("XML values received:", message)
+
+    def test_import_in_nfe_product_placeholder_by_default(self):
+        """Unmapped product is linked to the placeholder under the default
+        'lenient' policy, so the document imports instead of raising."""
+        res_items = (
+            "nfe",
+            "samples",
+            "v4_0",
+            "leiauteNFe",
+            "35180834128745000152550010000474281920007498-nfe.xml",
+        )
+        binding = TnfeProc.from_xml(
+            importlib.resources.files(nfelib.__name__)
+            .joinpath(*res_items)
+            .read_bytes()
+            .decode()
+        )
+
+        document = self.env["l10n_br_fiscal.document"].import_binding_nfe(
+            binding, edoc_type="in", dry_run=False
+        )
+        placeholder = self.env["product.product"]._spec_import_placeholder_id()
+        self.assertTrue(placeholder)
+        self.assertIn(placeholder, document.fiscal_line_ids.product_id.ids)
 
     def test_import_out_nfe(self):
         "(can be useful after an ERP migration)"

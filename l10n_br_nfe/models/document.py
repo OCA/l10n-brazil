@@ -2133,28 +2133,29 @@ class NFe(spec_models.StackedModel):
         every direction.
 
         Product creation is controlled by the ``allow_product_creation``
-        context key (default: False). When False, importing an unmapped product
-        raises a UserError with diagnostic information. When True, products are
-        auto-created as before.
-
-        With the ``fiscal_import_placeholder`` company option, a missing
-        product is linked to a placeholder record instead of raising/being
-        created, so the import can complete and be reviewed.
+        context key (set by the import wizard checkbox). When it is not set,
+        the company ``fiscal_import_policy`` decides what happens to a product
+        that matched nothing: 'lenient' (default) links it to a placeholder
+        record, 'strict' raises a UserError with diagnostic information, and
+        'create' creates it on the fly. A missing NCM or fiscal tax is left
+        empty under 'lenient'/'create' and refused under 'strict', and the
+        imported document is flagged for fiscal review when anything was
+        skipped or linked to a placeholder.
         """
         ctx = {
             "tracking_disable": True,
             "edoc_type": edoc_type,
         }
         forbidden = {name: "skip" for name in self.NFE_IMPORT_FORBIDDEN_MODELS}
-        if edoc_type == "in" and not self.env.context.get(
-            "allow_product_creation", False
-        ):
-            # By default, forbid product creation and raise a clear error
-            # so the user maps products in the wizard instead of getting
-            # partial auto-created records. With the placeholder option, link
-            # the missing product to a placeholder instead of raising.
-            use_placeholder = self.env.company.fiscal_import_placeholder
-            forbidden["product.product"] = "placeholder" if use_placeholder else "raise"
+        if edoc_type == "in":
+            if self.env.context.get("allow_product_creation", False):
+                pass  # the import wizard overrides the policy: create products
+            elif self.env.company.fiscal_import_policy == "create":
+                pass  # company policy: create products
+            elif self.env.company.fiscal_import_policy == "strict":
+                forbidden["product.product"] = "raise"
+            else:  # "lenient", the default
+                forbidden["product.product"] = "placeholder"
         ctx["spec_create_forbidden_models"] = forbidden
         return ctx
 

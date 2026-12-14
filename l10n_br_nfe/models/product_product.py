@@ -89,24 +89,13 @@ class ProductProduct(models.Model):
         ):
             values["barcode"] = parent_dict["nfe40_cEANTrib"]
 
-        # NCM
+        # NCM: resolved by search only, never created here. A missing NCM is
+        # left empty (the strict import policy refuses the document instead),
+        # so a hollow record is never added to the master data.
         if parent_dict.get("nfe40_NCM"):
-            ncm = self.env["l10n_br_fiscal.ncm"].search(
-                [("code_unmasked", "=", parent_dict["nfe40_NCM"])], limit=1
+            values["ncm_id"] = (
+                self.env["l10n_br_fiscal.ncm"]
+                .search([("code_unmasked", "=", parent_dict["nfe40_NCM"])], limit=1)
+                .id
             )
-
-            values["ncm_id"] = ncm.id
-
-            if not ncm:  # FIXME should not happen with prod data
-                ncm = (
-                    self.env["l10n_br_fiscal.ncm"]
-                    .sudo()
-                    .create(
-                        {
-                            "name": parent_dict["nfe40_NCM"],
-                            "code": parent_dict["nfe40_NCM"],
-                        }
-                    )
-                )
-                values["ncm_id"] = ncm.id
         return values
