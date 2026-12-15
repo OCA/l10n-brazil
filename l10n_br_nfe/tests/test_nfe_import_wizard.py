@@ -179,6 +179,44 @@ class NFeImportWizardTest(TransactionCase):
 
         self.check_edoc(edoc)
 
+    def test_create_edoc_ibs_cbs_rate_reduction(self):
+        """A reduced rate item (CST 200, cClassTrib 200047 with a 40% gRed)
+        keeps the XML tax classification after the fiscal operation is set,
+        as the taxes do, and gets the reduced IBS/CBS taxes."""
+        reduced_ibscbs = (
+            b"<IBSCBS><CST>200</CST><cClassTrib>200047</cClassTrib><gIBSCBS>"
+            b"<vBC>14.00</vBC>"
+            b"<gIBSUF><pIBSUF>0.1000</pIBSUF>"
+            b"<gRed><pRedAliq>40.0000</pRedAliq><pAliqEfet>0.0600</pAliqEfet></gRed>"
+            b"<vIBSUF>0.01</vIBSUF></gIBSUF>"
+            b"<gIBSMun><pIBSMun>0.0000</pIBSMun>"
+            b"<gRed><pRedAliq>40.0000</pRedAliq><pAliqEfet>0.0000</pAliqEfet></gRed>"
+            b"<vIBSMun>0.00</vIBSMun></gIBSMun>"
+            b"<vIBS>0.01</vIBS>"
+            b"<gCBS><pCBS>0.9000</pCBS>"
+            b"<gRed><pRedAliq>40.0000</pRedAliq><pAliqEfet>0.5400</pAliqEfet></gRed>"
+            b"<vCBS>0.08</vCBS></gCBS>"
+            b"</gIBSCBS></IBSCBS>"
+        )
+        xml = re.sub(rb"<IBSCBS>.*?</IBSCBS>", reduced_ibscbs, self.xml_1, flags=re.S)
+        self._prepare_wizard(xml)
+
+        binding, edoc = self.wizard._create_edoc_from_file()
+
+        line = edoc.fiscal_line_ids
+        self.assertEqual(
+            line.tax_classification_id,
+            self.env.ref("l10n_br_fiscal.tax_classification_200047"),
+        )
+        self.assertEqual(
+            line.ibs_tax_id, self.env.ref("l10n_br_fiscal.tax_ibs_0_1_red_40")
+        )
+        self.assertEqual(
+            line.cbs_tax_id, self.env.ref("l10n_br_fiscal.tax_cbs_0_9_red_40")
+        )
+        self.assertAlmostEqual(line.ibs_value, 0.01, places=2)
+        self.assertAlmostEqual(line.cbs_value, 0.08, places=2)
+
     def test_imported_document_view_xml_and_pdf(self):
         """Ver XML and Ver PDF must work on a document imported from a
         supplier XML, without an authorization event."""
