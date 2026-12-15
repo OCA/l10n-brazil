@@ -2337,7 +2337,12 @@ class NFe(spec_models.StackedModel):
                         retevento.infEvento.dhRegEvento
                     ),
                     protocol_number=retevento.infEvento.nProt,
-                    file_response_xml=processo.retorno.content.decode("utf-8"),
+                    file_response_xml=(
+                        self.cancel_event_id._nfe_build_proc_evento(
+                            processo.retorno.content, retevento.infEvento.nProt
+                        )
+                        or processo.retorno.content.decode("utf-8")
+                    ),
                 )
 
     def _document_correction(self, justificative):
@@ -2408,12 +2413,19 @@ class NFe(spec_models.StackedModel):
                 else False
             )
 
+        proc_evento = (
+            status_code in EVENTO_RECEBIDO
+            and event_id._nfe_build_proc_evento(
+                processo.retorno.content, protocol_number
+            )
+        )
         event_id.set_done(
             status_code=status_code,
             response=response,
             protocol_date=protocol_date,
             protocol_number=protocol_number,
-            file_response_xml=file_response_xml,
+            # a registered letter is stored as the procEventoNFe
+            file_response_xml=proc_evento or file_response_xml,
         )
 
         if retevento is not None and status_code in EVENTO_RECEBIDO:
