@@ -8,11 +8,14 @@ from odoo import api, fields, models
 from ..constants.fiscal import (
     FISCAL_IN,
     PIS_COFINS_CST_ENTRY_WITHOUT_CREDIT,
+    SITUACAO_EDOC_EM_DIGITACAO,
     TAX_DOMAIN_COFINS,
     TAX_DOMAIN_IPI,
     TAX_DOMAIN_PIS,
     TAX_FRAMEWORK_SIMPLES_ALL,
 )
+
+ENTRY_CST_FIELD_NAMES = ("entry_ipi_cst_id", "entry_pis_cst_id", "entry_cofins_cst_id")
 
 
 class DocumentLine(models.Model):
@@ -183,24 +186,67 @@ class DocumentLine(models.Model):
         "document_id.imported_document",
     )
     def _compute_entry_cst_ids(self):
+        """A line of a document that is no longer being typed keeps the entry
+        CST it has: a change of the company regime must not rewrite the books
+        of a confirmed entry. Only the typing phase follows the regime, and
+        the action menu recalculates it on demand."""
         for line in self:
-            ipi = pis = cofins = self.env["l10n_br_fiscal.cst"]
-            if (
-                line._is_imported()
-                and line.fiscal_operation_type == FISCAL_IN
-                and line.fiscal_operation_line_id
+            if line._entry_cst_is_frozen():
+                line.entry_ipi_cst_id = line.entry_ipi_cst_id
+                line.entry_pis_cst_id = line.entry_pis_cst_id
+                line.entry_cofins_cst_id = line.entry_cofins_cst_id
+                continue
+            values = line._get_entry_cst_values()
+            line.entry_ipi_cst_id = values["entry_ipi_cst_id"]
+            line.entry_pis_cst_id = values["entry_pis_cst_id"]
+            line.entry_cofins_cst_id = values["entry_cofins_cst_id"]
+
+    def _get_entry_cst_values(self):
+        self.ensure_one()
+        ipi = pis = cofins = self.env["l10n_br_fiscal.cst"]
+        if (
+            self._is_imported()
+            and self.fiscal_operation_type == FISCAL_IN
+            and self.fiscal_operation_line_id
+        ):
+            taxes = self._map_fiscal_taxes_of_line()["taxes"]
+            ipi = taxes.get(TAX_DOMAIN_IPI, ipi).cst_in_id
+            pis = self._get_entry_piscofins_cst(
+                TAX_DOMAIN_PIS, taxes.get(TAX_DOMAIN_PIS)
+            )
+            cofins = self._get_entry_piscofins_cst(
+                TAX_DOMAIN_COFINS, taxes.get(TAX_DOMAIN_COFINS)
+            )
+        return {
+            "entry_ipi_cst_id": ipi.id,
+            "entry_pis_cst_id": pis.id,
+            "entry_cofins_cst_id": cofins.id,
+        }
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """The entry CST of an imported line is set at its creation, not left
+        to the lazy compute: that one keeps what a frozen line has, which is
+        nothing yet when the document is confirmed in the same transaction
+        that creates the line (or was already created confirmed)."""
+        lines = super().create(vals_list)
+        for line, vals in zip(lines, vals_list, strict=True):
+            if line._is_imported() and not any(
+                name in vals
+                for name in (
+                    "entry_ipi_cst_id",
+                    "entry_pis_cst_id",
+                    "entry_cofins_cst_id",
+                )
             ):
-                taxes = line._map_fiscal_taxes_of_line()["taxes"]
-                ipi = taxes.get(TAX_DOMAIN_IPI, ipi).cst_in_id
-                pis = line._get_entry_piscofins_cst(
-                    TAX_DOMAIN_PIS, taxes.get(TAX_DOMAIN_PIS)
-                )
-                cofins = line._get_entry_piscofins_cst(
-                    TAX_DOMAIN_COFINS, taxes.get(TAX_DOMAIN_COFINS)
-                )
-            line.entry_ipi_cst_id = ipi
-            line.entry_pis_cst_id = pis
-            line.entry_cofins_cst_id = cofins
+                line.write(line._get_entry_cst_values())
+        return lines
+
+    def _entry_cst_is_frozen(self):
+        """True when the document of the line is past the typing phase."""
+        self.ensure_one()
+        document = self.document_id
+        return bool(document) and document.state_edoc != SITUACAO_EDOC_EM_DIGITACAO
 
     def _is_non_cumulative(self):
         """Whether the company is under the non-cumulative PIS/COFINS regime.
