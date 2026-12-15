@@ -94,8 +94,8 @@ class TestNetCostSurvivesInvoice(TransactionCase):
             )
         )
 
-    def _receive(self):
-        order = self._make_order()
+    def _receive(self, order=None):
+        order = order or self._make_order()
         order.button_confirm()
         picking = order.picking_ids[0]
         picking.action_confirm()
@@ -189,3 +189,25 @@ class TestNetCostSurvivesInvoice(TransactionCase):
         self.assertAlmostEqual(
             line.cost_unit, line.price_unit - line.icms_value / 4.0, 2
         )
+
+    # ------------------------------------------------------------------
+    # The cost shown on the order line is the one the layer receives
+    # ------------------------------------------------------------------
+
+    def _receipt_layer(self, move):
+        layer = self._product_layers()
+        self.assertEqual(len(layer), 1, layer.mapped("value"))
+        self.assertEqual(layer.stock_move_id, move)
+        return layer
+
+    def test_line_cost_is_the_unit_cost_of_the_receipt_layer(self):
+        """What the buyer reads on the order is what values the stock."""
+        order = self._make_order(qty=4.0)
+        line = order.order_line[0]
+        shown = line.cost_unit
+        order, move = self._receive(order)
+        layer = self._receipt_layer(move)
+
+        self.assertLess(shown, line.price_unit, "the net cost is not the price")
+        self.assertAlmostEqual(layer.unit_cost, shown, places=2)
+        self.assertAlmostEqual(layer.value, shown * 4.0, places=2)
