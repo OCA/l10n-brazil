@@ -322,6 +322,9 @@ class ResPartner(spec_models.SpecModel):
             if tax_framework and rec.tax_framework != tax_framework:
                 rec.tax_framework = tax_framework
             rec_id = rec.id
+            self.env["spec.mixin"]._spec_import_record_event(
+                self, "created", rec_id, rec_dict
+            )
         return rec_id
 
     def _export_field(self, xsd_field, class_obj, member_spec, export_value=None):

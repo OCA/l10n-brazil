@@ -1530,9 +1530,10 @@ class NFe(spec_models.StackedModel):
                 and inf_nfe.ide.tpAmb == "2"
                 and inf_nfe.det
             ):
-                inf_nfe.det[0].prod.xProd = (
-                    "NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO "
-                    "- SEM VALOR FISCAL"
+                inf_nfe.det[
+                    0
+                ].prod.xProd = (
+                    "NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL"
                 )
 
             inf_nfe_supl = None
@@ -2169,59 +2170,29 @@ class NFe(spec_models.StackedModel):
 
         self.file_report_id = self.env["ir.attachment"].create(attachment_data)
 
-    # Reference/master data that is never auto-created during NFe imports:
-    # it should already exist when the import runs.
-    # Mirrors the match_or_create_m2o overrides that were actually present in
-    # models/__init__.py (res_country.py was dead code and is therefore NOT
-    # listed here: res.country creation was never forbidden).
-    # NOTE: product.product is NOT part of this list on purpose: products are
-    # still created by default (historical behaviour). _nfe_import_context()
-    # adds it to the policy with the 'raise' action when the
-    # allow_product_creation context key is False.
-    NFE_IMPORT_FORBIDDEN_MODELS = [
-        "res.country.state",
-        "res.city",
-        "uom.uom",
-        "l10n_br_fiscal.cest",
-        # the NFe only carries the unmasked code, and creating a reference row
-        # from just that leaves `code` empty: NOT NULL, so the whole import
-        # died on a ValidationError instead of importing the document
-        "l10n_br_fiscal.ncm",
-        "l10n_br_fiscal.tax.ipi.guideline",
-    ]
-
     def _nfe_import_context(self, edoc_type):
-        """Build the context with the appropriate spec import create policy.
+        """Build the context with the spec import create policy.
 
-        For supplier NFe imports (edoc_type='in'), we also forbid creating
-        products to avoid accidental partial records. For the company's own
-        NFe imports (edoc_type='out') or go-live scenarios, callers may pass a
-        custom ``spec_create_allowed_models`` or
-        ``spec_create_forbidden_models`` context key to override this default.
+        The create policy (which records may be created when a document is
+        imported and no existing record matches) comes from the company
+        ``fiscal_import_policy`` JSON field: a ``{model: action}`` object
+        passed verbatim as ``spec_create_forbidden_models``. The default links
+        a missing product to a placeholder and skips the reference/master data,
+        so the bill can still be created and paid and the document is flagged
+        for fiscal review; a company that cannot accept a degraded document
+        sets the action 'raise' instead.
 
-        Master data (country, state, city, UoM, CEST, IPI guideline) is always
-        forbidden with the 'skip' action, whatever the direction: when no match
-        is found the many2one is simply left unset, as before. This replaces
-        the per model ``match_or_create_m2o`` overrides, which also applied to
-        every direction.
-
-        Product creation is controlled by the ``allow_product_creation``
-        context key (default: False). When False, importing an unmapped product
-        raises a UserError with diagnostic information. When True, products are
-        auto-created as before.
+        For the company's own documents (edoc_type='out') and when the import
+        wizard's ``allow_product_creation`` checkbox is set, ``product.product``
+        is removed from the policy so products are created as usual.
         """
         ctx = {
             "tracking_disable": True,
             "edoc_type": edoc_type,
         }
-        forbidden = {name: "skip" for name in self.NFE_IMPORT_FORBIDDEN_MODELS}
-        if edoc_type == "in" and not self.env.context.get(
-            "allow_product_creation", False
-        ):
-            # By default, forbid product creation and raise a clear error
-            # so the user maps products in the wizard instead of getting
-            # partial auto-created records.
-            forbidden["product.product"] = "raise"
+        forbidden = self.env.company._fiscal_import_policy_forbidden()
+        if edoc_type != "in" or self.env.context.get("allow_product_creation"):
+            forbidden.pop("product.product", None)
         ctx["spec_create_forbidden_models"] = forbidden
         return ctx
 

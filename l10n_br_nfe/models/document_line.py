@@ -7,6 +7,7 @@ import sys
 from enum import Enum
 
 from odoo import _, api, fields
+from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     CFOP_DESTINATION_EXTERNAL,
@@ -1306,11 +1307,12 @@ class NFeLine(spec_models.StackedModel):
         if key == "nfe40_vUnCom":
             vals["price_unit"] = float(value)
         if key == "nfe40_NCM":
-            vals["ncm_id"] = (
-                self.env["l10n_br_fiscal.ncm"]
-                .search([("code_unmasked", "=", value)], limit=1)
-                .id
+            ncm = self.env["l10n_br_fiscal.ncm"].search(
+                [("code_unmasked", "=", value)], limit=1
             )
+            if not ncm:
+                self._nfe_import_policy_raise("l10n_br_fiscal.ncm", value)
+            vals["ncm_id"] = ncm.id
         if key == "nfe40_CEST" and value:
             vals["cest_id"] = (
                 self.env["l10n_br_fiscal.cest"]
@@ -1436,6 +1438,30 @@ class NFeLine(spec_models.StackedModel):
         else:
             return super()._build_many2one(comodel, vals, new_value, key, value, path)
 
+    def _nfe_import_policy_raise(self, model_name, value):
+        """Refuse the import when the company fiscal import policy sets the
+        action 'raise' for ``model_name`` and the record declared by the NFe
+        could not be matched (the default leaves the field empty and flags the
+        document for review)."""
+        policy = self.env.company._fiscal_import_policy_forbidden()
+        if policy.get(model_name) != "raise":
+            return
+        model = self.env.get(model_name)
+        label = (model._description if model else None) or model_name
+        raise UserError(
+            _(
+                "The fiscal import policy of %(company)s forbids importing "
+                "this document: no %(model)s matches the value '%(value)s' "
+                "declared in the document. Fix the master data or change the "
+                "policy in the fiscal settings."
+            )
+            % {
+                "company": self.env.company.display_name,
+                "model": label,
+                "value": value,
+            }
+        )
+
     # flake8: noqa: C901
     def _import_tax_attrs(self, key, value, odoo_attrs, sub_tags=None):
         """
@@ -1549,11 +1575,13 @@ class NFeLine(spec_models.StackedModel):
             if not odoo_attrs.get("fiscal_tax_ids"):
                 odoo_attrs["fiscal_tax_ids"] = []
             odoo_attrs["fiscal_tax_ids"].append(fiscal_tax_id.id)
-        elif not odoo_attrs.get(f"{kind}_tax_id"):
-            nt_tax_ref = f"l10n_br_fiscal.tax_{kind}_nt"
-            nt_tax = self.env.ref(nt_tax_ref, raise_if_not_found=False)
-            if nt_tax:  # NOTE, can it be isento or something else?
-                odoo_attrs[f"{kind}_tax_id"] = nt_tax.id
+        else:
+            # No fiscal tax matched and none was created: leave ``{kind}_tax_id``
+            # empty instead of silently pointing at a "não tributado" tax. The
+            # declared value still feeds the line totals, and the document is
+            # flagged for fiscal review; the strict policy refuses it here.
+            searched = kind + (f" {percent}%" if percent else "")
+            self._nfe_import_policy_raise("l10n_br_fiscal.tax", searched)
 
         map_binding_attr(f"v{kind.upper()}", f"{kind}_value")
 

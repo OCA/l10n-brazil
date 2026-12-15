@@ -44,10 +44,10 @@ class DocumentImportWizard(models.TransientModel):
     allow_product_creation = fields.Boolean(
         string="Create unmapped products",
         default=False,
-        help="If enabled, products that don't match an existing record will be"
-        " automatically created during import. If disabled (default), the"
-        " import will raise an error when an unmapped product is found so you"
-        " can map it in the product lines above before importing.",
+        help="If enabled, products that don't match an existing record will be "
+        "created during this import. If disabled, the company's fiscal import "
+        "policy applies (by default a missing product is linked to a "
+        "placeholder and flagged for fiscal review).",
     )
 
     date_in_out = fields.Datetime(

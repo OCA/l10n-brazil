@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+
+    <!-- Placeholder records used by the import create policy 'placeholder'
+         action: when a required many2one cannot be created during import,
+         it is linked to one of these instead of failing. They are inactive
+         so they never match a real search and never appear in lists. -->
+
+    <record id="import_placeholder_partner" model="res.partner">
+        <field name="name">Parceiro não identificado</field>
+        <field name="company_type">company</field>
+        <field name="active" eval="False" />
+    </record>
+
+    <!-- The product template is created active (so the ORM creates its
+         variant), then archived: the variant stays resolvable through
+         active_test=False but the placeholder never matches a search. -->
+    <record id="import_placeholder_product" model="product.template">
+        <field name="name">Produto não identificado</field>
+        <field name="default_code">NAO_IDENTIFICADO</field>
+        <field name="type">consu</field>
+        <field name="uom_id" ref="uom.product_uom_unit" />
+        <field name="uom_po_id" ref="uom.product_uom_unit" />
+    </record>
+    <function model="product.template" name="write">
+        <value eval="[ref('import_placeholder_product')]" />
+        <value eval="{'active': False}" />
+    </function>
+
+</odoo>

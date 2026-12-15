@@ -688,6 +688,19 @@ class AccountMove(models.Model):
 
             self.import_fiscal_document(move.fiscal_document_id, move_id=move.id)
 
+    def _l10n_br_fiscal_import_flag_validation(self):
+        """Hook called once this move has been built from an imported fiscal
+        document. No-op by default; a tier-validation module overrides it to
+        request validation on the move (e.g. when
+        ``account_move_tier_validation`` is installed), so this module stays
+        free of any dependency on tier validation.
+
+        It is the last step of the import on purpose: requesting a validation
+        freezes the write policy of the move, so every enrichment of the bill
+        (origin matching, analytic plan, receipt link) has to run before this
+        hook, never after it."""
+        return
+
     @api.model
     def import_fiscal_document(
         self,
@@ -823,5 +836,14 @@ class AccountMove(models.Model):
 
         if dummy_lines_to_unlink:
             dummy_lines_to_unlink.unlink()
+
+        # Flag the bill for a fiscal-manager review only once it is complete:
+        # the bridge module (l10n_br_account_move_tier_validation) requests the
+        # validation; requesting it earlier would block the line writes above.
+        # Keep this the very last step of the import: a series where the path
+        # enriches the bill after its own writes (origin matching, analytic
+        # plan, receipt link) must run those enrichments before this hook.
+        if fiscal_document.imported_document:
+            move._l10n_br_fiscal_import_flag_validation()
 
         return move_form
