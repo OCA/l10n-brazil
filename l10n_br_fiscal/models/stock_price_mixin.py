@@ -121,16 +121,37 @@ class StockPriceMixin(models.AbstractModel):
         " taxes (art. 301 RIR/2018, CPC 16).",
     )
 
+    def _get_creditability_date(self):
+        """The date a manual decision is taken on, which is the date of the
+        document the line belongs to. The reason must be in force on it."""
+        self.ensure_one()
+        reference = self._get_fiscal_reference_date()
+        if reference:
+            return fields.Date.to_date(reference)
+        return fields.Date.context_today(self)
+
     @api.constrains("creditability_origin", "creditability_reason_id")
     def _check_creditability_reason(self):
-        """A manual decision states why, and only a manual one may."""
+        """A manual decision states why, with a reason in force on the date of
+        the document, and only a manual one may."""
         for record in self:
             if record.creditability_origin == "manual":
-                if not record.creditability_reason_id:
+                reason = record.creditability_reason_id
+                if not reason:
                     raise ValidationError(
                         _(
                             "Deciding the creditable taxes by hand requires a"
                             " reason with its legal basis."
+                        )
+                    )
+                date = record._get_creditability_date()
+                if not reason._is_in_force(date):
+                    raise ValidationError(
+                        _(
+                            "The reason %(reason)s is not in force on %(date)s,"
+                            " the date of this line.",
+                            reason=reason.display_name,
+                            date=date,
                         )
                     )
             elif record.creditability_reason_id:
