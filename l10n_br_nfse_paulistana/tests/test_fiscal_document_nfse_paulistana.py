@@ -32,26 +32,31 @@ class TestFiscalDocumentNFSePaulistana(TestFiscalDocumentNFSeCommon):
         super().setUpClass()
         cls.env["res.lang"]._activate_lang("pt_BR")
         cls.company.provedor_nfse = "paulistana"
+
+    def _setup_ibscbs_line(self):
         # Configuração fiscal da Reforma IBS/CBS: os dados de exemplo não trazem
         # cClassTrib nem INDOP na linha, então o envelope IBSCBS sairia vazio.
         # Dados apenas de teste — não mover para demo data (a dívida é de
-        # configuração de teste, não de dados do módulo).
+        # configuração de teste, não de dados do módulo). Aplicado por-teste (e
+        # não no setUpClass) para não poluir a fixture compartilhada: os testes
+        # herdados de TestFiscalDocumentNFSeCommon (ex.: test_tax_estimate_by_nbs)
+        # assumem a linha sem NBS no início.
         # Amarrar NBS, Código de Tributação do Município e a Classificação
         # Tributária (cClassTrib) diretamente na linha do documento: em v18
         # tax_classification_id é computado a partir do mapeamento fiscal, mas é
         # readonly=False/store=True, então o valor escrito aqui persiste até a
         # serialização.
-        line = cls.nfse_same_state.fiscal_line_ids[:1]
-        line.nbs_id = cls.nbs_id
-        line.city_taxation_code_id = cls.env.ref(
+        line = self.nfse_same_state.fiscal_line_ids[:1]
+        line.nbs_id = self.nbs_id
+        line.city_taxation_code_id = self.env.ref(
             "l10n_br_fiscal.city_taxation_code_itajuba"
         )
-        line.tax_classification_id = cls.env.ref(
+        line.tax_classification_id = self.env.ref(
             "l10n_br_fiscal.tax_classification_000001"
         )
         # O gate da Reforma exige o INDOP oficial (cIndOp) na linha, vindo do
         # cadastro l10n_br_fiscal.operation.indicator.
-        line.operation_indicator_id = cls.env.ref(
+        line.operation_indicator_id = self.env.ref(
             "l10n_br_fiscal.operation_indicator_050101"
         )
 
@@ -66,6 +71,7 @@ class TestFiscalDocumentNFSePaulistana(TestFiscalDocumentNFSeCommon):
             l10n_br_nfse_paulistana.__path__[0], "tests", "nfse", "paulistana.xml"
         )
 
+        self._setup_ibscbs_line()
         self.nfse_same_state.rps_number = "50"
         self.nfse_same_state.document_number = "50"
 
@@ -95,6 +101,7 @@ class TestFiscalDocumentNFSePaulistana(TestFiscalDocumentNFSeCommon):
 
     def test_serialize_nfse_paulistana(self):
         """Test serialization of NFS-e Paulistana."""
+        self._setup_ibscbs_line()
         self.nfse_same_state.rps_number = "50"
         self.nfse_same_state.document_number = "50"
 
@@ -139,6 +146,7 @@ class TestFiscalDocumentNFSePaulistana(TestFiscalDocumentNFSeCommon):
         # _onchange_product_id_fiscal e afins) não existem mais em l10n_br_fiscal
         # — os campos fiscais são computados. Espelha o recipe do
         # test_serialize_nfse_paulistana: amarra rps/document_number e confirma.
+        self._setup_ibscbs_line()
         self.nfse_same_state.rps_number = "50"
         self.nfse_same_state.document_number = "50"
         self.nfse_same_state.action_document_confirm()
