@@ -190,6 +190,41 @@ class AccountTax(models.Model):
 
         return taxes_results
 
+    def _apply_imported_tax_values(self, taxes_computation, fiscal_line, is_refund):
+        """Replace the computed tax amounts by the values of the imported
+        fiscal line, which are the ones of the XML.
+
+        The supplier may compute a tax differently from the fiscal engine
+        (for instance PIS/COFINS on a base without ICMS, or no IPI for a
+        Simples Nacional supplier): the bill must keep the XML values, or the
+        amount due differs from the document total.
+        """
+        field_map = self.env["account.move.line"]._IMPORTED_TAX_FIELD_MAP
+        for tax_vals in taxes_computation["taxes"]:
+            if "tax_include" not in tax_vals:
+                continue  # not computed by the fiscal engine
+            tax = self.browse(tax_vals["id"])
+            fiscal_group = tax.tax_group_id.fiscal_tax_group_id
+            field_names = field_map.get(fiscal_group.tax_domain)
+            if not field_names:
+                continue
+            repartition_lines = (
+                is_refund
+                and tax.refund_repartition_line_ids
+                or tax.invoice_repartition_line_ids
+            ).filtered(lambda x: x.repartition_type == "tax")
+            factor = sum(repartition_lines.mapped("factor"))
+            if not factor:
+                continue
+            sign = -1 if tax_vals["amount"] < 0 or tax_vals["base"] < 0 else 1
+            value = fiscal_line[field_names[0]] or 0.0
+            if not tax_vals["tax_include"] and not tax.deductible:
+                taxes_computation["total_included"] += value - abs(
+                    tax_vals["amount"] / factor
+                )
+            tax_vals["amount"] = value * factor * sign
+            tax_vals["base"] = (fiscal_line[field_names[1]] or 0.0) * factor * sign
+
     def _add_tax_details_in_base_line(self, base_line, company, rounding_method=None):
         """Override to inject Brazilian fiscal tax computation.
 
@@ -294,6 +329,14 @@ class AccountTax(models.Model):
             icms_origin=record.icms_origin,
             ind_final=record.ind_final,
         )
+
+        # An imported document keeps the tax values of its XML, as its fiscal
+        # lines do (see _is_imported in l10n_br_fiscal).
+        fiscal_line = getattr(record, "fiscal_document_line_id", None)
+        if fiscal_line and fiscal_line.document_id.imported_document:
+            tax_ids._origin._apply_imported_tax_values(
+                taxes_computation, fiscal_line, base_line.get("is_refund", False)
+            )
 
         # Override totals with Brazilian computation
         tax_details = base_line["tax_details"]

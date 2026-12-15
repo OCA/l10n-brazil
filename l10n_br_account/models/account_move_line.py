@@ -496,52 +496,8 @@ class AccountMoveLine(models.Model):
     _IMPORTED_TAX_FIELD_MAP = {
         "icmsst": ("icmsst_value", "icmsst_base"),
         "icms": ("icms_value", "icms_base"),
-        "ipi": ("ipi_value", "ipi_base"),
-        "pis": ("pis_value", "pis_base"),
-        "cofins": ("cofins_value", "cofins_base"),
-        "issqn": ("issqn_value", "issqn_base"),
-        "ii": ("ii_value", "ii_base"),
-        "ibs": ("ibs_value", "ibs_base"),
-        "cbs": ("cbs_value", "cbs_base"),
-    }
-
-    def _override_taxes_from_import(self, taxes, fiscal_line, sign):
-        """Override compute_all tax amounts with the imported fiscal values.
-
-        The account.tax -> Brazilian tax mapping comes from the fiscal
-        tax group (``tax_group_id.fiscal_tax_group_id.tax_domain``), the
-        same canonical link already used by the account.tax compute_all
-        override.
-        """
-        for tax in taxes:
-            repartition_line = self.env["account.tax.repartition.line"].browse(
-                tax.get("tax_repartition_line_id") or []
-            )
-            acc_tax = (
-                self.env["account.tax"].browse(tax.get("id") or [])
-                or repartition_line.tax_id
-            )
-            fiscal_group = acc_tax.tax_group_id.fiscal_tax_group_id
-            if fiscal_group.tax_withholding:
-                # Clear withholding taxes: XML doesn't bring WH item per item
-                tax["amount"] = 0.0
-                tax["base"] = 0.0
-                continue
-            field_names = self._IMPORTED_TAX_FIELD_MAP.get(fiscal_group.tax_domain)
-            if field_names:
-                # compute_all returns one entry per tax repartition line:
-                # each entry must carry only its share (factor) of the
-                # imported tax value, otherwise taxes with more than one
-                # repartition line would be counted multiple times.
-                factor = repartition_line.factor if repartition_line else 1.0
-                fiscal_value = getattr(fiscal_line, field_names[0]) or 0.0
-                tax["amount"] = sign * fiscal_value * factor
-                tax["base"] = sign * (getattr(fiscal_line, field_names[1]) or 0.0)
-
-    # tax_domain -> (fiscal_value_field, fiscal_base_field)
-    _IMPORTED_TAX_FIELD_MAP = {
-        "icmsst": ("icmsst_value", "icmsst_base"),
-        "icms": ("icms_value", "icms_base"),
+        "icmsfcp": ("icmsfcp_value", "icmsfcp_base"),
+        "icmsfcpst": ("icmsfcpst_value", "icmsfcpst_base"),
         "ipi": ("ipi_value", "ipi_base"),
         "pis": ("pis_value", "pis_base"),
         "cofins": ("cofins_value", "cofins_base"),

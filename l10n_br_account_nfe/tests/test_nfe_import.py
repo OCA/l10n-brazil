@@ -278,3 +278,47 @@ class NFeImportTest(TransactionCase):
         document.fiscal_line_ids[0].product_id = False
         with self.assertRaises(UserError):
             document._check_document_import()
+
+    def test_import_in_nfe_tax_lines_keep_xml_values(self):
+        """The tax lines of the bill keep the values of the XML, as the fiscal
+        lines do. The supplier computes PIS/COFINS on a base without ICMS
+        (3577.90 on the first item), which the fiscal engine would not."""
+        file_path = os.path.join(
+            l10n_br_account_nfe.__path__[0],
+            "tests",
+            "nfe",
+            "35231149647316000169550010000661061151600085-nfe.xml",
+        )
+        with open(file_path, "rb") as file:
+            file_content = file.read()
+
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"].create({})
+        with Form(wizard) as import_form:
+            import_form.file = base64.b64encode(file_content)
+            import_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
+            import_form.allow_product_creation = True
+        action = wizard.action_import_and_open_move()
+        move = self.env["account.move"].browse(action["res_id"])
+
+        fiscal_lines = move.fiscal_document_id.fiscal_line_ids
+        tax_lines = move.line_ids.filtered("tax_line_id")
+        for domain, xml_total in (
+            ("icms", 1437.11),
+            ("ipi", 132.14),
+            ("pis", 68.51),
+            ("cofins", 316.17),
+        ):
+            self.assertAlmostEqual(
+                sum(fiscal_lines.mapped(f"{domain}_value")), xml_total, places=2
+            )
+            domain_lines = tax_lines.filtered(
+                lambda line, domain=domain: (
+                    line.tax_line_id.tax_group_id.fiscal_tax_group_id.tax_domain
+                    == domain
+                )
+            )
+            if domain_lines:
+                self.assertAlmostEqual(
+                    abs(sum(domain_lines.mapped("balance"))), xml_total, places=2
+                )
+        self.assertAlmostEqual(sum(move.due_line_ids.mapped("credit")), 12108.10, 2)
