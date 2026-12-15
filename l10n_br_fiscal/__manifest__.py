@@ -32,6 +32,7 @@
         "data/l10n_br_fiscal.document.type.csv",
         "data/l10n_br_fiscal.product.genre.csv",
         "data/l10n_br_fiscal.cst.csv",
+        "data/l10n_br_fiscal_cst_creditable_data.xml",
         "data/l10n_br_fiscal.tax.csv",
         "data/l10n_br_fiscal_tax_withholding_data.xml",
         "data/l10n_br_fiscal_tax_revenue_code.xml",

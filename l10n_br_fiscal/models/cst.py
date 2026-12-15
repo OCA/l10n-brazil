@@ -37,7 +37,9 @@ class CST(models.Model):
         "Defaults to False so a tax rule fails closed: a CST created later, or"
         " one whose meaning is residual, does not silently take a credit and"
         " leave the tax out of the stock acquisition cost. The CSTs that do"
-        " grant a credit state it in the data file.",
+        " grant a credit state it in l10n_br_fiscal_cst_creditable_data.xml,"
+        " loaded once (noupdate), so an adjustment of the fiscal manager is"
+        " kept on upgrade.",
     )
 
     _sql_constraints = [
