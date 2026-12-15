@@ -329,15 +329,21 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                     )
                 )
 
-    @api.depends("fiscal_operation_line_id")
+    def _get_mapped_tax_classification(self):
+        """Tax classification the fiscal mapping gives to the line: the one
+        of the CFOP the operation line selects for the partner, else the one
+        of the operation line, else the one of the company."""
+        self.ensure_one()
+        company = self._get_company()
+        operation_line = self.fiscal_operation_line_id
+        cfop = operation_line._get_cfop(company, self._get_fiscal_partner())
+        return operation_line._get_tax_classification(company, cfop)
+
+    @api.depends("fiscal_operation_line_id", "partner_id")
     def _compute_tax_classification_id(self):
         for line in self:
             if line.fiscal_operation_line_id:
-                line.tax_classification_id = (
-                    line.fiscal_operation_line_id._get_tax_classification(
-                        line.company_id
-                    )
-                )
+                line.tax_classification_id = line._get_mapped_tax_classification()
 
     @api.depends(
         "partner_id",
@@ -359,14 +365,11 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         for line in self:
             if line.fiscal_operation_line_id:
                 # compute methods may run in any order: fall back to the
-                # operation-line classification when tax_classification_id
-                # has not been computed yet (it derives from the very same
-                # fiscal_operation_line_id).
+                # mapped classification when tax_classification_id has not
+                # been computed yet (it derives from the very same
+                # fiscal_operation_line_id and partner).
                 tax_classification = (
-                    line.tax_classification_id
-                    or line.fiscal_operation_line_id._get_tax_classification(
-                        line._get_company()
-                    )
+                    line.tax_classification_id or line._get_mapped_tax_classification()
                 )
                 mapping_result = line.fiscal_operation_line_id.map_fiscal_taxes(
                     company=line._get_company(),
