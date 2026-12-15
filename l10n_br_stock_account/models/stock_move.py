@@ -4,6 +4,10 @@
 from odoo import api, fields, models
 from odoo.tools.float_utils import float_compare, float_is_zero
 
+from odoo.addons.l10n_br_fiscal.models.tax_creditability_mixin import (
+    CREDITABLE_TAX_DOMAINS,
+)
+
 USER_TYPE_MAP = {
     ("outgoing", "customer"): ["sale"],
     ("outgoing", "supplier"): ["purchase"],
@@ -12,6 +16,11 @@ USER_TYPE_MAP = {
     ("incoming", "customer"): ["sale"],
     ("incoming", "transit"): ["purchase", "sale"],
 }
+
+# The boxes a user can tick or untick on the move: a decision of the user.
+CREDITABLE_BOX_FIELDS = tuple(
+    f"{domain}_tax_is_creditable" for domain in CREDITABLE_TAX_DOMAINS
+)
 
 
 class StockMove(models.Model):
@@ -97,7 +106,21 @@ class StockMove(models.Model):
             StockMove, self.with_context(skip_compute_fiscal_tax_ids=True)
         ).create(vals_list)
 
+    @api.onchange(*CREDITABLE_BOX_FIELDS)
+    def _onchange_tax_is_creditable(self):
+        """Ticking or unticking a box is a decision of the user: the form
+        shows it as such, and asks for the reason."""
+        for move in self:
+            if move.creditability_origin != "manual":
+                move.creditability_origin = "manual"
+
     def write(self, vals):
+        if "creditability_origin" not in vals and any(
+            field in vals for field in CREDITABLE_BOX_FIELDS
+        ):
+            # What the user edits is not derived again: the origin follows the
+            # box, and the reason, required for a manual decision, is checked.
+            vals = dict(vals, creditability_origin="manual")
         result = super().write(vals)
         if vals.get("picking_id"):
             for move in self.filtered(

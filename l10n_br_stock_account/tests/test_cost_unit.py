@@ -4,7 +4,7 @@
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase
+from odoo.tests import Form, TransactionCase
 from odoo.tools import mute_logger
 
 
@@ -166,13 +166,80 @@ class TestCostUnit(TransactionCase):
             move_simples.cost_unit, move_simples.fiscal_amount_total, places=2
         )
 
+    def _reason(self, code="TEST-DECISION"):
+        return self.env["l10n_br_fiscal.creditability.reason"].create(
+            {
+                "code": code,
+                "name": "Benefit conditioned on waiving the credit",
+                "kind": "benefit",
+                "legal_basis": "Decreto estadual de exemplo, art. 1",
+            }
+        )
+
     def test_manual_override_per_line(self):
         """The fiscal user has the last word: unchecking a derived flag
         keeps that tax in the cost (same product, other destination)."""
         move = self._make_in_move(self.company_presumido)
         net = move.cost_unit
-        move.icms_tax_is_creditable = False
+        move.write(
+            {
+                "icms_tax_is_creditable": False,
+                "creditability_reason_id": self._reason().id,
+            }
+        )
+        self.assertEqual(move.creditability_origin, "manual")
         self.assertAlmostEqual(move.cost_unit, net + move.icms_value, places=2)
+
+    def test_editing_a_box_asks_for_the_reason(self):
+        """Unticking a box is a decision of the user, and a decision states
+        why: without a reason the edit is refused, not silently undone."""
+        move = self._make_in_move(self.company_presumido)
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            move.icms_tax_is_creditable = False
+        self.assertEqual(move.creditability_origin, "derived")
+        self.assertTrue(move.icms_tax_is_creditable)
+
+    def test_editing_a_box_makes_the_decision_manual_and_keeps_it(self):
+        """The edit survives what used to undo it: a change of the CFOP or of
+        the regime of the company."""
+        move = self._make_in_move(self.company_presumido)
+        reason = self._reason()
+        move.write(
+            {"icms_tax_is_creditable": False, "creditability_reason_id": reason.id}
+        )
+        self.assertEqual(move.creditability_origin, "manual")
+        self.assertEqual(move.creditability_reason_id, reason)
+        cost = move.cost_unit
+
+        move.cfop_id = self.env.ref("l10n_br_fiscal.cfop_1102")
+        self.company_presumido.is_industry = False
+        self.env.flush_all()
+
+        self.assertFalse(move.icms_tax_is_creditable)
+        self.assertEqual(move.creditability_origin, "manual")
+        self.assertAlmostEqual(move.cost_unit, cost, places=2)
+
+    def test_derived_flags_are_not_taken_for_a_decision(self):
+        """The rules writing the flags again do not turn the origin manual."""
+        move = self._make_in_move(self.company_presumido)
+        move.cfop_id = self.env.ref("l10n_br_fiscal.cfop_1102")
+        self.env.flush_all()
+        self.assertEqual(move.creditability_origin, "derived")
+        self.assertFalse(move.creditability_reason_id)
+
+    def test_form_shows_the_origin_and_asks_the_reason(self):
+        """On the form, unticking a box turns the origin manual at once and the
+        reason becomes required."""
+        move = self._make_in_move(self.company_presumido)
+        # The tax page of the form is only shown for a move to be invoiced.
+        move.invoice_state = "2binvoiced"
+        with Form(move) as form:
+            self.assertEqual(form.creditability_origin, "derived")
+            form.icms_tax_is_creditable = False
+            self.assertEqual(form.creditability_origin, "manual")
+            form.creditability_reason_id = self._reason()
+        self.assertEqual(move.creditability_origin, "manual")
+        self.assertFalse(move.icms_tax_is_creditable)
 
     def test_get_price_unit_opt_in(self):
         """Valuation only switches to the net cost when the company opts in."""

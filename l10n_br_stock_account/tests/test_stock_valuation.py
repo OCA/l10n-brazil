@@ -204,6 +204,30 @@ class TestStockValuationNetCost(TransactionCase):
             move.stock_valuation_layer_ids.unit_cost, move.price_unit, places=2
         )
 
+    def test_edited_box_survives_validation(self):
+        """Unticking a box on the move, with the reason, is the decision the
+        layer is valued with: the receipt does not derive it again."""
+        reason = self.env["l10n_br_fiscal.creditability.reason"].create(
+            {
+                "code": "TEST-EDIT",
+                "name": "Benefit conditioned on waiving the credit",
+                "kind": "benefit",
+                "legal_basis": "Decreto estadual de exemplo, art. 1",
+            }
+        )
+        self._set_valuation("fifo")
+        picking, move = self._make_incoming(self.supplier_normal)
+        self.assertTrue(move.icms_tax_is_creditable)
+        move.write(
+            {"icms_tax_is_creditable": False, "creditability_reason_id": reason.id}
+        )
+        self._receive(picking)
+
+        self.assertEqual(move.creditability_origin, "manual")
+        self.assertAlmostEqual(
+            move.stock_valuation_layer_ids.unit_cost, move.price_unit, places=2
+        )
+
     def test_avco_incoming_net_cost(self):
         """AVCO: the average cost of the product becomes the net one."""
         self._set_valuation("average")

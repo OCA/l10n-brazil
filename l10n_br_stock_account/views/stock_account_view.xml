@@ -98,6 +98,13 @@
                         </group>
                         <group name="tax_credits" string="Tax Credits">
                             <group>
+                                <field name="creditability_origin" readonly="1" />
+                                <field
+                                    name="creditability_reason_id"
+                                    required="creditability_origin == 'manual'"
+                                    invisible="creditability_origin != 'manual'"
+                                    options="{'no_create': True}"
+                                />
                                 <field name="icms_tax_is_creditable" />
                                 <field name="ipi_tax_is_creditable" />
                                 <field name="cofins_tax_is_creditable" />
