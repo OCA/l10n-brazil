@@ -1,8 +1,11 @@
 # Copyright (C) 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+from datetime import timedelta
 from unittest.mock import patch
 
+from odoo import fields
+from odoo.exceptions import ValidationError
 from odoo.models import MetaModel
 from odoo.tests import TransactionCase
 
@@ -349,6 +352,64 @@ class TestStockPriceMixin(TransactionCase):
         line.icms_tax_is_creditable = False
 
         self.assertAlmostEqual(line.cost_unit, net + line.icms_value, places=2)
+
+    def _reason(self, code, date_start=None, date_end=None):
+        return self.env["l10n_br_fiscal.creditability.reason"].create(
+            {
+                "code": code,
+                "name": f"Reason {code}",
+                "kind": "special_regime",
+                "legal_basis": "State special regime of the test",
+                "date_start": date_start,
+                "date_end": date_end,
+            }
+        )
+
+    def _decide_by_hand(self, line, reason):
+        line.write(
+            {
+                "creditability_origin": "manual",
+                "creditability_reason_id": reason.id,
+                "icms_tax_is_creditable": False,
+            }
+        )
+
+    def test_manual_decision_needs_a_reason_in_force_on_the_line_date(self):
+        """A reason that expired, or did not start yet, on the date of the
+        document is refused: the validity dates are not only informative."""
+        today = fields.Date.context_today(self.env["res.users"])
+        line = self._make_line(self.company_presumido)
+        expired = self._reason("EXPIRED", date_end=today - timedelta(days=1))
+        future = self._reason("FUTURE", date_start=today + timedelta(days=1))
+        for reason in (expired, future):
+            with self.assertRaises(ValidationError), self.env.cr.savepoint():
+                self._decide_by_hand(line, reason)
+        self.assertEqual(line.creditability_origin, "derived")
+
+    def test_manual_decision_with_a_reason_in_force_is_kept(self):
+        today = fields.Date.context_today(self.env["res.users"])
+        line = self._make_line(self.company_presumido)
+        in_force = self._reason(
+            "INFORCE",
+            date_start=today - timedelta(days=30),
+            date_end=today + timedelta(days=30),
+        )
+        self._decide_by_hand(line, in_force)
+        self.assertEqual(line.creditability_origin, "manual")
+        no_limits = self._reason("NOLIMITS")
+        line.creditability_reason_id = no_limits
+
+    def test_reason_is_checked_against_the_date_of_the_document(self):
+        """The date is the one of the line, not today's."""
+        today = fields.Date.context_today(self.env["res.users"])
+        line = self._make_line(self.company_presumido)
+        last_year = today - timedelta(days=365)
+        reason = self._reason("OLDDATE", date_end=today - timedelta(days=100))
+        with patch.object(
+            type(line), "_get_creditability_date", return_value=last_year
+        ):
+            self._decide_by_hand(line, reason)
+        self.assertEqual(line.creditability_origin, "manual")
 
     def test_freight_insurance_other_toggles(self):
         """Freight, insurance and other costs are in the fiscal total; the
