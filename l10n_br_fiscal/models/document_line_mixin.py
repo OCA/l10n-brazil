@@ -330,6 +330,10 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     @api.depends("fiscal_operation_line_id")
     def _compute_tax_classification_id(self):
         for line in self:
+            # Like the taxes (see _compute_fiscal_tax_ids), an imported
+            # document keeps the tax classification read from the XML.
+            if line._is_imported():
+                continue
             if line.fiscal_operation_line_id:
                 line.tax_classification_id = (
                     line.fiscal_operation_line_id._get_tax_classification(
