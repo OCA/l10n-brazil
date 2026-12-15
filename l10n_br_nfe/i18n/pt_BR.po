@@ -2070,6 +2070,11 @@ msgid "Fiscal Document Type"
 msgstr "Tipo de Documento Fiscal"
 
 #. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_event
+msgid "Fiscal Event"
+msgstr "Evento Fiscal"
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__price_unit_trib
 msgid "Fiscal Price Unit"
 msgstr "Preço Unitário Fiscal"
@@ -6725,9 +6730,6 @@ msgstr ""
 
 #~ msgid "File to Import"
 #~ msgstr "Arquivo a Importar"
-
-#~ msgid "Fiscal Event"
-#~ msgstr "Evento Fiscal"
 
 #~ msgid "Fiscal Operation"
 #~ msgstr "Operação Fiscal"
