@@ -1,8 +1,11 @@
 # Copyright (C) 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from unittest.mock import patch
+
 from psycopg2 import IntegrityError
 
+from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import Form, TransactionCase
 from odoo.tools import mute_logger
@@ -495,3 +498,85 @@ class TestCostUnit(TransactionCase):
             set(move._get_stock_cost_tax_map().values()),
             {"cost"},
         )
+
+    # ------------------------------------------------------------------
+    # The bill books what the layer was valued with
+    # ------------------------------------------------------------------
+
+    def _bill_line(self, company):
+        """The fiscal line of a purchase document of the company."""
+        document = self.env["l10n_br_fiscal.document"].create(
+            {
+                "company_id": company.id,
+                "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+                "document_serie": "1",
+                "document_number": "7001",
+                "issuer": "partner",
+                "partner_id": self.supplier.id,
+                "fiscal_operation_id": self.fiscal_operation.id,
+                "fiscal_operation_type": "in",
+                "fiscal_line_ids": [
+                    Command.create(
+                        {
+                            "name": self.product.name,
+                            "product_id": self.product.id,
+                            "uom_id": self.product.uom_id.id,
+                            "quantity": 1.0,
+                            "price_unit": 800.0,
+                            "fiscal_operation_id": self.fiscal_operation.id,
+                            "fiscal_operation_line_id": self.fiscal_operation_line.id,
+                        }
+                    )
+                ],
+            }
+        )
+        return document.fiscal_line_ids
+
+    def _decide_by_hand(self, move, **boxes):
+        move.write(dict(boxes, creditability_reason_id=self._reason().id))
+
+    def _moves_of(self, line, moves):
+        return patch.object(
+            type(line), "_get_creditability_stock_moves", return_value=moves
+        )
+
+    def test_bill_line_without_a_move_keeps_the_derived_map(self):
+        line = self._bill_line(self.company_presumido)
+        self.assertEqual(line.cfop_id.type_in_out, "in")
+        self.assertEqual(
+            line._get_tax_creditability_map(),
+            {"icms": "credit", "ipi": "credit", "pis": "cost", "cofins": "cost"},
+        )
+
+    def test_bill_line_reads_the_decision_recorded_on_the_move(self):
+        """The layer is valued from the decision of the move, a manual one
+        included: the line of the bill has to read it, not derive another."""
+        line = self._bill_line(self.company_presumido)
+        move = self._make_in_move(self.company_presumido)
+        self._decide_by_hand(move, icms_tax_is_creditable=False)
+        self.assertEqual(
+            line._get_tax_creditability_map()["icms"],
+            "credit",
+            "derived from the rules while there is no move",
+        )
+        with self._moves_of(line, move):
+            tax_map = line._get_tax_creditability_map()
+        self.assertEqual(tax_map["icms"], "cost")
+        self.assertEqual(tax_map, move._get_stock_cost_tax_map())
+
+    def test_bill_line_of_an_undetermined_move_books_everything_as_cost(self):
+        line = self._bill_line(self.company_presumido)
+        move = self._make_in_move(self.company_presumido)
+        move.creditability_origin = "undetermined"
+        with self._moves_of(line, move):
+            self.assertEqual(set(line._get_tax_creditability_map().values()), {"cost"})
+
+    def test_bill_line_credits_a_tax_only_when_every_move_credits_it(self):
+        line = self._bill_line(self.company_presumido)
+        move_credit = self._make_in_move(self.company_presumido)
+        move_cost = self._make_in_move(self.company_presumido)
+        self._decide_by_hand(move_cost, icms_tax_is_creditable=False)
+        with self._moves_of(line, move_credit | move_cost):
+            tax_map = line._get_tax_creditability_map()
+        self.assertEqual(tax_map["icms"], "cost")
+        self.assertEqual(tax_map["ipi"], "credit")
