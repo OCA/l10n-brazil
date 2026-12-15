@@ -8,7 +8,6 @@ from odoo import api, fields, models
 from ..constants.fiscal import (
     FISCAL_IN,
     PIS_COFINS_CST_ENTRY_WITHOUT_CREDIT,
-    PROFIT_CALCULATION_REAL,
     TAX_DOMAIN_COFINS,
     TAX_DOMAIN_IPI,
     TAX_DOMAIN_PIS,
@@ -180,6 +179,7 @@ class DocumentLine(models.Model):
         "partner_id",
         "ncm_id",
         "company_id.profit_calculation",
+        "company_id.piscofins_id",
         "document_id.imported_document",
     )
     def _compute_entry_cst_ids(self):
@@ -202,15 +202,31 @@ class DocumentLine(models.Model):
             line.entry_pis_cst_id = pis
             line.entry_cofins_cst_id = cofins
 
+    def _is_non_cumulative(self):
+        """Whether the company is under the non-cumulative PIS/COFINS regime.
+
+        Lucro Real companies listed in art. 10 of Lei 10.833/2003 stay
+        cumulative, so the PIS/COFINS regime of the company wins over
+        ``profit_calculation``, which is only the fallback when it is unset.
+        """
+        self.ensure_one()
+        regime = self.company_id.piscofins_id
+        if not regime:
+            return self.company_id.profit_calculation == "real"
+        non_cumulative = self.env.ref(
+            "l10n_br_fiscal.tax_pis_cofins_nao_columativo", raise_if_not_found=False
+        )
+        return bool(non_cumulative) and regime == non_cumulative
+
     def _get_entry_piscofins_cst(self, tax_domain, tax):
         """Non-cumulative regime: the credit CST of the mapped tax. Cumulative
-        regime (presumed or arbitrated profit): 70. Simples Nacional keeps the
-        mapped CST."""
+        regime (presumed or arbitrated profit, or a Lucro Real company that
+        stays cumulative): 70. Simples Nacional keeps the mapped CST."""
         self.ensure_one()
         company = self.company_id
         if (
             company.tax_framework not in TAX_FRAMEWORK_SIMPLES_ALL
-            and company.profit_calculation != PROFIT_CALCULATION_REAL
+            and not self._is_non_cumulative()
         ):
             return self.env.ref(f"l10n_br_fiscal.cst_{tax_domain}_70")
         return tax.cst_in_id if tax else self.env["l10n_br_fiscal.cst"]
