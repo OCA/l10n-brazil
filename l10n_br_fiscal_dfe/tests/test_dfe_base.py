@@ -6,7 +6,7 @@
 import base64
 from unittest import mock
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -181,3 +181,78 @@ class TestDfeBase(TransactionCase):
             [("id", "=", inbox.id), ("fiscal_document_id", "=", False)]
         )
         self.assertFalse(linked)
+
+    def test_import_block_reason_follows_the_source_state(self):
+        document = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": "35200159594315000157550010000000012062777160",
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": "1",
+            }
+        )
+        english = document.with_context(lang="en_US")
+        self.assertFalse(english.import_block_reason)
+        document.document_state = "3"
+        self.assertEqual(
+            english.import_block_reason,
+            "This document was cancelled at the source.",
+        )
+        with self.assertRaises(UserError) as cancelled:
+            english._check_import_allowed()
+        self.assertEqual(
+            str(cancelled.exception),
+            "This document was cancelled at the source.",
+        )
+        document.document_state = "2"
+        self.assertEqual(
+            english.import_block_reason,
+            "This document was denied at the source.",
+        )
+        document.document_state = "9"
+        self.assertEqual(
+            english.import_block_reason,
+            "Only an authorized document can be imported.",
+        )
+
+    def test_a_complete_xml_without_a_source_state_is_blocked(self):
+        access_key = _nfe_access_key("3520015959431500015755001000000008206277716")
+        document = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": access_key,
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+            }
+        )
+        payload = self.env["l10n_br_fiscal_dfe.dfe"].create(
+            {
+                "dfe_document_id": document.id,
+                "access_key": access_key,
+                "company_id": self.company.id,
+                "document_type_dfe": "complete",
+                "fiscal_type": "nfe",
+            }
+        )
+        payload.attachment_id = self.env["ir.attachment"].create(
+            {
+                "name": "complete.xml",
+                "datas": base64.b64encode(b"<nfe/>"),
+                "res_model": payload._name,
+                "res_id": payload.id,
+            }
+        )
+        self.assertEqual(
+            document.with_context(lang="en_US").import_block_reason,
+            "Only an authorized document can be imported.",
+        )
+
+    def test_an_authorized_document_without_xml_can_be_imported(self):
+        document = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": "35200159594315000157550010000000012062777160",
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+            }
+        )
+        self.assertFalse(document.import_block_reason)
+        document._check_import_allowed()
