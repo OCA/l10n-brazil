@@ -138,11 +138,35 @@ class TestDocumentEntryCst(TransactionCase):
         self.assertTrue(line._entry_piscofins_without_credit("pis"))
         self.assertTrue(line._entry_piscofins_without_credit("cofins"))
 
-    def test_entry_cst_follows_the_regime_of_the_company(self):
+    def _switch_to_cumulative(self, company):
+        company.write(
+            {
+                "profit_calculation": "presumed",
+                "piscofins_id": self.env.ref(
+                    "l10n_br_fiscal.tax_pis_cofins_columativo"
+                ).id,
+            }
+        )
+
+    def test_entry_cst_of_a_document_in_typing_follows_the_regime(self):
         line = self._document(self.company_real).fiscal_line_ids
         self.assertEqual(line.entry_pis_cst_id.code, "50")
-        self.company_real.profit_calculation = "presumed"
+        self._switch_to_cumulative(self.company_real)
         self.assertEqual(line.entry_pis_cst_id.code, "70")
+        self.assertEqual(line.entry_cofins_cst_id.code, "70")
+
+    def test_entry_cst_company_piscofins_regime_wins_over_profit_calculation(self):
+        """Lucro Real company that stays cumulative (art. 10 of Lei
+        10.833/2003) books 70: the same criterion as the credit gate."""
+        self.company_real.piscofins_id = self.env.ref(
+            "l10n_br_fiscal.tax_pis_cofins_columativo"
+        )
+        line = self._document(self.company_real).fiscal_line_ids
+        self.assertTrue(line.company_id.profit_calculation == "real")
+        self.assertFalse(line._is_non_cumulative())
+        self.assertEqual(line.entry_pis_cst_id.code, "70")
+        self.assertEqual(line.entry_cofins_cst_id.code, "70")
+        self.assertTrue(line._entry_piscofins_without_credit("pis"))
 
     def test_entry_cst_empty_for_a_document_not_imported(self):
         line = self._document(self.company_presumed, imported=False).fiscal_line_ids
