@@ -6,11 +6,13 @@ from odoo.tests import tagged
 from .common import AccountMoveBRCommon
 
 
-@tagged("post_install", "-at_install")
-class TestPurchaseTaxCreditability(AccountMoveBRCommon):
+class PurchaseTaxCreditabilityCommon(AccountMoveBRCommon):
     """A vendor bill books as tax to recover only what the creditability map of
     its fiscal line credits, when the company values its stock at the net cost.
     The tax it may not credit stays in the expense or in the asset."""
+
+    profit_calculation = "presumed"
+    piscofins_regime = "l10n_br_fiscal.tax_pis_cofins_columativo"
 
     @classmethod
     def setup_independent_company(cls, **kwargs):
@@ -20,11 +22,9 @@ class TestPurchaseTaxCreditability(AccountMoveBRCommon):
                 "tax_framework": "3",
                 "is_industry": True,
                 "industry_type": "00",
-                "profit_calculation": "presumed",
+                "profit_calculation": cls.profit_calculation,
                 "ripi": True,
-                "piscofins_id": cls.env.ref(
-                    "l10n_br_fiscal.tax_pis_cofins_columativo"
-                ).id,
+                "piscofins_id": cls.env.ref(cls.piscofins_regime).id,
                 "icms_regulation_id": cls.env.ref(
                     "l10n_br_fiscal.tax_icms_regulation"
                 ).id,
@@ -90,6 +90,9 @@ class TestPurchaseTaxCreditability(AccountMoveBRCommon):
             == domain
         )
 
+
+@tagged("post_install", "-at_install")
+class TestPurchaseTaxCreditability(PurchaseTaxCreditabilityCommon):
     def _assert_tax_in_cost(self, operation_line, cfops):
         self._opt_in()
         move = self._bill(operation_line)
@@ -140,3 +143,71 @@ class TestPurchaseTaxCreditability(AccountMoveBRCommon):
             - line.amount_tax_not_included,
             places=2,
         )
+
+    def _without_finance_move(self, *cfop_names):
+        for name in cfop_names:
+            self.env.ref(f"l10n_br_fiscal.{name}").sudo().finance_move = False
+
+    def test_cfop_without_finance_move_still_balances_with_the_tax_in_cost(self):
+        """A CFOP that posts no payable compensates the tax lines with the
+        product line: the tax that stays in the cost books no tax line, so the
+        compensation has to leave it out too, or the entry does not balance."""
+        self._opt_in()
+        self._without_finance_move("cfop_1556", "cfop_2556")
+        move = self._bill("fo_compras_compras_uso_consumo")
+        line = self._product_line(move)
+        self.assertFalse(line.cfop_id.finance_move)
+        self.assertGreater(line.icms_value, 0, "the note has ICMS")
+        self.assertFalse(self._tax_lines(move, "icms"), "no ICMS to recover")
+        self.assertFalse(self._tax_lines(move, "ipi"), "no IPI to recover")
+        self.assertEqual(move.state, "posted")
+        self.assertAlmostEqual(sum(move.line_ids.mapped("balance")), 0.0, places=2)
+
+    def test_cfop_without_finance_move_compensates_the_tax_to_recover(self):
+        self._opt_in()
+        self._without_finance_move("cfop_1102", "cfop_2102")
+        move = self._bill("fo_compras_compras_comercializacao")
+        self.assertFalse(self._product_line(move).cfop_id.finance_move)
+        self.assertTrue(self._tax_lines(move, "icms"), "ICMS to recover")
+        self.assertAlmostEqual(sum(move.line_ids.mapped("balance")), 0.0, places=2)
+
+
+@tagged("post_install", "-at_install")
+class TestPurchaseTaxCreditabilityLucroReal(PurchaseTaxCreditabilityCommon):
+    """Lucro Real in the non-cumulative regime: PIS and COFINS credit too, and
+    follow the same rule as ICMS and IPI."""
+
+    profit_calculation = "real"
+    piscofins_regime = "l10n_br_fiscal.tax_pis_cofins_nao_columativo"
+
+    def test_resale_keeps_every_tax_to_recover(self):
+        self._opt_in()
+        move = self._bill("fo_compras_compras_comercializacao")
+        line = self._product_line(move)
+        for domain in ("icms", "ipi", "pis", "cofins"):
+            self.assertGreater(line[f"{domain}_value"], 0, f"the note has {domain}")
+            self.assertAlmostEqual(
+                sum(self._tax_lines(move, domain).mapped("balance")),
+                line[f"{domain}_value"],
+                places=2,
+                msg=f"{domain} is a credit of a resale",
+            )
+        self.assertAlmostEqual(
+            line.balance,
+            line.fiscal_amount_total
+            - sum(
+                line[f"{domain}_value"] for domain in ("icms", "ipi", "pis", "cofins")
+            ),
+            places=2,
+        )
+
+    def test_use_and_consumption_keeps_every_tax_in_the_expense(self):
+        """PIS and COFINS of what is not an input stay in the cost too."""
+        self._opt_in()
+        move = self._bill("fo_compras_compras_uso_consumo")
+        line = self._product_line(move)
+        for domain in ("icms", "ipi", "pis", "cofins"):
+            self.assertGreater(line[f"{domain}_value"], 0, f"the note has {domain}")
+            self.assertFalse(self._tax_lines(move, domain), f"no {domain} to recover")
+        self.assertAlmostEqual(line.balance, line.fiscal_amount_total, places=2)
+        self.assertAlmostEqual(line.balance, move.amount_total, places=2)
