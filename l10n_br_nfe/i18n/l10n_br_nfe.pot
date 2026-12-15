@@ -1645,6 +1645,11 @@ msgid "Default"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard__created_product_operation_line_id
+msgid "Default Operation Line of New Products"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_defensivo
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_agropecuario__nfe40_defensivo
 msgid "Defensivo Agrícola / Agrotóxico"
@@ -4180,6 +4185,22 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__operation_line_id
+msgid "Operation Line"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard__created_product_operation_line_id
+msgid ""
+"Operation line proposed for the XML items that match no product. The XML "
+"only tells why the issuer sold the goods, not why the company bought them: "
+"the product created for the item gets the product fiscal type of the line "
+"(resale, use and consumption, fixed asset...), so the bill gets that line "
+"and its CFOP. Change it item by item in the products list below when the "
+"purchase mixes purposes."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_nfe_md_event__event_type__nao_realizado
 msgid "Operação não Realizada"
 msgstr ""
@@ -4675,6 +4696,13 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.report_danfe_nfce
 msgid "Protocolo:"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__operation_line_id
+msgid ""
+"Purpose of the purchase of this item. The product created for it gets the "
+"product fiscal type of the line."
 msgstr ""
 
 #. module: l10n_br_nfe
