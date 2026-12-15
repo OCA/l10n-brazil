@@ -92,6 +92,13 @@ class PurchaseOrderType(models.AbstractModel):
 
     poxsd10_comment = fields.Many2one(comodel_name="poxsd.10.comment", string="comment")
 
+    poxsd10_paymentTerm = fields.Many2one(
+        comodel_name="poxsd.10.paymentterm",
+        string="paymentTerm",
+        choice="purchaseordertype",
+        xsd_choice_required=True,
+    )
+
     poxsd10_items = fields.Many2one(
         comodel_name="poxsd.10.items",
         string="items",
@@ -100,3 +107,12 @@ class PurchaseOrderType(models.AbstractModel):
     )
 
     poxsd10_orderDate = fields.Date(string="orderDate")
+
+
+class PaymentTerm(models.AbstractModel):
+    _description = "PaymentTerm"
+    _name = "poxsd.10.paymentterm"
+    _inherit = "spec.mixin.poxsd"
+    _binding_type = "PurchaseOrderType.PaymentTerm"
+
+    poxsd10_days = fields.Integer(string="days", xsd_required=True)

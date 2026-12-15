@@ -11,6 +11,77 @@ from odoo.tests import TransactionCase
 from odoo.tools.sql import table_exists
 
 
+def _load_fake_models(loader):
+    # import a simpilified equivalent of purchase module
+    from .fake_mixin import PoXsdMixin
+    from .spec_poxsd import (
+        Items,
+        Item,
+        Usaddress,
+        Comment,
+        PaymentTerm,
+        PurchaseOrderType,
+    )
+    from .fake_odoo_purchase import (
+        PurchaseOrder as FakePurchaseOrder,
+    )
+    from .fake_odoo_purchase import (
+        PurchaseOrderLine as FakePurchaseOrderLine,
+    )
+    from .spec_purchase import (
+        PurchaseOrder as SpecPurchaseOrder,
+    )
+    from .spec_purchase import (
+        PurchaseOrderLine as SpecPurchaseOrderLine,
+    )
+    from .spec_purchase import (
+        ResPartner,
+    )
+
+    # a downstream _inherit extension of the remaining model poxsd.10.comment
+    # (mirrors l10n_br_account_nfe extending nfe.40.detpag, see issue #4668)
+    from .fake_comment_extension import CommentExtension
+
+    loader.update_registry(
+        (
+            PoXsdMixin,
+            Items,
+            Item,
+            Usaddress,
+            Comment,
+            CommentExtension,
+            PurchaseOrderType,
+            PaymentTerm,
+            ResPartner,
+            FakePurchaseOrder,
+            FakePurchaseOrderLine,
+            SpecPurchaseOrder,
+            SpecPurchaseOrderLine,
+        )
+    )
+
+    # import generated spec mixins
+    from .fake_mixin import PoXsdMixin
+    from .spec_poxsd import Item, Items, PaymentTerm, PurchaseOrderType, Usaddress
+
+    loader.update_registry(
+        (PoXsdMixin, Item, Items, Usaddress, PaymentTerm, PurchaseOrderType)
+    )
+
+    # inject the mixins into existing Odoo models
+    from .spec_purchase import (
+        PurchaseOrder as PurchaseOrder2,
+    )
+    from .spec_purchase import (
+        PurchaseOrderLine,
+        ResPartner,
+    )
+
+    loader.update_registry((ResPartner, PurchaseOrderLine, PurchaseOrder2))
+    # the binding lib should be loaded in sys.modules:
+    from . import purchase_order_lib  # NOQA
+
+
 class TestSpecModel(TransactionCase, FakeModelLoader):
     """
     A simple usage example using the reference PurchaseOrderSchema.xsd
@@ -37,70 +108,8 @@ class TestSpecModel(TransactionCase, FakeModelLoader):
             )
         cls.loader = FakeModelLoader(cls.env, cls.__module__)
         cls.loader.backup_registry()
-
-        # import a simpilified equivalent of purchase module
-        from .fake_mixin import PoXsdMixin
-        from .spec_poxsd import (
-            Items,
-            Item,
-            Usaddress,
-            Comment,
-            PurchaseOrderType,
-        )
-        from .fake_odoo_purchase import (
-            PurchaseOrder as FakePurchaseOrder,
-            PurchaseOrderLine as FakePurchaseOrderLine,
-        )
-        from .spec_purchase import (
-            ResPartner,
-            PurchaseOrder as SpecPurchaseOrder,
-            PurchaseOrderLine as SpecPurchaseOrderLine,
-        )
-
-        # a downstream _inherit extension of the remaining model poxsd.10.comment
-        # (mirrors l10n_br_account_nfe extending nfe.40.detpag, see issue #4668)
-        from .fake_comment_extension import CommentExtension
-
-        cls.loader.update_registry(
-            (
-                PoXsdMixin,
-                Items,
-                Item,
-                Usaddress,
-                Comment,
-                CommentExtension,
-                PurchaseOrderType,
-                ResPartner,
-                FakePurchaseOrder,
-                FakePurchaseOrderLine,
-                SpecPurchaseOrder,
-                SpecPurchaseOrderLine,
-            )
-        )
-
-        # import generated spec mixins
-        from .fake_mixin import PoXsdMixin
-        from .spec_poxsd import Item, Items, PurchaseOrderType, Usaddress
-
-        cls.loader.update_registry(
-            (PoXsdMixin, Item, Items, Usaddress, PurchaseOrderType)
-        )
-
-        # inject the mixins into existing Odoo models
-        from .spec_purchase import (
-            PurchaseOrder as PurchaseOrder2,
-            PurchaseOrderLine,
-            ResPartner,
-        )
-
-        cls.loader.update_registry((ResPartner, PurchaseOrderLine, PurchaseOrder2))
-        # the binding lib should be loaded in sys.modules:
-        from . import purchase_order_lib  # NOQA
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.loader.restore_registry()
-        super(TestSpecModel, cls).tearDownClass()
+        cls.addClassCleanup(cls.loader.restore_registry)
+        _load_fake_models(cls.loader)
 
     def test_spec_models(self):
         self.assertTrue(
@@ -133,7 +142,7 @@ class TestSpecModel(TransactionCase, FakeModelLoader):
         )
         self.assertEqual(
             list(self.env["fake.purchase.order"]._poxsd10_stacking_points.keys()),
-            ["poxsd10_items"],
+            ["poxsd10_paymentTerm", "poxsd10_items"],
         )
 
         # let's ensure fields are remapped to their proper concrete types:
