@@ -1996,6 +1996,11 @@ msgid "Fiscal Document Type"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_event
+msgid "Fiscal Event"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__price_unit_trib
 msgid "Fiscal Price Unit"
 msgstr ""
