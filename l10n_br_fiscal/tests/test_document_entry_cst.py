@@ -155,6 +155,25 @@ class TestDocumentEntryCst(TransactionCase):
         self.assertEqual(line.entry_pis_cst_id.code, "70")
         self.assertEqual(line.entry_cofins_cst_id.code, "70")
 
+    def test_entry_cst_of_a_confirmed_document_survives_a_regime_change(self):
+        """The books of a confirmed entry do not change when the company
+        changes its regime: nobody edited the document."""
+        line = self._document(self.company_real, state_edoc="a_enviar").fiscal_line_ids
+        self.assertEqual(line.entry_pis_cst_id.code, "50", "born with its entry CST")
+        self.assertEqual(line.entry_cofins_cst_id.code, "50")
+        self._switch_to_cumulative(self.company_real)
+        self.env.flush_all()
+        self.assertEqual(line.entry_pis_cst_id.code, "50")
+        self.assertEqual(line.entry_cofins_cst_id.code, "50")
+
+    def test_entry_cst_keeps_after_the_document_leaves_the_typing(self):
+        document = self._document(self.company_real)
+        line = document.fiscal_line_ids
+        document.state_edoc = "a_enviar"
+        self._switch_to_cumulative(self.company_real)
+        self.env.flush_all()
+        self.assertEqual(line.entry_pis_cst_id.code, "50")
+
     def test_entry_cst_company_piscofins_regime_wins_over_profit_calculation(self):
         """Lucro Real company that stays cumulative (art. 10 of Lei
         10.833/2003) books 70: the same criterion as the credit gate."""
