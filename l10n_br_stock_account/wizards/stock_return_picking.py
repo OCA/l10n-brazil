@@ -47,4 +47,10 @@ class StockReturnPickingLine(models.TransientModel):
                 )
                 if refund_line:
                     vals["fiscal_operation_line_id"] = refund_line.id
+                    # The return move is created by copying the original move,
+                    # which copies tax_classification_id (stored, readonly=False)
+                    # and prevents its recompute from the return operation line.
+                    vals["tax_classification_id"] = refund_line._get_tax_classification(
+                        self.move_id.company_id
+                    ).id
         return vals
