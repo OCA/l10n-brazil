@@ -211,3 +211,56 @@ class TestNetCostSurvivesInvoice(TransactionCase):
         self.assertLess(shown, line.price_unit, "the net cost is not the price")
         self.assertAlmostEqual(layer.unit_cost, shown, places=2)
         self.assertAlmostEqual(layer.value, shown * 4.0, places=2)
+
+    def test_bill_books_what_the_layer_was_valued_with(self):
+        """A decision of the user on the move values the layer, and the bill of
+        the order has to book the same: a different map would leave the tax
+        in the transitory stock account."""
+        if not hasattr(self.env["account.move.line"], "_get_cost_tax_domains"):
+            self.skipTest("the bill by the creditability map is not installed")
+        reason = self.env["l10n_br_fiscal.creditability.reason"].create(
+            {
+                "code": "TEST-PURCHASE-BILL",
+                "name": "Benefit conditioned on waiving the credit",
+                "kind": "benefit",
+                "legal_basis": "Decreto estadual de exemplo, art. 1",
+            }
+        )
+        order = self._make_order()
+        order.button_confirm()
+        move = order.order_line.move_ids
+        self.assertTrue(move.icms_tax_is_creditable)
+        move.write(
+            {"icms_tax_is_creditable": False, "creditability_reason_id": reason.id}
+        )
+        picking = order.picking_ids[0]
+        picking.action_confirm()
+        picking.action_assign()
+        picking.move_ids.picked = True
+        picking.with_context(skip_backorder=True).button_validate()
+        layer = self._receipt_layer(move)
+        self.assertAlmostEqual(layer.value, move.cost_unit, places=2)
+        self.assertGreater(move.cost_unit, move.price_unit - move.icms_value)
+
+        invoice = self._bill(order)
+        invoice.action_post()
+
+        product_line = invoice.invoice_line_ids
+        icms_lines = invoice.line_ids.filtered(
+            lambda line: line.tax_line_id.tax_group_id.fiscal_tax_group_id.tax_domain
+            == "icms"
+        )
+        self.assertFalse(icms_lines, "the ICMS stayed in the cost: nothing to recover")
+        # IBS and CBS are not part of the creditability map yet: they are booked
+        # as a tax to recover on the bill and left out of the layer, with or
+        # without a decision of the user. Everything else has to match.
+        reform_lines = invoice.line_ids.filtered(
+            lambda line: line.tax_line_id
+            and line.tax_line_id.tax_group_id.fiscal_tax_group_id.tax_domain
+            not in ("icms", "ipi", "pis", "cofins")
+        )
+        self.assertAlmostEqual(
+            product_line.balance + sum(reform_lines.mapped("balance")),
+            layer.value,
+            places=2,
+        )
