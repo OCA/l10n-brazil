@@ -61,6 +61,15 @@ class ProductProduct(models.Model):
         if not self.env["spec.mixin"]._spec_import_can_create(self):
             return self.env["spec.mixin"]._spec_import_forbidden(self, rec_dict)
 
+        # the import wizard tells the fiscal type of the products it creates,
+        # from the operation line chosen for each item: the XML only carries
+        # the issuer side of the operation
+        fiscal_type = self._context.get("import_product_fiscal_types", {}).get(
+            parent_dict.get("nfe40_cProd")
+        )
+        if fiscal_type:
+            rec_dict["fiscal_type"] = fiscal_type
+
         if self._context.get("dry_run"):
             rec_id = self.new(rec_dict).id
         else:
