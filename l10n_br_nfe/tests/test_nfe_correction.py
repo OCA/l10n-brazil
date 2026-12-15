@@ -210,6 +210,22 @@ class TestNFeCorrection(TestNFeExport):
             self._last_event(nfe).protocol_date, datetime(2023, 7, 5, 19, 52, 52)
         )
 
+    @nfe_mock(CCE_REGISTERED)
+    def test_proc_evento_needs_the_sent_event_and_its_answer(self):
+        """There is no file without the sent event or the retEvento of the protocol."""
+        nfe = self._authorized_nfe()
+        self._correct(nfe, VALID_TEXT)
+        event = self._last_event(nfe)
+        answer = event.file_response_id.raw
+        protocol = event.protocol_number
+        self.assertTrue(event._nfe_build_proc_evento(answer, protocol))
+        self.assertFalse(event._nfe_build_proc_evento(answer, False))
+        self.assertFalse(event._nfe_build_proc_evento(answer, "0"))
+        self.assertFalse(event._nfe_build_proc_evento(b"<retEvento", protocol))
+        # the XML sent by this one has no event of the NF-e namespace
+        without_event = self._add_event(nfe, 2)
+        self.assertFalse(without_event._nfe_build_proc_evento(answer, protocol))
+
     @nfe_mock(CCE_REFUSED)
     def test_refused_letter_keeps_the_soap_answer(self):
         """There is no procEventoNFe for an event that was not registered."""
