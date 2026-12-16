@@ -19,10 +19,10 @@
                 <div
                     class="alert alert-info d-flex align-items-center flex-wrap gap-2 mb-0"
                     role="status"
-                    invisible="dfe_eligible_count == 0 or not partner_id or state == 'cancel' or invoice_status == 'invoiced'"
+                    attrs="{'invisible': ['|', '|', '|', ('dfe_eligible_count', '=', 0), ('partner_id', '=', False), ('state', '=', 'cancel'), ('invoice_status', '=', 'invoiced')]}"
                 >
                     <span
-                        invisible="dfe_eligible_count != 1"
+                        attrs="{'invisible': [('dfe_eligible_count', '!=', 1)]}"
                         class="d-flex align-items-center flex-wrap gap-2"
                     >
                         <field
@@ -33,7 +33,9 @@
                         <field name="dfe_preselected_number" nolabel="1" />
                         <field name="dfe_preselected_date" nolabel="1" />
                         <field name="dfe_preselected_amount" nolabel="1" />
-                        <span invisible="state in ('purchase', 'done')">
+                        <span
+                            attrs="{'invisible': [('state', 'in', ['purchase', 'done'])]}"
+                        >
                             Confirm the purchase order to import this vendor bill.
                         </span>
                         <button
@@ -42,11 +44,11 @@
                             string="Import Vendor Bill"
                             class="btn btn-primary"
                             groups="purchase.group_purchase_user"
-                            invisible="state not in ('purchase', 'done')"
+                            attrs="{'invisible': [('state', 'not in', ['purchase', 'done'])]}"
                         />
                     </span>
                     <span
-                        invisible="dfe_eligible_count &lt;= 1"
+                        attrs="{'invisible': [('dfe_eligible_count', '&lt;=', 1)]}"
                         class="d-flex align-items-center flex-wrap gap-2"
                     >
                         <field
@@ -67,7 +69,7 @@
                 <div
                     class="alert alert-warning mb-0"
                     role="status"
-                    invisible="not dfe_line_warning"
+                    attrs="{'invisible': [('dfe_line_warning', '=', False)]}"
                 >
                     <field name="dfe_line_warning" nolabel="1" />
                 </div>
@@ -79,7 +81,7 @@
                     name="action_view_dfe_candidates"
                     icon="fa-file-text-o"
                     groups="purchase.group_purchase_user"
-                    invisible="dfe_candidate_count == 0 or not partner_id or state == 'cancel' or invoice_status == 'invoiced'"
+                    attrs="{'invisible': ['|', '|', '|', ('dfe_candidate_count', '=', 0), ('partner_id', '=', False), ('state', '=', 'cancel'), ('invoice_status', '=', 'invoiced')]}"
                 >
                     <field name="dfe_candidate_count" widget="statinfo" string="DF-e" />
                 </button>
@@ -91,7 +93,7 @@
         <field name="name">purchase.order.dfe.link.list</field>
         <field name="model">purchase.order</field>
         <field name="arch" type="xml">
-            <list create="false" delete="false" edit="false">
+            <tree create="false" delete="false" edit="false">
                 <field name="name" />
                 <field name="partner_id" />
                 <field name="partner_ref" />
@@ -104,7 +106,7 @@
                     icon="fa-link"
                     groups="purchase.group_purchase_user"
                 />
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -112,7 +114,7 @@
         <field name="name">l10n_br_fiscal_dfe.document.purchase.candidate.list</field>
         <field name="model">l10n_br_fiscal_dfe.document</field>
         <field name="arch" type="xml">
-            <list
+            <tree
                 create="false"
                 delete="false"
                 edit="false"
@@ -122,20 +124,20 @@
                 <field name="document_number" />
                 <field name="document_emission_date" />
                 <field name="document_amount" />
-                <field name="currency_id" column_invisible="1" />
+                <field name="currency_id" invisible="1" />
                 <field name="utilization" />
                 <field name="dfe_bill_block_reason" />
-                <field name="dfe_is_preselected" column_invisible="1" />
-                <field name="dfe_show_import_bill" column_invisible="1" />
+                <field name="dfe_is_preselected" invisible="1" />
+                <field name="dfe_show_import_bill" invisible="1" />
                 <button
                     name="action_import_vendor_bill_for_purchase"
                     type="object"
                     string="Import Vendor Bill"
                     icon="fa-file-text-o"
                     groups="purchase.group_purchase_user"
-                    invisible="dfe_bill_block_reason or not dfe_show_import_bill"
+                    attrs="{'invisible': ['|', ('dfe_bill_block_reason', '!=', False), ('dfe_show_import_bill', '=', False)]}"
                 />
-            </list>
+            </tree>
         </field>
     </record>
 </odoo>

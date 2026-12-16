@@ -1221,12 +1221,14 @@ class TestDfePurchaseOrder(TransactionCase):
             view = self.env.ref(xmlid, raise_if_not_found=False)
             if not view:
                 continue
-            listed = document.get_view(view.id, view_type="list")
+            listed = document.get_views([(view.id, "list")])["views"]["list"]
             self.assertIn("purchase_block_reason", listed["arch"])
         candidates = self.env.ref(
             "l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list"
         )
-        candidate_arch = document.get_view(candidates.id, view_type="list")["arch"]
+        candidate_arch = document.get_views([(candidates.id, "list")])["views"]["list"][
+            "arch"
+        ]
         self.assertIn("dfe_bill_block_reason", candidate_arch)
         self.assertNotIn("purchase_block_reason", candidate_arch)
 

@@ -21,18 +21,22 @@
                         <field name="amount_total" />
                     </group>
                 </group>
-                <div class="alert alert-warning" role="alert" invisible="not warning">
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    attrs="{'invisible': [('warning', '=', False)]}"
+                >
                     <field name="warning" />
                 </div>
                 <field name="line_ids">
-                    <list editable="bottom">
+                    <tree editable="bottom">
                         <field name="product_id" />
                         <field name="name" />
                         <field name="quantity" />
                         <field name="uom_id" />
-                        <field name="currency_id" column_invisible="1" />
+                        <field name="currency_id" invisible="1" />
                         <field name="price_unit" />
-                    </list>
+                    </tree>
                 </field>
                 <footer>
                     <button
@@ -60,7 +64,7 @@
                     type="object"
                     class="btn-primary"
                     groups="purchase.group_purchase_user"
-                    invisible="fiscal_operation_type != 'in'"
+                    attrs="{'invisible': [('fiscal_operation_type', '!=', 'in')]}"
                 />
             </button>
         </field>

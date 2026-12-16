@@ -216,7 +216,9 @@ class DfeDocument(models.Model):
         stay on the generic list only.
         """
         arch, view = super()._get_view(view_id, view_type, **options)
-        if view_type != "list" or arch.xpath("//field[@name='purchase_block_reason']"):
+        if view_type not in ("tree", "list") or arch.xpath(
+            "//field[@name='purchase_block_reason']"
+        ):
             return arch, view
         anchors = arch.xpath("//field[@name='import_block_reason']")
         if anchors:

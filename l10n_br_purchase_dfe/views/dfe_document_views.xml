@@ -19,7 +19,7 @@
                     type="object"
                     icon="fa-shopping-cart"
                     groups="purchase.group_purchase_user"
-                    invisible="(purchase_block_reason and not purchase_order_id) or (purchase_link_order_id and not purchase_order_id)"
+                    attrs="{'invisible': ['|', '&amp;', ('purchase_block_reason', '!=', False), ('purchase_order_id', '=', False), '&amp;', ('purchase_link_order_id', '!=', False), ('purchase_order_id', '=', False)]}"
                 />
                 <button
                     name="action_generate_purchase_order"
@@ -28,7 +28,7 @@
                     icon="fa-link"
                     class="oe_highlight"
                     groups="purchase.group_purchase_user"
-                    invisible="not purchase_link_order_id or purchase_order_id or purchase_block_reason"
+                    attrs="{'invisible': ['|', '|', ('purchase_link_order_id', '=', False), ('purchase_order_id', '!=', False), ('purchase_block_reason', '!=', False)]}"
                 />
             </button>
             <xpath expr="//sheet" position="before">
@@ -36,7 +36,7 @@
                     class="alert alert-warning mb-0"
                     role="status"
                     groups="purchase.group_purchase_user"
-                    invisible="not purchase_block_reason"
+                    attrs="{'invisible': [('purchase_block_reason', '=', False)]}"
                 >
                     <field name="purchase_block_reason" nolabel="1" />
                 </div>
@@ -44,7 +44,7 @@
                     class="alert alert-info mb-0"
                     role="status"
                     groups="purchase.group_purchase_user"
-                    invisible="not purchase_link_order_id or purchase_order_id"
+                    attrs="{'invisible': ['|', ('purchase_link_order_id', '=', False), ('purchase_order_id', '!=', False)]}"
                 >
                     This document refers to
                     <field name="purchase_link_order_id" nolabel="1" class="fw-bold" />
@@ -72,9 +72,9 @@
                     type="object"
                     icon="fa-shopping-cart"
                     groups="purchase.group_purchase_user"
-                    invisible="purchase_block_reason and not purchase_order_id"
+                    attrs="{'invisible': [('purchase_block_reason', '!=', False), ('purchase_order_id', '=', False)]}"
                 />
-                <field name="purchase_order_id" column_invisible="1" />
+                <field name="purchase_order_id" invisible="1" />
                 <field
                     name="purchase_block_reason"
                     optional="show"
