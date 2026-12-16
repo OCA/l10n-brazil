@@ -165,6 +165,7 @@ Contributors
 
   - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
   - Kaynnan Lemes <kaynnan.lemes@escodoo.com.br>
+  - Cristiano Mafra Junior <cristiano.mafra@escodoo.com.br>
 
 Maintainers
 -----------
@@ -191,10 +192,13 @@ promote its widespread use.
 .. |maintainer-marcelsavegnago| image:: https://github.com/marcelsavegnago.png?size=40px
     :target: https://github.com/marcelsavegnago
     :alt: marcelsavegnago
+.. |maintainer-CristianoMafraJunior| image:: https://github.com/CristianoMafraJunior.png?size=40px
+    :target: https://github.com/CristianoMafraJunior
+    :alt: CristianoMafraJunior
 
 Current `maintainers <https://odoo-community.org/page/maintainer-role>`__:
 
-|maintainer-AndreMarcos| |maintainer-mileo| |maintainer-ygcarvalh| |maintainer-marcelsavegnago| 
+|maintainer-AndreMarcos| |maintainer-mileo| |maintainer-ygcarvalh| |maintainer-marcelsavegnago| |maintainer-CristianoMafraJunior| 
 
 This module is part of the `OCA/l10n-brazil <https://github.com/OCA/l10n-brazil/tree/16.0/l10n_br_nfse_focus>`_ project on GitHub.
 
