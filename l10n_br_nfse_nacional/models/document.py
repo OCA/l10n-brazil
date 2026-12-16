@@ -481,12 +481,55 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         self.nfse10_pTotTribEst = f"{burden['state_percent']:.2f}"
         self.nfse10_pTotTribMun = f"{amounts['issqn_percent']:.2f}"
 
-    @api.depends("partner_id.cnpj_cpf_stripped", "partner_id.nfse10_cNaoNIF")
+    @staticmethod
+    def _nfse10_taker_identified(partner):
+        return bool(partner.cnpj_cpf_stripped or partner.nfse10_cNaoNIF)
+
+    @api.depends(
+        "partner_id.cnpj_cpf_stripped",
+        "partner_id.nfse10_cNaoNIF",
+    )
     def _compute_nfse10_toma(self):
         for rec in self:
             partner = rec.partner_id
-            identified = partner.cnpj_cpf_stripped or partner.nfse10_cNaoNIF
+            identified = rec._nfse10_taker_identified(partner)
             rec.nfse10_toma = partner.id if identified else False
+
+    def _check_nfse10_taker(self):
+        """Optionally require an identified taker on issued NFS-e Nacional.
+
+        Only enforced when the company enables
+        ``nfse_nacional_require_taker`` (default off). Without a CNPJ/CPF and
+        without a reason for the missing NIF, the <toma> group is left out of
+        the DPS. The XSD allows that (toma minOccurs="0"), so the ADN does not
+        refuse the note: it is issued without a taker. A company that does not
+        want that can ask to stop before numbering. Received/imported notes
+        are not checked.
+        """
+        issued = self.filtered(
+            lambda r: filter_nfse_nacional(r)
+            and r.issuer == DOCUMENT_ISSUER_COMPANY
+            and r.company_id.nfse_nacional_require_taker
+        )
+        for rec in issued:
+            partner = rec.partner_id
+            if rec._nfse10_taker_identified(partner):
+                continue
+            raise UserError(
+                _(
+                    "The customer %(partner)s has no CNPJ/CPF, so the NFS-e "
+                    "Nacional of %(document)s would be issued without a taker. "
+                    "Fill in the CNPJ/CPF of the customer (or, for a foreign "
+                    "customer, the reason for the absence of the NIF) before "
+                    "confirming or sending the document.",
+                    partner=partner.display_name or _("(empty)"),
+                    document=rec.display_name,
+                )
+            )
+
+    def action_document_confirm(self):
+        self._check_nfse10_taker()
+        return super().action_document_confirm()
 
     @api.depends("document_key")
     def _compute_nfse10_id(self):
@@ -728,6 +771,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         )
 
     def _eletronic_document_send(self):
+        self._check_nfse10_taker()
         result = super()._eletronic_document_send()
         for record in self.filtered(filter_nfse_nacional):
             if record.xml_error_message:
