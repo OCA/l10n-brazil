@@ -96,6 +96,39 @@ class TestImportedLineValues(TransactionCase):
         typed.product_id = self.product
         self.assertEqual(typed.uom_id, self.uom_kg)
 
+    def test_matching_a_product_keeps_a_declared_zero_price(self):
+        """A free item (bonus, sample) is declared with a unit value of 0.00: that is
+        a value of the file, not a missing one, and the price of the product does
+        not replace it."""
+        self.product.standard_price = 7.0
+        self.product.list_price = 9.0
+        self.document.fiscal_operation_id.default_price_unit = "cost_price"
+        line = self._create_line(
+            self.document,
+            price_unit=0.0,
+            fiscal_operation_id=self.document.fiscal_operation_id.id,
+        )
+        line.product_id = self.product
+        self.assertEqual(line.price_unit, 0.0)
+        self.assertEqual(line.fiscal_price, 0.0)
+
+    def test_imported_line_without_price_takes_the_price_of_the_product(self):
+        """A line that came without any value still gets the price of the product."""
+        self.product.standard_price = 7.0
+        self.document.fiscal_operation_id.default_price_unit = "cost_price"
+        line = self.env["l10n_br_fiscal.document.line"].create(
+            {
+                "document_id": self.document.id,
+                "fiscal_operation_id": self.document.fiscal_operation_id.id,
+                "name": "FLOUR T1 BAG 25KG",
+                "quantity": 2.0,
+                "product_id": self.product.id,
+                "uom_id": self.uom_unit.id,
+                "partner_cfop_id": self.env.ref("l10n_br_fiscal.cfop_6102").id,
+            }
+        )
+        self.assertEqual(line.price_unit, 7.0)
+
     def test_matching_a_product_without_ncm_keeps_the_declared_ncm(self):
         """The NCM of the file is what the books of an inbound document carry,
         even when the product matched has none."""

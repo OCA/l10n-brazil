@@ -642,8 +642,11 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     )
     def _compute_price_unit_fiscal(self):  # OK when edited from aml?? c-> check
         for line in self:
-            if line._is_imported() and line.price_unit:
-                # the price declared in the file is not the price of the product
+            if line._is_imported() and (line.price_unit or line._origin):
+                # the price declared in the file is not the price of the product.
+                # A saved line already carries what the file declared, even a
+                # 0.00 (bonus, sample); only a line that is still being created
+                # (no origin) and has no price takes the one of the product.
                 line.price_unit = line.price_unit
                 continue
             line.price_unit = {
@@ -1031,7 +1034,10 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     @api.depends("price_unit")
     def _compute_fiscal_price(self):
         for line in self:
-            if line._is_imported() and line.fiscal_price:
+            if line._is_imported() and (
+                line.fiscal_price or (line._origin and not line.price_unit)
+            ):
+                # a saved line with a zero price keeps the 0.00 of the file
                 line.fiscal_price = line.fiscal_price
                 continue
             if line.product_id and line.price_unit:
