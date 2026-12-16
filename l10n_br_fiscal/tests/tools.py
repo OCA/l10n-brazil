@@ -10,13 +10,6 @@ from odoo.addons.l10n_br_base.tests.tools import load_fixture_files
 
 
 def load_fiscal_fixture_files(env):
-    # the company-dependent fiscal values of the demo products (fiscal_type,
-    # icms_origin...) for the demo companies: without them the operation line
-    # choice of the document line mapping finds no line (Odoo 19 installs no
-    # demo data by default).
-    from odoo.addons.l10n_br_fiscal.hooks import set_demo_product_fiscal_data
-    set_demo_product_fiscal_data(env)
-
     # the following data is a minimal set of fixtures for the demo partners
     # of the base module when it's installed without demo data.
     partner_fixtures = {
@@ -144,6 +137,14 @@ def load_fiscal_fixture_files(env):
             "fiscal_document_demo.xml",
         ],
     )
+
+    # the company-dependent fiscal values of the demo products (fiscal_type,
+    # icms_origin...) for the demo companies: without them the operation line
+    # choice of the document line mapping finds no line (Odoo 19 installs no
+    # demo data by default). Runs last: it needs the demo companies and the
+    # products created above.
+    from odoo.addons.l10n_br_fiscal.hooks import set_demo_product_fiscal_data
+    set_demo_product_fiscal_data(env)
 
 
 def assert_line_edit_mode_follows_group(case, model, lines_field, groups, company):
