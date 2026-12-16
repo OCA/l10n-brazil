@@ -216,6 +216,8 @@ class NFeImportWizardTest(TransactionCase):
         )
         self.assertAlmostEqual(line.ibs_value, 0.01, places=2)
         self.assertAlmostEqual(line.cbs_value, 0.08, places=2)
+        self.assertEqual(line.ibs_reduction, 40.0)
+        self.assertEqual(line.cbs_reduction, 40.0)
 
     def test_imported_document_view_xml_and_pdf(self):
         """Ver XML and Ver PDF must work on a document imported from a
