@@ -4,11 +4,14 @@
 from odoo import Command, fields
 from odoo.tests import Form, TransactionCase, tagged
 
+from .tools import load_fiscal_fixture_files
+
 
 class TestTaxDefinitionValidity(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_fiscal_fixture_files(cls.env)
         cls.today = fields.Datetime.now()
 
     def _create_tax_definition(self, code, **kwargs):
@@ -56,6 +59,7 @@ class TestICMSSingleCandidate(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_fiscal_fixture_files(cls.env)
         cls.today = fields.Datetime.now()
         cls.company = cls.env.ref("l10n_br_base.empresa_lucro_presumido")
         cls.product = cls.env.ref("product.product_product_1")
@@ -113,6 +117,7 @@ class TestDocumentReferenceDate(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_fiscal_fixture_files(cls.env)
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.company = cls.env.ref("l10n_br_base.empresa_lucro_presumido")
         cls.env.user.company_ids |= cls.company
@@ -132,7 +137,6 @@ class TestDocumentReferenceDate(TransactionCase):
                 default_fiscal_operation_type="out",
             )
         )
-        doc_form.company_id = self.company
         doc_form.partner_id = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
         doc_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
         doc_form.document_date = document_date
@@ -154,7 +158,6 @@ class TestDocumentReferenceDate(TransactionCase):
                 default_fiscal_operation_type="out",
             )
         )
-        doc_form.company_id = self.company
         doc_form.partner_id = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
         doc_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
         doc_form.document_date = self.today
@@ -174,6 +177,7 @@ class TestDifalDestinationRuleGap(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        load_fiscal_fixture_files(cls.env)
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.company = cls.env.ref("l10n_br_base.empresa_lucro_presumido")
         cls.env.user.company_ids |= cls.company
@@ -200,7 +204,6 @@ class TestDifalDestinationRuleGap(TransactionCase):
                 default_fiscal_operation_type="out",
             )
         )
-        doc_form.company_id = self.company
         doc_form.partner_id = self.partner
         doc_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
         doc_form.document_date = document_date
