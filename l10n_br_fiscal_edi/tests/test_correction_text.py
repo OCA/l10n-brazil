@@ -4,7 +4,7 @@
 import re
 
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from ..tools import normalize_correction_text
 
@@ -14,6 +14,7 @@ ENDASH, EMDASH, ELLIPSIS = "\U00002013", "\U00002014", "\U00002026"
 XSD_PATTERN = re.compile("^(?:[!-ÿ][ -ÿ]*[!-ÿ]|[!-ÿ])$")
 
 
+@tagged("post_install", "-at_install")
 class TestCorrectionText(TransactionCase):
     @classmethod
     def setUpClass(cls):
