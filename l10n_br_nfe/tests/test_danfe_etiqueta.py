@@ -11,6 +11,7 @@ from brazilfiscalreport.danfe import (
 )
 
 from odoo.exceptions import UserError, ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from .tools import load_nfe_fixture_files
@@ -18,6 +19,7 @@ from .tools import load_nfe_fixture_files
 ETIQUETA_CLASS = "odoo.addons.l10n_br_nfe.report.ir_actions_report.DanfeEtiqueta"
 
 
+@tagged("post_install", "-at_install")
 class TestDanfeEtiqueta(TransactionCase):
     @classmethod
     def setUpClass(cls):
