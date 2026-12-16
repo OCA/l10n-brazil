@@ -143,7 +143,8 @@ def load_fiscal_fixture_files(env):
     # choice of the document line mapping finds no line (Odoo 19 installs no
     # demo data by default). Runs last: it needs the demo companies and the
     # products created above.
-    from odoo.addons.l10n_br_fiscal.hooks import set_demo_product_fiscal_data
+    from ..hooks import set_demo_product_fiscal_data
+
     set_demo_product_fiscal_data(env)
 
 
