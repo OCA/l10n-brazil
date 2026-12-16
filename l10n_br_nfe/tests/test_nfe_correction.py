@@ -7,6 +7,7 @@ from unittest import mock
 from lxml import etree
 
 from odoo.exceptions import UserError
+from odoo.tests import tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     EVENT_ENV_HML,
@@ -46,6 +47,7 @@ def _cce_schema():
     return etree.XMLSchema(_cce_xsd())
 
 
+@tagged("post_install", "-at_install")
 class TestNFeCorrection(TestNFeExport):
     @classmethod
     def setUpClass(cls):
