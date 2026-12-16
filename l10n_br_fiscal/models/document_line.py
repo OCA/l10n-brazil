@@ -198,9 +198,11 @@ class DocumentLine(models.Model):
             ibs_base=base,
             ibs_percent=ibs_percent,
             ibs_value=ibs_value,
+            ibs_reduction=ibs_reduction,
             cbs_base=base,
             cbs_percent=cbs_percent,
             cbs_value=cbs_value,
+            cbs_reduction=cbs_reduction,
         )
 
         ibs_tax = self._get_imported_ibscbs_tax(
