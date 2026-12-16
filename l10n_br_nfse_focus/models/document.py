@@ -5,6 +5,7 @@
 """Document model for FocusNFE NFSe integration."""
 
 import base64
+import json
 import logging
 from datetime import datetime
 
@@ -150,6 +151,50 @@ class Document(models.Model):
             edoc.append({"recipient": record._prepare_dados_tomador()})
             edocs.append(edoc)
         return edocs
+
+    def _focus_json_payload(self):
+        """Build the JSON payload that would be sent to FocusNFE, without
+        performing any HTTP request.
+
+        Returns:
+            dict: The payload for the NFSe Nacional or Municipal request.
+        """
+        self.ensure_one()
+        edocs = self.serialize()
+        if filter_focusnfe_nacional(self):
+            edoc = edocs[0]
+            return self.env["focusnfe.nfse.nacional"]._prepare_payload_nacional(
+                edoc, self.company_id
+            )
+        if filter_focusnfe_municipal(self):
+            edoc = edocs[0]
+            return self.env["focusnfe.nfse"]._prepare_payload(*edoc, self.company_id)
+        return None
+
+    def view_json(self):
+        """Show the JSON payload that would be sent to FocusNFE, before the
+        document is actually transmitted.
+
+        Returns:
+            An action that opens the generated JSON file in a new tab.
+        """
+        self.ensure_one()
+        payload = self._focus_json_payload()
+        if payload is None:
+            raise UserError(_("No JSON payload available for this document."))
+
+        content = json.dumps(payload, indent=2, ensure_ascii=False)
+        attachment = self.env["ir.attachment"].create(
+            {
+                "name": f"focus_payload_{self.rps_number or self.id}.json",
+                "res_model": self._name,
+                "res_id": self.id,
+                "datas": base64.b64encode(content.encode("utf-8")),
+                "mimetype": "application/json",
+                "type": "binary",
+            }
+        )
+        return self._target_new_tab(attachment)
 
     def _document_export(self, pretty_print=True):
         """Prepare and export the document's electronic information.

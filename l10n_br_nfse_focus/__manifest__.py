@@ -18,9 +18,11 @@
     "development_status": "Beta",
     "depends": [
         "l10n_br_nfse",
+        "l10n_br_fiscal_edi",
     ],
     "data": [
         "views/res_company.xml",
+        "views/document_view.xml",
         "data/l10n_br_nfse_focus_cron.xml",
     ],
 }
