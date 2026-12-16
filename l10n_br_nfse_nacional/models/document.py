@@ -971,6 +971,27 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             )
         return text
 
+    def _nfse10_raise_no_correction(self):
+        raise UserError(
+            _(
+                "The NFS-e Nacional has no correction letter (CC-e): the ADN "
+                "does not accept such an event. To fix an issued note, cancel "
+                "it and issue a new one."
+            )
+        )
+
+    def action_document_correction(self):
+        if self.filtered(filter_nfse_nacional):
+            self._nfse10_raise_no_correction()
+        return super().action_document_correction()
+
+    def _document_correction(self, justificative):
+        if self.filtered(filter_nfse_nacional):
+            # The base implementation only records the text and transmits
+            # nothing, which looks like a correction that never happened.
+            self._nfse10_raise_no_correction()
+        return super()._document_correction(justificative)
+
     def _document_cancel(self, justificative):
         """Strip and validate the justification of the NFS-e Nacional only.
 
