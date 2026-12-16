@@ -11,6 +11,7 @@
     "maintainers": [
         "mileo",
         "marcelsavegnago",
+        "CristianoMafraJunior",
     ],
     "website": "https://github.com/OCA/l10n-brazil",
     "development_status": "Beta",
