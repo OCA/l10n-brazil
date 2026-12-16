@@ -30,11 +30,15 @@ class TestNFeExportLC(TestNFeExport):
         # the Odoo 19 demo data gives a barcode to the Flipover product; the
         # expected XML files were generated without it (cEAN SEM GTIN)
         nfe.fiscal_line_ids.product_id.barcode = False
-        # with the demo data this partner is created before l10n_br_fiscal
-        # adds ind_ie_dest, so it keeps the column default "1" that the
-        # expected XML files carry; created later it would be computed as "9"
-        if nfe.partner_id == cls.env.ref("l10n_br_base.res_partner_cliente11_sp"):
-            nfe.partner_id.ind_ie_dest = "1"
+        # with the demo data these partners are created before l10n_br_fiscal
+        # adds ind_ie_dest, so they keep the column default "1" that the
+        # expected XML files carry; created later it would be computed as "9".
+        # The stored ind_final of the document and of the lines does not
+        # recompute on a partner attribute write (no depends on it), so the
+        # demo values are written explicitly.
+        nfe.partner_id.ind_ie_dest = "1"
+        nfe.ind_final = "0"
+        nfe.fiscal_line_ids.ind_final = "0"
         return super().prepare_test_nfe(nfe)
 
     def test_serialize_xml(self):
