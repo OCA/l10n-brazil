@@ -9,6 +9,7 @@ from .common import set_provedor_nacional
 from .tools import load_nfse_nacional_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestNfseExportedService(TransactionCase):
     """The DPS declares how the ISSQN falls on the service.
 
