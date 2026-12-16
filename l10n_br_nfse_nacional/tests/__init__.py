@@ -13,3 +13,4 @@ from . import test_nfse_exported_service
 from . import test_nfse_replace
 from . import test_document_form_view
 from . import test_nfse_infocompl
+from . import test_nfse_cancel_reason

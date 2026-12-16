@@ -45,6 +45,8 @@ from ..constants.nfse_nacional import (
     DANFSE_NACIONAL_TEMPLATE,
     NFSE_NACIONAL_CANCEL_EVENT,
     NFSE_NACIONAL_CANCEL_OFICIO_EVENT,
+    NFSE_NACIONAL_CANCEL_REASON_MAX,
+    NFSE_NACIONAL_CANCEL_REASON_MIN,
     NFSE_NACIONAL_REPLACE_MOTIVES,
     PROVEDOR_NFSE_NACIONAL,
 )
@@ -944,14 +946,55 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             return gzip.decompress(base64.b64decode(raw)).decode("utf-8")
         return body.get("nfseXml") or ""
 
+    @api.model
+    def _nfse10_clean_cancel_reason(self, justificative):
+        """Strip the justification and check it against the xMotivo length.
+
+        The ADN refuses a reason with leading/trailing spaces (E1235), and the
+        schema wants 15 to 255 characters, counted after the strip.
+        """
+        text = (justificative or "").strip()
+        if (
+            not NFSE_NACIONAL_CANCEL_REASON_MIN
+            <= len(text)
+            <= NFSE_NACIONAL_CANCEL_REASON_MAX
+        ):
+            raise UserError(
+                _(
+                    "The cancellation justification must have between %(min)s "
+                    "and %(max)s characters, not counting leading and trailing "
+                    "spaces (it has %(size)s).",
+                    min=NFSE_NACIONAL_CANCEL_REASON_MIN,
+                    max=NFSE_NACIONAL_CANCEL_REASON_MAX,
+                    size=len(text),
+                )
+            )
+        return text
+
     def _document_cancel(self, justificative):
-        for record in self.filtered(filter_nfse_nacional):
-            if self.env.context.get("nfse_replaced_xml"):
-                # replaced: the provider registered the event on the new NFS-e
-                continue
-            motive = self.env.context.get("nfse_cancel_motive", "1")
-            record._adn_cancel(justificative, motive)
-        return super()._document_cancel(justificative)
+        """Strip and validate the justification of the NFS-e Nacional only.
+
+        The recordset can mix documents: the others (and a note replaced
+        through the subst group, for which no event is sent) are untouched.
+        """
+        result = True
+        replaced = self.env.context.get("nfse_replaced_xml")
+        # validate everything before anything is sent to the ADN
+        reasons = {
+            record.id: (
+                record._nfse10_clean_cancel_reason(justificative)
+                if filter_nfse_nacional(record) and not replaced
+                else justificative
+            )
+            for record in self
+        }
+        for record in self:
+            reason = reasons[record.id]
+            if filter_nfse_nacional(record) and not replaced:
+                motive = self.env.context.get("nfse_cancel_motive", "1")
+                record._adn_cancel(reason, motive)
+            result = super(L10nBrFiscalDocument, record)._document_cancel(reason)
+        return result
 
     def _adn_cancel(self, justificative, motive):
         self.ensure_one()
