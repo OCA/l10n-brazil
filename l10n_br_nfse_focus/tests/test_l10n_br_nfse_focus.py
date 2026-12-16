@@ -2,6 +2,8 @@
 # Copyright 2023 - TODAY, Marcel Savegnago <marcel.savegnago@escodoo.com.br>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+import base64
+import json
 import os
 from collections import namedtuple
 from datetime import datetime
@@ -2248,3 +2250,85 @@ class TestL10nBrNfseFocus(common.TransactionCase):
 
                 mock_handle.assert_called_once()
                 self.assertEqual(result.status_code, 200)
+
+    def test_focus_json_payload_nacional(self):
+        """Tests building the Nacional JSON payload without sending it."""
+        document = self.nfse_demo
+        document.processador_edoc = PROCESSADOR_OCA
+        document.document_type_id.code = MODELO_FISCAL_NFSE
+        document.company_id.provedor_nfse = "focusnfe"
+        document.company_id.focusnfe_nfse_type = "nfse_nacional"
+        document.company_id.city_id = self.env.ref("l10n_br_base.city_3550308")
+        document.document_date = datetime.now()
+        document.date_in_out = datetime.now()
+
+        payload = document._focus_json_payload()
+
+        self.assertIsInstance(payload, dict)
+        self.assertIn("data_emissao", payload)
+        self.assertIn("valor_servico", payload)
+
+    def test_focus_json_payload_municipal(self):
+        """Tests building the Municipal JSON payload without sending it."""
+        document = self.nfse_demo
+        document.processador_edoc = PROCESSADOR_OCA
+        document.document_type_id.code = MODELO_FISCAL_NFSE
+        document.company_id.provedor_nfse = "focusnfe"
+        document.company_id.focusnfe_nfse_type = "nfse"
+        document.company_id.city_id = self.env.ref("l10n_br_base.city_3550308")
+        document.document_date = datetime.now()
+        document.date_in_out = datetime.now()
+
+        payload = document._focus_json_payload()
+
+        self.assertIsInstance(payload, dict)
+        self.assertIn("prestador", payload)
+        self.assertIn("servico", payload)
+        self.assertIn("tomador", payload)
+
+    def test_focus_json_payload_not_focus_provider(self):
+        """Tests that no payload is built when the company is not on FocusNFE."""
+        document = self.nfse_demo
+        document.company_id.provedor_nfse = False
+
+        payload = document._focus_json_payload()
+
+        self.assertIsNone(payload)
+
+    def test_view_json_nacional_opens_attachment(self):
+        """Tests the "Ver JSON" button generates a downloadable attachment,
+        without performing any HTTP request to FocusNFE."""
+        document = self.nfse_demo
+        document.processador_edoc = PROCESSADOR_OCA
+        document.document_type_id.code = MODELO_FISCAL_NFSE
+        document.company_id.provedor_nfse = "focusnfe"
+        document.company_id.focusnfe_nfse_type = "nfse_nacional"
+        document.company_id.city_id = self.env.ref("l10n_br_base.city_3550308")
+        document.document_date = datetime.now()
+        document.date_in_out = datetime.now()
+
+        with patch(
+            "odoo.addons.l10n_br_nfse_focus.models.base.requests.request"
+        ) as mock_request:
+            action = document.view_json()
+
+            mock_request.assert_not_called()
+
+        self.assertEqual(action["type"], "ir.actions.act_url")
+        self.assertEqual(action["target"], "new")
+
+        attachment = self.env["ir.attachment"].browse(int(action["url"].split("/")[3]))
+        self.assertEqual(attachment.mimetype, "application/json")
+        self.assertEqual(attachment.res_model, document._name)
+        self.assertEqual(attachment.res_id, document.id)
+
+        content = json.loads(base64.b64decode(attachment.datas).decode("utf-8"))
+        self.assertIn("valor_servico", content)
+
+    def test_view_json_without_focus_payload_raises(self):
+        """Tests that view_json() raises when the company is not on FocusNFE."""
+        document = self.nfse_demo
+        document.company_id.provedor_nfse = False
+
+        with self.assertRaises(UserError):
+            document.view_json()
