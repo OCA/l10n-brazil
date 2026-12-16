@@ -1,12 +1,13 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import PROCESSADOR_NENHUM
 from odoo.addons.l10n_br_fiscal.tests.tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestDocumentCorrectionMessage(TransactionCase):
     @classmethod
     def setUpClass(cls):
