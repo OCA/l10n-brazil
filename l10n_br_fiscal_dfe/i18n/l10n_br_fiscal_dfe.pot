@@ -149,9 +149,10 @@ msgstr ""
 #. module: l10n_br_fiscal_dfe
 #: model:ir.model.fields,help:l10n_br_fiscal_dfe.field_l10n_br_fiscal_dfe_document__utilization
 msgid ""
-"Available while the document is still authorized at the source and no vendor"
-" bill is posted. Posted while a vendor bill is posted. Empty when the source"
-" cancelled or denied the document."
+"Available while the document is still authorized at the source and no "
+"purchase order or vendor bill is open. Linked while a purchase order is "
+"open. Posted while a vendor bill is posted. Empty when the source cancelled "
+"or denied the document."
 msgstr ""
 
 #. module: l10n_br_fiscal_dfe
