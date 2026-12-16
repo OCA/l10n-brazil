@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="dfe_purchase_wizard_form" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal_dfe.purchase.wizard.form</field>
+        <field name="model">l10n_br_fiscal_dfe.purchase.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Purchase Order">
+                <group>
+                    <group>
+                        <field name="dfe_document_id" />
+                        <field name="partner_id" />
+                        <field name="fiscal_operation_id" />
+                    </group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company" />
+                        <field name="currency_id" invisible="1" />
+                        <field name="amount_total" />
+                    </group>
+                </group>
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    attrs="{'invisible': [('warning', '=', False)]}"
+                >
+                    <field name="warning" />
+                </div>
+                <field name="line_ids">
+                    <tree editable="bottom">
+                        <field name="product_id" />
+                        <field name="name" />
+                        <field name="quantity" />
+                        <field name="uom_id" />
+                        <field name="currency_id" invisible="1" />
+                        <field name="price_unit" />
+                    </tree>
+                </field>
+                <footer>
+                    <button
+                        name="action_confirm"
+                        string="Create Purchase Order"
+                        type="object"
+                        class="btn-primary"
+                    />
+                    <button string="Cancel" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="document_import_wizard_form_purchase" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal.document.import.wizard.form.purchase</field>
+        <field name="model">l10n_br_fiscal.document.import.wizard</field>
+        <field name="inherit_id" ref="l10n_br_account.document_import_wizard_form" />
+        <field name="arch" type="xml">
+            <button name="action_import_and_open_move" position="after">
+                <field name="fiscal_operation_type" invisible="1" />
+                <button
+                    name="action_import_purchase_order"
+                    string="Import Purchase Order"
+                    type="object"
+                    class="btn-primary"
+                    groups="purchase.group_purchase_user"
+                    attrs="{'invisible': [('fiscal_operation_type', '!=', 'in')]}"
+                />
+            </button>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dfe_document_purchase_user,dfe.document.purchase.user,l10n_br_fiscal_dfe.model_l10n_br_fiscal_dfe_document,purchase.group_purchase_user,1,0,0,0
+access_dfe_purchase_wizard_user,dfe.purchase.wizard.user,model_l10n_br_fiscal_dfe_purchase_wizard,purchase.group_purchase_user,1,1,1,1
+access_dfe_purchase_wizard_line_user,dfe.purchase.wizard.line.user,model_l10n_br_fiscal_dfe_purchase_wizard_line,purchase.group_purchase_user,1,1,1,1

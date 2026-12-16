@@ -1,0 +1,22 @@
+# Copyright 2026 Escodoo
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+{
+    "name": "Brazilian Localization Purchase from DF-e",
+    "summary": "Generate a draft purchase order from an inbox fiscal document",
+    "version": "16.0.1.0.0",
+    "license": "AGPL-3",
+    "author": "Escodoo, Odoo Community Association (OCA)",
+    "maintainers": ["marcelsavegnago"],
+    "website": "https://github.com/OCA/l10n-brazil",
+    "development_status": "Alpha",
+    "category": "Localization",
+    "depends": ["l10n_br_purchase", "l10n_br_fiscal_dfe"],
+    "data": [
+        "security/ir.model.access.csv",
+        "views/dfe_document_views.xml",
+        "views/purchase_order_views.xml",
+        "wizards/purchase_wizard_views.xml",
+    ],
+    "auto_install": True,
+    "installable": True,
+}
