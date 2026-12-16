@@ -8,6 +8,7 @@ import logging
 import os
 import re
 import tempfile
+import unicodedata
 
 import pytz
 from nfelib import CommonMixin
@@ -50,6 +51,39 @@ from ..constants.nfse_nacional import (
 from ..transport.adn_rest import AdnRestClient
 
 BRAZIL_TZ = pytz.timezone("America/Sao_Paulo")
+
+# TSDescInfCompl (infoCompl/xInfComp) derives from TSString, whose pattern is
+# [!-ÿ]{1}[ -ÿ]{0,}[!-ÿ]{1}|[!-ÿ]{1}: Latin-1 only, no line break, no tab, and
+# no leading/trailing space. A single printable character is valid (minLength 1).
+# Look-alikes are transliterated, the rest is dropped.
+XINFCOMP_MAX_LENGTH = 2000
+_INFO_COMPL_INVALID = re.compile(r"[^ -~\u00a1-\u00ff]")
+_INFO_COMPL_TRANSLATE = str.maketrans(
+    {
+        "\u2013": "-",  # en dash
+        "\u2014": "-",  # em dash
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+    }
+)
+
+
+def _info_compl_char(char):
+    """Keep a valid char, else its NFKD form without marks, else nothing."""
+    if not _INFO_COMPL_INVALID.match(char):
+        return char
+    decomposed = unicodedata.normalize("NFKD", char)
+    decomposed = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return "".join(c for c in decomposed if not _INFO_COMPL_INVALID.match(c))
+
+
+def clean_info_compl(text):
+    """Make free text fit the xInfComp pattern: one line, Latin-1 printable."""
+    text = re.sub(r"\s+", " ", text or "").translate(_INFO_COMPL_TRANSLATE)
+    return "".join(_info_compl_char(c) for c in text).strip()
+
 
 _logger = logging.getLogger(__name__)
 
@@ -576,6 +610,21 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 )
             ),
         )
+
+    def _export_tag_nfse_10_infocompl(self, xsd_fields, class_obj, export_dict):
+        """Export serv/infoCompl: the additional data of the document.
+
+        The fiscal and the customer additional data are joined in xInfComp.
+        The group is left out when there is no text the schema accepts.
+        """
+        self.ensure_one()
+        parts = [
+            clean_info_compl(text)
+            for text in (self.fiscal_additional_data, self.customer_additional_data)
+        ]
+        text = " - ".join(part for part in parts if part)[:XINFCOMP_MAX_LENGTH].strip()
+        if text:
+            export_dict.update(xInfComp=text)
 
     def _export_tag_nfse_10_subst(self, xsd_fields, class_obj, export_dict):
         """Export the subst group of the DPS: the NFS-e this one replaces.
