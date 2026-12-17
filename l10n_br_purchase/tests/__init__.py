@@ -4,3 +4,4 @@ from . import test_l10n_br_purchase
 from . import test_l10n_br_purchase_sn
 from . import test_purchase_report
 from . import test_search_filters
+from . import test_pis_cofins_sunset_block

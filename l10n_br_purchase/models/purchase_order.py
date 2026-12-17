@@ -3,7 +3,11 @@
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import format_date
+
+from odoo.addons.l10n_br_fiscal.constants.fiscal import PIS_COFINS_SUNSET_DATE
 
 
 class PurchaseOrder(models.Model):
@@ -118,3 +122,41 @@ class PurchaseOrder(models.Model):
                 partner.address_get(["invoice"]).get("invoice")
             )
         return partner
+
+    def _has_pis_cofins_after_sunset(self):
+        """True when any order line carries PIS/COFINS on or after the tax
+        reform's sunset date. date_order is passed explicitly since
+        purchase.order has no document_date field for the mixin to fall
+        back on."""
+        self.ensure_one()
+        return any(
+            line._has_pis_cofins_after_sunset(self.date_order)
+            for line in self.order_line
+            if line.fiscal_operation_line_id
+        )
+
+    def _check_pis_cofins_sunset_block(self):
+        """Block confirming any purchase order carrying PIS/COFINS taxes
+        after the tax reform's sunset date, when the company opts in
+        (res.company.pis_cofins_sunset_block)."""
+        for order in self:
+            if (
+                order.company_id.pis_cofins_sunset_block
+                and order._has_pis_cofins_after_sunset()
+            ):
+                raise UserError(
+                    _(
+                        "Cannot confirm %(order)s: it has PIS/COFINS taxes dated "
+                        'on or after %(date)s. Uncheck "%(setting)s" in the '
+                        "fiscal settings to allow it.",
+                        order=order.display_name,
+                        date=format_date(self.env, PIS_COFINS_SUNSET_DATE),
+                        setting=order.company_id._fields[
+                            "pis_cofins_sunset_block"
+                        ]._description_string(self.env),
+                    )
+                )
+
+    def button_confirm(self):
+        self._check_pis_cofins_sunset_block()
+        return super().button_confirm()
