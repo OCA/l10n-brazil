@@ -191,3 +191,34 @@ class PurchaseOrder(models.Model):
                 partner.address_get(["invoice"]).get("invoice")
             )
         return partner
+
+    def _has_pis_cofins_after_sunset(self, reference_date=None):
+        """True when any order line carries PIS/COFINS on or after the tax
+        reform's sunset date. date_order is passed explicitly since
+        purchase.order has no document_date field for the mixin to fall
+        back on; the caller may override it with the actual confirmation
+        date, since the core writes date_approve as now on confirmation
+        rather than touching date_order."""
+        self.ensure_one()
+        reference_date = reference_date or self.date_order
+        return any(
+            line._has_pis_cofins_after_sunset(reference_date)
+            for line in self.order_line
+            if line.fiscal_operation_line_id
+        )
+
+    def _check_pis_cofins_sunset_block(self, reference_date=None):
+        """Block confirming any purchase order carrying PIS/COFINS taxes
+        after the tax reform's sunset date, when the company opts in
+        (res.company.pis_cofins_sunset_block)."""
+        for order in self:
+            company = order.company_id
+            has_pis_cofins = company.pis_cofins_sunset_block and (
+                order._has_pis_cofins_after_sunset(reference_date)
+            )
+            company._check_pis_cofins_sunset_block(order, has_pis_cofins)
+
+    def button_confirm(self):
+        # the core writes date_approve, not date_order, on confirmation
+        self._check_pis_cofins_sunset_block(fields.Datetime.now())
+        return super().button_confirm()
