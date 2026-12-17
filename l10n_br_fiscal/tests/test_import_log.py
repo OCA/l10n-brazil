@@ -50,3 +50,19 @@ class TestFiscalDocumentImportLog(TransactionCase):
         placeholder_id = self.env["product.product"]._spec_import_placeholder_id()
         self.assertTrue(placeholder_id)
         self.assertTrue(self.env["product.product"].browse(placeholder_id).exists())
+
+    def test_audit_html_renders_warning_and_escapes_it(self):
+        document = self.env["l10n_br_fiscal.document"].new({})
+        events = [
+            {
+                "model": False,
+                "kind": "warning",
+                "res_id": 0,
+                "message": "item 1: PIS not linked <fix me>",
+            },
+        ]
+        html = document._spec_import_audit_html(events)
+        self.assertIn("Warning", html)
+        self.assertIn("PIS not linked", html)
+        self.assertNotIn("<fix me>", html)
+        self.assertIn("&lt;fix me&gt;", html)

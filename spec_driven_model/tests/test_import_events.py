@@ -42,3 +42,31 @@ class TestSpecImportEvents(TransactionCase):
         # res.partner has no _spec_import_get_placeholder in this module, so the
         # generic hook must answer False (nothing to link to).
         self.assertFalse(mixin._spec_import_get_placeholder(self.env["res.partner"]))
+
+    def test_warning_event_appends_message(self):
+        events = []
+        mixin = self.env["spec.mixin_import"]
+        mixin.with_context(spec_import_events=events)._spec_import_warning(
+            "PIS not linked"
+        )
+        self.assertEqual(
+            events,
+            [
+                {
+                    "model": False,
+                    "kind": "warning",
+                    "res_id": 0,
+                    "message": "PIS not linked",
+                }
+            ],
+        )
+
+    def test_warning_is_ignored_on_dry_run_and_without_events(self):
+        events = []
+        mixin = self.env["spec.mixin_import"]
+        mixin.with_context(spec_import_events=events, dry_run=True)._spec_import_warning(
+            "PIS not linked"
+        )
+        self.assertEqual(events, [])
+        # No spec_import_events in context: the call must be a no-op.
+        mixin._spec_import_warning("PIS not linked")

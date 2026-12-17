@@ -629,9 +629,10 @@ class Document(models.Model):
         """Turn the ``{model, kind, res_id}`` import events into one HTML block.
 
         ``created`` events link to the form view of the record; ``placeholder``
-        events name the placeholder the record was linked to; ``skipped`` events
-        name the model whose creation was forbidden and whose many2one was
-        therefore left empty.
+        events name the placeholder the record was linked to; ``warning`` events
+        carry a message from a module-specific import override; ``skipped``
+        events name the model whose creation was forbidden and whose many2one
+        was therefore left empty.
         """
         if not events:
             return False
@@ -641,6 +642,8 @@ class Document(models.Model):
                 lines.append(self._spec_import_created_line(event))
             elif event["kind"] == "placeholder":
                 lines.append(self._spec_import_placeholder_line(event))
+            elif event["kind"] == "warning":
+                lines.append(self._spec_import_warning_line(event))
             else:
                 lines.append(self._spec_import_skipped_line(event))
         if not lines:
@@ -677,6 +680,12 @@ class Document(models.Model):
         return "<li>{}: {}</li>".format(
             _("Missing record, linked to placeholder"),
             self._spec_import_record_link(event["model"], event["res_id"], label),
+        )
+
+    def _spec_import_warning_line(self, event):
+        return "<li>{}: {}</li>".format(
+            _("Warning"),
+            escape(event.get("message") or ""),
         )
 
     def _spec_import_skipped_line(self, event):

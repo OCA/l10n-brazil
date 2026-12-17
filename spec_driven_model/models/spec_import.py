@@ -71,8 +71,10 @@ class SpecMixinImport(models.AbstractModel):
 
         ``events`` is the list of ``{model, kind, res_id}`` entries accumulated
         during the import: ``kind`` is ``created`` when a related record was
-        created on the fly, or ``skipped`` when creation was forbidden and the
-        many2one was left empty (the historical 'skip' action).
+        created on the fly, ``skipped`` when creation was forbidden and the
+        many2one was left empty (the historical 'skip' action), or ``warning``
+        when a module-specific import override reported a degraded value (see
+        ``_spec_import_warning``).
 
         It dispatches to :meth:`_spec_import_audit` and
         :meth:`_spec_import_review` so that independent modules can extend the
@@ -112,6 +114,30 @@ class SpecMixinImport(models.AbstractModel):
                 "model": model._name,
                 "kind": kind,
                 "res_id": res_id or 0,
+            }
+        )
+
+    def _spec_import_warning(self, message):
+        """Record a human-readable warning in the import audit trail.
+
+        Specific import overrides (for instance the NFe line tax / NCM
+        mapping) can detect situations the generic spec layer cannot know
+        about: a declared tax with no matching fiscal tax, an unknown NCM
+        replaced by another value, ... Instead of staying silent, they call
+        this hook so the message is rendered in the chatter audit trail and
+        the import is flagged for review like any other import event.
+        """
+        if self.env.context.get("dry_run"):
+            return
+        events = self.env.context.get("spec_import_events")
+        if events is None:
+            return
+        events.append(
+            {
+                "model": False,
+                "kind": "warning",
+                "res_id": 0,
+                "message": message,
             }
         )
 
@@ -470,6 +496,9 @@ class SpecMixinImport(models.AbstractModel):
         * ``'placeholder'``: set the many2one to a placeholder record when one
           is configured for the model (see :meth:`_spec_import_get_placeholder`);
           otherwise fall back to 'skip'.
+        * ``'ignore'``: leave the many2one unset without recording an event;
+          useful when a module-specific import override reports the value
+          itself (see ``_spec_import_warning``).
         * any other value (default): leave the many2one unset (return False),
           exactly as the historical ``return False`` overrides did.
         """
@@ -491,6 +520,8 @@ class SpecMixinImport(models.AbstractModel):
                     "values": rec_dict,
                 }
             )
+        if action == "ignore":
+            return False
         if action == "placeholder":
             rec_id = self._spec_import_get_placeholder(model)
             if rec_id:

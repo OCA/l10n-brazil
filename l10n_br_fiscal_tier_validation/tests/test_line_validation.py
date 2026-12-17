@@ -1,6 +1,8 @@
 # Copyright 2026 Akretion
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl-3.0.en.html).
 
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
@@ -87,3 +89,25 @@ class TestLineValidation(TransactionCase):
         document = self._create_document()
         document.action_document_confirm()
         self.assertNotEqual(document.state_edoc, "em_digitacao")
+
+    def test_import_warning_event_flags_review(self):
+        document = self._create_document(imported=True)
+        self.assertFalse(document.fiscal_review)
+        # request_validation() notifies the reviewers through the chatter,
+        # which depends on the mail/portal setup: what matters here is that a
+        # warning event (not only created/skipped ones) flags the document.
+        with patch.object(type(document), "request_validation") as request:
+            document._spec_import_review(
+                [
+                    {
+                        "model": False,
+                        "kind": "warning",
+                        "res_id": 0,
+                        "message": "item 1: PIS not linked",
+                    }
+                ]
+            )
+        request.assert_called_once()
+        self.assertTrue(document.fiscal_review)
+        document.invalidate_recordset(["need_validation"])
+        self.assertTrue(document.need_validation)
