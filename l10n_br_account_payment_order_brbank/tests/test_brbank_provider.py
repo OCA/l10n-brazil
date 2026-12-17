@@ -835,3 +835,14 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
     def test_adapter_without_payment_class(self):
         with self.assertRaisesRegex(UserError, "cannot send payments"):
             self._mode("caixa", environment="prod")
+
+    def test_payment_credentials_shown_when_the_charge_has_none(self):
+        connection = self.env["l10n_br_bank_connection.connection"].create(
+            {"name": "sicredi", "adapter": "sicredi", "environment": "test"}
+        )
+        self.assertTrue(connection.uses_certificate)
+        self.assertTrue(connection.uses_client_id)
+        self.assertTrue(connection.uses_client_secret)
+        # The charge credentials stay visible.
+        self.assertTrue(connection.uses_username)
+        self.assertTrue(connection.uses_password)
