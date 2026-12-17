@@ -836,6 +836,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcdocoutnfse__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcendereco__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcenderecosimples__display_name
+#: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcenderext__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcinfdps__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcinfopessoa__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcinfoprestador__display_name
@@ -1465,6 +1466,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcdocoutnfse__id
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcendereco__id
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcenderecosimples__id
+#: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcenderext__id
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcinfdps__id
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcinfopessoa__id
 #: model:ir.model.fields,field_description:l10n_br_nfse_spec.field_nfse_10_tcinfoprestador__id
