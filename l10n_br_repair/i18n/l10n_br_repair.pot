@@ -1039,6 +1039,13 @@ msgid "ICMS Relief"
 msgstr ""
 
 #. module: l10n_br_repair
+#: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__icms_relief_type
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__icms_relief_type
+#: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__icms_relief_type
+msgid "ICMS Relief Deduction"
+msgstr ""
+
+#. module: l10n_br_repair
 #: model:ir.model.fields,field_description:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__icms_relief_value
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_fee__icms_relief_value
 #: model:ir.model.fields,field_description:l10n_br_repair.field_repair_line__icms_relief_value
@@ -2333,4 +2340,14 @@ msgstr ""
 #: code:addons/l10n_br_repair/models/repair_order.py:0
 #, python-format
 msgid "You have to select an invoice address in the repair form."
+msgstr ""
+
+#. module: l10n_br_repair
+#: model:ir.model.fields,help:l10n_br_repair.field_l10n_br_repair_fiscal_line_mixin__icms_relief_type
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_fee__icms_relief_type
+#: model:ir.model.fields,help:l10n_br_repair.field_repair_line__icms_relief_type
+msgid ""
+"indDeduzDeson (NT 2023.004): indicates whether the ICMS relief value "
+"(vICMSDeson) is deducted from the item value (vProd) and from the document "
+"total (vNF)."
 msgstr ""
