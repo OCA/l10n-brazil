@@ -8,6 +8,7 @@ from lxml.builder import E
 
 from odoo import Command, api, fields, models
 
+from .. import tools
 from ..constants.fiscal import (
     CFOP_DESTINATION_EXPORT,
     FINAL_CUSTOMER,
@@ -38,6 +39,7 @@ from ..constants.fiscal import (
     TAX_DOMAIN_ISSQN,
     TAX_DOMAIN_ISSQN_WH,
     TAX_DOMAIN_PIS,
+    TAX_DOMAIN_PIS_COFINS,
     TAX_DOMAIN_PIS_ST,
     TAX_DOMAIN_PIS_WH,
     TAX_ICMS_OR_ISSQN,
@@ -659,6 +661,20 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         """
         self.ensure_one()
         return self.partner_id
+
+    def _has_pis_cofins_after_sunset(self, reference_date=None):
+        """True when the line carries PIS/COFINS on or after the
+        PIS/COFINS sunset date (res.company._get_pis_cofins_sunset_date)."""
+        self.ensure_one()
+        if reference_date is None:
+            reference_date = self._get_fiscal_reference_date()
+        if not reference_date:
+            return False
+        company = self._get_company()
+        reference_date = tools.fiscal_reference_date(company, reference_date)
+        return reference_date >= company._get_pis_cofins_sunset_date() and any(
+            tax.tax_domain in TAX_DOMAIN_PIS_COFINS for tax in self.fiscal_tax_ids
+        )
 
     @api.depends("product_id")
     def _compute_product_fiscal_fields(self):

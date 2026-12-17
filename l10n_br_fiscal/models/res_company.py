@@ -6,6 +6,8 @@
 import logging
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import format_date
 
 from ..constants.fiscal import (
     CFOP_INDUSTRIALIZATION_FOR_THIRD_PARTY,
@@ -204,6 +206,11 @@ class ResCompany(models.Model):
         comodel_name="l10n_br_fiscal.tax.pis.cofins",
         string="PIS/COFINS",
         domain="[('piscofins_type', '=', 'company')]",
+    )
+
+    pis_cofins_sunset_block = fields.Boolean(
+        string="Block PIS/COFINS after the tax reform sunset date",
+        default=False,
     )
 
     # Computed domains replace parent.tax_framework (Odoo 17 client-side JS).
@@ -700,6 +707,43 @@ class ResCompany(models.Model):
                 coefficient_r_percent = record.payroll_amount / record.annual_revenue
             record.coefficient_r_percent = coefficient_r_percent
             record.coefficient_r = coefficient_r_percent >= COEFFICIENT_R
+
+    def _get_pis_cofins_sunset_date(self):
+        """The PIS/COFINS sunset date, kept purely as the
+        ``l10n_br_fiscal.pis_cofins_sunset_date`` system parameter
+        (format YYYY-MM-DD, installed with a default value by
+        data/ir_config_parameter.xml) rather than a constant in the code,
+        since the tax reform's schedule may still change."""
+        param = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("l10n_br_fiscal.pis_cofins_sunset_date")
+        )
+        return fields.Date.to_date(param)
+
+    def _check_pis_cofins_sunset_block(self, document, has_pis_cofins):
+        """Shared rule for the sale/purchase order and invoice
+        pis_cofins_sunset_block checks: raise when the company opted in
+        and the caller found PIS/COFINS on or after the sunset date."""
+        self.ensure_one()
+        if self.pis_cofins_sunset_block and has_pis_cofins:
+            self._raise_pis_cofins_sunset_block(document)
+
+    def _raise_pis_cofins_sunset_block(self, document):
+        """Shared error for documents blocked by pis_cofins_sunset_block."""
+        self.ensure_one()
+        raise UserError(
+            self.env._(
+                "Cannot validate %(document)s: it has PIS/COFINS taxes dated on "
+                'or after %(date)s. Uncheck "%(setting)s" in the fiscal '
+                "settings to allow it.",
+                document=document.display_name,
+                date=format_date(self.env, self._get_pis_cofins_sunset_date()),
+                setting=self._fields["pis_cofins_sunset_block"]._description_string(
+                    self.env
+                ),
+            )
+        )
 
     @api.onchange("tax_classification_id")
     def _onchange_tax_classification_id(self):
