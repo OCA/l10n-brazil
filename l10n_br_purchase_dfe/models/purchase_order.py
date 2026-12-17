@@ -443,6 +443,47 @@ class PurchaseOrder(models.Model):
             return False
         return True
 
+    def _dfe_source_cancel_alert_user(self):
+        """Buyer who should treat the cancelled linked document."""
+        self.ensure_one()
+        buyer = self.user_id.filtered(lambda user: user.active and not user.share)
+        if buyer:
+            return buyer[:1]
+        creator = self.create_uid.filtered(
+            lambda user: (
+                user.active
+                and not user.share
+                and user != self.env.ref("base.user_root")
+            )
+        )
+        if creator:
+            return creator[:1]
+        return self.env.user
+
+    def _schedule_dfe_source_cancel_alert(self, inbox):
+        """Leave one pending activity when the linked source document is cancelled.
+
+        Processing the same cancellation again does not add another
+        activity or chatter note. The purchase order itself is not cancelled.
+        """
+        self.ensure_one()
+        activity_type = self.env.ref(
+            "l10n_br_purchase_dfe.mail_activity_dfe_linked_order_cancelled_at_source"
+        )
+        if self.activity_ids.filtered(
+            lambda activity: activity.activity_type_id == activity_type
+        ):
+            return
+        note = inbox._linked_order_source_cancel_message(self)
+        self.message_post(body=note, subtype_xmlid="mail.mt_note")
+        user = self._dfe_source_cancel_alert_user()
+        self.activity_schedule(
+            "l10n_br_purchase_dfe.mail_activity_dfe_linked_order_cancelled_at_source",
+            summary=_("Fiscal document cancelled at the source"),
+            note=note,
+            user_id=user.id,
+        )
+
 
 class PurchaseOrderLine(models.Model):
     _inherit = "purchase.order.line"
