@@ -1716,6 +1716,11 @@ msgid "Default"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard__created_product_operation_line_id
+msgid "Default Operation Line of New Products"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_nfe_40_defensivo
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_agropecuario__nfe40_defensivo
 msgid "Defensivo Agrícola / Agrotóxico"
@@ -4317,6 +4322,22 @@ msgid "Only a debit note can have a debit note type."
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__operation_line_id
+msgid "Operation Line"
+msgstr ""
+
+#. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard__created_product_operation_line_id
+msgid ""
+"Operation line proposed for the XML items that match no product. The XML "
+"only tells why the issuer sold the goods, not why the company bought them: "
+"the product created for the item gets the product fiscal type of the line "
+"(resale, use and consumption, fixed asset...), so the bill gets that line "
+"and its CFOP. Change it item by item in the products list below when the "
+"purchase mixes purposes."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_nfe_md_event__event_type__nao_realizado
 msgid "Operação não Realizada"
 msgstr ""
@@ -4821,6 +4842,13 @@ msgid "Protocolo:"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__operation_line_id
+msgid ""
+"Purpose of the purchase of this item. The product created for it gets the "
+"product fiscal type of the line."
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfce_qrcode_version
 msgid "QRCode Version"
 msgstr ""
@@ -5064,6 +5092,35 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__etiqueta_margin_right
 msgid "Right margin of the label in mm."
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid ""
+"SEFAZ rejection 204: the access key %(key)s is already registered at SEFAZ, "
+"but its protocol could not be matched by digest to the XML sent by this "
+"document, so it was not associated. Check whether it is the same document "
+"before taking any action."
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid ""
+"SEFAZ rejection 204: the access key %(key)s was already authorized with the "
+"same digest as the XML sent by this document. Protocol %(protocol)s was "
+"recovered."
+msgstr ""
+
+#. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid ""
+"SEFAZ rejection 539: the number and series of this document were already "
+"used by another NF-e with access key %(key)s. Its protocol is not associated"
+" with this document. Check whether it is the same document before taking any"
+" action."
 msgstr ""
 
 #. module: l10n_br_nfe
@@ -5936,6 +5993,8 @@ msgid "Valor Total das Deduções"
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_account_bank_statement_line__nfe40_vFCP
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_account_move__nfe40_vFCP
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCP
 msgid "Valor Total do FCP"
 msgstr ""
@@ -5957,6 +6016,8 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#: model:ir.model.fields,help:l10n_br_nfe.field_account_bank_statement_line__nfe40_vFCP
+#: model:ir.model.fields,help:l10n_br_nfe.field_account_move__nfe40_vFCP
 #: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document__nfe40_vFCP
 msgid "Valor Total do FCP (Fundo de Combate à Pobreza)."
 msgstr ""
@@ -6897,6 +6958,12 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_nfe
+#. odoo-python
+#: code:addons/l10n_br_nfe/models/document.py:0
+msgid "not informed"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_related__nfe40_nECF
 msgid "número de ordem seqüencial do ECF"
 msgstr ""
@@ -7175,67 +7242,4 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_xOrgao
 msgid "Órgão emitente"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfce_qrcode_version__1
-msgid "1.00"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document__nfe_version__1_10
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfe_version__1_10
-msgid "1.10"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document__nfe_version__2_00
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfce_qrcode_version__2
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfe_version__2_00
-msgid "2.00"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document__nfe_version__3_10
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfe_version__3_10
-msgid "3.10"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document__nfe_version__4_00
-#: model:ir.model.fields.selection,name:l10n_br_nfe.selection__res_company__nfe_version__4_00
-msgid "4.00"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_cest
-msgid "CEST"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_res_city
-msgid "City"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_res_country_state
-msgid "Country state"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_import_wizard_line
-msgid "Fiscal Document Import Wizard Line"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_tax_ipi_guideline
-msgid "IPI Guidelines"
-msgstr ""
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml____last_update
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile____last_update
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event____last_update
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard____last_update
-msgid "Last Modified on"
 msgstr ""
