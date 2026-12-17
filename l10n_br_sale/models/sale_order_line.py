@@ -138,6 +138,12 @@ class SaleOrderLine(models.Model):
         self.ensure_one()
         return self.order_id
 
+    def _get_fiscal_reference_date(self):
+        # sale.order has no document_date field for the mixin default to fall
+        # back on.
+        self.ensure_one()
+        return self.order_id.date_order
+
     def _get_fiscal_document_type(self):
         self.ensure_one()
         operation_line = self.fiscal_operation_line_id
