@@ -72,6 +72,29 @@ class BankConnection(models.Model):
                 and key["name"] not in holder
             )
 
+    @api.depends("adapter", "pix_profile")
+    def _compute_adapter_info(self):
+        """Also show the credential fields the payment API asks for: the charge API
+        of the Sicredi takes no certificate, its payment API (Multipag) is mTLS."""
+        res = super()._compute_adapter_info()
+        for connection in self:
+            if not connection._l10n_br_bank_payment_capabilities():
+                continue
+            try:
+                config_cls = bank_config.config_class(
+                    connection._l10n_br_bank_payment_adapter_class()
+                )
+                keys = {key["name"] for key in bank_config.describe(config_cls)}
+            except bank_config.ConfigError:
+                continue
+            connection.uses_client_id |= "client_id" in keys
+            connection.uses_client_secret |= "client_secret" in keys
+            connection.uses_username |= "usuario" in keys
+            connection.uses_password |= "senha" in keys
+            connection.uses_certificate |= "certificado_pem" in keys
+            connection.uses_pix_key |= "chave_pix" in keys
+        return res
+
     @api.constrains("brbank_payment_settings", "brbank_payment_secrets")
     def _check_brbank_payment_settings(self):
         for connection in self.sudo():
