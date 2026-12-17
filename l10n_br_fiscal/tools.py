@@ -7,13 +7,51 @@ import os
 import re
 from unicodedata import normalize
 
+import pytz
 from erpbrasil.base.misc import punctuation_rm
 
-from odoo import SUPERUSER_ID, api, tools
+from odoo import SUPERUSER_ID, api, fields, tools
 
 from .constants.fiscal import EVENT_ENV_HML, EVENT_ENV_PROD
 
 _logger = logging.getLogger(__name__)
+
+
+DEFAULT_COMPANY_TIMEZONE = "America/Sao_Paulo"
+
+
+def company_timezone(company):
+    """Return the time zone (``pytz``) the fiscal facts of ``company`` live in.
+
+    The emission date and the month of the access key of a document are civil
+    facts of the company that issues it, so they must be read in its time zone
+    and never in the one of whoever is logged in, which differs from user to
+    user (and may be empty).
+
+    :param company: res.company (falls back to America/Sao_Paulo when the
+        company/partner has no timezone set, or when there is no company).
+        A res.partner is also accepted: res.company only carries a timezone
+        through its partner_id, while res.partner carries it directly.
+    :return: a ``pytz`` timezone.
+    """
+    partner = getattr(company, "partner_id", company) if company else None
+    return pytz.timezone((partner and partner.tz) or DEFAULT_COMPANY_TIMEZONE)
+
+
+def company_datetime(company, value=None):
+    """Return ``value`` as an aware datetime in the time zone of the company.
+
+    :param company: res.company used to resolve the timezone, see
+        :func:`company_timezone`.
+    :param value: Optional datetime (naive datetimes are assumed to be in
+        UTC, as stored by Odoo); defaults to now().
+    :return: An aware ``datetime`` in the company's local timezone.
+    """
+    if not value:
+        value = fields.Datetime.now()
+    if value.tzinfo is None:
+        value = pytz.utc.localize(value)
+    return value.astimezone(company_timezone(company))
 
 
 def domain_field_codes(
