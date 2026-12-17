@@ -8,8 +8,8 @@
             <mod>55</mod>
             <serie>1</serie>
             <nNF>1</nNF>
-            <dhEmi>2020-01-01T12:00:00+01:00</dhEmi>
-            <dhSaiEnt>2020-01-01T12:00:00+01:00</dhSaiEnt>
+            <dhEmi>2020-01-01T08:00:00-03:00</dhEmi>
+            <dhSaiEnt>2020-01-01T08:00:00-03:00</dhSaiEnt>
             <tpNF>1</tpNF>
             <idDest>1</idDest>
             <cMunFG>3501152</cMunFG>
