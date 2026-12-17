@@ -142,6 +142,7 @@
                                     />
                                     <field name="tax_pis_wh_id" />
                                     <field name="tax_cofins_wh_id" />
+                                    <field name="pis_cofins_sunset_block" />
                                 </group>
                                 <group name="ipi_taxes" string="IPI">
                                     <field
