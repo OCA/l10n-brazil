@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Escodoo
+License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="document_form" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal.document.form.focus.json</field>
+        <field name="model">l10n_br_fiscal.document</field>
+        <field name="priority">6</field>
+        <field name="inherit_id" ref="l10n_br_fiscal_edi.document_form" />
+        <field name="arch" type="xml">
+            <button name="view_xml" position="after">
+                <button
+                    name="view_json"
+                    type="object"
+                    string="View JSON"
+                    groups="l10n_br_fiscal.group_user"
+                    class="btn-primary"
+                    attrs="{'invisible': ['|', ('state_edoc', '=', 'em_digitacao'), ('document_type', '!=', 'SE')]}"
+                />
+            </button>
+        </field>
+    </record>
+</odoo>
