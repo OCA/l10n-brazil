@@ -222,17 +222,29 @@ class CNABImportWizard(models.TransientModel):
 
     # Optional records (e.g. Itau J-52 / J-52 PIX) are written with the same
     # segment letter as their main segment (J) and are told apart only by the
-    # identification of the optional record at positions 18-19.
-    OPTIONAL_RECORD_ID_POS = (17, 19)
+    # identification of the optional record, whose position is configured in
+    # the structure (conf_optional_record_*_pos, e.g. 18-19). Without it, no
+    # optional record is detected.
+    def _get_optional_record_pos(self):
+        """0-based slice (start, end) of the optional record id, or None."""
+        structure = self.cnab_structure_id
+        start = structure.conf_optional_record_start_pos
+        end = structure.conf_optional_record_end_pos
+        if not start or not end:
+            return None
+        return start - 1, end
 
     def _get_optional_record_ids(self, main_template, other_templates):
-        """Values of the optional record id (positions 18-19) declared by the
-        segments that share the segment letter of the main segment."""
-        start, end = self.OPTIONAL_RECORD_ID_POS
+        """Values of the optional record id declared by the segments that
+        share the segment letter of the main segment."""
+        pos = self._get_optional_record_pos()
         letter = (main_template.segment_code or "")[:1]
         ids = set()
+        if not pos or not letter:
+            return ids
+        start, end = pos
         for template in other_templates:
-            if not letter or (template.segment_code or "")[:1] != letter:
+            if (template.segment_code or "")[:1] != letter:
                 continue
             for fld in template.field_ids:
                 if (
@@ -244,8 +256,12 @@ class CNABImportWizard(models.TransientModel):
         return ids
 
     def _is_optional_record(self, raw_line, optional_ids):
-        start, end = self.OPTIONAL_RECORD_ID_POS
-        return bool(optional_ids) and raw_line[start:end] in optional_ids
+        pos = self._get_optional_record_pos()
+        return (
+            bool(optional_ids)
+            and bool(pos)
+            and raw_line[pos[0] : pos[1]] in optional_ids
+        )
 
     def _get_details(self, detail_lines, batch_template):
         details = []
