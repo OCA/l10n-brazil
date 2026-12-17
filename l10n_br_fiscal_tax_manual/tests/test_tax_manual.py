@@ -247,6 +247,64 @@ class TestFiscalTaxManual(TransactionCase):
         self.assertMonetary(result["taxes"]["irpj_wh"]["tax_value"], 5.00)
         self.assertMonetary(result["amount_withholding"], 5.00)
 
+    def _create_move_line(self, line):
+        """Link an account.move.line to a fiscal document line, the same way
+        l10n_br_account does it for invoices (_inherits to
+        fiscal_document_line_id), to exercise the account.move.line
+        delegation wrappers without going through the full invoicing Form.
+        """
+        move = self.env["account.move"].create(
+            {
+                "move_type": "out_invoice",
+                "partner_id": self.partner.id,
+                "company_id": self.company.id,
+                "fiscal_document_id": self.document.id,
+            }
+        )
+        income_account = self.env["account.account"].search(
+            [
+                ("company_ids", "in", self.company.id),
+                ("account_type", "=", "income"),
+            ],
+            limit=1,
+        )
+        return self.env["account.move.line"].create(
+            {
+                "move_id": move.id,
+                "fiscal_document_line_id": line.id,
+                "account_id": income_account.id,
+                "name": "test line",
+            }
+        )
+
+    def test_account_move_line_delegates_prepare_br_manual_tax_dict(self):
+        """account.move.line only inherits the mixin's fields through
+        _inherits, not its methods, so _prepare_br_manual_tax_dict must be
+        a wrapper delegating to fiscal_document_line_id (Issue 1)."""
+        self.line.icms_value_manual = 15.00
+        move_line = self._create_move_line(self.line)
+        self.assertEqual(
+            move_line._prepare_br_manual_tax_dict(),
+            self.line._prepare_br_manual_tax_dict(),
+        )
+        self.assertEqual(
+            move_line._prepare_br_manual_tax_dict(), {"icms_value_manual": 15.00}
+        )
+
+    def test_account_move_line_write_resyncs_manual_tax_fields(self):
+        """Writing a manual base/value directly on an account.move.line
+        (e.g. editing a draft invoice line) must resync the fiscal document
+        line's computed tax value, not only edits made on the fiscal line
+        itself (Issue 2)."""
+        move_line = self._create_move_line(self.line)
+        ipi_value_before = self.line.ipi_value
+
+        move_line.write({"ipi_value_manual": 42.00})
+        self.assertMonetary(self.line.ipi_value, 42.00)
+
+        move_line.write({"ipi_value_manual": 0.0})
+        self.assertMonetary(self.line.ipi_value, ipi_value_before)
+
     def test_icmsst_manual_value_is_not_reduced_by_icms(self):
         """The core subtracts the line's own ICMS from the ICMS ST value;
         that must not change a manually informed ICMS ST value."""
