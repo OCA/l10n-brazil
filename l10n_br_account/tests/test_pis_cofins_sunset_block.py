@@ -50,3 +50,10 @@ class TestAccountMovePisCofinsSunsetBlock(TransactionCase):
         invoice = self._invoice("in_invoice", date(2027, 1, 21), self.pis_cofins)
         with self.assertRaises(UserError):
             invoice._check_pis_cofins_sunset_block()
+
+    def test_invoice_line_lock_uses_invoice_date(self):
+        self.company.pis_cofins_sunset_block = True
+        invoice = self._invoice("out_invoice", date(2027, 1, 1), self.pis_cofins)
+        self.assertTrue(invoice.invoice_line_ids.pis_cofins_locked)
+        previous = self._invoice("out_invoice", date(2026, 12, 31), self.pis_cofins)
+        self.assertFalse(previous.invoice_line_ids.pis_cofins_locked)
