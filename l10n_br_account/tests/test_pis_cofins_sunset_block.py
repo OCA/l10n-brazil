@@ -3,6 +3,8 @@
 
 from datetime import date
 
+from freezegun import freeze_time
+
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
@@ -51,9 +53,11 @@ class TestAccountMovePisCofinsSunsetBlock(TransactionCase):
         with self.assertRaises(UserError):
             invoice._check_pis_cofins_sunset_block()
 
-    def test_invoice_line_lock_uses_invoice_date(self):
+    @freeze_time("2027-01-21")
+    def test_blocked_without_invoice_date(self):
+        # core _post() only fills an empty invoice_date with today after our
+        # check runs, so the check must apply the same fallback
         self.company.pis_cofins_sunset_block = True
-        invoice = self._invoice("out_invoice", date(2027, 1, 1), self.pis_cofins)
-        self.assertTrue(invoice.invoice_line_ids.pis_cofins_locked)
-        previous = self._invoice("out_invoice", date(2026, 12, 31), self.pis_cofins)
-        self.assertFalse(previous.invoice_line_ids.pis_cofins_locked)
+        invoice = self._invoice("out_invoice", False, self.pis_cofins)
+        with self.assertRaises(UserError):
+            invoice._check_pis_cofins_sunset_block()

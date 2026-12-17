@@ -5,9 +5,6 @@ from collections import OrderedDict
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import format_date
-
-from odoo.addons.l10n_br_fiscal.constants.fiscal import PIS_COFINS_SUNSET_DATE
 
 
 class ContractContract(models.Model):
@@ -132,18 +129,7 @@ class ContractContract(models.Model):
                 contract.company_id.pis_cofins_sunset_block
                 and contract._has_pis_cofins_after_sunset(date_ref)
             ):
-                raise UserError(
-                    _(
-                        "Cannot invoice %(contract)s: it has PIS/COFINS taxes "
-                        'dated on or after %(date)s. Uncheck "%(setting)s" in '
-                        "the fiscal settings to allow it.",
-                        contract=contract.display_name,
-                        date=format_date(self.env, PIS_COFINS_SUNSET_DATE),
-                        setting=contract.company_id._fields[
-                            "pis_cofins_sunset_block"
-                        ]._description_string(self.env),
-                    )
-                )
+                contract.company_id._raise_pis_cofins_sunset_block(contract)
 
     def _recurring_create_invoice(self, date_ref=False):
         self._check_pis_cofins_sunset_block(date_ref)

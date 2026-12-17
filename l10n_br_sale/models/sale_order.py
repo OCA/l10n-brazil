@@ -1,11 +1,8 @@
 # Copyright (C) 2009  Renato Lima - Akretion
 # Copyright (C) 2012  Raphaël Valyi - Akretion
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import format_date
-
-from odoo.addons.l10n_br_fiscal.constants.fiscal import PIS_COFINS_SUNSET_DATE
 
 
 class SaleOrder(models.Model):
@@ -225,18 +222,7 @@ class SaleOrder(models.Model):
                 order.company_id.pis_cofins_sunset_block
                 and order._has_pis_cofins_after_sunset()
             ):
-                raise UserError(
-                    _(
-                        "Cannot confirm %(order)s: it has PIS/COFINS taxes dated "
-                        'on or after %(date)s. Uncheck "%(setting)s" in the '
-                        "fiscal settings to allow it.",
-                        order=order.display_name,
-                        date=format_date(self.env, PIS_COFINS_SUNSET_DATE),
-                        setting=order.company_id._fields[
-                            "pis_cofins_sunset_block"
-                        ]._description_string(self.env),
-                    )
-                )
+                order.company_id._raise_pis_cofins_sunset_block(order)
 
     def action_confirm(self):
         self._check_pis_cofins_sunset_block()

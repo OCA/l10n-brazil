@@ -93,7 +93,7 @@
                                 />
                                 <div
                                     class="text-muted"
-                                >Prevent posting a customer or vendor invoice, credit note or receipt with PIS/COFINS taxes dated on or after 01/01/2027.</div>
+                                >Prevent validating invoices, credit notes, receipts, sale and purchase orders and recurring contract invoices with PIS/COFINS taxes dated on or after 01/01/2027.</div>
                             </div>
                         </div>
                     </div>

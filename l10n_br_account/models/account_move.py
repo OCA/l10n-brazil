@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tests.common import Form
-from odoo.tools import format_date, frozendict
+from odoo.tools import frozendict
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_COMPANY,
@@ -18,7 +18,6 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     FISCAL_IN_OUT_ALL,
     FISCAL_OUT,
     MODELO_FISCAL_NFE,
-    PIS_COFINS_SUNSET_DATE,
 )
 
 from .constants import (
@@ -208,10 +207,13 @@ class AccountMove(models.Model):
     def _has_pis_cofins_after_sunset(self):
         """True when any line carries PIS/COFINS on or after the tax reform's
         sunset date. invoice_date is passed explicitly: the fiscal
-        document_date of company-issued documents is not synced from it."""
+        document_date of company-issued documents is not synced from it.
+        An empty invoice_date falls back to today, as core _post() does
+        after this check runs."""
         self.ensure_one()
+        invoice_date = self.invoice_date or fields.Date.context_today(self)
         return any(
-            line.fiscal_document_line_id._has_pis_cofins_after_sunset(self.invoice_date)
+            line.fiscal_document_line_id._has_pis_cofins_after_sunset(invoice_date)
             for line in self.invoice_line_ids
             if line.fiscal_document_line_id
         )
@@ -227,18 +229,7 @@ class AccountMove(models.Model):
                 and move.is_invoice(include_receipts=True)
                 and move._has_pis_cofins_after_sunset()
             ):
-                raise UserError(
-                    _(
-                        "Cannot post %(move)s: it has PIS/COFINS taxes dated on "
-                        'or after %(date)s. Uncheck "%(setting)s" in the '
-                        "fiscal settings to allow it.",
-                        move=move.display_name,
-                        date=format_date(self.env, PIS_COFINS_SUNSET_DATE),
-                        setting=move.company_id._fields[
-                            "pis_cofins_sunset_block"
-                        ]._description_string(self.env),
-                    )
-                )
+                move.company_id._raise_pis_cofins_sunset_block(move)
 
     def ensure_one_doc(self):
         self.ensure_one()

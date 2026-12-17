@@ -46,12 +46,6 @@ class ContractLine(models.Model):
         self.ensure_one()
         return self.contract_id
 
-    def _get_fiscal_reference_date(self):
-        # contract.contract has no document_date field for the mixin default
-        # to fall back on.
-        self.ensure_one()
-        return fields.Date.context_today(self)
-
     def _setup_complete(self):
         # Same approach as l10n_br_purchase: mixin fields use precompute=True but
         # contract lines do not have all dependencies ready at create time.

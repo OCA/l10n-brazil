@@ -39,25 +39,6 @@ class AccountMoveLine(models.Model):
         index="btree_not_null",
     )
 
-    pis_cofins_locked = fields.Boolean(
-        compute="_compute_pis_cofins_locked",
-    )
-
-    @api.depends(
-        "move_id.company_id.pis_cofins_sunset_block",
-        "move_id.invoice_date",
-        "fiscal_document_line_id.fiscal_tax_ids",
-    )
-    def _compute_pis_cofins_locked(self):
-        # The invoice date is not copied to the delegated fiscal document.
-        for line in self:
-            fiscal_line = line.fiscal_document_line_id
-            line.pis_cofins_locked = bool(
-                line.move_id.company_id.pis_cofins_sunset_block
-                and fiscal_line
-                and fiscal_line._has_pis_cofins_after_sunset(line.move_id.invoice_date)
-            )
-
     document_type_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.document.type",
         related="move_id.document_type_id",

@@ -70,12 +70,6 @@ class PurchaseOrderLine(models.Model):
         self.ensure_one()
         return self.order_id
 
-    def _get_fiscal_reference_date(self):
-        # purchase.order has no document_date field for the mixin default to
-        # fall back on.
-        self.ensure_one()
-        return self.order_id.date_order
-
     @api.depends(
         "product_uom_qty",
         "price_unit",

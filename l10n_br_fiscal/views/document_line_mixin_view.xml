@@ -57,7 +57,6 @@
                 <notebook>
                     <field name="product_id" force_save="1" invisible="1" />
                     <page name="fiscal_taxes" string="Taxes">
-                        <field name="pis_cofins_locked" invisible="1" />
                         <group>
                             <field name="tax_framework" invisible="1" />
                             <field
@@ -661,26 +660,15 @@
                                 </group>
                             </page>
                             <page name="pis" string="PIS">
-                                <div
-                                    class="alert alert-warning"
-                                    role="alert"
-                                    attrs="{'invisible': [('pis_cofins_locked', '=', False)]}"
-                                >
-                                    PIS está travado para edição a partir de
-                                    01/01/2027. Desmarque o bloqueio de PIS/COFINS
-                                    nas configurações fiscais da empresa para
-                                    liberar a edição.
-                                </div>
                                 <group name="pis" string="PIS">
                                     <field
                                         name="pis_tax_id"
-                                        attrs="{'readonly': [('pis_cofins_locked', '=', True)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                     <field
                                         name="pis_cst_id"
                                         force_save="1"
-                                        attrs="{'readonly': ['|', ('pis_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                        attrs="{'readonly': [('pis_tax_id', '!=', False)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                     <field
@@ -691,7 +679,7 @@
                                     <field
                                         name="pis_credit_id"
                                         force_save="1"
-                                        attrs="{'readonly': ['|', ('pis_tax_id', '!=', False), ('pis_cofins_locked', '=', True)], 'invisible': [('fiscal_operation_type', '=', 'out')]}"
+                                        attrs="{'readonly': [('pis_tax_id', '!=', False)], 'invisible': [('fiscal_operation_type', '=', 'out')]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                 </group>
@@ -700,48 +688,47 @@
                                         <field
                                             name="pis_base_id"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_tax_id', '!=', False), ('pis_cofins_locked', '=', True)], 'invisible': [('fiscal_operation_type', '=', 'out')]}"
+                                            attrs="{'readonly': [('pis_tax_id', '!=', False)], 'invisible': [('fiscal_operation_type', '=', 'out')]}"
                                             options="{'no_create': True, 'no_create_edit': True}"
                                         />
                                         <field
                                             name="pis_base_type"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pis_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="pis_percent"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pis_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="pis_reduction"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pis_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                     <group>
                                         <field
                                             name="pis_base"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pis_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="pis_value"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pis_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                 </group>
                                 <group name="pis_st" string="PIS ST">
                                     <field
                                         name="pisst_tax_id"
-                                        attrs="{'readonly': [('pis_cofins_locked', '=', True)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                     <field
                                         name="pisst_cst_id"
                                         force_save="1"
-                                        attrs="{'readonly': ['|', ('pisst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                        attrs="{'readonly': [('pisst_tax_id', '!=', False)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                     <field
@@ -755,36 +742,35 @@
                                         <field
                                             name="pisst_base_type"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pisst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pisst_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="pisst_percent"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pisst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pisst_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="pisst_reduction"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pisst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pisst_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                     <group>
                                         <field
                                             name="pisst_base"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pisst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pisst_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="pisst_value"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pisst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pisst_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                 </group>
                                 <group string="Retenções">
                                     <field
                                         name="pis_wh_tax_id"
-                                        attrs="{'readonly': [('pis_cofins_locked', '=', True)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                 </group>
@@ -793,49 +779,38 @@
                                         <field
                                             name="pis_wh_base"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_wh_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pis_wh_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="pis_wh_percent"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_wh_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pis_wh_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                     <group>
                                         <field
                                             name="pis_wh_reduction"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_wh_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pis_wh_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="pis_wh_value"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('pis_wh_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('pis_wh_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                 </group>
                             </page>
                             <page name="cofins" string="COFINS">
-                                <div
-                                    class="alert alert-warning"
-                                    role="alert"
-                                    attrs="{'invisible': [('pis_cofins_locked', '=', False)]}"
-                                >
-                                    COFINS está travado para edição a partir de
-                                    01/01/2027. Desmarque o bloqueio de PIS/COFINS
-                                    nas configurações fiscais da empresa para
-                                    liberar a edição.
-                                </div>
                                 <group name="cofins" string="COFINS">
                                     <field
                                         name="cofins_tax_id"
-                                        attrs="{'readonly': [('pis_cofins_locked', '=', True)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                     <field
                                         name="cofins_cst_id"
                                         force_save="1"
-                                        attrs="{'readonly': ['|', ('cofins_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                        attrs="{'readonly': [('cofins_tax_id', '!=', False)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                     <field
@@ -846,7 +821,7 @@
                                     <field
                                         name="cofins_credit_id"
                                         force_save="1"
-                                        attrs="{'readonly': ['|', ('cofins_tax_id', '!=', False), ('pis_cofins_locked', '=', True)], 'invisible': [('fiscal_operation_type', '=', 'out')]}"
+                                        attrs="{'readonly': [('cofins_tax_id', '!=', False)], 'invisible': [('fiscal_operation_type', '=', 'out')]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                 </group>
@@ -855,48 +830,47 @@
                                         <field
                                             name="cofins_base_id"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_tax_id', '!=', False), ('pis_cofins_locked', '=', True)], 'invisible': [('fiscal_operation_type', '=', 'out')]}"
+                                            attrs="{'readonly': [('cofins_tax_id', '!=', False)], 'invisible': [('fiscal_operation_type', '=', 'out')]}"
                                             options="{'no_create': True, 'no_create_edit': True}"
                                         />
                                         <field
                                             name="cofins_base_type"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofins_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="cofins_percent"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofins_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="cofins_reduction"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofins_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                     <group>
                                         <field
                                             name="cofins_base"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofins_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="cofins_value"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofins_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                 </group>
                                 <group name="cofins_st" string="COFINS ST">
                                     <field
                                         name="cofinsst_tax_id"
-                                        attrs="{'readonly': [('pis_cofins_locked', '=', True)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                     <field
                                         name="cofinsst_cst_id"
                                         force_save="1"
-                                        attrs="{'readonly': ['|', ('cofinsst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                        attrs="{'readonly': [('cofinsst_tax_id', '!=', False)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                     <field
@@ -910,36 +884,35 @@
                                         <field
                                             name="cofinsst_base_type"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofinsst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofinsst_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="cofinsst_percent"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofinsst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofinsst_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="cofinsst_reduction"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofinsst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofinsst_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                     <group>
                                         <field
                                             name="cofinsst_base"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofinsst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofinsst_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="cofinsst_value"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofinsst_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofinsst_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                 </group>
                                 <group string="Retenções">
                                     <field
                                         name="cofins_wh_tax_id"
-                                        attrs="{'readonly': [('pis_cofins_locked', '=', True)]}"
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                 </group>
@@ -948,24 +921,24 @@
                                         <field
                                             name="cofins_wh_base"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_wh_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofins_wh_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="cofins_wh_percent"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_wh_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofins_wh_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                     <group>
                                         <field
                                             name="cofins_wh_reduction"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_wh_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofins_wh_tax_id', '!=', False)]}"
                                         />
                                         <field
                                             name="cofins_wh_value"
                                             force_save="1"
-                                            attrs="{'readonly': ['|', ('cofins_wh_tax_id', '!=', False), ('pis_cofins_locked', '=', True)]}"
+                                            attrs="{'readonly': [('cofins_wh_tax_id', '!=', False)]}"
                                         />
                                     </group>
                                 </group>
