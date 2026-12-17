@@ -4,13 +4,14 @@
 
 from io import StringIO
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.spec_driven_model.models.spec_models import SpecModel
 
 from ..models.document import L10nBrFiscalDocument
 
 
+@tagged("post_install", "-at_install")
 class NfseStructure(TransactionCase):
     """The DPS of the national NFS-e is a stacked spec model of infDPS."""
 

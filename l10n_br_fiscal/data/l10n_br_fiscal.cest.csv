@@ -129,7 +129,7 @@ cest_112500,"125.0","01.125.00","01","Instrumentos e aparelhos para regulação"
 cest_112600,"126.0","01.126.00","01","Pressostatos",90322000
 cest_112700,"127.0","01.127.00","01","Peças para reboques e semirreboques, exceto os itens classificados no CEST 01.077.00",871690
 cest_112800,"128.0","01.128.00","01","Geradores de ar quente a combustível líquido, com capacidade superior ou igual a 1.500 kcal/h, mas inferior ou igual a 10.400 kcal/h, do tipo dos utilizados em veículos automóveis",73229010
-cest_199900,"999.0","01.999.00","01","Outras peças, partes e acessórios para veículos automotores não relacionados nos demais itens deste anexo"," "
+cest_199900,"999.0","01.999.00","01","Outras peças, partes e acessórios para veículos automotores não relacionados nos demais itens deste anexo",
 cest_200100,"1.0","02.001.00","02","Aperitivos, amargos, bitter e similares","2205,22089"
 cest_200200,"2.0","02.002.00","02","Batida e similares",22089000
 cest_200300,"3.0","02.003.00","02","Bebida ice",22089000
@@ -408,7 +408,7 @@ cest_1301200,"12.0","13.012.00","13","Luvas cirúrgicas e luvas de procedimento 
 cest_1301300,"13.0","13.013.00","13","Preservativo – neutra",40141000
 cest_1301400,"14.0","13.014.00","13","Seringas, mesmo com agulhas - neutra",901831
 cest_1301500,"15.0","13.015.00","13","Agulhas para seringas - neutra",9018321
-cest_1301600,"16.0","13.016.00","13","Contraceptivos (dispositivos intrauterinos - DIU) - neutra","39269090,901891"
+cest_1301600,"16.0","13.016.00","13","Contraceptivos (dispositivos intrauterinos - DIU) - neutra","39269090,90189099"
 cest_1400100,"1.0","14.001.00","14","Objetos de vidro para serviço de mesa ou de cozinha",7013
 cest_1400200,"2.0","14.002.00","14","Outros copos, exceto de vitrocerâmica",70133700
 cest_1400300,"3.0","14.003.00","14","Objetos para serviço de mesa (exceto copos) ou de cozinha, exceto de vitrocerâmica",70134290
@@ -905,7 +905,7 @@ cest_2110300,"103.0","21.103.00","19","Outros aparelhos para arranjos do cabelo"
 cest_2110400,"104.0","21.104.00","19","Aparelhos receptores para radiodifusão, mesmo combinados num mesmo invólucro, com um aparelho de gravação ou de reprodução de som, ou com um relógio, exceto os classificados na posição 8527.1, 8527.2 e 8527.9 que sejam de uso automotivo",8527
 cest_2110500,"105.0","21.105.00","19","Climatizadores de ar",84796000
 cest_2110600,"106.0","21.106.00","19","Outras partes para máquinas e aparelhos de ar-condicionado que contenham um ventilador motorizado e dispositivos próprios para modificar a temperatura e a umidade, incluindo as máquinas e aparelhos em que a umidade não seja regulável separadamente",84159090
-cest_2110700,"107.0","21.107.00","19","Câmeras de televisão",
+cest_2110700,"107.0","21.107.00","19","Câmeras de televisão","85258019"
 cest_2110800,"108.0","21.108.00","19","Balanças de uso doméstico",84231000
 cest_2110900,"109.0","21.109.00","19","Tubos e válvulas, eletrônicos, de cátodo quente, cátodo frio ou fotocátodo (por exemplo, tubos e válvulas, de vácuo, de vapor ou de gás, ampolas retificadoras de vapor de mercúrio, tubos catódicos, tubos e válvulas para câmeras de televisão)",8540
 cest_2111000,"110.0","21.110.00","19","Aparelhos elétricos para telefonia; outros aparelhos para transmissão ou recepção de voz, imagens ou outros dados, incluídos os aparelhos para comunicação em redes por fio ou redes sem fio, tal como uma rede local (LAN) ou uma rede de área estendida (WAN), incluídas suas partes, exceto os de uso automotivo, os classificados nos códigos NCM/SH 8517.62.51, 8517.62.52 e 8517.62.53 e no código CEST 21.127.00",8517

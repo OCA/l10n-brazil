@@ -5,6 +5,7 @@ from . import test_nfe_import_wizard
 from . import test_nfe_serialize
 from . import test_nfe_serialize_lc
 from . import test_nfe_serialize_sn
+from . import test_nfe_simples_regime
 from . import test_nfe_webservices
 from . import test_nfe_xml_validation
 from . import test_nfe_payment_group
@@ -16,9 +17,14 @@ from . import test_nfe_ibscbs
 from . import test_nfe_icmsufdest
 from . import test_nfe_icms_relief_total
 from . import test_nfe_credit_debit_note
+from . import test_nfe_ibscbs_groups
 from . import test_nfe_workflow
 from . import test_nfe_legacy_edoc
 from . import test_autxml
 from . import test_nfe_additional_info
 from . import test_nfe_correction
 from . import test_uom_match
+from . import test_nfe_duplicate
+from . import test_product_match
+from . import test_nfe_import_datetime
+from . import test_nfe_simples_activity

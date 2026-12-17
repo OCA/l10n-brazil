@@ -25,7 +25,7 @@ from nfelib.nfse.bindings.v1_0.tipos_eventos_v1_01 import (
 from requests.exceptions import RequestException
 
 from odoo import api, fields
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_COMPANY,
@@ -38,13 +38,13 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_EDOC_REJEITADA,
 )
 from odoo.addons.spec_driven_model.models import spec_models
-from odoo.addons.spec_driven_model.models.spec_export import SpecMixinExport
 
 from ..constants.nfse_nacional import (
     ADN_BASE_URL,
     DANFSE_NACIONAL_TEMPLATE,
     NFSE_NACIONAL_CANCEL_EVENT,
     NFSE_NACIONAL_CANCEL_OFICIO_EVENT,
+    NFSE_NACIONAL_REPLACE_MOTIVES,
     PROVEDOR_NFSE_NACIONAL,
 )
 from ..transport.adn_rest import AdnRestClient
@@ -188,6 +188,21 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         related="company_id.nfse_nacional_concat_lines"
     )
 
+    nfse_provedor = fields.Selection(related="company_id.provedor_nfse")
+    nfse_replace_motive = fields.Selection(
+        NFSE_NACIONAL_REPLACE_MOTIVES,
+        string="Replacement Motive",
+        default="99",
+        copy=False,
+        help="cMotivo of the subst group of the DPS, used when this NFS-e "
+        "replaces another one.",
+    )
+    nfse_replace_reason = fields.Char(
+        string="Replacement Description",
+        size=255,
+        copy=False,
+        help="xMotivo of the subst group of the DPS (at least 15 characters).",
+    )
     nfse_key = fields.Char(
         string="NFS-e Access Key", size=50, copy=False, readonly=True
     )
@@ -488,31 +503,22 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 rec.nfse10_dhEmi = False
                 rec.nfse10_dCompet = False
 
-    def _export_many2one(self, field_name, xsd_required, class_obj=None):
-        """Export the DPS groups with the generic stacking algorithm.
+    def _export_m2o_nfse10_pTotTrib(self, xsd_required, class_obj):
+        """The only conditional member of the DPS totTrib xs:choice.
 
-        The other Brazilian DPS modules stack their own leiaute on the same
-        l10n_br_fiscal.document model, so their _export_many2one overrides
-        sit in the same MRO: l10n_br_nfe drops every non required stacked
-        group whose denormalized fields are all empty. The DPS always
-        declares vDescCondIncond and tribFed (piscofins included) even when
-        they hold no value, so the nfse fields are exported here with the
-        generic implementation instead of being pruned by a sibling module.
+        The pTotTrib percentages (a company outside the Simples Nacional)
+        must not appear next to pTotTribSN and vice versa.
 
-        The totTrib xs:choice is the only conditional member: the pTotTrib
-        percentages (a company outside the Simples Nacional) must not appear
-        next to pTotTribSN and vice versa.
+        The DPS always declares vDescCondIncond and tribFed (piscofins
+        included) even when they hold no value: those stacked groups have
+        no _export_m2o_ hook, so they are exported with the generic
+        stacking algorithm and can no longer be pruned by a sibling module
+        override of _export_many2one (the l10n_br_nfe override used to drop
+        them when installed along this module).
         """
-        # the prefix of this module, not the one of the leiaute being exported:
-        # while a NF-e, CT-e or MDF-e is serialized the active prefix is
-        # theirs, and their own overrides must handle their fields
-        if not field_name.startswith("nfse10_"):
-            return super()._export_many2one(field_name, xsd_required, class_obj)
-        if field_name == "nfse10_pTotTrib" and not self.nfse10_pTotTribFed:
+        if not self.nfse10_pTotTribFed:
             return False
-        return SpecMixinExport._export_many2one(
-            self, field_name, xsd_required, class_obj
-        )
+        return None
 
     ##########################
     # NFS-e tag: IBSCBS
@@ -570,6 +576,43 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             ),
         )
 
+    def _export_tag_nfse_10_subst(self, xsd_fields, class_obj, export_dict):
+        """Export the subst group of the DPS: the NFS-e this one replaces.
+
+        The city hall (or the ADN) authorizes the new NFS-e and registers the
+        replacement event on the old one, so there is no cancellation request.
+        """
+        old = self.nfse_replaced_document_id
+        if not old:
+            return
+        if not old.nfse_key:
+            raise UserError(
+                self.env._(
+                    "The NFS-e %(document)s has no access key: it cannot be replaced.",
+                    document=old.display_name,
+                )
+            )
+        export_dict.update(
+            chSubstda=old.nfse_key,
+            cMotivo=self.nfse_replace_motive or "99",
+            xMotivo=self.nfse_replace_reason or None,
+        )
+
+    @api.constrains("nfse_replace_reason")
+    def _check_nfse_replace_reason(self):
+        for record in self:
+            if record.nfse_replace_reason and len(record.nfse_replace_reason) < 15:
+                raise ValidationError(
+                    self.env._(
+                        "The replacement description needs at least 15 characters."
+                    )
+                )
+
+    def _compute_nfse_replace_supported(self):
+        result = super()._compute_nfse_replace_supported()
+        self.filtered(filter_nfse_nacional).nfse_replace_supported = True
+        return result
+
     def import_binding_nfse(self, binding, edoc_type="in", dry_run=False):
         """Build the fiscal document from the infDPS of a received DPS.
 
@@ -584,22 +627,12 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         ).build_from_binding("nfse", "10", binding.infDPS, dry_run=dry_run)
         return document
 
-    @api.constrains("document_key")
-    def _check_key(self):  # TODO required??
-        """
-        Bypass the 44-digit ChaveEdoc validation for NFS-e Nacional.
-        DPS uses 42 digits and NFS-e uses 50 digits, which breaks the
-        standard validation.
-        """
-        nfse_nacional_docs = self.filtered(
-            lambda r: r.document_type_id
-            and r.document_type_id.code == MODELO_FISCAL_NFSE
-        )
-        other_docs = self - nfse_nacional_docs
-
-        # Only call the strict l10n_br_fiscal validation on NFe/CTe/MDFe
-        if other_docs:
-            return super(L10nBrFiscalDocument, other_docs)._check_key()
+    def _check_key_layout(self):
+        # ChaveEdoc only accepts the 44-digit layout: a DPS key has 42 digits
+        # and a national NFS-e key has 50.
+        if self.document_type_id.code == MODELO_FISCAL_NFSE:
+            return None
+        return super()._check_key_layout()
 
     def _processador_erpbrasil_nfse(self):
         # The ADN is not a municipal provider of erpbrasil.edoc.
@@ -719,6 +752,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 SITUACAO_EDOC_CANCELADA,
             ):
                 continue
+            record._nfse_check_replaceable()
             record._adn_send_for_authorization()
         return result
 
@@ -736,7 +770,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             signed_xml = '<?xml version="1.0" encoding="UTF-8"?>' + signed_xml
         packed = AdnRestClient.pack_dps(signed_xml)
         response = self._adn_post(lambda client: client.post_dps(packed))
-        self._adn_process_response(response)
+        self._adn_process_response(response, sent_xml=signed_xml)
 
     def _adn_post(self, call):
         """Run ``call(client)`` against the ADN over mTLS with a temp 0600 PEM."""
@@ -781,7 +815,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         pem += cert.public_bytes(Encoding.PEM)
         return pem
 
-    def _adn_process_response(self, response):
+    def _adn_process_response(self, response, sent_xml):
         self.ensure_one()
         body = response.body or {}
         authorized = response.status_code in (200, 201) and bool(
@@ -811,6 +845,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 file_response_xml=nfse_xml,
             )
             self._change_state(SITUACAO_EDOC_AUTORIZADA)
+            self._nfse_mark_replaced(sent_xml, nfse_xml)
         else:
             message = self._adn_format_errors(response)
             self.write(
@@ -864,6 +899,9 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
 
     def _document_cancel(self, justificative):
         for record in self.filtered(filter_nfse_nacional):
+            if self.env.context.get("nfse_replaced_xml"):
+                # replaced: the provider registered the event on the new NFS-e
+                continue
             motive = self.env.context.get("nfse_cancel_motive", "1")
             record._adn_cancel(justificative, motive)
         return super()._document_cancel(justificative)

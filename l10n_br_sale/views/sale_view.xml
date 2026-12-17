@@ -266,7 +266,7 @@
                     name="fiscal_operation_id"
                     options="{'no_create': True}"
                     readonly="state in ('sale', 'done', 'cancel')"
-                    required="parent.fiscal_operation_id"
+                    required="parent.fiscal_operation_id and not display_type"
                     invisible="not parent.fiscal_operation_id"
                 />
                 <field

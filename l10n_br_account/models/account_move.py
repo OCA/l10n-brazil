@@ -167,7 +167,10 @@ class AccountMove(models.Model):
         if self.fiscal_document_id:
             self.fiscal_document_id.company_id = self.company_id
 
-    @api.onchange("partner_id")
+    # Also on the operation and the document type: each onchange rebuilds the
+    # delegated fiscal document from the form values, without its partner, and
+    # rules computed on it (ind_final of a non-contributor) need the partner.
+    @api.onchange("partner_id", "fiscal_operation_id", "document_type_id")
     def _onchange_partner_id_br(self):
         if self.fiscal_document_id:
             self.fiscal_document_id.partner_id = self.partner_id
@@ -1316,4 +1319,13 @@ class AccountMove(models.Model):
         if dummy_lines_to_unlink:
             dummy_lines_to_unlink.unlink()
 
+        move._post_import_move_link(fiscal_document)
         return move_form
+
+    def _post_import_move_link(self, fiscal_document):
+        """Link the imported move to other documents after building its lines.
+
+        This persistent extension point is shared by the interactive wizard,
+        DF-e actions and batch imports. Modules that know the source documents
+        can implement the link without depending on a transient wizard.
+        """

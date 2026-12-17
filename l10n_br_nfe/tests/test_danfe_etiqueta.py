@@ -11,6 +11,7 @@ from brazilfiscalreport.danfe import (
 )
 
 from odoo.exceptions import UserError, ValidationError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from .tools import load_nfe_fixture_files
@@ -18,6 +19,7 @@ from .tools import load_nfe_fixture_files
 ETIQUETA_CLASS = "odoo.addons.l10n_br_nfe.report.ir_actions_report.DanfeEtiqueta"
 
 
+@tagged("post_install", "-at_install")
 class TestDanfeEtiqueta(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -54,7 +56,7 @@ class TestDanfeEtiqueta(TransactionCase):
 
     def test_generate_etiqueta_without_xml_error(self):
         with self.assertRaises(UserError) as captured_exception:
-            self.report._render_qweb_pdf("main_template_danfe_etiqueta", [self.nfe.id])
+            self.report._render_qweb_pdf(self.report, [self.nfe.id])
         self.assertEqual(captured_exception.exception.args[0], "No xml file was found.")
 
     def test_etiqueta_default_options(self):

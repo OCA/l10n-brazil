@@ -16,6 +16,7 @@ class ResPartner(spec_models.SpecModel):
         "nfse.10.tcinfopessoa",
         "nfse.10.tcendereco",
         "nfse.10.tcenderecosimples",
+        "nfse.10.tcenderext",
     ]
 
     _nfse10_binding_type_end = "Tcendereco"  # ", 'TcenderecoSimples', 'TcinfoPessoa'
@@ -46,6 +47,13 @@ class ResPartner(spec_models.SpecModel):
 
     nfse10_end = fields.Many2one("res.partner", compute="_compute_nfse10_end")
     nfse10_endNac = fields.Many2one("res.partner", compute="_compute_nfse10_end")
+    # Address abroad (TCEnderExt): the choice of the leiaute is endNac or endExt,
+    # never both, and a taker abroad has no municipality code to put in endNac.
+    nfse10_endExt = fields.Many2one("res.partner", compute="_compute_nfse10_end")
+    nfse10_cPais = fields.Char(related="country_id.code")
+    nfse10_cEndPost = fields.Char(related="zip")
+    nfse10_xCidade = fields.Char(related="city")
+    nfse10_xEstProvReg = fields.Char(compute="_compute_nfse10_xEstProvReg")
     nfse10_cNaoNIF = fields.Selection(compute="_compute_nfse10_cNaoNIF")
     nfse10_NIF = fields.Char(compute="_compute_nfse10_NIF")
 
@@ -75,7 +83,22 @@ class ResPartner(spec_models.SpecModel):
         for rec in self:
             rec.nfse10_xNome = rec.legal_name or rec.name
 
-    @api.depends("street_name", "street_number", "district", "city_id")
+    @api.depends("state_id", "city")
+    def _compute_nfse10_xEstProvReg(self):
+        for rec in self:
+            # Many countries have no states in Odoo (GB, FR, SG): the leiaute
+            # takes a region, so the city stands in.
+            rec.nfse10_xEstProvReg = rec.state_id.name or rec.city
+
+    @api.depends(
+        "street_name",
+        "street_number",
+        "district",
+        "city_id",
+        "city",
+        "zip",
+        "country_id",
+    )
     def _compute_nfse10_end(self):
         for rec in self:
             # `toma/end` is optional in the leiaute (nfelib TcinfoPessoa.end has
@@ -84,9 +107,21 @@ class ResPartner(spec_models.SpecModel):
             # ("endNac: Missing child element(s). Expected is (cMun)", "end:
             # Missing child element(s). Expected is (xLgr)"). A taker identified
             # only by its CNPJ is common, so leave the group out instead.
+            if rec._nfse10_is_abroad():
+                # A taker abroad is declared with endExt (country, postal code,
+                # city and region), never with endNac, which asks for the
+                # municipality code (E0242, EM033).
+                has_address = bool(
+                    rec.street_name and rec.city and (rec.zip or "").strip()
+                )
+                rec.nfse10_end = rec.id if has_address else False
+                rec.nfse10_endNac = False
+                rec.nfse10_endExt = rec.id if has_address else False
+                continue
             has_address = bool(rec.street_name and rec.city_id)
             rec.nfse10_end = rec.id if has_address else False
             rec.nfse10_endNac = rec.id if has_address else False
+            rec.nfse10_endExt = False
 
     def _nfse10_is_abroad(self):
         return bool(self.country_id) and self.country_id.code != "BR"
@@ -105,11 +140,41 @@ class ResPartner(spec_models.SpecModel):
         for rec in self:
             rec.nfse10_NIF = rec.vat if rec._nfse10_is_abroad() else False
 
-    def _export_many2one(self, field_name, xsd_required, class_obj=None):
-        if field_name in ("nfse10_end", "nfse10_endNac"):
-            # Extract flattened address fields from self when exporting <end>
-            return self._build_binding(
-                class_name=class_obj._fields[field_name].comodel_name,
-                field_name=field_name,
-            )
-        return super()._export_many2one(field_name, xsd_required, class_obj)
+    def _export_value_nfse10_nro(self, class_obj, field_spec, export_value=None):
+        # The leiaute asks for a number abroad, where many addresses have
+        # none: "S/N" says there is no number.
+        if self._nfse10_is_abroad() and not self.street_number:
+            return "S/N"
+        return None
+
+    def _export_value_nfse10_xBairro(self, class_obj, field_spec, export_value=None):
+        # The leiaute asks for a district abroad too, where many addresses
+        # have none: the city stands in.
+        if self._nfse10_is_abroad() and not self.district:
+            return self.city
+        return None
+
+    def _export_m2o_nfse10_end(self, xsd_required, class_obj):
+        # Extract flattened address fields from self when exporting <end>
+        return self._build_binding(
+            class_name=class_obj._fields["nfse10_end"].comodel_name,
+            field_name="nfse10_end",
+        )
+
+    def _export_m2o_nfse10_endNac(self, xsd_required, class_obj):
+        # endNac and endExt are a choice: only the one the partner fills
+        if not self.nfse10_endNac:
+            return False
+        return self._build_binding(
+            class_name=class_obj._fields["nfse10_endNac"].comodel_name,
+            field_name="nfse10_endNac",
+        )
+
+    def _export_m2o_nfse10_endExt(self, xsd_required, class_obj):
+        # A taker abroad is declared with endExt, never with endNac
+        if not self.nfse10_endExt:
+            return False
+        return self._build_binding(
+            class_name=class_obj._fields["nfse10_endExt"].comodel_name,
+            field_name="nfse10_endExt",
+        )

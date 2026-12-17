@@ -44,6 +44,7 @@
                             <field name="company_tax_framework" />
                             <field name="partner_tax_framework" />
                             <field name="ind_ie_dest" />
+                            <field name="ind_final" />
                         </group>
                         <group string="Product Information">
                             <field name="product_type" />
@@ -86,6 +87,9 @@
                                 nolabel="1"
                                 context="{'list_view_ref': 'l10n_br_fiscal.tax_definition_tree','form_view_ref': 'l10n_br_fiscal.tax_definition_form', 'default_fiscal_operation_line_id': id}"
                             />
+                            <group>
+                                <field name="additional_values_definition" />
+                            </group>
                         </page>
                         <page name="extra_info" string="Extra Info">
                             <group>

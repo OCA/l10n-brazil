@@ -315,7 +315,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             return {f"default_{k}": vals[k] for k in vals.keys()}
         return vals
 
-    @api.depends("fiscal_operation_id", "partner_id", "product_id")
+    @api.depends("fiscal_operation_id", "partner_id", "product_id", "ind_final")
     def _compute_fiscal_operation_line_id(self):
         for line in self:
             if line.fiscal_operation_id:
@@ -324,6 +324,8 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                         company=line._get_company(),
                         partner=line.partner_id,
                         product=line.product_id,
+                        ind_final=line.ind_final,
+                        reference_date=line._get_fiscal_reference_date(),
                     )
                 )
 
@@ -379,6 +381,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                     service_type=line.service_type_id,
                     ind_final=line.ind_final,
                     tax_classification=tax_classification,
+                    reference_date=line._get_fiscal_reference_date(),
                 )
                 line.cfop_id = mapping_result["cfop"]
                 line.ipi_guideline_id = mapping_result["ipi_guideline"]
@@ -547,6 +550,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                     icms_cst_id=line.icms_cst_id,
                     ind_final=line.ind_final,
                     icms_relief_id=line.icms_relief_id,
+                    reference_date=line._get_fiscal_reference_date(),
                 )
                 to_update.update(line._prepare_tax_fields(compute_result))
             else:
@@ -635,6 +639,15 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     def _get_document(self):
         self.ensure_one()
         return self.document_id
+
+    def _get_fiscal_reference_date(self):
+        # on Odoo 19 the Form flushes the document before the line computes,
+        # so the date typed on the form travels in the context (the
+        # _onchange_document_date puts it there)
+        ref = self.env.context.get("fiscal_reference_date")
+        if ref:
+            return ref
+        return getattr(self._get_document(), "document_date", False)
 
     def _get_fiscal_partner(self):
         """
@@ -1396,7 +1409,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         precompute=True,
     )
 
-    partner_order = fields.Char(string="Partner Order (xPed)", size=15)
+    partner_order = fields.Char(string="Partner Order (xPed)", size=32)
 
     partner_order_line = fields.Char(string="Partner Order Line (nItemPed)", size=6)
 

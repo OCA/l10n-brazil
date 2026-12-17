@@ -28,4 +28,8 @@ from . import (
     test_simplified_tax,
     test_tax_pis_cofins,
     test_document_line_report,
+    test_document_layout,
+    test_fiscal_validity,
+    test_catalog_importacao,
+    test_catalog_importacao_especiais,
 )

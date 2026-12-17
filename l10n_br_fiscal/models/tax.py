@@ -203,6 +203,13 @@ class Tax(models.Model):
         required=True,
     )
 
+    revenue_code = fields.Char(
+        string="Revenue Code (DARF)",
+        size=4,
+        help="Revenue code of the DARF that pays the tax. The ECF reports the "
+        "taxes withheld by the customers by this code (record Y570).",
+    )
+
     tax_domain = fields.Selection(
         related="tax_group_id.tax_domain",
         string="Tax Domain",
@@ -267,6 +274,13 @@ class Tax(models.Model):
             else:
                 tax.cst_tax_domain = tax.tax_domain
 
+    def copy(self, default=None):
+        # the name is unique, so the copy needs one of its own
+        default = dict(default or {})
+        if "name" not in default:
+            default["name"] = self.name + self.env._(" (Copy)")
+        return super().copy(default)
+
     @api.model
     def cst_from_tax(self, fiscal_operation_type=FISCAL_OUT):
         self.ensure_one()
@@ -319,12 +333,27 @@ class Tax(models.Model):
         insurance_value = kwargs.get("insurance_value", 0.00)
         freight_value = kwargs.get("freight_value", 0.00)
         other_value = kwargs.get("other_value", 0.00)
+        operation_line = kwargs.get("operation_line", False)
 
+        additional_values = [freight_value, insurance_value]
+        if not self._is_import_entry(**kwargs):
+            additional_values.append(other_value)
+
+        # Initialize additional value to be added to the base
+        add_value_to_base = 0
+
+        # Check if the tax group allows additional values to be included in the base
         if tax.tax_group_id.base_with_additional_values:
-            additional_values = [freight_value, insurance_value]
-            if not self._is_import_entry(**kwargs):
-                additional_values.append(other_value)
-            tax_dict["add_to_base"] += sum(additional_values)
+            add_value_to_base = sum(additional_values)
+
+        # If oper. line is set, adjust the additional values based on its definition
+        if operation_line:
+            if operation_line.additional_values_definition == "do_not_add":
+                add_value_to_base = 0
+            elif operation_line.additional_values_definition == "add":
+                add_value_to_base = sum(additional_values)
+
+        tax_dict["add_to_base"] += add_value_to_base
         tax_dict["remove_from_base"] += sum([discount_value])
 
         base = 0.00
@@ -512,6 +541,7 @@ class Tax(models.Model):
 
         # DIFAL: only for non-taxpayers, a taxpayer recipient pays its own
         # DIFAL (LC 87/1996, art. 4, par. 2)
+        icms_tax_difal = self.env["l10n_br_fiscal.tax"]
         if (
             cfop
             and company.icms_regulation_id
@@ -527,16 +557,24 @@ class Tax(models.Model):
             )
         ):
             icms_tax_difal, _ = company.icms_regulation_id.map_tax_def_icms_difal(
-                company, partner, product, ncm, nbm, cest, operation_line, ind_final
+                company,
+                partner,
+                product,
+                ncm,
+                nbm,
+                cest,
+                operation_line,
+                ind_final,
+                kwargs.get("reference_date"),
             )
 
+        # Without a destination internal rule there is no DIFAL to compute
+        if icms_tax_difal:
             # Difal - Origin Percent
             icms_origin_perc = tax_dict.get("percent_amount")
 
             # Difal - Destination Percent
-            icms_dest_perc = 0.00
-            if icms_tax_difal:
-                icms_dest_perc = icms_tax_difal[0].percent_amount
+            icms_dest_perc = icms_tax_difal[0].percent_amount
 
             # Difal - FCP Percent
             # FCP is computed after ICMS, so its rate is read from the tax itself

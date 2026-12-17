@@ -32,7 +32,17 @@ class ProductProduct(models.Model):
             and parent_dict["nfe40_cEANTrib"] != "SEM GTIN"
         ):
             rec_dict["barcode"] = parent_dict["nfe40_cEANTrib"]
-            domain_barcode = [("barcode", "=", rec_dict.get("barcode"))]
+        # The product is created with the barcode of the taxable unit (cEANTrib),
+        # but the one of the commercial unit (cEAN) identifies it as well: a
+        # product registered with the barcode of the box is found by a note that
+        # sells boxes and taxes units.
+        barcodes = [
+            parent_dict[tag]
+            for tag in ("nfe40_cEANTrib", "nfe40_cEAN")
+            if parent_dict.get(tag) and parent_dict[tag] != "SEM GTIN"
+        ]
+        if barcodes:
+            domain_barcode = [("barcode", "in", barcodes)]
 
         if parent_dict.get("nfe40_cProd"):
             rec_dict["default_code"] = parent_dict["nfe40_cProd"]
@@ -50,6 +60,15 @@ class ProductProduct(models.Model):
 
         if not self.env["spec.mixin"]._spec_import_can_create(self):
             return self.env["spec.mixin"]._spec_import_forbidden(self, rec_dict)
+
+        # the import wizard tells the fiscal type of the products it creates,
+        # from the operation line chosen for each item: the XML only carries
+        # the issuer side of the operation
+        fiscal_type = self.env.context.get("import_product_fiscal_types", {}).get(
+            parent_dict.get("nfe40_cProd")
+        )
+        if fiscal_type:
+            rec_dict["fiscal_type"] = fiscal_type
 
         if self.env.context.get("dry_run"):
             rec_id = self.new(rec_dict).id

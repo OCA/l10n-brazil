@@ -4,6 +4,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .. import tools
 from ..constants.fiscal import (
     EDOC_PURPOSE,
     EDOC_PURPOSE_NORMAL,
@@ -13,6 +14,7 @@ from ..constants.fiscal import (
     OPERATION_FISCAL_TYPE_DEFAULT,
     OPERATION_STATE,
     OPERATION_STATE_DEFAULT,
+    SIMPLES_IBS_CBS_ACTIVITY,
 )
 
 
@@ -138,6 +140,16 @@ class Operation(models.Model):
         tracking=True,
     )
 
+    simples_ibs_cbs_activity = fields.Selection(
+        selection=SIMPLES_IBS_CBS_ACTIVITY,
+        string="Simples Nacional Activity (IBS/CBS)",
+        readonly=True,
+        tracking=True,
+        help="Activity code of the Simples Nacional for the IBS and the CBS. "
+        "A Simples Nacional company informs it in each item of its fiscal "
+        "documents.",
+    )
+
     state = fields.Selection(
         selection=OPERATION_STATE,
         default=OPERATION_STATE_DEFAULT,
@@ -209,20 +221,11 @@ class Operation(models.Model):
 
         return serie
 
-    def _line_domain(self, company, partner, product):
+    def _line_domain(self, company, partner, product, ind_final=None):
         domain = [
             ("fiscal_operation_id", "=", self.id),
             ("fiscal_operation_type", "=", self.fiscal_operation_type),
             ("state", "=", "approved"),
-        ]
-
-        domain += [
-            "|",
-            ("date_start", "=", False),
-            ("date_start", "<=", fields.Datetime.now()),
-            "|",
-            ("date_end", "=", False),
-            ("date_end", ">=", fields.Datetime.now()),
         ]
 
         domain += [
@@ -261,9 +264,16 @@ class Operation(models.Model):
             ("icms_origin", "=", False),
         ]
 
+        if ind_final:
+            domain += [
+                "|",
+                ("ind_final", "=", ind_final),
+                ("ind_final", "=", False),
+            ]
+
         return domain
 
-    def _has_icmsst(self, company, partner, product):
+    def _has_icmsst(self, company, partner, product, reference_date=None):
         if not company.icms_regulation_id or not product:
             return False
 
@@ -275,15 +285,20 @@ class Operation(models.Model):
                 ncm=product.ncm_id,
                 nbm=product.nbm_id,
                 cest=product.cest_id,
+                reference_date=reference_date,
             )
         )
 
-    def line_definition(self, company, partner, product):
+    def line_definition(
+        self, company, partner, product, ind_final=None, reference_date=None
+    ):
         self.ensure_one()
         if not company:
             company = self.env.company
 
-        lines = self.line_ids.search(self._line_domain(company, partner, product))
+        domain = self._line_domain(company, partner, product, ind_final)
+        domain += tools.date_validity_domain(reference_date or fields.Datetime.now())
+        lines = self.line_ids.search(domain)
 
         if lines.filtered("is_icmsst"):
             # Only distinguish Operation Lines by ICMS ST when this Fiscal
@@ -291,7 +306,7 @@ class Operation(models.Model):
             # (e.g. "Sale" vs "Sale ICMS ST"). Otherwise, keep the
             # historical behavior of not distinguishing lines by ICMS ST,
             # so existing setups that don't use this feature are unaffected.
-            is_icmsst = self._has_icmsst(company, partner, product)
+            is_icmsst = self._has_icmsst(company, partner, product, reference_date)
             lines = lines.filtered(lambda line: line.is_icmsst == is_icmsst)
 
         return self._select_best_line(lines)
@@ -308,6 +323,7 @@ class Operation(models.Model):
                 "product_type",
                 "tax_icms_or_issqn",
                 "icms_origin",
+                "ind_final",
             ]
             return sum(1 for field in fields if getattr(line, field))
 
