@@ -653,9 +653,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             reference_date = self._get_fiscal_reference_date()
         if not reference_date:
             return False
-        reference_date = tools.fiscal_reference_date(
-            self.company_id, reference_date
-        )
+        reference_date = tools.fiscal_reference_date(self.company_id, reference_date)
         return reference_date >= PIS_COFINS_SUNSET_DATE and any(
             tax.tax_domain in TAX_DOMAIN_PIS_COFINS for tax in self.fiscal_tax_ids
         )
