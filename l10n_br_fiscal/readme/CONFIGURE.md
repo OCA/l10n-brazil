@@ -14,3 +14,6 @@ Configurações > Fiscal > Geral. A opção é desativada por padrão e vale por
 empresa. Quando ativada, bloqueia o lançamento de faturas, notas de crédito e
 recibos de clientes e fornecedores, a confirmação de pedidos de venda e compra
 e a geração de faturas recorrentes de contratos.
+
+Com a opção ativada, as abas PIS e COFINS da linha ficam somente leitura
+quando ela já contém esses tributos em 01/01/2027 ou depois.

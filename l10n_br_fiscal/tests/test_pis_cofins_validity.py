@@ -132,3 +132,43 @@ class TestPisCofinsSunset(TransactionCase):
     def test_explicit_reference_date(self):
         line = self._line(self.pis_cofins, date(2020, 1, 1))
         self.assertTrue(line._has_pis_cofins_after_sunset(date(2027, 6, 1)))
+
+
+@tagged("post_install", "-at_install")
+class TestPisCofinsLocked(TransactionCase):
+    """``pis_cofins_locked`` must drive the read-only PIS/COFINS tabs: True
+    only when the company opted in (pis_cofins_sunset_block) and the line
+    already carries PIS/COFINS on or after the sunset date."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env.company
+        cls.pis_cofins = cls.env.ref("l10n_br_fiscal.tax_pis_outros") | cls.env.ref(
+            "l10n_br_fiscal.tax_cofins_outros"
+        )
+
+    def _line(self, taxes, document_date):
+        return self.env["l10n_br_fiscal.document.line"].new(
+            {
+                "fiscal_tax_ids": [Command.set(taxes.ids)],
+                "document_id": self.env["l10n_br_fiscal.document"]
+                .new({"document_date": document_date})
+                .id,
+            }
+        )
+
+    def test_locked_when_flag_enabled_and_after_sunset(self):
+        self.company.pis_cofins_sunset_block = True
+        line = self._line(self.pis_cofins, date(2027, 6, 1))
+        self.assertTrue(line.pis_cofins_locked)
+
+    def test_not_locked_when_flag_disabled(self):
+        self.company.pis_cofins_sunset_block = False
+        line = self._line(self.pis_cofins, date(2027, 6, 1))
+        self.assertFalse(line.pis_cofins_locked)
+
+    def test_not_locked_before_sunset(self):
+        self.company.pis_cofins_sunset_block = True
+        line = self._line(self.pis_cofins, date(2026, 12, 31))
+        self.assertFalse(line.pis_cofins_locked)

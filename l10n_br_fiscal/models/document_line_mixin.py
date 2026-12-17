@@ -658,6 +658,18 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             tax.tax_domain in TAX_DOMAIN_PIS_COFINS for tax in self.fiscal_tax_ids
         )
 
+    @api.depends("fiscal_tax_ids", "company_id.pis_cofins_sunset_block")
+    def _compute_pis_cofins_locked(self):
+        """Drives the readonly PIS/COFINS tabs in the view: True once the
+        company opted in (res.company.pis_cofins_sunset_block) and the line
+        already carries PIS/COFINS on or after the tax reform's sunset
+        date."""
+        for line in self:
+            line.pis_cofins_locked = (
+                line.company_id.pis_cofins_sunset_block
+                and line._has_pis_cofins_after_sunset()
+            )
+
     @api.depends("product_id")
     def _compute_product_fiscal_fields(self):
         for line in self:
@@ -1284,6 +1296,17 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         store=True,
         precompute=True,
         readonly=False,
+    )
+
+    pis_cofins_locked = fields.Boolean(
+        string="PIS/COFINS Locked",
+        compute="_compute_pis_cofins_locked",
+        help=(
+            "Technical field: True when the company blocks PIS/COFINS after "
+            "the tax reform's sunset date and this line already carries "
+            "PIS/COFINS on or after that date. Used to make the PIS/COFINS "
+            "tabs read-only in the view."
+        ),
     )
 
     amount_fiscal = fields.Monetary(
