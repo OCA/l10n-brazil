@@ -283,16 +283,12 @@ class OperationLine(models.Model):
             )
         )
 
-        # NCMs with several PIS/COFINS rates need explicit configuration,
-        # so the company regime is only a fallback for NCMs without any.
+        # The company rules were already mapped with their own applicability
+        # and validity. Only a unique, valid NCM setup overrides them.
         if len(valid_piscofins_ids) == 1:
             piscofins = valid_piscofins_ids
             for tax in piscofins.tax_pis_id | piscofins.tax_cofins_id:
                 mapping_result["taxes"][tax.tax_domain] = tax
-        elif not valid_piscofins_ids:
-            piscofins = company.piscofins_id
-            for tax in piscofins.tax_pis_id | piscofins.tax_cofins_id:
-                mapping_result["taxes"].setdefault(tax.tax_domain, tax)
 
     def map_fiscal_taxes(
         self,

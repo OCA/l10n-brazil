@@ -59,13 +59,12 @@ class TestPisCofinsValidity(TransactionCase):
         self.assertEqual(taxes.get(self.tax_pis_outros.tax_domain), self.tax_pis_outros)
 
     def test_piscofins_excluded_after_date_end(self):
-        # the expired NCM setup is ignored and the company regime applies
-        self._create_piscofins(date_end=date.today() - timedelta(days=1))
-        taxes = self._map_piscofins()
-        self.assertEqual(
-            taxes.get(self.tax_pis_outros.tax_domain),
-            self.company.piscofins_id.tax_pis_id,
-        )
+        self._create_piscofins(date_end=date(2026, 12, 31))
+        self.assertFalse(self._map_piscofins(reference_date=date(2027, 1, 1)))
+
+    def test_company_default_does_not_bypass_fiscal_rules(self):
+        self.assertTrue(self.company.piscofins_id.tax_pis_id)
+        self.assertFalse(self._map_piscofins())
 
     def test_piscofins_applies_before_date_end(self):
         self._create_piscofins(date_end=date.today() + timedelta(days=1))
