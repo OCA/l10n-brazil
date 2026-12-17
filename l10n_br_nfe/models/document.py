@@ -2117,6 +2117,11 @@ class NFe(spec_models.StackedModel):
             "edoc_type": edoc_type,
         }
         forbidden = self.env.company._fiscal_import_policy_forbidden()
+        if forbidden.get("l10n_br_fiscal.ncm") == "skip":
+            # The NCM fallback is reported by the line import override
+            # (declared code vs. code actually used), so the generic 'skipped'
+            # event would be misleading: stay silent here.
+            forbidden["l10n_br_fiscal.ncm"] = "ignore"
         if edoc_type != "in" or self.env.context.get("allow_product_creation"):
             forbidden.pop("product.product", None)
         ctx["spec_create_forbidden_models"] = forbidden

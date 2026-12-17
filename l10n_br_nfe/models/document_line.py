@@ -69,6 +69,22 @@ COFINS_SUB_TAGS = [
 
 COFINS_SELECTION = list(map(lambda tag: (f"nfe40_{tag}", tag), COFINS_SUB_TAGS))
 
+# Tax kinds filled by _import_tax_attrs: when one of them is declared with a
+# rate or a value but no matching l10n_br_fiscal.tax is found, the tax has to
+# be reported as needing a fix instead of staying silently unlinked.
+IMPORTED_TAX_KINDS = (
+    "issqn",
+    "icms",
+    "ipi",
+    "ii",
+    "pis",
+    "pisst",
+    "cofins",
+    "cofinsst",
+    "ibs",
+    "cbs",
+)
+
 
 class NFeLine(spec_models.StackedModel):
     """Classe para mapear a linha do documento fiscal com a linha da NF-e
@@ -1243,13 +1259,98 @@ class NFeLine(spec_models.StackedModel):
         values = super()._prepare_import_dict(
             values, model, parent_dict, defaults_model
         )
-        if not values.get("name"):
+        # Stacked spec sub-models (prod, imposto, tax nodes) are built through
+        # this same model before the final line values are complete. Only
+        # report/validate on the concrete line build: it is the only one
+        # receiving defaults_model (a model recordset, empty so falsy) and
+        # carrying the full field set.
+        if defaults_model is None:
+            return values
+        product = (
+            self.env["product.product"].browse(values["product_id"])
+            if values.get("product_id")
+            else None
+        )
+        had_name = bool(values.get("name"))
+        if not had_name:
             values["name"] = values.get("nfe40_xProd")
-            if values.get("product_id"):
-                values["ncm_id"] = (
-                    self.env["product.product"].browse(values["product_id"]).ncm_id.id
+        declared_ncm = values.get("nfe40_NCM")
+        if declared_ncm and not values.get("ncm_id"):
+            if product and product.ncm_id:
+                values["ncm_id"] = product.ncm_id.id
+                self._spec_import_warning(
+                    _(
+                        "%(line)s: NCM %(declared)s not found in the NCM table;"
+                        " using the product NCM %(used)s."
+                    )
+                    % {
+                        "line": self._import_line_label(values),
+                        "declared": declared_ncm,
+                        "used": product.ncm_id.code or product.ncm_id.code_unmasked,
+                    }
                 )
+            else:
+                self._spec_import_warning(
+                    _(
+                        "%(line)s: NCM %(declared)s not found in the NCM table;"
+                        " NCM left empty."
+                    )
+                    % {
+                        "line": self._import_line_label(values),
+                        "declared": declared_ncm,
+                    }
+                )
+        elif not had_name and product and not values.get("ncm_id"):
+            values["ncm_id"] = product.ncm_id.id
+        self._warn_import_unlinked_taxes(values)
         return values
+
+    @api.model
+    def _import_line_label(self, values):
+        """Identify the line in import warnings (item number and description)."""
+        label = values.get("nfe40_xProd") or values.get("name") or ""
+        item = values.get("nfe40_nItem")
+        if item and label:
+            return _("item %(item)s (%(label)s)") % {"item": item, "label": label}
+        if item:
+            return _("item %(item)s") % {"item": item}
+        return label or _("unknown item")
+
+    @api.model
+    def _warn_import_unlinked_taxes(self, values):
+        """Report taxes that were imported with a rate/value but no matching
+        l10n_br_fiscal.tax, so the fiscal manager knows what to fix.
+
+        Depend on the l10n_br_fiscal.tax configuration: when no tax matches
+        the CST / rate / reduction combination the tax field is left empty
+        (this is not covered by the generic spec import events).
+        """
+        for kind in IMPORTED_TAX_KINDS:
+            if f"{kind}_tax_id" not in self._fields:
+                continue
+            if values.get(f"{kind}_tax_id"):
+                continue
+            percent = values.get(f"{kind}_percent") or 0.0
+            value = values.get(f"{kind}_value") or 0.0
+            if not (percent or value):
+                continue
+            cst_id = values.get(f"{kind}_cst_id")
+            cst_code = (
+                self.env["l10n_br_fiscal.cst"].browse(cst_id).code if cst_id else ""
+            )
+            self._spec_import_warning(
+                _(
+                    "%(line)s: %(tax)s not linked, no fiscal tax matches"
+                    " CST %(cst)s, rate %(percent)s%% and value %(value)s."
+                )
+                % {
+                    "line": self._import_line_label(values),
+                    "tax": kind.upper(),
+                    "cst": cst_code or "-",
+                    "percent": percent,
+                    "value": value,
+                }
+            )
 
     def _build_attr(self, node, fields, vals, path, attr):
         key = f"nfe40_{attr[0]}"

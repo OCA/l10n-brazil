@@ -491,3 +491,53 @@ class NFeImportTest(TransactionCase):
         self.assertEqual(tax.percent_reduction, 33.33)
         self.assertEqual(tax.cst_in_id.code, "20")
         self.assertEqual(tax.name, "ICMS 7.0% Com Red. 33.33% CST 20")
+
+    def test_import_in_nfe_reports_unlinked_tax(self):
+        """A declared tax whose CST/rate matches no fiscal tax must be
+        reported in the chatter import summary (item, rate, value) instead of
+        staying silently unlinked."""
+        pis_outr = (
+            "<PIS><PISOutr>"
+            "<CST>49</CST><vBC>50.60</vBC>"
+            "<pPIS>2.3456</pPIS><vPIS>3.28</vPIS>"
+            "</PISOutr></PIS>"
+        )
+        xml = re.sub(
+            r"<PIS>.*?</PIS>", pis_outr, self._sample_nfe_xml(), count=1, flags=re.S
+        )
+        binding = TnfeProc.from_xml(xml)
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
+        )
+        line = nfe.fiscal_line_ids[0]
+        self.assertAlmostEqual(line.pis_value, 3.28, places=2)
+        self.assertFalse(line.pis_tax_id)
+        body = "\n".join(message.body or "" for message in nfe.message_ids)
+        self.assertIn("Import summary", body)
+        self.assertIn("item 1", body)
+        self.assertIn("PIS not linked", body)
+        self.assertIn("2.3456", body)
+        self.assertIn("3.28", body)
+
+    def test_import_in_nfe_reports_unknown_ncm_fallback(self):
+        """An unknown declared NCM must be reported with the item and the code
+        actually used (product NCM), not as a missing field left empty."""
+        xml = self._sample_nfe_xml()
+        self.assertIn("<NCM>10085090</NCM>", xml)
+        xml = xml.replace("<NCM>10085090</NCM>", "<NCM>99999999</NCM>", 1)
+        binding = TnfeProc.from_xml(xml)
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
+        )
+        line = nfe.fiscal_line_ids[0]
+        self.assertTrue(line.product_id.ncm_id)
+        self.assertEqual(line.ncm_id, line.product_id.ncm_id)
+        body = "\n".join(message.body or "" for message in nfe.message_ids)
+        self.assertIn("item 1", body)
+        self.assertIn("99999999", body)
+        self.assertIn(line.product_id.ncm_id.code, body)
+        self.assertNotIn("Not created: l10n_br_fiscal.ncm", body)
