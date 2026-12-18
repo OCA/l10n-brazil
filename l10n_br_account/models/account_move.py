@@ -346,7 +346,7 @@ class AccountMove(models.Model):
         result = super()._compute_amount()
         for move in self.filtered(lambda m: m.fiscal_operation_id):
             sign = -move.direction_sign
-            is_finance = lambda line: (  # noqa: E731
+            is_finance = lambda line: (
                 line.display_type == "product"
                 and (not line.cfop_id or line.cfop_id.finance_move)
             )
