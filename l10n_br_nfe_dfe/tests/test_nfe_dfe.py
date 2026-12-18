@@ -872,6 +872,51 @@ class TestDFe(TransactionCase):
         dfe_doc.document_state = "999"
         self.assertEqual(dfe_doc.document_state_label, "999")
 
+    def test_capture_from_procnfe_logs_the_payload_and_preserves_xml(self):
+        record = self.company._dfe_create_from_procNFe(
+            objectify.fromstring(_sample_procnfe_xml()), "000000000000201"
+        )
+        record.schema_type = "procNFe"
+        record.create_xml_attachment(_sample_procnfe_xml().encode())
+        bodies = record.dfe_document_id.message_ids.mapped("body")
+        self.assertIn("Document captured", bodies[-1])
+        complete_bodies = [body for body in bodies if "Complete XML received" in body]
+        self.assertEqual(len(complete_bodies), 1)
+        self.assertIn("NSU: 000000000000201", complete_bodies[0])
+        self.assertIn("DF-e payload metadata updated", bodies[0])
+        self.assertIn("Schema: procNFe", bodies[0])
+        self.assertTrue(record.attachment_id)
+
+    def test_official_cancel_history_cites_the_nfe_cancel_event(self):
+        access_key = "35200159594315000157550010000000012062777162"
+        document = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": access_key,
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": "1",
+            }
+        )
+        payload = {
+            "dfe_document_id": document.id,
+            "access_key": access_key,
+            "company_id": self.company.id,
+            "document_type_dfe": "event",
+            "fiscal_type": "nfe",
+            "schema_type": "procEventoNFe",
+        }
+        self.env["l10n_br_fiscal_dfe.dfe"].create(
+            {**payload, "event_type_dfe": "110110"}
+        )
+        self.env["l10n_br_fiscal_dfe.dfe"].create(
+            {**payload, "event_type_dfe": "110111"}
+        )
+        document.document_state = "3"
+        body = document.message_ids[0].body
+        self.assertIn("officially cancelled", body)
+        self.assertIn("110111", body)
+        self.assertNotIn("110110", body)
+
     # ── DFe record compute/display tests ──────────────────────────────────
 
     @mock.patch.object(DefaultTransport, "post")
