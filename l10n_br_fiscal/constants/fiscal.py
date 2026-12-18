@@ -173,8 +173,10 @@ SIMPLES_IBS_CBS_REGIME_REGULAR = "regular"
 SIMPLES_IBS_CBS_ACTIVITY = [
     (
         "01",
-        "01 - Revenda de mercadorias, venda de mercadorias industrializadas "
-        "pelo contribuinte - Anexo I",
+        (
+            "01 - Revenda de mercadorias, venda de mercadorias industrializadas "
+            "pelo contribuinte - Anexo I"
+        ),
     ),
     (
         "02",
@@ -182,13 +184,17 @@ SIMPLES_IBS_CBS_ACTIVITY = [
     ),
     (
         "03",
-        "03 - Venda de mercadorias industrializadas pelo contribuinte, com "
-        "industrialização incentivada na Zona Franca de Manaus - Anexo II",
+        (
+            "03 - Venda de mercadorias industrializadas pelo contribuinte, com "
+            "industrialização incentivada na Zona Franca de Manaus - Anexo II"
+        ),
     ),
     (
         "04",
-        "04 - Operações com os demais bens materiais, com industrialização "
-        "incentivada na Zona Franca de Manaus, sem incidência de ICMS - Anexo II",
+        (
+            "04 - Operações com os demais bens materiais, com industrialização "
+            "incentivada na Zona Franca de Manaus, sem incidência de ICMS - Anexo II"
+        ),
     ),
     ("90", "90 - Operações não tributáveis"),
 ]
@@ -550,8 +556,10 @@ EDOC_REFUND_CREDIT_TYPE = [
     ),
     (
         "03",
-        "Retorno por recusa total na entrega ou por não localização do "
-        "destinatário na tentativa de entrega",
+        (
+            "Retorno por recusa total na entrega ou por não localização do "
+            "destinatário na tentativa de entrega"
+        ),
     ),
     ("04", "Redução de valores"),
     ("05", "Transferência de crédito na sucessão"),
