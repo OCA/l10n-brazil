@@ -80,6 +80,9 @@ class L10nBrCNABReturnEvent(models.Model):
     )
     iof_value = fields.Float(string="Valor do IOF")
     payment_value = fields.Float(string="Valor do Pagamento")
+    # The event is the history of the bank return and must outlive the journal
+    # item: invoice_id and own_number keep the traceability, the same way as
+    # move_line_id in account.payment.line.
     move_line_id = fields.Many2one(
-        comodel_name="account.move.line", string="Journal Item", ondelete="restrict"
+        comodel_name="account.move.line", string="Journal Item", ondelete="set null"
     )
