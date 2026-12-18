@@ -120,6 +120,7 @@ class L10nBrFiscalDfeDocument(models.Model):
             ("posted", "Posted"),
         ],
         compute="_compute_utilization",
+        search="_search_utilization",
         help="Available while the document is still authorized at the "
         "source and no vendor bill is posted. Posted while a vendor "
         "bill is posted. Empty when the source cancelled or denied "
@@ -249,6 +250,30 @@ class L10nBrFiscalDfeDocument(models.Model):
         if document and hasattr(document, "dfe_utilization_from_bills"):
             utilization = document.dfe_utilization_from_bills()
         return utilization or "available"
+
+    def _search_utilization(self, operator, value):
+        """Search the computed utilization, including values added later.
+
+        The value is not stored. ``l10n_br_account`` and
+        ``l10n_br_purchase_dfe`` change it, so the search follows
+        ``_get_utilization`` instead of rebuilding each module's rule.
+        """
+        if operator == "in":
+            domain = []
+            for item in value:
+                item_domain = self._search_utilization("=", item)
+                domain = ["|"] + item_domain + domain if domain else item_domain
+            return domain or [("id", "=", False)]
+        if operator == "not in":
+            return ["!"] + self._search_utilization("in", value)
+        if operator not in ("=", "!="):
+            return NotImplemented
+        matched = self.search([]).filtered(
+            lambda document, expected=value: document.utilization == expected
+        )
+        if operator == "!=":
+            return [("id", "not in", matched.ids)]
+        return [("id", "in", matched.ids)]
 
     def _search_fiscal_document_id(self, operator, value):
         """Inbox rows whose access key is already a fiscal document key."""
