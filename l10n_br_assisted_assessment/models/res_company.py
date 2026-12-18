@@ -24,8 +24,9 @@ class ResCompany(models.Model):
     assessment_responsible_id = fields.Many2one(
         comodel_name="res.users",
         string="Assessment Responsible",
-        help="User assigned the deadline activity of the assisted assessment. "
-        "When empty, the period author is used.",
+        help="User assigned the deadline activity and the notice sent when "
+        "the tax administration changes a closed review. When empty, the "
+        "period author is used.",
     )
     assessment_tolerance = fields.Float(
         string="Reconciliation Tolerance",

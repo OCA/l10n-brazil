@@ -566,10 +566,19 @@ class AssistedAssessment(models.Model):
             return BOOKKEEPING_AWAITING
         if fisco_value is None:
             return BOOKKEEPING_ONLY_ERP
-        tolerance = self.company_id.assessment_tolerance or 0.01
-        if abs(expected_value - fisco_value) <= tolerance:
+        if abs(expected_value - fisco_value) <= self._reconciliation_tolerance():
             return BOOKKEEPING_MATCH
         return BOOKKEEPING_VALUE
+
+    def _reconciliation_tolerance(self):
+        """Return the configured gap, keeping an explicit zero.
+
+        ``0.0`` is a real choice: the line must match exactly. The field
+        default is one cent, so an empty company still reconciles rounding.
+        """
+        self.ensure_one()
+        tolerance = self.company_id.assessment_tolerance
+        return 0.01 if tolerance is False else tolerance
 
     def _upsert_lines(self, vals_list, service):
         """Merge the increment sent by the fisco into the stored lines.
@@ -623,7 +632,7 @@ class AssistedAssessment(models.Model):
         return services.get(service, service)
 
     def _notify_confirmed_increment(self, service, created, updated):
-        """Keep a confirmed period stable and ask the author to review it."""
+        """Keep a confirmed period stable and ask the responsible to review it."""
         self.ensure_one()
         self.message_post(
             body=_(
@@ -634,9 +643,10 @@ class AssistedAssessment(models.Model):
                 updated=updated,
             )
         )
+        responsible = self.company_id.assessment_responsible_id or self.create_uid
         self.activity_schedule(
             "mail.mail_activity_data_todo",
-            user_id=self.create_uid.id or self.env.uid,
+            user_id=responsible.id or self.env.uid,
             summary=_(
                 "Review the increment applied after confirmation of %s",
                 self.name,
@@ -759,7 +769,7 @@ class AssistedAssessment(models.Model):
             assisted_assessment_reconcile=True
         ).unlink()
         stored = {line._natural_key(): line for line in self.divergence_ids}
-        tolerance = self.company_id.assessment_tolerance or 0.01
+        tolerance = self._reconciliation_tolerance()
         line_types = self._compared_line_types()
         local_values = self._local_values_by_key(line_types)
         assessed = self._assessed_values_by_key()
@@ -848,6 +858,25 @@ class AssistedAssessment(models.Model):
         return False
 
     def write(self, vals):
+        identity = {"tribute", "per_apur"} & set(vals)
+        if identity:
+            locked = self.filtered(
+                lambda record: (
+                    record.line_ids
+                    or record.divergence_ids
+                    or record.origin_request_ids
+                    or record.request_ids
+                )
+                and any(record[field] != vals[field] for field in identity)
+            )
+            if locked:
+                raise UserError(
+                    _(
+                        "The tribute and the period of %s are already in use. "
+                        "Create another assessment instead of changing them.",
+                        ", ".join(locked.mapped("display_name")),
+                    )
+                )
         if "previous_balance" in vals:
             closed = self.filtered(
                 lambda record: record.state in ("confirmed", "expired")
@@ -907,7 +936,13 @@ class AssistedAssessment(models.Model):
 
     @api.model
     def _cron_check_deadlines(self):
-        return self._check_deadlines(fields.Date.context_today(self))
+        """Expire periods on the São Paulo date, not the cron user's UTC date.
+
+        The scheduled action runs as the root user, which has no timezone, so
+        ``context_today`` would close the review at 21:00 in Brasília.
+        """
+        today = datetime.now(pytz.timezone(PERIOD_TIMEZONE)).date()
+        return self._check_deadlines(today)
 
     @api.model
     def _check_deadlines(self, today):

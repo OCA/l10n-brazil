@@ -15,4 +15,6 @@ Assistida**:
   considerada conciliada. O padrão é um centavo.
 
 Feriados incluídos no calendário depois que a apuração já existe não
-recalculam o prazo. Salve a apuração de novo para atualizá-lo.
+recalculam o prazo. Salvar a apuração de novo também não: o prazo gravado
+só muda quando muda o calendário da empresa, a sujeição à DeRE ou o
+próprio período.
