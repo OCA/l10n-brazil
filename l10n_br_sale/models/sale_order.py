@@ -228,3 +228,30 @@ class SaleOrder(models.Model):
             partner = self.partner_invoice_id
 
         return partner
+
+    def _has_pis_cofins_after_sunset(self):
+        """True when any order line carries PIS/COFINS on or after the tax
+        reform's sunset date. date_order is passed explicitly since
+        sale.order has no document_date field for the mixin to fall back
+        on."""
+        self.ensure_one()
+        return any(
+            line._has_pis_cofins_after_sunset(self.date_order)
+            for line in self.order_line
+            if line.fiscal_operation_line_id
+        )
+
+    def _check_pis_cofins_sunset_block(self):
+        """Block confirming any sale order carrying PIS/COFINS taxes after
+        the tax reform's sunset date, when the company opts in
+        (res.company.pis_cofins_sunset_block)."""
+        for order in self:
+            if (
+                order.company_id.pis_cofins_sunset_block
+                and order._has_pis_cofins_after_sunset()
+            ):
+                order.company_id._raise_pis_cofins_sunset_block(order)
+
+    def action_confirm(self):
+        self._check_pis_cofins_sunset_block()
+        return super().action_confirm()

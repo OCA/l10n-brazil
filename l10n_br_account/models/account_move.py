@@ -238,6 +238,33 @@ class AccountMove(models.Model):
             if line.ind_final != self.ind_final:
                 line.ind_final = self.ind_final
 
+    def _has_pis_cofins_after_sunset(self):
+        """True when any line carries PIS/COFINS on or after the tax reform's
+        sunset date. invoice_date is passed explicitly: the fiscal
+        document_date of company-issued documents is not synced from it.
+        An empty invoice_date falls back to today, as core _post() does
+        after this check runs."""
+        self.ensure_one()
+        invoice_date = self.invoice_date or fields.Date.context_today(self)
+        return any(
+            line.fiscal_document_line_id._has_pis_cofins_after_sunset(invoice_date)
+            for line in self.invoice_line_ids
+            if line.fiscal_document_line_id
+        )
+
+    def _check_pis_cofins_sunset_block(self):
+        """Block posting any invoice/credit note carrying PIS/COFINS taxes
+        after the tax reform's sunset date, when the company opts in
+        (res.company.pis_cofins_sunset_block). Applies to both customer and
+        vendor documents."""
+        for move in self:
+            if (
+                move.company_id.pis_cofins_sunset_block
+                and move.is_invoice(include_receipts=True)
+                and move._has_pis_cofins_after_sunset()
+            ):
+                move.company_id._raise_pis_cofins_sunset_block(move)
+
     def ensure_one_doc(self):
         self.ensure_one()
         if len(self.fiscal_document_ids) > 1:
@@ -791,6 +818,8 @@ class AccountMove(models.Model):
             return move.fiscal_document_id.action_view_invoice()
 
     def _post(self, soft=True):
+        self._check_pis_cofins_sunset_block()
+
         for move in self.with_context(skip_post=True):
             move.fiscal_document_ids.filtered(
                 lambda d: d.document_type_id
