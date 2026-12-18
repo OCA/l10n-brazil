@@ -88,6 +88,10 @@ class ResConfigSettings(models.TransientModel):
         related="company_id.report_withholding_display", readonly=False
     )
 
+    report_line_taxes = fields.Selection(
+        related="company_id.report_line_taxes", readonly=False
+    )
+
     report_included_taxes = fields.Boolean(
         related="company_id.report_included_taxes", readonly=False
     )
