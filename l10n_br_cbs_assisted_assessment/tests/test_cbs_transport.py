@@ -378,6 +378,9 @@ class TestCbsTransport(TransactionCase):
         self.assertFalse(june.line_ids)
 
         should_fail = False
+        # The failed apply postpones the next attempt, so the retry is due
+        # only after that moment.
+        request.poll_retry_after = False
         with patch(f"{CLIENT_CLASS}._download") as downloaded:
             self.request_model._cron_poll_requests()
         downloaded.assert_not_called()
@@ -550,6 +553,27 @@ class TestCbsTransport(TransactionCase):
         self.assertEqual(seen[0], oldest.id)
         self.assertEqual(len(seen), POLL_LIMIT)
         self.assertLess(seen[0], seen[-1])
+
+    def test_poll_cron_defers_failed_downloads_and_reaches_the_next_request(self):
+        queued = self.request_model.search(
+            [
+                ("tribute", "=", "cbs"),
+                ("state", "in", ("notified", "downloaded")),
+            ]
+        )
+        queued.write({"state": "draft"})
+        failed = self.request_model.browse()
+        for _index in range(POLL_LIMIT):
+            failed |= self._new_request(
+                state="downloaded", payload="<html>not a JSON file</html>"
+            )
+        valid = self._new_request(state="downloaded", payload=json.dumps(DEBITS_FILE))
+        self.request_model._cron_poll_requests()
+        self.assertEqual(valid.state, "downloaded")
+        self.assertTrue(all(failed.mapped("poll_retry_after")))
+        self.request_model._cron_poll_requests()
+        self.assertEqual(valid.state, "done")
+        self.assertEqual(set(failed.mapped("state")), {"downloaded"})
 
     def test_daily_cron_discards_a_draft_when_transmission_fails(self):
         before = self.request_model.search([])

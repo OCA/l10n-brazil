@@ -3,6 +3,7 @@
 
 import json
 import logging
+from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -21,6 +22,7 @@ from ..constants import (
     PAYMENT_TYPE_PCONT,
     PAYMENT_TYPE_RAD,
     POLL_LIMIT,
+    POLL_RETRY_MINUTES,
     SERVICE_COLLECTION,
 )
 
@@ -29,6 +31,12 @@ _logger = logging.getLogger(__name__)
 
 class AssistedAssessmentRequest(models.Model):
     _inherit = "l10n_br_assisted_assessment.request"
+
+    poll_retry_after = fields.Datetime(
+        copy=False,
+        help="The poll cron skips this request until this moment "
+        "after a failed attempt.",
+    )
 
     def _is_cbs(self):
         self.ensure_one()
@@ -335,25 +343,40 @@ class AssistedAssessmentRequest(models.Model):
             "value_balance": unused.get("saldoCredor") or 0.0,
         }
 
+    def _poll_domain(self, states):
+        """Pending CBS requests whose last failed attempt may be retried."""
+        now = fields.Datetime.now()
+        return [
+            ("tribute", "=", TRIBUTE_CBS),
+            ("state", "in", states),
+            "|",
+            ("poll_retry_after", "=", False),
+            ("poll_retry_after", "<=", now),
+        ]
+
+    def _defer_poll_retry(self):
+        """Keep a failed request out of the next poll batches for a while."""
+        self.poll_retry_after = fields.Datetime.now() + timedelta(
+            minutes=POLL_RETRY_MINUTES
+        )
+
     @api.model
     def _cron_poll_requests(self):
         """Advance pending requests without waiting for the callback."""
         for request in self.search(
-            [("tribute", "=", TRIBUTE_CBS), ("state", "=", "requested")],
+            self._poll_domain(("requested",)),
             order="id asc",
             limit=POLL_LIMIT,
         ):
             try:
                 request._check_status()
             except Exception:
+                request._defer_poll_retry()
                 _logger.exception(
                     "CBS assessment status poll failed for request %s", request.id
                 )
         for request in self.search(
-            [
-                ("tribute", "=", TRIBUTE_CBS),
-                ("state", "in", ("notified", "downloaded")),
-            ],
+            self._poll_domain(("notified", "downloaded")),
             order="id asc",
             limit=POLL_LIMIT,
         ):
@@ -367,6 +390,10 @@ class AssistedAssessmentRequest(models.Model):
                 with request.env.cr.savepoint():
                     request._apply()
             except Exception:
+                # Written outside the savepoint, otherwise the deferral rolls
+                # back with the failed apply and the same request is retried
+                # on the next run.
+                request._defer_poll_retry()
                 _logger.exception(
                     "CBS assessment download or apply failed for request %s",
                     request.id,
