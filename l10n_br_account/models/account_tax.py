@@ -45,6 +45,7 @@ class AccountTax(models.Model):
         icmssn_range=None,  # no longer used, kept for compatibility
         icms_origin=None,
         ind_final=FINAL_CUSTOMER_NO,
+        imported_taxes=None,
     ):
         """Returns all information required to apply taxes
             (in self + their children in case of a tax goup).
@@ -96,30 +97,33 @@ class AccountTax(models.Model):
         else:
             company = self[0].company_id
 
-        fiscal_taxes_results = fiscal_taxes.compute_taxes(
-            company=company,
-            partner=partner,
-            product=product,
-            price_unit=price_unit,
-            quantity=quantity,
-            uom_id=product.uom_id,
-            fiscal_price=fiscal_price or price_unit,
-            fiscal_quantity=fiscal_quantity or quantity,
-            uot_id=uot_id or product.uot_id,
-            ncm=ncm or product.ncm_id,
-            nbs=nbs or product.nbs_id,
-            nbm=nbm or product.nbm_id,
-            cest=cest or product.cest_id,
-            cfop=cfop,
-            discount_value=discount_value,
-            insurance_value=insurance_value,
-            other_value=other_value,
-            ii_customhouse_charges=ii_customhouse_charges,
-            freight_value=freight_value,
-            operation_line=operation_line,
-            icms_origin=icms_origin or product.icms_origin,
-            ind_final=ind_final,
-        )
+        if imported_taxes is None:
+            fiscal_taxes_results = fiscal_taxes.compute_taxes(
+                company=company,
+                partner=partner,
+                product=product,
+                price_unit=price_unit,
+                quantity=quantity,
+                uom_id=product.uom_id,
+                fiscal_price=fiscal_price or price_unit,
+                fiscal_quantity=fiscal_quantity or quantity,
+                uot_id=uot_id or product.uot_id,
+                ncm=ncm or product.ncm_id,
+                nbs=nbs or product.nbs_id,
+                nbm=nbm or product.nbm_id,
+                cest=cest or product.cest_id,
+                cfop=cfop,
+                discount_value=discount_value,
+                insurance_value=insurance_value,
+                other_value=other_value,
+                ii_customhouse_charges=ii_customhouse_charges,
+                freight_value=freight_value,
+                operation_line=operation_line,
+                icms_origin=icms_origin or product.icms_origin,
+                ind_final=ind_final,
+            )
+        else:
+            fiscal_taxes_results = self._prepare_imported_tax_results(imported_taxes)
 
         taxes_results["amount_tax_included"] = fiscal_taxes_results["amount_included"]
         taxes_results["amount_tax_not_included"] = fiscal_taxes_results[
@@ -130,16 +134,28 @@ class AccountTax(models.Model):
         ]
         taxes_results["amount_estimate_tax"] = fiscal_taxes_results["estimate_tax"]
 
-        account_taxes_by_domain = {}
-
         sign = -1 if fixed_multiplicator < 0 else 1
+        imported_mode = imported_taxes is not None
 
+        account_taxes_by_id = {}
+        account_taxes_by_domain = {}
         for tax in self:
+            account_taxes_by_id[tax.id] = tax
             tax_domain = tax.tax_group_id.fiscal_tax_group_id.tax_domain
-            account_taxes_by_domain.update({tax.id: tax_domain})
+            account_taxes_by_domain[tax.id] = tax_domain
+
+        if imported_mode:
+            # The file is authoritative for the line totals: do not keep the
+            # native computation done by super().compute_all().
+            taxes_results["total_included"] = taxes_results["total_excluded"]
+
+        total_included_tax_ids = set()
 
         for account_tax in taxes_results["taxes"]:
-            tax = self.filtered(lambda t: t.id == account_tax.get("id"))  # noqa: B023
+            tax = account_taxes_by_id.get(account_tax.get("id"))
+            if not tax:
+                continue
+            fiscal_group = tax.tax_group_id.fiscal_tax_group_id
             fiscal_tax = fiscal_taxes_results["taxes"].get(
                 account_taxes_by_domain.get(tax.id)
             )
@@ -151,44 +167,73 @@ class AccountTax(models.Model):
                 }
             )
 
-            tax_repartition_lines = (
-                is_refund
-                and tax.refund_repartition_line_ids
-                or tax.invoice_repartition_line_ids
-            ).filtered(lambda x: x.repartition_type == "tax")
+            if not fiscal_tax:
+                if imported_mode:
+                    # No value in the file for this tax: clear the native
+                    # computation instead of keeping an untrustworthy amount.
+                    account_tax.update({"amount": 0.0, "base": 0.0})
+                continue
 
-            sum_repartition_factor = sum(tax_repartition_lines.mapped("factor"))
+            rep_line = self.env["account.tax.repartition.line"].browse(
+                account_tax.get("tax_repartition_line_id") or []
+            )
+            rep_factor = rep_line.factor if rep_line else 1.0
 
-            if fiscal_tax:
-                if fiscal_tax.get("base") < 0:
-                    sign = -1
-                    fiscal_tax["base"] = -fiscal_tax.get("base")
+            fiscal_base = fiscal_tax.get("base", 0.0)
+            tax_sign = sign
+            if fiscal_base < 0:
+                tax_sign = -tax_sign
+                fiscal_base = -fiscal_base
 
-                if not fiscal_tax.get("tax_include") and not tax.deductible:
-                    taxes_results["total_included"] += fiscal_tax.get("tax_value")
+            if (
+                not fiscal_tax.get("tax_include")
+                and not tax.deductible
+                and tax.id not in total_included_tax_ids
+            ):
+                taxes_results["total_included"] += fiscal_tax.get("tax_value", 0.0)
+                total_included_tax_ids.add(tax.id)
 
-                fiscal_group = tax.tax_group_id.fiscal_tax_group_id
-                tax_amount = fiscal_tax.get("tax_value", 0.0) * sum_repartition_factor
-                tax_base = fiscal_tax.get("base") * sum_repartition_factor
-                if tax.deductible or fiscal_group.tax_withholding:
-                    tax_amount = (
-                        fiscal_tax.get("tax_value", 0.0) * sum_repartition_factor
-                    )
-
-                account_tax.update(
-                    {
-                        "id": account_tax.get("id"),
-                        "name": fiscal_group.name,
-                        "fiscal_name": fiscal_tax.get("name"),
-                        "base": tax_base * sign,
-                        "tax_include": fiscal_tax.get("tax_include"),
-                        "amount": tax_amount * sign,
-                        "fiscal_tax_id": fiscal_tax.get("fiscal_tax_id"),
-                        "tax_withholding": fiscal_group.tax_withholding,
-                    }
-                )
+            account_tax.update(
+                {
+                    "id": account_tax.get("id"),
+                    "name": fiscal_group.name,
+                    "fiscal_name": fiscal_tax.get("name"),
+                    "base": fiscal_base * tax_sign,
+                    "tax_include": fiscal_tax.get("tax_include"),
+                    "amount": (
+                        fiscal_tax.get("tax_value", 0.0) * rep_factor * tax_sign
+                    ),
+                    "fiscal_tax_id": fiscal_tax.get("fiscal_tax_id"),
+                    "tax_withholding": fiscal_group.tax_withholding,
+                }
+            )
 
         return taxes_results
+
+    @api.model
+    def _prepare_imported_tax_results(self, imported_taxes):
+        """Build the fiscal tax results of an imported line from its file.
+
+        The imported line already carries the tax values of the document:
+        using them directly avoids recomputing (and overwriting) them with
+        the fiscal engine.
+        """
+        amount_included = amount_not_included = amount_withholding = 0.0
+        for tax_values in imported_taxes.values():
+            tax_value = tax_values.get("tax_value", 0.0)
+            if tax_values.get("tax_withholding"):
+                amount_withholding += tax_value
+            elif tax_values.get("tax_include"):
+                amount_included += tax_value
+            else:
+                amount_not_included += tax_value
+        return {
+            "amount_included": amount_included,
+            "amount_not_included": amount_not_included,
+            "amount_withholding": amount_withholding,
+            "estimate_tax": 0.0,
+            "taxes": imported_taxes,
+        }
 
     def _add_tax_details_in_base_line(self, base_line, company, rounding_method=None):
         """Override to inject Brazilian fiscal tax computation.
@@ -199,12 +244,16 @@ class AccountTax(models.Model):
         is present on the record.
         """
         record = base_line.get("record")
+        fiscal_line = (
+            getattr(record, "fiscal_document_line_id", False) if record else False
+        )
+        is_imported = bool(fiscal_line and fiscal_line._is_imported())
 
         # Check if this is a Brazilian fiscal line
         if (
             record
             and hasattr(record, "fiscal_operation_id")
-            and record.fiscal_operation_id
+            and (record.fiscal_operation_id or is_imported)
         ):
             # Use Brazilian tax computation
             self._add_br_tax_details_in_base_line(base_line, company, rounding_method)
@@ -223,18 +272,19 @@ class AccountTax(models.Model):
             return
 
         # Check if we have valid Brazilian fiscal data
-        try:
-            if not record.exists():
-                super()._add_tax_details_in_base_line(
-                    base_line, company, rounding_method
-                )
-                return
-            if not record.fiscal_operation_id or not record.fiscal_operation_line_id:
-                super()._add_tax_details_in_base_line(
-                    base_line, company, rounding_method
-                )
-                return
-        except Exception:
+        if not record.exists():
+            super()._add_tax_details_in_base_line(base_line, company, rounding_method)
+            return
+
+        fiscal_line = getattr(record, "fiscal_document_line_id", False)
+        imported_taxes = (
+            fiscal_line._get_imported_tax_values()
+            if fiscal_line and fiscal_line._is_imported()
+            else None
+        )
+        if imported_taxes is None and (
+            not record.fiscal_operation_id or not record.fiscal_operation_line_id
+        ):
             super()._add_tax_details_in_base_line(base_line, company, rounding_method)
             return
 
@@ -243,7 +293,7 @@ class AccountTax(models.Model):
 
         # Then override with Brazilian fiscal computation
         fiscal_taxes = record.fiscal_tax_ids
-        if not fiscal_taxes:
+        if imported_taxes is None and not fiscal_taxes:
             return  # Keep standard computation
 
         rounding_method = rounding_method or company.tax_calculation_rounding_method
@@ -263,7 +313,6 @@ class AccountTax(models.Model):
             or getattr(record, "taxes_id", None)
         )
         if not tax_ids:
-            super()._add_tax_details_in_base_line(base_line, company, rounding_method)
             return
         taxes_computation = tax_ids._origin.compute_all(
             price_unit=price_unit_after_discount,
@@ -293,6 +342,7 @@ class AccountTax(models.Model):
             icmssn_range=record.icmssn_range_id,
             icms_origin=record.icms_origin,
             ind_final=record.ind_final,
+            imported_taxes=imported_taxes,
         )
 
         # Override totals with Brazilian computation
@@ -316,7 +366,16 @@ class AccountTax(models.Model):
             )
 
         # Override individual tax amounts if we have matching taxes
-        br_taxes_by_id = {t["id"]: t for t in taxes_computation["taxes"]}
+        br_taxes_by_id = {}
+        for br_tax in taxes_computation["taxes"]:
+            tax_id = br_tax["id"]
+            if tax_id in br_taxes_by_id:
+                br_taxes_by_id[tax_id]["amount"] += br_tax["amount"]
+            else:
+                br_taxes_by_id[tax_id] = {
+                    "amount": br_tax["amount"],
+                    "base": br_tax["base"],
+                }
         for tax_data in tax_details["taxes_data"]:
             tax = tax_data["tax"]
             if tax.id in br_taxes_by_id:
