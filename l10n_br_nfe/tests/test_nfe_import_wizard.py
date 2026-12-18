@@ -427,6 +427,33 @@ class NFeImportWizardTest(TransactionCase):
         self.assertFalse(self.wizard.created_product_operation_line_id)
         self.assertFalse(self.wizard.imported_products_ids.operation_line_id)
 
+    def test_import_nfe_created_product_unknown_unit_chosen(self):
+        """A unit unknown to the database is left empty on the wizard line
+        and chosen by the user: the line and the product created during the
+        import get that unit."""
+        xml = (
+            self.xml_1.replace(b"<cProd>E-COM11</cProd>", b"<cProd>NEW-UNIT-1</cProd>")
+            .replace(
+                b"<xProd>Cabinet with Doors</xProd>",
+                b"<xProd>Product with an unknown unit</xProd>",
+            )
+            .replace(b"<uCom>UNID</uCom>", b"<uCom>XYZ1</uCom>")
+            .replace(b"<uTrib>UNID</uTrib>", b"<uTrib>XYZ1</uTrib>")
+        )
+        self._prepare_wizard(xml)
+        self.assertFalse(self.wizard.imported_products_ids.uom_internal)
+        unit = self.env.ref("uom.product_uom_unit")
+        self.wizard.imported_products_ids.uom_internal = unit
+        self.wizard.allow_product_creation = True
+        self.wizard.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
+
+        _binding, edoc = self.wizard._import_edoc()
+
+        line = edoc.fiscal_line_ids
+        self.assertEqual(line.product_id.default_code, "NEW-UNIT-1")
+        self.assertEqual(line.uom_id, unit)
+        self.assertEqual(line.product_id.uom_id, unit)
+
     def test__parse_xml(self):
         self._prepare_wizard(self.xml_1)
 

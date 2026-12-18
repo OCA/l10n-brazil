@@ -354,7 +354,6 @@ class DocumentImportWizard(models.TransientModel):
                         line.uom_id = wl.uom_internal
                         if not wl.product_id:
                             line.product_id.uom_id = wl.uom_internal
-                            line.product_id.uom_po_id = wl.uom_internal
 
             if not self.partner_id:
                 self.partner_id = edoc.partner_id
