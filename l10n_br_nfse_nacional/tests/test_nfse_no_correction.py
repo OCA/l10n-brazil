@@ -43,6 +43,33 @@ class TestNfseNoCorrectionLetter(TransactionCase):
         self.assertTrue(node)
         self.assertIn("nfse_provedor == 'nacional'", node[0].get("invisible"))
 
+    def test_the_terms_of_other_modules_are_kept(self):
+        """A lower priority view replacing the attribute must not be clobbered."""
+        self.env["ir.ui.view"].create(
+            {
+                "name": "test.other.module.correction",
+                "model": "l10n_br_fiscal.document",
+                "inherit_id": self.env.ref("l10n_br_fiscal.document_form").id,
+                "priority": 5,
+                "arch": """
+                    <data>
+                        <button name="action_document_correction"
+                                position="attributes">
+                            <attribute name="invisible"
+                            >document_type == '65'</attribute>
+                        </button>
+                    </data>""",
+            }
+        )
+        view = self.env.ref("l10n_br_fiscal.document_form")
+        node = view._get_combined_arch().xpath(
+            "//button[@name='action_document_correction']"
+        )
+        invisible = node[0].get("invisible")
+        self.assertIn("document_type == '65'", invisible)
+        self.assertIn("nfse_provedor == 'nacional'", invisible)
+        self.assertIn("processador_edoc == 'oca'", invisible)
+
     def test_other_document_types_keep_the_correction(self):
         with mock.patch(
             "odoo.addons.l10n_br_nfse_nacional.models.document.filter_nfse_nacional",

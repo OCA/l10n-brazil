@@ -61,6 +61,16 @@ class TestNfseCancelReason(TransactionCase):
             with self.assertRaisesRegex(UserError, "between 15 and 255"):
                 self.doc._nfse10_clean_cancel_reason(value)
 
+    def test_inner_line_breaks_and_non_latin1_are_cleaned(self):
+        clean = self.doc._nfse10_clean_cancel_reason(
+            "TOMADOR\tNAO\nINFORMADO \u2013 \u201cerro\u201d \u2713"
+        )
+        self.assertEqual(clean, 'TOMADOR NAO INFORMADO - "erro"')
+
+    def test_the_length_is_counted_after_the_cleaning(self):
+        with self.assertRaisesRegex(UserError, "between 15 and 255"):
+            self.doc._nfse10_clean_cancel_reason("X" * 14 + " \u2713\u2713\u2713")
+
     def test_cancel_sends_the_stripped_reason(self):
         self.doc.write({"nfse_key": NFSE_KEY, "state_edoc": "autorizada"})
         with mock.patch(ADN_CANCEL, autospec=True) as adn_cancel:

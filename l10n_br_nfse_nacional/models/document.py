@@ -948,12 +948,14 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
 
     @api.model
     def _nfse10_clean_cancel_reason(self, justificative):
-        """Strip the justification and check it against the xMotivo length.
+        """Clean the justification and check it against the xMotivo length.
 
-        The ADN refuses a reason with leading/trailing spaces (E1235), and the
-        schema wants 15 to 255 characters, counted after the strip.
+        The ADN refuses a reason with leading/trailing spaces (E1235), and
+        TSMotivo inherits the TSString pattern (single line, Latin-1), so the
+        text goes through the same cleaning as xInfComp. The schema wants 15
+        to 255 characters, counted after the cleaning.
         """
-        text = (justificative or "").strip()
+        text = clean_info_compl(justificative)
         if (
             not NFSE_NACIONAL_CANCEL_REASON_MIN
             <= len(text)
