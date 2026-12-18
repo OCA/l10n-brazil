@@ -3,7 +3,7 @@
 {
     "name": "Brazilian Localization Purchase from DF-e",
     "summary": "Generate a draft purchase order from an inbox fiscal document",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "license": "AGPL-3",
     "author": "Escodoo, Odoo Community Association (OCA)",
     "maintainers": ["marcelsavegnago"],
