@@ -57,6 +57,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_FISCAL_CANCELADO_EXTEMPORANEO,
 )
 from odoo.addons.l10n_br_fiscal.constants.icms import ICMS_CST, ICMS_SN_CST
+from odoo.addons.l10n_br_fiscal.tools import company_datetime
 from odoo.addons.l10n_br_fiscal_edi.tools import tax_authority_date_to_utc
 from odoo.addons.spec_driven_model.models import spec_models
 
@@ -882,17 +883,25 @@ class CTe(spec_models.StackedModel):
             record.cte40_pIBSMun = p_ibs_mun
             record.cte40_pCBS = p_cbs
 
+    def _export_value_cte40_dhEmi(self, class_obj, member_spec, export_value=None):
+        """dhEmi with the offset of the time zone of the company, the same one
+        the month of the access key is taken in."""
+        self.ensure_one()
+        if self.cte40_dhEmi and self.company_id:
+            return company_datetime(self.company_id, self.cte40_dhEmi).isoformat("T")
+        return None
+
     def _get_cte_reference_date(self):
         """Date that decides the yearly rule of the CT-e: the local issue date.
 
-        Uses the same timezone as the exported dhEmi (context_timestamp), so a
+        Uses the same timezone as the exported dhEmi (the company one), so a
         CT-e issued at 22:00 of 2026-12-31 in Sao Paulo (2027-01-01 in UTC)
         follows the 2026 rule. The server clock is only a fallback for drafts
         without an issue date.
         """
         self.ensure_one()
         if self.document_date:
-            return fields.Datetime.context_timestamp(self, self.document_date).date()
+            return company_datetime(self.company_id, self.document_date).date()
         return fields.Date.context_today(self)
 
     def _get_cte_ibscbs_in_amount_total(self):

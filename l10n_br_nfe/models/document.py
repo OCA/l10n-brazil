@@ -1098,18 +1098,26 @@ class NFe(spec_models.StackedModel):
             return res
         return None
 
-    def _export_datetime(self, field_name):
+    def _export_company_datetime(self, field_name):
         """
-        The dates of the NF-e (dhEmi, dhSaiEnt) are written with the offset
-        of the time zone of the company, the same one the month of the access
-        key is taken in, and not with the one of the user that happens to
-        export the document (UTC when the user has none).
+        Export a date of the NF-e with the offset of the time zone of the
+        company, the same one the month of the access key is taken in, and
+        not with the one of the user that happens to export the document
+        (UTC when the user has none).
         """
         self.ensure_one()
-        if not self.company_id:
-            return super()._export_datetime(field_name)
         value = fields.Datetime.from_string(self[field_name])
         return company_datetime(self.company_id, value).isoformat("T")
+
+    def _export_value_nfe40_dhEmi(self, class_obj, member_spec, export_value=None):
+        if self.nfe40_dhEmi and self.company_id:
+            return self._export_company_datetime("nfe40_dhEmi")
+        return None
+
+    def _export_value_nfe40_dhSaiEnt(self, class_obj, member_spec, export_value=None):
+        if self.nfe40_dhSaiEnt and self.company_id:
+            return self._export_company_datetime("nfe40_dhSaiEnt")
+        return None
 
     def _export_o2m_nfe40_det(self, relational_data, class_obj):
         i = 0
