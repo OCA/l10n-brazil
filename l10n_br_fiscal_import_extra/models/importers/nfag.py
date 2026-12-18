@@ -6,6 +6,7 @@
 from nfelib.nfag.bindings.v1_0 import nfag_v1_00  # noqa: F401
 
 from .base import (
+    EDOC_PURPOSE_NORMAL,
     DocumentImporter,
     declared_tax_vals,
     document_base_vals,
@@ -26,10 +27,22 @@ class NfagImporter(DocumentImporter):
     # TODO: map the NFAg uMed codes when the official unit table is available.
     umed_uom_map = {}
 
+    # finNFAg: 0 normal, 3 substituição (no Odoo equivalent).
+    edoc_purpose_map = {
+        "0": EDOC_PURPOSE_NORMAL,
+        "3": None,
+    }
+
     @classmethod
     def document_vals(cls, binding):
         inf = cls.inf(binding)
-        vals = document_base_vals(binding, cls.inf_attr, cls.key_prefix, "finNFAg")
+        vals = document_base_vals(
+            binding,
+            cls.inf_attr,
+            cls.key_prefix,
+            "finNFAg",
+            cls.edoc_purpose_map,
+        )
         connection = getattr(inf, "ligacao", None)
         billing = getattr(inf, "gFat", None)
         vals.update(

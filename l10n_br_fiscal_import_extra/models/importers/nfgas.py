@@ -8,6 +8,7 @@ import logging
 from nfelib.nfgas.bindings.v1_0 import nfgas_v1_00  # noqa: F401
 
 from .base import (
+    EDOC_PURPOSE_NORMAL,
     DocumentImporter,
     declared_tax_vals,
     document_base_vals,
@@ -31,10 +32,22 @@ class NfgasImporter(DocumentImporter):
     # TODO: map the NFGas uMed codes when the official unit table is available.
     umed_uom_map = {}
 
+    # finNFGas: 0 normal, 3 substituição (no Odoo equivalent).
+    edoc_purpose_map = {
+        "0": EDOC_PURPOSE_NORMAL,
+        "3": None,
+    }
+
     @classmethod
     def document_vals(cls, binding):
         inf = cls.inf(binding)
-        vals = document_base_vals(binding, cls.inf_attr, cls.key_prefix, "finNFGas")
+        vals = document_base_vals(
+            binding,
+            cls.inf_attr,
+            cls.key_prefix,
+            "finNFGas",
+            cls.edoc_purpose_map,
+        )
         installation = getattr(inf, "instalacao", None)
         billing = getattr(inf, "gFat", None)
         vals.update(

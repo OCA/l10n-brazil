@@ -6,6 +6,8 @@
 from nfelib.nfcom.bindings.v1_0 import nfcom_v1_00  # noqa: F401
 
 from .base import (
+    EDOC_PURPOSE_AJUSTE,
+    EDOC_PURPOSE_NORMAL,
     DocumentImporter,
     declared_tax_vals,
     document_base_vals,
@@ -27,10 +29,25 @@ class NfcomImporter(DocumentImporter):
     # TODO: map the NFCom uMed codes when the official unit table is available.
     umed_uom_map = {}
 
+    # finNFCom: 0 normal, 3 substituição, 4 ajuste.
+    # Odoo has no substituição purpose: reject it instead of storing a
+    # wrong code (3 would be Ajuste). 4 maps to Ajuste.
+    edoc_purpose_map = {
+        "0": EDOC_PURPOSE_NORMAL,
+        "3": None,
+        "4": EDOC_PURPOSE_AJUSTE,
+    }
+
     @classmethod
     def document_vals(cls, binding):
         inf = cls.inf(binding)
-        vals = document_base_vals(binding, cls.inf_attr, cls.key_prefix, "finNFCom")
+        vals = document_base_vals(
+            binding,
+            cls.inf_attr,
+            cls.key_prefix,
+            "finNFCom",
+            cls.edoc_purpose_map,
+        )
         subscriber = getattr(inf, "assinante", None)
         billing = getattr(inf, "gFat", None)
         vals.update(

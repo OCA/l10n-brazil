@@ -5,6 +5,7 @@ import base64
 from pathlib import Path
 
 from odoo import fields
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -69,11 +70,14 @@ class TestImportExtra(TransactionCase):
             }
         )
 
-    def _import_fixture(self, name):
+    def _import_fixture(self, name, replacements=(), company=None):
         xml_bytes = (Path(__file__).parent / "fixtures" / f"{name}.xml").read_bytes()
+        for old, new in replacements:
+            self.assertIn(old, xml_bytes)
+            xml_bytes = xml_bytes.replace(old, new)
         wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
             {
-                "company_id": self.company.id,
+                "company_id": (company or self.company).id,
                 "file": base64.b64encode(xml_bytes),
                 "file_name": f"{name}.xml",
             }
@@ -321,3 +325,45 @@ class TestImportExtra(TransactionCase):
         self.assertEqual(move.invoice_line_ids.other_value, 5.0)
         self.assertAlmostEqual(move.amount_untaxed, 175.0)
         self.assertAlmostEqual(move.amount_total, edoc.fiscal_amount_total)
+
+    def test_import_normal_purposes(self):
+        """Normal purposes of every layout map to the Odoo Normal code."""
+        for name in ("nf3e", "nfag", "nfgas", "nfcom"):
+            with self.subTest(name=name):
+                _wizard, _binding, edoc = self._import_fixture(name)
+                self.assertEqual(edoc.edoc_purpose, "1")
+
+    def test_import_nfcom_ajuste_purpose(self):
+        """finNFCom=4 (ajuste) maps to the Odoo Ajuste code, not Devolução."""
+        _wizard, _binding, edoc = self._import_fixture(
+            "nfcom",
+            replacements=[
+                (b"<finNFCom>0</finNFCom>", b"<finNFCom>4</finNFCom>"),
+            ],
+        )
+        self.assertEqual(edoc.edoc_purpose, "3")
+
+    def test_import_purpose_without_equivalent_is_refused(self):
+        """Substitution purposes must be rejected, not mapped to another one."""
+        for name, old, new in (
+            ("nfcom", b"<finNFCom>0</finNFCom>", b"<finNFCom>3</finNFCom>"),
+            ("nfag", b"<finNFAg>0</finNFAg>", b"<finNFAg>3</finNFAg>"),
+            ("nfgas", b"<finNFGas>0</finNFGas>", b"<finNFGas>3</finNFGas>"),
+            ("nf3e", b"<finNF3e>1</finNF3e>", b"<finNF3e>2</finNF3e>"),
+        ):
+            with self.subTest(name=name):
+                xml_bytes = (
+                    Path(__file__).parent / "fixtures" / f"{name}.xml"
+                ).read_bytes()
+                self.assertIn(old, xml_bytes)
+                xml_bytes = xml_bytes.replace(old, new)
+                wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
+                    {
+                        "company_id": self.company.id,
+                        "file": base64.b64encode(xml_bytes),
+                        "file_name": f"{name}.xml",
+                    }
+                )
+                with self.assertRaises(UserError) as error:
+                    wizard._onchange_file()
+                self.assertIn("no equivalent", str(error.exception))

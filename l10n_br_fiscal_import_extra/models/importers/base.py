@@ -43,14 +43,42 @@ def to_date(value):
     return dt.date() if dt else None
 
 
-def document_base_vals(binding, inf_attr, key_prefix, purpose_tag):
+# l10n_br_fiscal EDOC_PURPOSE codes (duplicated to keep this package Odoo free)
+EDOC_PURPOSE_NORMAL = "1"
+EDOC_PURPOSE_AJUSTE = "3"
+
+
+class UnsupportedEdocPurpose(ValueError):
+    """The layout purpose has no equivalent in l10n_br_fiscal.edoc_purpose."""
+
+
+def map_edoc_purpose(purpose, purpose_map, purpose_tag):
+    """Map a layout purpose code to an l10n_br_fiscal edoc_purpose code.
+
+    The utility layouts have their own finNFxxx codes whose meanings do not
+    follow the NF-e finNFe codes used by edoc_purpose, so each importer must
+    provide its own de-para. A purpose without an Odoo equivalent maps to
+    None in ``purpose_map`` and is rejected explicitly.
+    """
+    code = enum_value(purpose)
+    if code is None:
+        return EDOC_PURPOSE_NORMAL
+    try:
+        mapped = purpose_map[code]
+    except KeyError:
+        raise UnsupportedEdocPurpose(f"{purpose_tag}={code}") from None
+    if mapped is None:
+        raise UnsupportedEdocPurpose(f"{purpose_tag}={code}")
+    return mapped
+
+
+def document_base_vals(binding, inf_attr, key_prefix, purpose_tag, purpose_map):
     """Extract the header fields shared by the utility/telco layouts."""
     inf = getattr(binding, inf_attr)
     ide = inf.ide
     emit = inf.emit
     dest = inf.dest
     key = (inf.Id or "").replace(key_prefix, "").strip()
-    purpose = enum_value(getattr(ide, purpose_tag, None))
     return {
         "key": key,
         "document_date": to_datetime(ide.dhEmi),
@@ -59,8 +87,9 @@ def document_base_vals(binding, inf_attr, key_prefix, purpose_tag):
         "issuer_fantasy": getattr(emit, "xFant", None),
         "dest_doc": getattr(dest, "CNPJ", None) or getattr(dest, "CPF", None),
         "dest_name": dest.xNome,
-        # These layouts use 0 for a normal document; Odoo uses the NFe code 1.
-        "edoc_purpose": "1" if purpose in (None, "0") else purpose,
+        "edoc_purpose": map_edoc_purpose(
+            getattr(ide, purpose_tag, None), purpose_map, purpose_tag
+        ),
         "amount_total": to_float(inf.total.vNF),
     }
 

@@ -12,6 +12,7 @@ from odoo import Command, _, api, models
 from odoo.exceptions import UserError
 
 from ..models.importers import IMPORTERS
+from ..models.importers.base import UnsupportedEdocPurpose
 
 _logger = logging.getLogger(__name__)
 
@@ -78,6 +79,19 @@ class DocumentImportWizard(models.TransientModel):
     def _extra_importer(self, binding):
         return IMPORTERS.get(type(binding).__name__)
 
+    def _extra_document_vals(self, importer, binding):
+        """Document values, turning unsupported purposes into a UserError."""
+        try:
+            return importer.document_vals(binding)
+        except UnsupportedEdocPurpose as exc:
+            raise UserError(
+                _(
+                    "This document has a purpose with no equivalent in "
+                    "Odoo (%(purpose)s); it cannot be imported.",
+                    purpose=str(exc),
+                )
+            ) from exc
+
     def _extra_search_partner(self, document=None, name=None):
         """Search partners without rejecting invalid sample CNPJ/CPF numbers."""
         if document and (validar_cnpj(document) or validar_cpf(document)):
@@ -89,7 +103,7 @@ class DocumentImportWizard(models.TransientModel):
         if not importer:
             return super()._extract_binding_data(binding)
 
-        vals = importer.document_vals(binding)
+        vals = self._extra_document_vals(importer, binding)
         key = importer.parse_key(vals["key"])
         self.document_key = vals["key"]
         self.document_number = key["number"].lstrip("0") or "0"
@@ -282,7 +296,7 @@ class DocumentImportWizard(models.TransientModel):
 
         if not self.document_type_id:
             self._detect_binding(binding)
-        vals = importer.document_vals(binding)
+        vals = self._extra_document_vals(importer, binding)
         if not self.issuer_partner_id:
             self.issuer_partner_id = self._extra_search_partner(
                 vals["issuer_doc"], vals["issuer_name"]
@@ -299,7 +313,6 @@ class DocumentImportWizard(models.TransientModel):
             "document_number": self.document_number,
             "document_serie": self.document_serie,
             "document_date": vals["document_date"],
-            "edoc_purpose": vals["edoc_purpose"],
             "issuer": "partner",
             "partner_id": self.issuer_partner_id.id,
             "imported_document": True,
@@ -326,6 +339,12 @@ class DocumentImportWizard(models.TransientModel):
             price_unit = line.price_unit
             line.fiscal_operation_id = self.fiscal_operation_id
             line.price_unit = price_unit
+
+        # edoc_purpose is a computed field (from the fiscal operation), so a
+        # value passed on create is ignored; apply the purpose mapped from
+        # the XML once the document exists.
+        if edoc.edoc_purpose != vals["edoc_purpose"]:
+            edoc.edoc_purpose = vals["edoc_purpose"]
 
         self.partner_id = edoc.partner_id
         self._attach_extra_original_xml(edoc)

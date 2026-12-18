@@ -8,6 +8,8 @@ import logging
 from nfelib.nf3e.bindings.v1_0 import nf3e_v1_00  # noqa: F401
 
 from .base import (
+    EDOC_PURPOSE_AJUSTE,
+    EDOC_PURPOSE_NORMAL,
     DocumentImporter,
     declared_tax_vals,
     document_base_vals,
@@ -31,10 +33,25 @@ class Nf3eImporter(DocumentImporter):
     # TODO: map the NF3e uMed codes when the official unit table is available.
     umed_uom_map = {}
 
+    # finNF3e: 1 normal, 2 substituição, 3 normal com ajuste.
+    # Odoo has no substituição purpose: reject it instead of storing a
+    # wrong code (2 would be Complementar).
+    edoc_purpose_map = {
+        "1": EDOC_PURPOSE_NORMAL,
+        "2": None,
+        "3": EDOC_PURPOSE_AJUSTE,
+    }
+
     @classmethod
     def document_vals(cls, binding):
         inf = cls.inf(binding)
-        vals = document_base_vals(binding, cls.inf_attr, cls.key_prefix, "finNF3e")
+        vals = document_base_vals(
+            binding,
+            cls.inf_attr,
+            cls.key_prefix,
+            "finNF3e",
+            cls.edoc_purpose_map,
+        )
         access = inf.acessante
         billing = getattr(inf, "gFat", None)
         vals.update(
