@@ -152,6 +152,17 @@ class TestDfePurchaseOrder(TransactionCase):
             1,
         )
 
+    def test_the_linked_filter_excludes_an_open_order_from_available(self):
+        self._wizard().action_confirm()
+        documents = self.env["l10n_br_fiscal_dfe.document"]
+        self.assertIn(self.document, documents.search([("utilization", "=", "linked")]))
+        self.assertNotIn(
+            self.document, documents.search([("utilization", "=", "available")])
+        )
+        self.assertNotIn(
+            self.document, documents.search([("utilization", "=", "posted")])
+        )
+
     def test_cancelling_the_order_returns_the_document_to_available(self):
         order = self.env["purchase.order"].browse(
             self._wizard().action_confirm()["res_id"]

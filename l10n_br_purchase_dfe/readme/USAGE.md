@@ -36,7 +36,8 @@ parecido não casa. Linha sem par fica sem vínculo, e o pedido avisa as
 linhas que sobraram.
 
 Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
-utilização para **Available**.
+utilização para **Available**. O filtro **Linked** da caixa lista só
+os documentos com pedido ainda em uso.
 
 Quando o XML completo traz um `xPed` de um pedido aberto do mesmo
 fornecedor e da mesma empresa, o botão do formulário passa a
