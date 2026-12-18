@@ -14,7 +14,7 @@ This keeps the extraction logic testable without a database and makes
 adding a new document type a one-file + one-registry-line change.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def to_float(value):
@@ -30,12 +30,18 @@ def enum_value(value):
 
 
 def to_datetime(value):
-    """Parse an XSD dateTime tag (str or already-parsed datetime)."""
+    """Parse an XSD dateTime tag (str or already-parsed datetime) to UTC.
+
+    Odoo stores datetimes as naive UTC: a zoned XSD value must be converted
+    before dropping its tzinfo, not merely stripped.
+    """
     if not value:
         return None
-    if isinstance(value, datetime):
-        return value.replace(tzinfo=None)
-    return datetime.fromisoformat(value).replace(tzinfo=None)
+    if not isinstance(value, datetime):
+        value = datetime.fromisoformat(value)
+    if value.tzinfo is not None:
+        value = value.astimezone(timezone.utc)
+    return value.replace(tzinfo=None)
 
 
 def to_date(value):

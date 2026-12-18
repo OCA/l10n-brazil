@@ -125,7 +125,7 @@ class TestImportExtra(TransactionCase):
         )
         self.assertEqual(edoc.partner_id, self.issuer_nf3e)
         self.assertEqual(
-            edoc.document_date, fields.Datetime.to_datetime("2025-03-17 15:48:20")
+            edoc.document_date, fields.Datetime.to_datetime("2025-03-17 18:48:20")
         )
         self.assertEqual(edoc.consumption_class_code, "02")
         self.assertEqual(edoc.connection_type, "1")
@@ -180,7 +180,7 @@ class TestImportExtra(TransactionCase):
         )
         self.assertEqual(edoc.partner_id, self.issuer_nfag)
         self.assertEqual(
-            edoc.document_date, fields.Datetime.to_datetime("2026-11-20 10:15:00")
+            edoc.document_date, fields.Datetime.to_datetime("2026-11-20 13:15:00")
         )
         self.assertEqual(edoc.fiscal_operation_id, self.operation)
         self.assertEqual(len(edoc.fiscal_line_ids), 1)
@@ -216,6 +216,9 @@ class TestImportExtra(TransactionCase):
             "1",
         )
         self.assertEqual(edoc.partner_id, self.issuer_nfag)
+        self.assertEqual(
+            edoc.document_date, fields.Datetime.to_datetime("2026-11-20 13:15:00")
+        )
         self.assertEqual(edoc.fiscal_operation_id, self.operation)
         self.assertEqual(len(edoc.fiscal_line_ids), 1)
         line = edoc.fiscal_line_ids
@@ -251,6 +254,9 @@ class TestImportExtra(TransactionCase):
         self.assertEqual(edoc.partner_id, self.issuer_nfcom)
         self.assertEqual(edoc.utility_contract, "123")
         self.assertEqual(edoc.fiscal_operation_id, self.operation)
+        self.assertEqual(
+            edoc.document_date, fields.Datetime.to_datetime("2025-03-06 12:48:58")
+        )
         self.assertEqual(len(edoc.fiscal_line_ids), 1)
         line = edoc.fiscal_line_ids
         self.assertEqual(line.name, "teste")
