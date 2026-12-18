@@ -25,6 +25,9 @@ impostos pelo addon:
   `web.base.url` apontando para o endereço público; uma URL HTTP só gera um
   aviso no log, para a homologação poder ser exercitada numa instância de
   desenvolvimento.
+- a URL embute `?db=` com o nome do banco. Com `list_db = False`, o servidor
+  não usa esse parâmetro para escolher o banco. O callback só entra se o
+  próprio Odoo já tiver resolvido o banco da requisição.
 
 O endpoint de abertura aceita **4 chamadas por dia** por credencial e API e
 responde HTTP 429 acima disso. O addon conta as chamadas por empresa e serviço
