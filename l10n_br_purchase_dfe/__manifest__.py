@@ -13,6 +13,7 @@
     "depends": ["l10n_br_purchase", "l10n_br_fiscal_dfe"],
     "data": [
         "security/ir.model.access.csv",
+        "data/mail_activity_type.xml",
         "views/dfe_document_views.xml",
         "views/purchase_order_views.xml",
         "wizards/purchase_wizard_views.xml",

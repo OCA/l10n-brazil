@@ -4,9 +4,11 @@
 import base64
 
 from lxml import etree
+from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import formatLang
 
 
 class DfeDocument(models.Model):
@@ -175,6 +177,90 @@ class DfeDocument(models.Model):
         """Purchase orders generated from this document that are still in use."""
         self.ensure_one()
         return self.purchase_order_ids.filtered(lambda order: order.state != "cancel")
+
+    def write(self, vals):
+        """Alert open purchase orders when the source cancels the document.
+
+        A posted vendor bill already receives its own alert. This note
+        covers a document that is only linked to a purchase order. The
+        order and its vendor bill stay unchanged.
+        """
+        old_states = (
+            {record.id: record.document_state for record in self}
+            if "document_state" in vals
+            else {}
+        )
+        result = super().write(vals)
+        if vals.get("document_state") == "3":
+            for record in self.filtered(lambda item: old_states.get(item.id) != "3"):
+                record._alert_linked_orders_cancelled_at_source()
+        return result
+
+    def _posted_vendor_bill_exists(self):
+        """Whether accounting already reports a posted vendor bill."""
+        self.ensure_one()
+        document = self._same_company_fiscal_document()
+        utilization_from_bills = getattr(document, "dfe_utilization_from_bills", None)
+        return bool(
+            document and utilization_from_bills and utilization_from_bills() == "posted"
+        )
+
+    def _alert_linked_orders_cancelled_at_source(self):
+        """Notify each open purchase order once about the source cancellation."""
+        self.ensure_one()
+        if self._posted_vendor_bill_exists():
+            return
+        for order in self._open_purchase_orders():
+            order._schedule_dfe_source_cancel_alert(self)
+
+    def _dfe_distribution_source(self):
+        """Authority and fiscal type shown on the cancellation alert."""
+        self.ensure_one()
+        labels = dict(self._fields["fiscal_type"]._description_selection(self.env))
+        fiscal_type = labels.get(self.fiscal_type, self.fiscal_type or "")
+        authority = "ADN" if self.fiscal_type == "nfse" else "SEFAZ"
+        if fiscal_type:
+            return f"{authority} ({fiscal_type})"
+        return authority
+
+    def _linked_order_vendor_bills(self, order):
+        """Draft or posted vendor bills already created from this order."""
+        self.ensure_one()
+        return order.invoice_ids.filtered(lambda move: move.state != "cancel")
+
+    def _linked_order_source_cancel_message(self, order):
+        """Explain which linked document the source cancelled."""
+        self.ensure_one()
+        supplier = self.partner_id.display_name or self.emitter or _("Unknown supplier")
+        amount = formatLang(
+            self.env,
+            self.document_amount or 0.0,
+            currency_obj=self.currency_id,
+        )
+        bills = self._linked_order_vendor_bills(order)
+        bill_label = (
+            ", ".join(bill.display_name for bill in bills) if bills else _("None")
+        )
+        return Markup(
+            "<p>%(title)s</p>"
+            "<p>Access key: %(key)s</p>"
+            "<p>Supplier: %(supplier)s</p>"
+            "<p>Amount: %(amount)s</p>"
+            "<p>Purchase order: %(order)s</p>"
+            "<p>Vendor bill: %(bill)s</p>"
+            "<p>Source: %(source)s</p>"
+        ) % {
+            "title": _(
+                "The fiscal document linked to this purchase order "
+                "was cancelled at the source."
+            ),
+            "key": self.access_key or "",
+            "supplier": supplier,
+            "amount": amount,
+            "order": order.display_name,
+            "bill": bill_label,
+            "source": self._dfe_distribution_source(),
+        }
 
     def _get_purchase_block_reason(self):
         """Return why this inbox document cannot generate a purchase order.

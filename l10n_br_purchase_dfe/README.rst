@@ -101,6 +101,14 @@ correspondente, o botão continua **Purchase Order** e cria um pedido
 novo. Pedido cancelado, ou já vinculado a outro documento da caixa, fica
 de fora.
 
+Quando a origem cancela um documento que está só vinculado a um pedido
+de compra, o pedido recebe uma atividade e uma nota no chatter. A nota
+traz a chave, o fornecedor, o valor, o pedido, a fatura (quando já
+existir) e a origem. O pedido não é cancelado e a fatura não muda.
+Processar o mesmo cancelamento outra vez não cria um segundo aviso. Uma
+fatura de fornecedor já lançada continua sendo tratada pelo alerta da
+própria fatura.
+
 O botão **Purchase Order** fica oculto, sem criar pedido, quando a
 origem cancelou ou denegou o documento, quando uma fatura de fornecedor
 já está lançada, ou quando a manifestação da NF-e é desconhecimento ou

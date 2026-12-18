@@ -2113,3 +2113,153 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertFalse(kept.partner_order)
         self.assertEqual(free.partner_order, order.name)
         self.assertEqual(free.partner_order_line, "1")
+
+    def _source_cancel_purchase_alerts(self, order):
+        activity_type = self.env.ref(
+            "l10n_br_purchase_dfe.mail_activity_dfe_linked_order_cancelled_at_source"
+        )
+        return order.activity_ids.filtered(
+            lambda activity: activity.activity_type_id == activity_type
+        )
+
+    def _source_cancel_purchase_notes(self, order):
+        return order.message_ids.filtered(
+            lambda message: "cancelled at the source" in (message.body or "")
+        )
+
+    def test_a_linked_order_is_alerted_when_the_source_cancels(self):
+        supplier = self._supplier()
+        key = _nfe_access_key(SUPPLIER_CNPJ, "91021")
+        inbox = self._inbox(key, supplier, "91021")
+        inbox.document_amount = 80.0
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        order.dfe_document_id = inbox
+        order.user_id = self.env.user
+        bill = (
+            self.env["account.move"]
+            .with_company(self.company)
+            .create(
+                {
+                    "move_type": "in_invoice",
+                    "partner_id": supplier.id,
+                    "company_id": self.company.id,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "product_id": self.product.id,
+                                "name": "Linked draft",
+                                "quantity": 1.0,
+                                "price_unit": 80.0,
+                                "purchase_line_id": order.order_line.id,
+                            }
+                        )
+                    ],
+                }
+            )
+        )
+
+        inbox.with_context(lang="en_US").document_state = "3"
+
+        self.assertEqual(order.state, "draft")
+        self.assertEqual(bill.state, "draft")
+        alerts = self._source_cancel_purchase_alerts(order)
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts.user_id, self.env.user)
+        body = self._source_cancel_purchase_notes(order)[:1].body
+        self.assertIn(key, body)
+        self.assertIn(supplier.display_name, body)
+        self.assertIn("80.00", body)
+        self.assertIn(order.name, body)
+        self.assertIn(bill.with_context(lang="en_US").display_name, body)
+        self.assertIn("Source: SEFAZ (NF-e)", body)
+
+        alert_count = len(alerts)
+        note_count = len(order.message_ids)
+        inbox.with_context(lang="en_US").document_state = "3"
+        self.assertEqual(len(self._source_cancel_purchase_alerts(order)), alert_count)
+        self.assertEqual(len(order.message_ids), note_count)
+
+    def test_a_cancelled_purchase_order_is_not_alerted(self):
+        supplier = self._supplier()
+        key = _nfe_access_key(SUPPLIER_CNPJ, "91022")
+        inbox = self._inbox(key, supplier, "91022")
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        order.dfe_document_id = inbox
+        order.button_cancel()
+
+        inbox.with_context(lang="en_US").document_state = "3"
+
+        self.assertEqual(order.state, "cancel")
+        self.assertFalse(self._source_cancel_purchase_alerts(order))
+        self.assertFalse(self._source_cancel_purchase_notes(order))
+
+    def test_a_posted_vendor_bill_does_not_alert_the_purchase_order(self):
+        supplier = self._supplier()
+        key = _nfe_access_key(SUPPLIER_CNPJ, "91023")
+        inbox = self._inbox(key, supplier, "91023")
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        order.dfe_document_id = inbox
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "91023",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "Posted service",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        move = (
+            self.env["account.move"]
+            .with_company(self.company)
+            .create(
+                {
+                    "move_type": "in_invoice",
+                    "partner_id": supplier.id,
+                    "company_id": self.company.id,
+                    "fiscal_document_id": fiscal.id,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "product_id": self.product.id,
+                                "name": "Posted service",
+                                "quantity": 1.0,
+                                "price_unit": 80.0,
+                            }
+                        )
+                    ],
+                }
+            )
+        )
+        self.env.cr.execute(
+            "UPDATE account_move SET state = 'posted' WHERE id = %s", (move.id,)
+        )
+        move.invalidate_recordset()
+
+        inbox.with_context(lang="en_US").document_state = "3"
+
+        self.assertEqual(order.state, "draft")
+        self.assertFalse(self._source_cancel_purchase_alerts(order))
+        self.assertFalse(self._source_cancel_purchase_notes(order))
+
+    def test_the_linked_order_alert_escapes_the_supplier_name(self):
+        supplier = self.env["res.partner"].create(
+            {
+                "name": "<script>alert(1)</script>",
+                "company_id": False,
+                "is_company": True,
+            }
+        )
+        key = _nfe_access_key(ISSUER_CNPJ, "91024")
+        inbox = self._inbox(key, supplier, "91024")
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        order.dfe_document_id = inbox
+
+        inbox.with_context(lang="en_US").document_state = "3"
+
+        body = self._source_cancel_purchase_notes(order)[:1].body
+        self.assertNotIn("<script>", body)
+        self.assertIn("&lt;script&gt;", body)
