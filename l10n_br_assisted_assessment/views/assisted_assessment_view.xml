@@ -115,8 +115,16 @@
                     >Debits and credits arrive in separate requests. Request the missing direction, or mark it as absent, before reconciling.</div>
                     <group>
                         <group name="period" string="Period">
-                            <field name="per_apur" />
-                            <field name="tribute" />
+                            <field name="origin_request_ids" invisible="1" />
+                            <field name="request_ids" invisible="1" />
+                            <field
+                                name="per_apur"
+                                readonly="line_ids or divergence_ids or origin_request_ids or request_ids"
+                            />
+                            <field
+                                name="tribute"
+                                readonly="line_ids or divergence_ids or origin_request_ids or request_ids"
+                            />
                             <field
                                 name="company_id"
                                 groups="base.group_multi_company"

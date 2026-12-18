@@ -147,6 +147,12 @@ class TestAssessmentReconciliation(TransactionCase):
         divergences = self._reconcile_against({"debit": {self._key(1): 100.005}})
         self.assertFalse(divergences)
 
+    def test_zero_tolerance_keeps_a_rounding_gap(self):
+        self.company.assessment_tolerance = 0.0
+        self._upsert_debits({self._key(1): 100.0})
+        divergence = self._reconcile_against({"debit": {self._key(1): 100.005}})
+        self.assertEqual(divergence.divergence_type, "value")
+
     def test_booked_above_assessed_suggests_a_debit_note(self):
         self._upsert_debits({self._key(1): 100.0})
         divergence = self._reconcile_against({"debit": {self._key(1): 130.0}})

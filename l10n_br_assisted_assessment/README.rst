@@ -1,3 +1,7 @@
+.. image:: https://odoo-community.org/readme-banner-image
+   :target: https://odoo-community.org/get-involved?utm_source=readme
+   :alt: Odoo Community Association
+
 =====================================
 Brazilian IBS/CBS Assisted Assessment
 =====================================
@@ -13,7 +17,7 @@ Brazilian IBS/CBS Assisted Assessment
 .. |badge1| image:: https://img.shields.io/badge/maturity-Beta-yellow.png
     :target: https://odoo-community.org/page/development-status
     :alt: Beta
-.. |badge2| image:: https://img.shields.io/badge/licence-AGPL--3-blue.png
+.. |badge2| image:: https://img.shields.io/badge/license-AGPL--3-blue.png
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fl10n--brazil-lightgray.png?logo=github
@@ -85,7 +89,9 @@ Assistida**:
   linha é considerada conciliada. O padrão é um centavo.
 
 Feriados incluídos no calendário depois que a apuração já existe não
-recalculam o prazo. Salve a apuração de novo para atualizá-lo.
+recalculam o prazo. Salvar a apuração de novo também não: o prazo
+gravado só muda quando muda o calendário da empresa, a sujeição à DeRE
+ou o próprio período.
 
 Usage
 =====

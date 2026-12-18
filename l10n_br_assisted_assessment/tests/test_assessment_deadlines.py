@@ -1,9 +1,12 @@
 # Copyright 2026 - TODAY, Marcel Savegnago <marcel.savegnago@escodoo.com.br>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
+from unittest.mock import patch
 
-from odoo.exceptions import ValidationError
+import pytz
+
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -110,3 +113,66 @@ class TestAssessmentDeadlines(TransactionCase):
         self.assertEqual(len(activities), 1)
         self.assertEqual(activities.user_id, responsible)
         self.assertEqual(period.state, "received")
+
+    def test_cron_keeps_the_deadline_open_through_the_sao_paulo_evening(self):
+        period = self._create_period()
+        period.state = "received"
+        timezone = pytz.timezone("America/Sao_Paulo")
+        evening = timezone.localize(
+            datetime.combine(period.date_deadline, time(21, 30))
+        )
+        clock = (
+            "odoo.addons.l10n_br_assisted_assessment.models"
+            ".assisted_assessment.datetime"
+        )
+        with patch(clock) as frozen:
+            frozen.now.return_value = evening
+            self.period_model.with_user(
+                self.env.ref("base.user_root")
+            )._cron_check_deadlines()
+        self.assertEqual(period.state, "received")
+        next_morning = timezone.localize(
+            datetime.combine(period.date_deadline + timedelta(days=1), time(0, 30))
+        )
+        with patch(clock) as frozen:
+            frozen.now.return_value = next_morning
+            self.period_model.with_user(
+                self.env.ref("base.user_root")
+            )._cron_check_deadlines()
+        self.assertEqual(period.state, "expired")
+
+    def test_confirmed_increment_notifies_the_responsible(self):
+        responsible = self.env["res.users"].create(
+            {
+                "name": "Increment Responsible",
+                "login": "increment_responsible",
+                "groups_id": [(6, 0, [self.env.ref("base.group_user").id])],
+            }
+        )
+        self.company.assessment_responsible_id = responsible
+        period = self._create_period()
+        period._notify_confirmed_increment("debits", 1, 0)
+        activities = period.activity_ids.filtered(
+            lambda act: act.summary
+            == f"Review the increment applied after confirmation of {period.name}"
+        )
+        self.assertEqual(activities.user_id, responsible)
+
+    def test_tribute_and_period_stay_fixed_after_a_request(self):
+        period = self._create_period()
+        period.tribute = "ibs"
+        period.per_apur = "2026-09"
+        self.env["l10n_br_assisted_assessment.request"].create(
+            {
+                "company_id": self.company.id,
+                "tribute": "ibs",
+                "service": "debits",
+                "period_id": period.id,
+            }
+        )
+        with self.assertRaises(UserError):
+            period.tribute = "cbs"
+        with self.assertRaises(UserError):
+            period.per_apur = "2026-10"
+        self.assertEqual(period.tribute, "ibs")
+        self.assertEqual(period.per_apur, "2026-09")
