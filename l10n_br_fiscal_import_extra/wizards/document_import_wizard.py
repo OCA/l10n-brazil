@@ -49,6 +49,12 @@ _DECLARED_TAX_FIELDS = (
     "csll_wh_value",
     "irpj_wh_base",
     "irpj_wh_value",
+    "ibs_base",
+    "ibs_percent",
+    "ibs_value",
+    "cbs_base",
+    "cbs_percent",
+    "cbs_value",
 )
 
 _EXTRA_LINE_AMOUNT_FIELDS = (
@@ -208,7 +214,7 @@ class DocumentImportWizard(models.TransientModel):
             if field_name in vals:
                 line_vals[field_name] = vals[field_name]
         fiscal_tax_ids = []
-        for domain in ("icms", "pis", "cofins"):
+        for domain in ("icms", "pis", "cofins", "ibs", "cbs"):
             cst = self._find_extra_cst(vals.get(f"{domain}_cst_code"), domain)
             line_vals[f"{domain}_cst_id"] = cst.id
             fiscal_tax = self._match_extra_fiscal_tax(vals, domain, cst)
@@ -217,6 +223,13 @@ class DocumentImportWizard(models.TransientModel):
                 fiscal_tax_ids.append(fiscal_tax.id)
         if fiscal_tax_ids:
             line_vals["fiscal_tax_ids"] = [Command.set(fiscal_tax_ids)]
+        classification_code = vals.get("tax_classification_code")
+        if classification_code:
+            classification = self.env["l10n_br_fiscal.tax.classification"].search(
+                [("code", "=", classification_code)], limit=1
+            )
+            if classification:
+                line_vals["tax_classification_id"] = classification.id
         for field_name in _DECLARED_TAX_FIELDS:
             if field_name in vals:
                 line_vals[field_name] = vals[field_name]

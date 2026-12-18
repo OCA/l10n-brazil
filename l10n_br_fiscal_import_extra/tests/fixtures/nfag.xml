@@ -58,6 +58,17 @@
         <IBSCBS>
           <CST>000</CST>
           <cClassTrib>000001</cClassTrib>
+          <gIBSCBS>
+            <vBC>60.00</vBC>
+            <gIBSUF>
+              <pIBSUF>0.1000</pIBSUF>
+              <vIBSUF>0.06</vIBSUF>
+            </gIBSUF>
+            <gCBS>
+              <pCBS>0.9000</pCBS>
+              <vCBS>0.54</vCBS>
+            </gCBS>
+          </gIBSCBS>
         </IBSCBS>
       </imposto>
     </det>

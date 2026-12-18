@@ -187,6 +187,18 @@ class TestImportExtra(TransactionCase):
         self.assertEqual(line.quantity, 15.0)
         self.assertEqual(line.price_unit, 4.0)
         self.assertEqual(line.classification_code, "0100101")
+        # Declared IBS/CBS values (gIBSCBS group) must be kept.
+        self.assertEqual(line.ibs_cst_id.code, "000")
+        self.assertEqual(line.cbs_cst_id.code, "000")
+        self.assertEqual(line.tax_classification_id.code, "000001")
+        self.assertAlmostEqual(line.ibs_base, 60.0)
+        self.assertAlmostEqual(line.ibs_percent, 0.1)
+        self.assertAlmostEqual(line.ibs_value, 0.06)
+        self.assertAlmostEqual(line.cbs_base, 60.0)
+        self.assertAlmostEqual(line.cbs_percent, 0.9)
+        self.assertAlmostEqual(line.cbs_value, 0.54)
+        self.assertEqual(line.ibs_tax_id, self.env.ref("l10n_br_fiscal.tax_ibs_0_1"))
+        self.assertEqual(line.cbs_tax_id, self.env.ref("l10n_br_fiscal.tax_cbs_0_9"))
 
     def test_import_nfgas(self):
         wizard, binding, edoc = self._import_fixture("nfgas")
@@ -216,6 +228,10 @@ class TestImportExtra(TransactionCase):
             line.icms_tax_id.tax_group_id,
             self.env.ref("l10n_br_fiscal.tax_group_icms"),
         )
+        # The fixture declares the IBSCBS group without amounts.
+        self.assertEqual(line.ibs_cst_id.code, "000")
+        self.assertEqual(line.cbs_cst_id.code, "000")
+        self.assertEqual(line.tax_classification_id.code, "000001")
 
     def test_import_nfcom(self):
         wizard, binding, edoc = self._import_fixture("nfcom")

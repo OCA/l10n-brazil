@@ -128,6 +128,43 @@ def declared_tax_vals(imposto):
                 "irpj_wh_value": to_float(getattr(withheld, "vIRRF", None)),
             }
         )
+
+    vals.update(declared_ibscbs_vals(getattr(imposto, "IBSCBS", None)))
+    return vals
+
+
+def declared_ibscbs_vals(ibscbs):
+    """Map the declared IBS/CBS group to Odoo field names and codes.
+
+    The group is optional and the gIBSCBS amounts are optional too: a
+    declaration may only carry the CST and the cClassTrib classification.
+    """
+    if ibscbs is None:
+        return {}
+    cst_code = enum_value(getattr(ibscbs, "CST", None)) or "000"
+    vals = {
+        "ibs_cst_code": cst_code,
+        "cbs_cst_code": cst_code,
+    }
+    class_trib = getattr(ibscbs, "cClassTrib", None)
+    if class_trib:
+        vals["tax_classification_code"] = class_trib
+    gibscbs = getattr(ibscbs, "gIBSCBS", None)
+    if gibscbs is None:
+        return vals
+    ibs_uf = getattr(gibscbs, "gIBSUF", None)
+    cbs = getattr(gibscbs, "gCBS", None)
+    base = to_float(getattr(gibscbs, "vBC", None))
+    vals.update(
+        {
+            "ibs_base": base,
+            "ibs_percent": to_float(getattr(ibs_uf, "pIBSUF", None)) if ibs_uf else 0.0,
+            "ibs_value": to_float(getattr(ibs_uf, "vIBSUF", None)) if ibs_uf else 0.0,
+            "cbs_base": base,
+            "cbs_percent": to_float(getattr(cbs, "pCBS", None)) if cbs else 0.0,
+            "cbs_value": to_float(getattr(cbs, "vCBS", None)) if cbs else 0.0,
+        }
+    )
     return vals
 
 
