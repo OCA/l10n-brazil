@@ -177,8 +177,23 @@ class DocumentImportWizard(models.TransientModel):
         )
 
     def _find_existing_document(self):
+        """Find an already imported document with the same key in the wizard
+        company.
+
+        A document of another company or a preliminary document (not imported
+        from the XML) must not be reused: the import would otherwise silently
+        skip the XML file.
+        """
+        key = (self.document_key or "").replace(" ", "")
+        if not key:
+            self.document_id = self.env["l10n_br_fiscal.document"]
+            return
         self.document_id = self.env["l10n_br_fiscal.document"].search(
-            [("document_key", "=", self.document_key.replace(" ", ""))],
+            [
+                ("document_key", "=", key),
+                ("company_id", "=", self.company_id.id),
+                ("imported_document", "=", True),
+            ],
             limit=1,
         )
 

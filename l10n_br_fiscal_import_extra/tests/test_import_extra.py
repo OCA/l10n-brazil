@@ -373,3 +373,48 @@ class TestImportExtra(TransactionCase):
                 with self.assertRaises(UserError) as error:
                     wizard._onchange_file()
                 self.assertIn("no equivalent", str(error.exception))
+
+    def test_reimport_ignores_other_company_document(self):
+        """Same access key in another company is not a reason to skip the XML."""
+        company_b = self.env["res.company"].create(
+            {
+                "name": "Import Extra Company B",
+                "vat": "53939351000129",
+                "currency_id": self.env.ref("base.BRL").id,
+            }
+        )
+        self.env.user.write({"company_ids": [(4, company_b.id)]})
+        _wizard, _binding, edoc_a = self._import_fixture("nf3e", company=self.company)
+        _wizard, _binding, edoc_b = self._import_fixture("nf3e", company=company_b)
+        self.assertNotEqual(edoc_b, edoc_a)
+        self.assertEqual(edoc_b.company_id, company_b)
+        self.assertTrue(edoc_b.imported_document)
+        self.assertEqual(len(edoc_b.fiscal_line_ids), 1)
+        self.assertEqual(edoc_a.company_id, self.company)
+        self.assertEqual(len(edoc_a.fiscal_line_ids), 1)
+        _wizard, _binding, edoc_b_again = self._import_fixture(
+            "nf3e", company=company_b
+        )
+        self.assertEqual(edoc_b_again, edoc_b)
+
+    def test_import_ignores_preliminary_document(self):
+        """A preliminary document with the same key must not absorb the XML."""
+        preliminary = self.env["l10n_br_fiscal.document"].create(
+            {
+                "company_id": self.company.id,
+                "document_type_id": self.env.ref("l10n_br_fiscal.document_66").id,
+                "document_key": "41241142124473000199661230000000011098765432",
+                "fiscal_operation_id": self.operation.id,
+                "imported_document": False,
+            }
+        )
+        self.assertEqual(
+            preliminary.fiscal_line_ids, self.env["l10n_br_fiscal.document.line"]
+        )
+        _wizard, _binding, edoc = self._import_fixture("nf3e")
+        self.assertNotEqual(edoc, preliminary)
+        self.assertTrue(edoc.imported_document)
+        self.assertEqual(len(edoc.fiscal_line_ids), 1)
+        self.assertEqual(edoc.fiscal_line_ids.name, "produto teste")
+        self.assertFalse(preliminary.fiscal_line_ids)
+        self.assertFalse(preliminary.imported_document)
