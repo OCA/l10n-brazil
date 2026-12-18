@@ -254,10 +254,22 @@ class TestImportExtra(TransactionCase):
             _wizard, _binding, edoc_again = self._import_fixture(name)
             self.assertEqual(edoc_again, edoc)
 
+    def _skip_without_purchase_journal(self):
+        journal = self.env["account.journal"].search(
+            [
+                ("type", "=", "purchase"),
+                ("company_id", "=", self.company.id),
+            ],
+            limit=1,
+        )
+        if not journal:
+            self.skipTest("No purchase journal configured for the test company")
+
     def test_import_vendor_bill_when_account_is_installed(self):
         account_move = self.env.get("account.move")
         if account_move is None or not hasattr(account_move, "import_fiscal_document"):
             self.skipTest("l10n_br_account is not installed")
+        self._skip_without_purchase_journal()
         _wizard, _binding, edoc = self._import_fixture("nf3e")
         move_form = account_move.import_fiscal_document(edoc, move_type="in_invoice")
         move = account_move.browse(move_form.id)
@@ -266,3 +278,30 @@ class TestImportExtra(TransactionCase):
         self.assertEqual(move.fiscal_document_id, edoc)
         self.assertEqual(len(move.invoice_line_ids), 1)
         self.assertEqual(move.invoice_line_ids.product_id, self.product_energy)
+
+    def test_import_nfcom_line_adjustments(self):
+        """vDesc/vOutro must reach the line (2 x 100 - 30 + 5 = 175)."""
+        _wizard, _binding, edoc = self._import_fixture("nfcom_discount")
+        self.assertEqual(len(edoc.fiscal_line_ids), 1)
+        line = edoc.fiscal_line_ids
+        self.assertEqual(line.quantity, 2.0)
+        self.assertEqual(line.price_unit, 100.0)
+        self.assertEqual(line.discount_value, 30.0)
+        self.assertEqual(line.other_value, 5.0)
+        self.assertAlmostEqual(line.price_gross, 200.0)
+        self.assertAlmostEqual(line.fiscal_amount_untaxed, 175.0)
+
+    def test_import_nfcom_vendor_bill_total(self):
+        """The vendor bill must keep the line discount and other expenses."""
+        account_move = self.env.get("account.move")
+        if account_move is None or not hasattr(account_move, "import_fiscal_document"):
+            self.skipTest("l10n_br_account is not installed")
+        self._skip_without_purchase_journal()
+        _wizard, _binding, edoc = self._import_fixture("nfcom_discount")
+        move_form = account_move.import_fiscal_document(edoc, move_type="in_invoice")
+        move = account_move.browse(move_form.id)
+        self.assertEqual(len(move.invoice_line_ids), 1)
+        self.assertEqual(move.invoice_line_ids.discount_value, 30.0)
+        self.assertEqual(move.invoice_line_ids.other_value, 5.0)
+        self.assertAlmostEqual(move.amount_untaxed, 175.0)
+        self.assertAlmostEqual(move.amount_total, edoc.fiscal_amount_total)

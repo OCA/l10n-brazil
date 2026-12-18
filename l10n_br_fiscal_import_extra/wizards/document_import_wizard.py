@@ -51,6 +51,11 @@ _DECLARED_TAX_FIELDS = (
     "irpj_wh_value",
 )
 
+_EXTRA_LINE_AMOUNT_FIELDS = (
+    "discount_value",
+    "other_value",
+)
+
 
 class DocumentImportWizard(models.TransientModel):
     _inherit = "l10n_br_fiscal.document.import.wizard"
@@ -199,6 +204,9 @@ class DocumentImportWizard(models.TransientModel):
             "cfop_id": cfop.id,
             "fiscal_operation_type": self.fiscal_operation_type,
         }
+        for field_name in _EXTRA_LINE_AMOUNT_FIELDS:
+            if field_name in vals:
+                line_vals[field_name] = vals[field_name]
         fiscal_tax_ids = []
         for domain in ("icms", "pis", "cofins"):
             cst = self._find_extra_cst(vals.get(f"{domain}_cst_code"), domain)

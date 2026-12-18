@@ -11,6 +11,7 @@ from .base import (
     document_base_vals,
     line_base_vals,
     to_date,
+    to_float,
 )
 
 
@@ -52,6 +53,12 @@ class NfcomImporter(DocumentImporter):
             if det.prod is None or det.imposto is None:
                 continue
             vals = line_base_vals(det.prod)
+            vals.update(
+                {
+                    "discount_value": to_float(getattr(det.prod, "vDesc", None)),
+                    "other_value": to_float(getattr(det.prod, "vOutro", None)),
+                }
+            )
             vals.update(declared_tax_vals(det.imposto))
             lines.append(vals)
         return lines
