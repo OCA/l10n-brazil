@@ -132,6 +132,16 @@ class SaleOrderLine(models.Model):
         self.ensure_one()
         return self.order_id
 
+    def _get_fiscal_reference_date(self):
+        reference_date = super()._get_fiscal_reference_date()
+        if not reference_date and self.order_id.date_order:
+            return self.order_id.date_order
+        return reference_date
+
+    @api.depends("order_id.date_order")
+    def _compute_fiscal_tax_ids(self):
+        return super()._compute_fiscal_tax_ids()
+
     # Depends on price_unit because we need a field to force compute in new records
     # not created yet. This field is necessary to compute readonly condition for
     # discount/discount value.
