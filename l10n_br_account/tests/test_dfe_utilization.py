@@ -113,6 +113,11 @@ class TestDfeUtilization(AccountMoveBRCommon):
         if inbox is not None:
             self.assertEqual(inbox.fiscal_document_id, move.fiscal_document_id)
             self.assertEqual(inbox.utilization, "posted")
+            documents = inbox.browse()
+            self.assertIn(inbox, documents.search([("utilization", "=", "posted")]))
+            self.assertNotIn(
+                inbox, documents.search([("utilization", "=", "available")])
+            )
 
         move.button_cancel()
 
@@ -121,6 +126,9 @@ class TestDfeUtilization(AccountMoveBRCommon):
         if inbox is not None:
             inbox.invalidate_recordset()
             self.assertEqual(inbox.utilization, "available")
+            documents = inbox.browse()
+            self.assertIn(inbox, documents.search([("utilization", "=", "available")]))
+            self.assertNotIn(inbox, documents.search([("utilization", "=", "posted")]))
 
     def test_a_source_cancelled_document_stays_empty(self):
         move = self._vendor_bill(
