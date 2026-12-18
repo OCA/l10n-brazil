@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="operation_dashboard_search" model="ir.ui.view">
         <field name="name">l10n_br_fiscal.operation.dashboard.search</field>
         <field name="model">l10n_br_fiscal.operation</field>
-        <field name="priority">99</field>
+        <field name="priority" eval="99" />
         <field name="arch" type="xml">
             <search>
                 <field name="name" />
