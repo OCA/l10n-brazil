@@ -349,6 +349,11 @@ msgstr ""
 "de confirmar a transmissão da FCI %s."
 
 #. module: l10n_br_fiscal_fci
+#: model:ir.model,name:l10n_br_fiscal_fci.model_l10n_br_fiscal_document_line
+msgid "Fiscal Document Line"
+msgstr ""
+
+#. module: l10n_br_fiscal_fci
 #: model:ir.model.fields,field_description:l10n_br_fiscal_fci.field_l10n_br_fiscal_fci_file__message_follower_ids
 msgid "Followers"
 msgstr "Seguidores"
