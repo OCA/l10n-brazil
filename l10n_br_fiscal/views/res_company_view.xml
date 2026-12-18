@@ -140,6 +140,7 @@
                                         options="{'no_create': True, 'no_create_edit': True}"
                                     />
                                     <field name="tax_pis_wh_id" />
+                                    <field name="pis_cofins_sunset_block" />
                                     <field name="tax_cofins_wh_id" />
                                 </group>
                                 <group name="ipi_taxes" string="IPI">

@@ -13,3 +13,4 @@ from . import test_sale_portal_taxes
 
 from . import test_invoice_fiscal_conversion
 from . import test_search_filters
+from . import test_pis_cofins_sunset_block
