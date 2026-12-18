@@ -9,6 +9,7 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <field name="nfse_provedor" invisible="1" />
+                <field name="processador_edoc" invisible="1" />
             </xpath>
             <button name="action_document_invalidate" position="attributes">
                 <attribute
@@ -16,9 +17,13 @@
                 >document_type == 'SE' or state_edoc in ('em_digitacao', 'autorizada', 'cancelada', 'denegada')</attribute>
             </button>
             <button name="action_document_correction" position="attributes">
+                <!-- add, never replace: other modules (nfe, mdfe) also set
+                     this attribute, and their terms must be kept -->
                 <attribute
                     name="invisible"
-                >state_edoc != 'autorizada' or (document_type == 'SE' and nfse_provedor == 'nacional')</attribute>
+                    add="(document_type == 'SE' and nfse_provedor == 'nacional' and processador_edoc == 'oca')"
+                    separator=" or "
+                />
             </button>
             <button name="action_document_cancel" position="after">
                 <button
