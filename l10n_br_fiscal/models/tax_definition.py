@@ -227,19 +227,14 @@ class TaxDefinition(models.Model):
         string="Final Consumption Operation",
     )
 
-    date_start = fields.Date(
+    date_start = fields.Datetime(
         string="Start Date",
         readonly=True,
-        help="Calendar date (company timezone) from which this definition "
-        "is valid, inclusive. Tax legislation validity windows are "
-        "defined as civil dates, not exact instants.",
     )
 
-    date_end = fields.Date(
+    date_end = fields.Datetime(
         string="End Date",
         readonly=True,
-        help="Calendar date (company timezone) until which this "
-        "definition is valid, inclusive.",
     )
 
     state = fields.Selection(
@@ -475,19 +470,14 @@ class TaxDefinition(models.Model):
         :param cfop: Optional CFOP record (l10n_br_fiscal.cfop) of the
             operation. When given, a definition bound to another CFOP is
             skipped; when omitted, the CFOP is not part of the matching.
-        :param reference_date: Optional date/datetime used to check
-            date_start/date_end validity; defaults to now() when not
-            provided. A naive datetime is converted to the company's
-            local calendar date before comparison (see
-            :func:`l10n_br_fiscal.tools.fiscal_reference_date`).
+        :param reference_date: Optional datetime checked against date_start
+            and date_end; defaults to now.
         :return: A recordset of matching
             l10n_br_fiscal.tax.definition.
         """
 
         if not self:
             return self
-
-        reference_date = tools.fiscal_reference_date(company, reference_date)
 
         if not ncm:
             ncm = product.ncm_id
@@ -504,12 +494,6 @@ class TaxDefinition(models.Model):
         ]
         domain += tools.date_validity_domain(reference_date or fields.Datetime.now())
         domain += [
-            "|",
-            ("date_start", "=", False),
-            ("date_start", "<=", reference_date),
-            "|",
-            ("date_end", "=", False),
-            ("date_end", ">=", reference_date),
             "|",
             ("state_to_ids", "=", False),
             ("state_to_ids", "=", partner.state_id.id),
