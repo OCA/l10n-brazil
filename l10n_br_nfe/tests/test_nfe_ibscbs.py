@@ -50,13 +50,16 @@ class TestNFeIBSCBS(TransactionCase):
         # Tax classification (cClassTrib) required to export the IBSCBS group
         cls.tax_classification = cls.env.ref("l10n_br_fiscal.tax_classification_000001")
 
-        # Create fiscal document
+        # Create fiscal document. The emission date is set because the
+        # split of the IBS between state and municipality depends on its
+        # year: without it the export would follow the current date
         cls.document = cls.env["l10n_br_fiscal.document"].create(
             {
                 "company_id": cls.company.id,
                 "partner_id": cls.partner.id,
                 "fiscal_operation_type": "out",
                 "document_type_id": cls.env.ref("l10n_br_fiscal.document_55").id,
+                "document_date": "2026-06-15 12:00:00",
             }
         )
 
@@ -69,6 +72,14 @@ class TestNFeIBSCBS(TransactionCase):
         }
         vals.update(extra_vals)
         return self.env["l10n_br_fiscal.document.line"].create(vals)
+
+    def _create_ibs_line(self, ibs_value, ibs_base, **extra_vals):
+        """Line with the 0.1% IBS of the transition years"""
+        line = self._create_line(tax_classification_id=self.tax_classification.id)
+        line.write(
+            dict(extra_vals, ibs_percent=0.1, ibs_base=ibs_base, ibs_value=ibs_value)
+        )
+        return line
 
     def _export_ibscbs(self, line):
         """Build the IBSCBS binding through the framework per tag hooks"""
@@ -305,6 +316,66 @@ class TestNFeIBSCBS(TransactionCase):
         self.assertEqual(result.gIBSCBS.gIBSMun.vIBSMun, "0.00")
         self.assertEqual(result.gIBSCBS.gIBSMun.pIBSMun, "0.0000")
 
+    def test_export_ibscbs_ibs_whole_state_in_2026(self):
+        """Test the whole IBS is the state one in a 2026 document"""
+        line = self._create_ibs_line(ibs_value=7.51, ibs_base=7508.40)
+
+        result = self._export_ibscbs(line)
+        self.assertEqual(result.gIBSCBS.gIBSUF.pIBSUF, "0.1000")
+        self.assertEqual(result.gIBSCBS.gIBSUF.vIBSUF, "7.51")
+        self.assertEqual(result.gIBSCBS.gIBSMun.pIBSMun, "0.0000")
+        self.assertEqual(result.gIBSCBS.gIBSMun.vIBSMun, "0.00")
+
+    def test_export_ibscbs_ibs_split_in_2027_and_2028(self):
+        """Test the IBS is half state, half municipal in 2027 and 2028"""
+        line = self._create_ibs_line(ibs_value=7.51, ibs_base=7508.40)
+
+        for year in (2027, 2028):
+            with self.subTest(year=year):
+                self.document.document_date = f"{year}-03-10 12:00:00"
+                result = self._export_ibscbs(line)
+                self.assertEqual(result.gIBSCBS.gIBSUF.pIBSUF, "0.0500")
+                self.assertEqual(result.gIBSCBS.gIBSMun.pIBSMun, "0.0500")
+                # an odd cent cannot be halved: the two parts still add up
+                # to the IBS of the item, each within the 0.01 tolerance of
+                # base x rate (3.7542)
+                self.assertEqual(result.gIBSCBS.gIBSUF.vIBSUF, "3.75")
+                self.assertEqual(result.gIBSCBS.gIBSMun.vIBSMun, "3.76")
+                self.assertEqual(result.gIBSCBS.vIBS, "7.51")
+
+    def test_export_ibscbs_ibs_split_follows_local_emission_year(self):
+        """Test the split follows the year of the exported emission date"""
+        line = self._create_ibs_line(ibs_value=7.51, ibs_base=7508.40).with_context(
+            tz="America/Sao_Paulo"
+        )
+
+        # 22:00 of 2026-12-31 in Brazil: still a 2026 document
+        self.document.document_date = "2027-01-01 01:00:00"
+        result = self._export_ibscbs(line)
+        self.assertEqual(result.gIBSCBS.gIBSUF.pIBSUF, "0.1000")
+        self.assertEqual(result.gIBSCBS.gIBSMun.pIBSMun, "0.0000")
+
+        # midnight of 2027-01-01 in Brazil
+        self.document.document_date = "2027-01-01 03:00:00"
+        result = self._export_ibscbs(line)
+        self.assertEqual(result.gIBSCBS.gIBSUF.pIBSUF, "0.0500")
+        self.assertEqual(result.gIBSCBS.gIBSMun.pIBSMun, "0.0500")
+
+    def test_export_ibscbs_gred_split_in_2027(self):
+        """Test the effective rate of each half of a reduced IBS in 2027"""
+        self.document.document_date = "2027-03-10 12:00:00"
+        line = self._create_ibs_line(
+            ibs_value=3.00, ibs_base=7508.40, ibs_reduction=60.0
+        )
+
+        result = self._export_ibscbs(line)
+        self.assertEqual(result.gIBSCBS.gIBSUF.gRed.pRedAliq, "60.0000")
+        self.assertEqual(result.gIBSCBS.gIBSUF.gRed.pAliqEfet, "0.0200")
+        self.assertEqual(result.gIBSCBS.gIBSMun.gRed.pRedAliq, "60.0000")
+        self.assertEqual(result.gIBSCBS.gIBSMun.gRed.pAliqEfet, "0.0200")
+        self.assertEqual(result.gIBSCBS.gIBSUF.vIBSUF, "1.50")
+        self.assertEqual(result.gIBSCBS.gIBSMun.vIBSMun, "1.50")
+
     def test_compute_nfe40_ibscbstot_fields_empty(self):
         """Test _compute_nfe40_IBSCBSTot_fields with no lines"""
         self.document.fiscal_line_ids = False
@@ -387,6 +458,28 @@ class TestNFeIBSCBS(TransactionCase):
         self.assertEqual(result.gIBS.gIBSUF.vIBSUF, "10.00")
         self.assertIsNotNone(result.gCBS)
 
+    def test_export_ibscbstot_ibs_split_in_2027(self):
+        """Test the IBS totals of a 2027 document add up the split items"""
+        self.document.document_date = "2027-03-10 12:00:00"
+        lines = self._create_ibs_line(ibs_value=7.51, ibs_base=7508.40)
+        lines |= self._create_ibs_line(ibs_value=0.03, ibs_base=30.00)
+
+        items = [self._export_ibscbs(line).gIBSCBS for line in lines]
+        result = self._export_ibscbstot()
+        self.assertEqual(result.gIBS.vIBS, "7.54")
+        # halving the total would give 3.77 + 3.77, which is not what the
+        # items inform: 3.75 + 0.01 and 3.76 + 0.02
+        self.assertEqual(result.gIBS.gIBSUF.vIBSUF, "3.76")
+        self.assertEqual(result.gIBS.gIBSMun.vIBSMun, "3.78")
+        self.assertEqual(
+            Decimal(result.gIBS.gIBSUF.vIBSUF),
+            sum(Decimal(item.gIBSUF.vIBSUF) for item in items),
+        )
+        self.assertEqual(
+            Decimal(result.gIBS.gIBSMun.vIBSMun),
+            sum(Decimal(item.gIBSMun.vIBSMun) for item in items),
+        )
+
     def test_export_ibscbstot_without_tax_classification(self):
         """Test IBSCBSTot is not exported when no line has a classification"""
         line = self._create_line()
@@ -436,6 +529,8 @@ class TestNFeVItemVNFTot(TransactionCase):
                 "fiscal_operation_type": "out",
                 "fiscal_operation_id": cls.env.ref("l10n_br_fiscal.fo_venda").id,
                 "document_type_id": cls.env.ref("l10n_br_fiscal.document_55").id,
+                # the split of the IBS depends on the emission year
+                "document_date": "2026-06-15 12:00:00",
             }
         )
 
