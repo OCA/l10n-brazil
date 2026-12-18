@@ -156,10 +156,6 @@ class FiscalDocumentLine(models.Model):
             return self.move_id.invoice_date
         return reference_date
 
-    @api.depends("move_id.invoice_date")
-    def _compute_fiscal_tax_ids(self):
-        return super()._compute_fiscal_tax_ids()
-
     @api.onchange("product_id")
     def _inverse_product_id(self):
         for line in self:

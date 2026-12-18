@@ -76,10 +76,6 @@ class PurchaseOrderLine(models.Model):
             return self.order_id.date_order
         return reference_date
 
-    @api.depends("order_id.date_order")
-    def _compute_fiscal_tax_ids(self):
-        return super()._compute_fiscal_tax_ids()
-
     @api.depends("product_id", "fiscal_operation_id")
     def _compute_price_unit_fiscal(self):
         # The core purchase module already computes price_unit from seller
