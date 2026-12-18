@@ -76,17 +76,6 @@ class PurchaseOrderLine(models.Model):
             return self.order_id.date_order
         return reference_date
 
-    # Only an onchange (not an @api.depends): action_confirm() itself writes
-    # date_order, and @api.depends would recompute fiscal_tax_ids (and its
-    # cfop_id side effect) on every such write, including ones made by code,
-    # which broke computes elsewhere that depend on cfop_id (e.g. commission).
-    # An onchange only ever runs from interactive form edits.
-    @api.onchange("order_id.date_order")
-    def _onchange_date_order_br(self):
-        for line in self:
-            line._compute_fiscal_operation_line_id()
-            line._compute_fiscal_tax_ids()
-
     @api.depends("product_id", "fiscal_operation_id")
     def _compute_price_unit_fiscal(self):
         # The core purchase module already computes price_unit from seller
