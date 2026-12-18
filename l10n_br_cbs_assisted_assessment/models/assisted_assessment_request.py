@@ -340,6 +340,7 @@ class AssistedAssessmentRequest(models.Model):
         """Advance pending requests without waiting for the callback."""
         for request in self.search(
             [("tribute", "=", TRIBUTE_CBS), ("state", "=", "requested")],
+            order="id asc",
             limit=POLL_LIMIT,
         ):
             try:
@@ -353,6 +354,7 @@ class AssistedAssessmentRequest(models.Model):
                 ("tribute", "=", TRIBUTE_CBS),
                 ("state", "in", ("notified", "downloaded")),
             ],
+            order="id asc",
             limit=POLL_LIMIT,
         ):
             try:
@@ -388,7 +390,10 @@ class AssistedAssessmentRequest(models.Model):
             period = period_model._get_or_create(company, TRIBUTE_CBS, per_apur)
             for service in DAILY_SERVICES:
                 try:
-                    period._create_request(service)
+                    # A refused transmission must not leave the draft that
+                    # _create_request inserts before calling the gateway.
+                    with self.env.cr.savepoint():
+                        period._create_request(service)
                 except UserError as error:
                     _logger.info(
                         "CBS assessment %s request skipped for %s: %s",

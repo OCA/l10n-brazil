@@ -10,6 +10,7 @@ from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
+from ..constants import POLL_LIMIT
 from ..models import receita_integra_rtc
 from .common import CLIENT_CLASS, CREDITS_FILE, DEBITS_FILE
 
@@ -516,3 +517,47 @@ class TestCbsTransport(TransactionCase):
         ):
             client._get_status(self.company, "ticket")
         self.assertIn("could not be reached", str(error.exception))
+
+    def test_signed_download_turns_connection_errors_into_user_errors(self):
+        client = self.env["l10n_br_cbs_assisted_assessment.client"]
+        with (
+            patch.object(
+                receita_integra_rtc.requests,
+                "get",
+                side_effect=receita_integra_rtc.requests.ConnectionError("down"),
+            ),
+            self.assertRaises(UserError) as error,
+        ):
+            client._download("https://storage.example.com/file.json")
+        self.assertIn("could not be reached", str(error.exception))
+
+    def test_poll_cron_reaches_the_oldest_pending_request(self):
+        queued = self.request_model.search(
+            [("tribute", "=", "cbs"), ("state", "=", "requested")]
+        )
+        queued.write({"state": "draft"})
+        oldest = self._new_request(state="requested", ticket="oldest")
+        for index in range(POLL_LIMIT):
+            self._new_request(state="requested", ticket=f"newer-{index}")
+        seen = []
+        with patch.object(
+            type(self.request_model),
+            "_check_status",
+            autospec=True,
+            side_effect=lambda request: seen.append(request.id),
+        ):
+            self.request_model._cron_poll_requests()
+        self.assertEqual(seen[0], oldest.id)
+        self.assertEqual(len(seen), POLL_LIMIT)
+        self.assertLess(seen[0], seen[-1])
+
+    def test_daily_cron_discards_a_draft_when_transmission_fails(self):
+        before = self.request_model.search([])
+        with patch.object(
+            type(self.request_model),
+            "action_transmit",
+            autospec=True,
+            side_effect=UserError("gateway down"),
+        ):
+            self.request_model._cron_request_daily()
+        self.assertFalse(self.request_model.search([]) - before)
