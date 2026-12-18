@@ -65,3 +65,8 @@ WEBHOOK_ROUTE = "/l10n_br_cbs_assessment/webhook"
 # Requests are polled as a recovery path, because the callback is not always
 # delivered by the gateway.
 POLL_LIMIT = 50
+
+# A request that failed a poll waits this long before the cron tries it again,
+# so a permanent failure does not occupy every following batch. The poll cron
+# itself runs every 15 minutes.
+POLL_RETRY_MINUTES = 15
