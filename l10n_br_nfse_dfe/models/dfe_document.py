@@ -10,7 +10,7 @@ from brazilfiscalreport.danfse import Danfse
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..constants.nfse_dfe import NFSE_STATE_LABELS
+from ..constants.nfse_dfe import NFSE_CANCEL_EVENT_CODES, NFSE_STATE_LABELS
 
 
 class L10nBrFiscalDfeDocument(models.Model):
@@ -50,6 +50,12 @@ class L10nBrFiscalDfeDocument(models.Model):
         if self.fiscal_type == "nfse":
             return NFSE_STATE_LABELS.get(self.document_state, self.document_state)
         return super()._get_document_state_label()
+
+    def _dfe_is_cancel_event(self, dfe):
+        self.ensure_one()
+        if self.fiscal_type == "nfse" and dfe.event_type_dfe in NFSE_CANCEL_EVENT_CODES:
+            return True
+        return super()._dfe_is_cancel_event(dfe)
 
     def import_document(self):
         if self.fiscal_type != "nfse":
