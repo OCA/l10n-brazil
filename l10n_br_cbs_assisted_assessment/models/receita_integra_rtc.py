@@ -140,7 +140,12 @@ class ReceitaIntegraRtc(models.AbstractModel):
         No authorization header is sent, because the signature already carries
         the authorisation and an extra header would invalidate it.
         """
-        response = requests.get(signed_url, timeout=DOWNLOAD_TIMEOUT)
+        try:
+            response = requests.get(signed_url, timeout=DOWNLOAD_TIMEOUT)
+        except requests.RequestException as error:
+            raise UserError(
+                _("The tax administration could not be reached: %s", error)
+            ) from error
         if response.status_code >= 400:
             raise UserError(
                 _(
