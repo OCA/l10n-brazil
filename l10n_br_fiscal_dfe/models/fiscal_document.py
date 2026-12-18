@@ -32,10 +32,32 @@ class FiscalDocument(models.Model):
         if inbox:
             inbox.invalidate_recordset(["fiscal_document_id"])
 
+    def _log_dfe_import_history(self):
+        """Log the confirmed fiscal-document link on the canonical inbox."""
+        keys = {
+            variant
+            for key in self.mapped("document_key")
+            if key
+            for variant in (key, key.replace(" ", ""))
+        }
+        if not keys:
+            return
+        inbox = self.env["l10n_br_fiscal_dfe.document"].search(
+            [("access_key", "in", list(keys))]
+        )
+        for document in self.filtered("imported_document"):
+            for row in inbox:
+                if (
+                    row.company_id == document.company_id
+                    and row.fiscal_document_id == document
+                ):
+                    row._log_dfe_history("import", imported_document=document)
+
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
         records._invalidate_dfe_inbox_link()
+        records._log_dfe_import_history()
         return records
 
     def write(self, vals):
@@ -45,6 +67,7 @@ class FiscalDocument(models.Model):
         result = super().write(vals)
         if watched.intersection(vals):
             self._invalidate_dfe_inbox_link()
+            self._log_dfe_import_history()
         return result
 
     def unlink(self):
