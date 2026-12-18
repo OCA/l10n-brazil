@@ -2,3 +2,4 @@
 odoo-test-helper  # Needed by spec_driven_model
 pyopenssl==22.1.0
 xmldiff
+odoo-addon-sale_stock_picking_invoicing @ git+https://github.com/OCA/account-invoicing.git@refs/pull/2535/head#subdirectory=setup/sale_stock_picking_invoicing
