@@ -195,6 +195,14 @@ msgid "Fiscal Operation"
 msgstr ""
 
 #. module: l10n_br_purchase_dfe
+#. odoo-python
+#: code:addons/l10n_br_purchase_dfe/models/purchase_order.py:0
+#: model:mail.activity.type,name:l10n_br_purchase_dfe.mail_activity_dfe_linked_order_cancelled_at_source
+#: model:mail.activity.type,summary:l10n_br_purchase_dfe.mail_activity_dfe_linked_order_cancelled_at_source
+msgid "Fiscal document cancelled at the source"
+msgstr ""
+
+#. module: l10n_br_purchase_dfe
 #: model:ir.model,name:l10n_br_purchase_dfe.model_l10n_br_fiscal_dfe_document
 msgid "Fiscal document from distribution service"
 msgstr ""
@@ -295,6 +303,12 @@ msgstr ""
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__name
 msgid "Name"
+msgstr ""
+
+#. module: l10n_br_purchase_dfe
+#. odoo-python
+#: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
+msgid "None"
 msgstr ""
 
 #. module: l10n_br_purchase_dfe
@@ -404,6 +418,14 @@ msgstr ""
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
+msgid ""
+"The fiscal document linked to this purchase order was cancelled at the "
+"source."
+msgstr ""
+
+#. module: l10n_br_purchase_dfe
+#. odoo-python
+#: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "This document cannot be imported because the recipient rejected it."
 msgstr ""
 
@@ -473,6 +495,12 @@ msgstr ""
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__uom_id
 msgid "Unit of Measure"
+msgstr ""
+
+#. module: l10n_br_purchase_dfe
+#. odoo-python
+#: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
+msgid "Unknown supplier"
 msgstr ""
 
 #. module: l10n_br_purchase_dfe
