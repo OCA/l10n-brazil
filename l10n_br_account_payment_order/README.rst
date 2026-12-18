@@ -189,6 +189,19 @@ por isso considere e é RECOMENDADO incluir esse módulo na implementação
 para corrigir esse problema. A inclusão da dependência desse módulo aqui
 está pendente de aprovação.
 
+**Split Payment do IBS/CBS (LC 214/2025):** o layout do CNAB 240 (Layout
+Padrão Febraban 240 posições) passou a prever registros opcionais com os
+dados fiscais e os valores dos tributos. Como o registro é opcional e
+depende do Banco aceitar a versão do layout que o prevê, o envio é feito
+apenas quando a opção **Informar Split Payment (IBS/CBS)** está marcada
+na **Configuração CNAB** e para a Reconciliação é necessário informar as
+**Contas Contábeis do CBS e IBS**; a geração do registro no arquivo e a
+leitura dele no retorno são responsabilidade do módulo que implementa a
+biblioteca do CNAB. A Chave do Documento Fiscal e os valores de IBS/CBS
+são preenchidos a partir do Documento Fiscal da Fatura quando o módulo
+fiscal está instalado, rateados entre as parcelas do título, veja
+https://github.com/OCA/l10n-brazil/issues/5146 .
+
 Usage
 =====
 
@@ -241,6 +254,15 @@ Known issues / Roadmap
 
 Changelog
 =========
+
+16.0.9.5.0 (2026-10-28)
+-----------------------
+
+- [ADD] Campo use_split_payment na Configuração do CNAB e o método
+  \_prepare_split_payment_vals na linha de pagamento: dados do Split
+  Payment do IBS/CBS (LC 214/2025) incluídos no dicionário do Boleto
+  montado pelo \_prepare_boleto_line_vals (o módulo processador do CNAB
+  só mapeia o retorno)
 
 16.0.9.0.0 (2025-10-02)
 -----------------------
