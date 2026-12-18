@@ -4,6 +4,7 @@
 import logging
 
 from odoo import http
+from odoo.tools import config
 
 from .constants import WEBHOOK_ROUTE
 
@@ -13,10 +14,11 @@ _logger = logging.getLogger(__name__)
 def post_load():
     """Resolve the database from the ``db`` query parameter on the webhook.
 
-    The tax administration calls the callback without an Odoo session. When the
-    server exposes more than one database, a sessionless request cannot tell
-    which one to open and the route answers 404 before the controller runs.
-    Same approach used by OCA queue_job for ``/queue_job/runjob``.
+    The tax administration calls the callback without an Odoo session. The
+    ``db`` query parameter is accepted only when the server allows listing
+    databases, and only for a name that passes ``dbfilter``. With
+    ``list_db = False`` the route leaves the database unresolved, and a
+    sessionless request answers 404 unless Odoo already selected the database.
     """
     _logger.info(
         "Apply Request._get_session_and_dbname monkey patch to capture db"
@@ -30,7 +32,7 @@ def post_load():
         candidate = self.httprequest.args.get("db")
         if not dbname and candidate and path.startswith(f"{WEBHOOK_ROUTE}/"):
             host = self.httprequest.environ.get("HTTP_HOST")
-            if candidate in http.db_list(force=True, host=host):
+            if candidate in http.db_list(force=config["list_db"], host=host):
                 dbname = candidate
                 session.db = candidate
         return session, dbname

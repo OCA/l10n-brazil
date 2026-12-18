@@ -1,3 +1,7 @@
+.. image:: https://odoo-community.org/readme-banner-image
+   :target: https://odoo-community.org/get-involved?utm_source=readme
+   :alt: Odoo Community Association
+
 ===========================================
 Brazilian CBS Assisted Assessment Transport
 ===========================================
@@ -13,7 +17,7 @@ Brazilian CBS Assisted Assessment Transport
 .. |badge1| image:: https://img.shields.io/badge/maturity-Beta-yellow.png
     :target: https://odoo-community.org/page/development-status
     :alt: Beta
-.. |badge2| image:: https://img.shields.io/badge/licence-AGPL--3-blue.png
+.. |badge2| image:: https://img.shields.io/badge/license-AGPL--3-blue.png
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fl10n--brazil-lightgray.png?logo=github
@@ -94,6 +98,9 @@ não são impostos pelo addon:
   ``web.base.url`` apontando para o endereço público; uma URL HTTP só
   gera um aviso no log, para a homologação poder ser exercitada numa
   instância de desenvolvimento.
+- a URL embute ``?db=`` com o nome do banco. Com ``list_db = False``, o
+  servidor não usa esse parâmetro para escolher o banco. O callback só
+  entra se o próprio Odoo já tiver resolvido o banco da requisição.
 
 O endpoint de abertura aceita **4 chamadas por dia** por credencial e
 API e responde HTTP 429 acima disso. O addon conta as chamadas por
