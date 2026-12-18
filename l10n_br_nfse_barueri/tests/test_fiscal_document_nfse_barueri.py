@@ -8,7 +8,14 @@ from datetime import datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from nfselib.barueri.nfse import NFSeRegistroTipo1, NFSeRegistroTipo2
+from nfselib.barueri.nfse import (
+    NFSeRegistroTipo1,
+    NFSeRegistroTipo2,
+    NFSeRegistroTipo3,
+    NFSeRegistroTipo4,
+    NFSeRegistroTipo9,
+)
+from nfselib.barueri.rps import RPS, RegistroTipo2, RegistroTipo3, RegistroTipo9
 from requests.exceptions import ConnectionError as RequestsConnectionError
 from xmldiff import main
 
@@ -21,12 +28,14 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_EDOC_AUTORIZADA,
     SITUACAO_EDOC_CANCELADA,
     SITUACAO_EDOC_ENVIADA,
+    SITUACAO_EDOC_REJEITADA,
 )
 from odoo.addons.l10n_br_nfse.tests.test_fiscal_document_nfse_common import (
     TestFiscalDocumentNFSeCommon,
 )
 
 from ... import l10n_br_nfse_barueri
+from ..models.document import parse_linha_exporta
 
 _logger = logging.getLogger(__name__)
 
@@ -204,7 +213,7 @@ class TestFiscalDocumentNFSeBarueri(TestFiscalDocumentNFSeCommon):
         header = NFSeRegistroTipo1()
         return "\n".join((header.exportar(), record.exportar())).encode("latin1")
 
-    def test_retry_download_without_resending_the_rps(self):
+    def _barueri_document_ready_to_send(self):
         document = self._barueri_document_with_receipt()
         document.authorization_event_id.lot_receipt_number = False
         document.write(
@@ -214,6 +223,10 @@ class TestFiscalDocumentNFSeBarueri(TestFiscalDocumentNFSeCommon):
                 "date_in_out": datetime(2020, 6, 4, 11, 58, 46),
             }
         )
+        return document
+
+    def test_retry_download_without_resending_the_rps(self):
+        document = self._barueri_document_ready_to_send()
         processor = MagicMock()
         processor.processar_documento.return_value = [
             SimpleNamespace(
@@ -330,3 +343,274 @@ class TestFiscalDocumentNFSeBarueri(TestFiscalDocumentNFSeCommon):
                 html, _render_type = report._render_qweb_html(report, document.ids)
                 self.assertIn(b"NOTA FISCAL ELETR", html)
                 self.assertEqual(html.count(b"data:image/"), 2 if city_logo else 1)
+
+    def test_parse_barueri_return_records(self):
+        for record_type in (
+            NFSeRegistroTipo1,
+            NFSeRegistroTipo2,
+            NFSeRegistroTipo3,
+            NFSeRegistroTipo4,
+            NFSeRegistroTipo9,
+        ):
+            with self.subTest(record_type=record_type):
+                line = record_type().exportar()
+                record = parse_linha_exporta(line)
+                self.assertIsInstance(record, record_type)
+                self.assertEqual(record.campos[0].valor, line[0])
+        line = "5" + NFSeRegistroTipo4().exportar()[1:]
+        self.assertEqual(parse_linha_exporta(line).campos[0].valor, "5")
+        with self.assertRaisesRegex(ValueError, "Tipo de registro desconhecido: 8"):
+            parse_linha_exporta("8")
+
+    def test_invoice_action_and_unavailable_url(self):
+        document = self.nfse_same_state
+        self.company.city_id = self.env.ref("l10n_br_base.city_3505708")
+        document.verify_code = False
+        self.assertFalse(document.url_nfse_barueri)
+
+        document.verify_code = "ABC123"
+        move = self.env["account.move"].new({"fiscal_document_id": document.id})
+        self.assertEqual(
+            move.action_open_nfse_barueri(), document.action_open_nfse_barueri()
+        )
+        self.assertTrue(document.url_nfse_barueri)
+        self.company.city_id = self.env.ref("l10n_br_base.city_3132404")
+        self.assertFalse(document.url_nfse_barueri)
+
+    def test_serialize_cancellation_with_retention_and_individual_recipient(self):
+        document = self.nfse_same_state
+        document.document_number = "55"
+        document.document_date = datetime(2026, 1, 1, 10, 0)
+        document.date_in_out = document.document_date
+        document.authorization_date = datetime(2026, 1, 1, 11, 0)
+        document.cancel_reason = "Correção da nota"
+        service = document._serialize_barueri_dados_servico()
+        service.update({"valor_ir_retido": 12.34, "valor_pis_retido": 1.25})
+        recipient = document._serialize_barueri_dados_tomador()
+        recipient.update({"cnpj": False, "cpf": "12345678909"})
+        with patch.object(
+            type(document), "_serialize_barueri_dados_servico", return_value=service
+        ), patch.object(
+            type(document), "_serialize_barueri_dados_tomador", return_value=recipient
+        ):
+            lines = (
+                document._serialize_barueri_lote_rps(cancel=True).decode().splitlines()
+            )
+        self.assertEqual([line[0] for line in lines], list("1233459"))
+        record = RegistroTipo2.from_line(lines[1])
+        self.assertEqual(record.SituacaoRPS, "C")
+        self.assertEqual(record.NumeroNFeCancelada, "0000055")
+        self.assertEqual(record.DataEmissaoNFeCancelada, "20260101")
+        self.assertEqual(record.DescricaoCancelamento.strip(), "Correcao da nota")
+        self.assertEqual(record.IndicadorCPFCNPJTomador, "1")
+        self.assertEqual(record.CPFCNPJTomador, "00012345678909")
+        self.assertEqual(int(record.ValorTotalRetencoes), 1359)
+        retentions = [RegistroTipo3.from_line(line) for line in lines[2:4]]
+        self.assertEqual(
+            [(item.CodigoOutrosValores, int(item.Valor)) for item in retentions],
+            [("01", 1234), ("02", 125)],
+        )
+        trailer = RegistroTipo9.from_line(lines[-1])
+        self.assertEqual(int(trailer.NumeroTotalLinhas), len(lines))
+        self.assertEqual(int(trailer.ValorTotalValores), 1359)
+
+    def test_serialize_without_recipient_tax_id(self):
+        document = self.nfse_same_state
+        document.document_date = datetime(2026, 1, 1, 10, 0)
+        document.date_in_out = document.document_date
+        recipient = document._serialize_barueri_dados_tomador()
+        recipient.update({"cnpj": False, "cpf": False})
+        with patch.object(
+            type(document), "_serialize_barueri_dados_tomador", return_value=recipient
+        ):
+            lines = document._serialize_barueri_lote_rps().decode().splitlines()
+        record = RegistroTipo2.from_line(lines[1])
+        self.assertEqual(record.IndicadorCPFCNPJTomador, "1")
+        self.assertEqual(record.CPFCNPJTomador, "0" * 14)
+
+        with patch.object(RPS, "exportar", return_value=b"rps"):
+            self.assertEqual(document._serialize_barueri_lote_rps(), b"rps")
+        with patch.object(RPS, "exportar", return_value=None):
+            with self.assertRaisesRegex(ValueError, "formato"):
+                document._serialize_barueri_lote_rps()
+
+    def test_send_with_immediate_authorization(self):
+        document = self._barueri_document_ready_to_send()
+        processor = MagicMock()
+        processor.processar_documento.return_value = [
+            SimpleNamespace(
+                webservice="NFeLoteBaixarArquivo",
+                resposta=SimpleNamespace(ProtocoloRemessa="123"),
+            ),
+            SimpleNamespace(
+                webservice="NFeLoteStatusArquivo",
+                resposta=SimpleNamespace(
+                    ListaNfeArquivosRPS=SimpleNamespace(
+                        SituacaoArq="1", NomeArqRetorno="123.txt"
+                    )
+                ),
+            ),
+        ]
+        processor.baixar_lote_rps.return_value.retorno.ArquivoRPSBase64 = (
+            self._barueri_return_file("A")
+        )
+        with patch.object(
+            type(document), "_processador_erpbrasil_nfse", return_value=processor
+        ), patch.object(
+            type(document), "_baixar_xml_nfse", return_value="<nfse/>"
+        ), patch.object(type(document), "make_pdf"):
+            document.action_document_send()
+
+        processor.baixar_lote_rps.assert_called_once_with("123.txt")
+        self.assertEqual(document.state_edoc, SITUACAO_EDOC_AUTORIZADA)
+        self.assertEqual(document.authorization_protocol, "123")
+        self.assertEqual(document.authorization_file_id.raw, b"<nfse/>")
+
+    def test_send_rejected_without_protocol(self):
+        document = self._barueri_document_ready_to_send()
+        processor = MagicMock()
+        processor.processar_documento.return_value = [
+            SimpleNamespace(
+                webservice="NFeLoteBaixarArquivo",
+                resposta=SimpleNamespace(
+                    ProtocoloRemessa=None,
+                    ListaMensagemRetorno=SimpleNamespace(
+                        MensagemRetorno=[
+                            SimpleNamespace(
+                                Codigo="E1", Mensagem="Invalid RPS", Correcao=None
+                            ),
+                            SimpleNamespace(
+                                Codigo="E2", Mensagem="Invalid data", Correcao="Fix RPS"
+                            ),
+                        ]
+                    ),
+                ),
+            )
+        ]
+        with patch.object(
+            type(document), "_processador_erpbrasil_nfse", return_value=processor
+        ):
+            document.action_document_send()
+
+        self.assertEqual(document.state_edoc, SITUACAO_EDOC_REJEITADA)
+        self.assertEqual(document.status_code, "3")
+        self.assertIn("E1 - Invalid RPS", document.edoc_error_message)
+        self.assertIn("E2 - Invalid data", document.edoc_error_message)
+        self.assertIn("Fix RPS", document.edoc_error_message)
+        self.assertFalse(document.authorization_event_id.lot_receipt_number)
+
+    def test_send_processed_with_return_file_errors(self):
+        document = self._barueri_document_ready_to_send()
+        processor = MagicMock()
+        processor.processar_documento.return_value = [
+            SimpleNamespace(
+                webservice="NFeLoteEnviarArquivo",
+                resposta=SimpleNamespace(ProtocoloRemessa="123"),
+            ),
+            SimpleNamespace(
+                webservice="NFeLoteStatusArquivo",
+                resposta=SimpleNamespace(
+                    ListaNfeArquivosRPS=SimpleNamespace(
+                        SituacaoArq="2", NomeArqRetorno="errors.txt"
+                    )
+                ),
+            ),
+        ]
+        result = processor.baixar_lote_rps.return_value
+        result.resposta.ListaMensagemRetorno.Codigo = "OK200"
+        result.retorno.ArquivoRPSBase64 = b"RPS000;102;xx;103;999;"
+        with patch.object(
+            type(document), "_processador_erpbrasil_nfse", return_value=processor
+        ):
+            document.action_document_send()
+
+        processor.baixar_lote_rps.assert_called_once_with("errors.txt")
+        self.assertEqual(document.state_edoc, SITUACAO_EDOC_REJEITADA)
+        self.assertEqual(document.status_code, "2")
+        for message in (
+            "000 - Layout Inv",
+            "102 - inv",
+            "103 - Vers",
+            "999 - Erro desconhecido",
+        ):
+            self.assertIn(message, document.edoc_error_message)
+
+    def test_send_with_existing_authorization_protocol(self):
+        document = self._barueri_document_ready_to_send()
+        document.authorization_event_id.protocol_number = "123"
+        processor = MagicMock()
+        with patch.object(
+            type(document), "_processador_erpbrasil_nfse", return_value=processor
+        ):
+            document._eletronic_document_send()
+        processor.processar_documento.assert_not_called()
+        self.assertEqual(document.status_code, "0")
+
+    def test_status_without_receipt(self):
+        document = self._barueri_document_with_receipt()
+        document.authorization_event_id.lot_receipt_number = False
+        document.write({"state_edoc": SITUACAO_EDOC_ENVIADA, "status_code": "-1"})
+        with patch.object(type(document), "_processador_erpbrasil_nfse") as processor:
+            document._document_status()
+            document._cron_document_status_barueri()
+        processor.assert_not_called()
+        self.assertEqual(document.state_edoc, SITUACAO_EDOC_ENVIADA)
+
+    def test_immediate_cancellation_confirmation(self):
+        document = self._barueri_document_with_receipt()
+        document.state_edoc = SITUACAO_EDOC_AUTORIZADA
+        processor = MagicMock()
+        processor.envia_documento.return_value = SimpleNamespace(
+            resposta=SimpleNamespace(ProtocoloRemessa="456"),
+            envio_xml="<cancel/>",
+        )
+        processor.analisa_retorno_consulta.return_value = (1, "Processed")
+        consulta = processor.consulta_nfse_rps.return_value
+        consulta.resposta.ListaNfeArquivosRPS.NomeArqRetorno = "456.txt"
+        processor.baixar_lote_rps.return_value.retorno.ArquivoRPSBase64 = (
+            self._barueri_return_file("C")
+        )
+        with patch.object(
+            type(document), "_processador_erpbrasil_nfse", return_value=processor
+        ), patch.object(
+            type(document), "serialize_nfse_barueri"
+        ) as serialize, patch.object(type(document), "cancel_move_ids") as cancel_moves:
+            document._document_cancel("Justificativa para cancelar a NFS-e")
+
+        serialize.assert_called_once_with(cancel=True)
+        processor.baixar_lote_rps.assert_called_once_with("456.txt")
+        cancel_moves.assert_called_once()
+        self.assertEqual(document.state_edoc, SITUACAO_EDOC_CANCELADA)
+        self.assertEqual(document.cancel_event_id.state, "done")
+        self.assertEqual(document.cancel_event_id.protocol_number, "456")
+
+    def test_cancellation_without_confirmation_preserves_document(self):
+        document = self._barueri_document_with_receipt()
+        document.state_edoc = SITUACAO_EDOC_AUTORIZADA
+        processor = MagicMock()
+        processor.analisa_retorno_consulta.return_value = (1, "Processed")
+        with patch.object(
+            type(document), "_processador_erpbrasil_nfse", return_value=processor
+        ), patch.object(type(document), "serialize_nfse_barueri"):
+            processor.envia_documento.return_value.resposta.ProtocoloRemessa = None
+            with self.assertRaisesRegex(UserError, "did not confirm"):
+                document._document_cancel("Justificativa para cancelar a NFS-e")
+
+            processor.envia_documento.return_value.resposta.ProtocoloRemessa = "456"
+            consulta = processor.consulta_nfse_rps.return_value
+            consulta.resposta.ListaNfeArquivosRPS.NomeArqRetorno = False
+            self.assertFalse(document._cancel_document_barueri())
+            processor.baixar_lote_rps.assert_not_called()
+
+            consulta.resposta.ListaNfeArquivosRPS.NomeArqRetorno = "456.txt"
+            result = processor.baixar_lote_rps.return_value
+            result.retorno = None
+            self.assertFalse(document._cancel_document_barueri())
+
+            result.retorno = SimpleNamespace(
+                ArquivoRPSBase64=self._barueri_return_file("A")
+            )
+            self.assertFalse(document._cancel_document_barueri())
+
+        self.assertEqual(document.state_edoc, SITUACAO_EDOC_AUTORIZADA)
+        self.assertFalse(document.cancel_event_id)
