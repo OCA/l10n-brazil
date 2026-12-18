@@ -12,7 +12,7 @@ from lxml.etree import XMLSyntaxError
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..constants.nfe_dfe import SITUACAO_NFE
+from ..constants.nfe_dfe import NFE_CANCEL_EVENT_CODES, SITUACAO_NFE
 
 try:
     from brazilfiscalreport.danfe import Danfe
@@ -107,6 +107,12 @@ class L10nBrFiscalDfeDocument(models.Model):
         if self.fiscal_type != "nfe":
             return super()._get_document_state_label()
         return dict(SITUACAO_NFE).get(self.document_state, self.document_state)
+
+    def _dfe_is_cancel_event(self, dfe):
+        self.ensure_one()
+        if self.fiscal_type == "nfe" and dfe.event_type_dfe in NFE_CANCEL_EVENT_CODES:
+            return True
+        return super()._dfe_is_cancel_event(dfe)
 
     def create_nfe_md_action(self):
         self.ensure_one()

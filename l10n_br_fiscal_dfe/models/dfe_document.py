@@ -5,6 +5,8 @@ import re
 import zipfile
 from io import BytesIO
 
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -18,6 +20,8 @@ class L10nBrFiscalDfeDocument(models.Model):
     """
 
     _name = "l10n_br_fiscal_dfe.document"
+    _inherit = ["mail.thread"]
+    _mail_post_access = "read"
     _description = "Fiscal document from distribution service"
     _order = "id desc"
 
@@ -128,6 +132,49 @@ class L10nBrFiscalDfeDocument(models.Model):
         help="Why this document cannot be imported. Empty when the import "
         "can proceed.",
     )
+
+    def _creation_subtype(self):
+        # Lifecycle notes are logged explicitly; do not add a generic note.
+        return self.env["mail.message.subtype"]
+
+    def _creation_message(self):
+        return False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super(
+            L10nBrFiscalDfeDocument, self.with_context(mail_create_nolog=True)
+        ).create(vals_list)
+        for record in records:
+            record._log_dfe_history("capture", dfe=record.dfe_ids[:1])
+            imported_document = record.fiscal_document_id.filtered("imported_document")
+            if imported_document:
+                record._log_dfe_history("import", imported_document=imported_document)
+        return records
+
+    def write(self, vals):
+        old_states = (
+            {record.id: record.document_state for record in self}
+            if "document_state" in vals
+            else {}
+        )
+        result = super().write(vals)
+        if "document_state" in vals:
+            for record in self:
+                if record.document_state == old_states[record.id]:
+                    continue
+                event = False
+                if record.document_state == "3":
+                    event = record.dfe_ids.filtered(
+                        lambda dfe, inbox=record: dfe.document_type_dfe == "event"
+                        and inbox._dfe_is_cancel_event(dfe)
+                    )[:1]
+                record._log_dfe_history(
+                    "cancel" if record.document_state == "3" else "state",
+                    dfe=event,
+                    old_state=old_states[record.id],
+                )
+        return result
 
     @api.depends("access_key")
     def _compute_partner_id(self):
@@ -284,7 +331,153 @@ class L10nBrFiscalDfeDocument(models.Model):
         if is_complete or not self.dfe_ids.filtered(
             lambda dfe: dfe.document_type_dfe == "complete"
         ):
-            self.sudo().write(vals)
+            changes = {
+                name: value for name, value in vals.items() if self[name] != value
+            }
+            if changes:
+                self.sudo().write(vals)
+                self._log_dfe_history("update", fields=changes)
+
+    def _dfe_history_source(self):
+        """Return the fiscal type label used as the capture source."""
+        self.ensure_one()
+        fiscal_type = dict(self._fields["fiscal_type"].selection).get(
+            self.fiscal_type, self.fiscal_type
+        )
+        source = "ADN" if self.fiscal_type == "nfse" else "SEFAZ"
+        return f"{source} ({fiscal_type})"
+
+    def _dfe_history_state_label(self, state):
+        """Return the display label for a document state."""
+        self.ensure_one()
+        if not state:
+            return _("Empty")
+        if state == self.document_state:
+            return self._get_document_state_label()
+        historical_record = self.new(
+            {
+                "access_key": self.access_key,
+                "company_id": self.company_id.id,
+                "fiscal_type": self.fiscal_type,
+                "document_state": state,
+            },
+            origin=self,
+        )
+        return historical_record._get_document_state_label()
+
+    def _dfe_is_cancel_event(self, dfe):
+        """Whether this payload is the official cancellation of the note.
+
+        NF-e and NFS-e extend this with their own event codes. A class
+        attribute would keep only the last module loaded.
+        """
+        self.ensure_one()
+        return False
+
+    def _dfe_payload_log_values(self, dfe):
+        """Return only payload details missing from the existing audit note."""
+        self.ensure_one()
+        notes = self.env["mail.message"].search(
+            [("model", "=", self._name), ("res_id", "=", self.id)]
+        )
+        values = {}
+        for field_name, label in (
+            ("nsu", "NSU"),
+            ("schema_type", "Schema"),
+            ("event_type_dfe", "Event"),
+        ):
+            value = dfe[field_name]
+            if not value or not notes:
+                continue
+            marker = f"<p>{label}: "
+            if not any(
+                marker in (note.body or "") and str(value) in (note.body or "")
+                for note in notes
+            ):
+                values[field_name] = value
+        return values
+
+    def _log_dfe_payload_update(self, dfe, changes):
+        """Record payload details filled after its initial receipt."""
+        self.ensure_one()
+        details = [Markup("<p>Source: %s</p>") % self._dfe_history_source()]
+        if dfe.nsu:
+            details.append(Markup("<p>NSU: %s</p>") % dfe.nsu)
+        if changes.get("schema_type"):
+            details.append(Markup("<p>Schema: %s</p>") % dfe.schema_type)
+        if changes.get("event_type_dfe"):
+            details.append(
+                Markup("<p>Event: %s (%s)</p>")
+                % (dfe.event_type_dfe_label, dfe.event_type_dfe)
+            )
+        title = _("DF-e payload metadata updated.")
+        body = Markup("<p>%s</p>") % title + Markup("").join(details)
+        self._message_log(body=body)
+
+    def _dfe_import_already_logged(self, imported_document):
+        """Whether this fiscal document's import is already in the history.
+
+        The note title is translated, so the search uses the document link
+        Odoo writes into the message body.
+        """
+        self.ensure_one()
+        marker = (
+            'data-oe-model="l10n_br_fiscal.document" '
+            f'data-oe-id="{imported_document.id}"'
+        )
+        return self.env["mail.message"].search_count(
+            [
+                ("model", "=", self._name),
+                ("res_id", "=", self.id),
+                ("body", "ilike", marker),
+            ],
+            limit=1,
+        )
+
+    def _log_dfe_history(
+        self, event, dfe=None, fields=None, imported_document=None, old_state=False
+    ):
+        """Log a lifecycle event without notifying inbox users."""
+        self.ensure_one()
+        details = [Markup("<p>Source: %s</p>") % self._dfe_history_source()]
+        if dfe:
+            if dfe.nsu:
+                details.append(Markup("<p>NSU: %s</p>") % dfe.nsu)
+            if dfe.schema_type:
+                details.append(Markup("<p>Schema: %s</p>") % dfe.schema_type)
+            if dfe.document_type_dfe == "event" and dfe.event_type_dfe:
+                details.append(
+                    Markup("<p>Event: %s (%s)</p>")
+                    % (dfe.event_type_dfe_label, dfe.event_type_dfe)
+                )
+        if old_state is not False or event in ("cancel", "state"):
+            old_label = self._dfe_history_state_label(old_state)
+            new_label = self._dfe_history_state_label(self.document_state)
+            details.append(Markup("<p>State: %s → %s</p>") % (old_label, new_label))
+        if fields:
+            details.append(
+                Markup("<p>Updated fields: %s</p>")
+                % ", ".join(self._fields[name].string for name in sorted(fields))
+            )
+        if imported_document:
+            details.append(
+                Markup("<p>Fiscal document: %s</p>")
+                % imported_document._get_html_link()
+            )
+            if self._dfe_import_already_logged(imported_document):
+                return
+        titles = {
+            "capture": _("Document captured from the official distribution service."),
+            "complete": _("Complete XML received."),
+            "summary": _("Document summary received."),
+            "event": _("Official event received."),
+            "update": _("Document metadata updated from the source."),
+            "state": _("Document state updated from the source."),
+            "import": _("Document imported into the fiscal system."),
+            "cancel": _("Document officially cancelled at the source."),
+        }
+        body = Markup("<p>%s</p>") % titles[event] + Markup("").join(details)
+        self._message_log(body=body)
 
     def _get_complete_dfe(self):
         """Return the first complete DFe record (if any)."""

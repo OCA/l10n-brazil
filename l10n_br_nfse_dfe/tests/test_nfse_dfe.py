@@ -175,6 +175,36 @@ class TestNfseDfe(TransactionCase):
             self.addCleanup(patcher.stop)
         self.company._nfse_document_distribution()
 
+    def test_official_cancel_history_cites_the_nfse_cancel_event(self):
+        access_key = "9" * 50
+        document = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": access_key,
+                "company_id": self.company.id,
+                "fiscal_type": "nfse",
+                "document_state": "1",
+            }
+        )
+        payload = {
+            "dfe_document_id": document.id,
+            "access_key": access_key,
+            "company_id": self.company.id,
+            "document_type_dfe": "event",
+            "fiscal_type": "nfse",
+            "schema_type": "EVENTO",
+        }
+        self.env["l10n_br_fiscal_dfe.dfe"].create(
+            {**payload, "event_type_dfe": "105102"}
+        )
+        self.env["l10n_br_fiscal_dfe.dfe"].create(
+            {**payload, "event_type_dfe": "110111"}
+        )
+        document.document_state = "3"
+        body = document.message_ids[0].body
+        self.assertIn("officially cancelled", body)
+        self.assertIn("105102", body)
+        self.assertNotIn("110111", body)
+
     def test_lote_note_event_and_dedup(self):
         note = {
             "NSU": 10,

@@ -93,6 +93,39 @@ class DFe(models.Model):
             )
             record.display_name = f"{record.access_key} - {document_type}"
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        for record in records.filtered("dfe_document_id"):
+            record.dfe_document_id._log_dfe_history(
+                record.document_type_dfe, dfe=record
+            )
+        return records
+
+    def write(self, vals):
+        """Audit records linked to an inbox document after they are created.
+
+        The distribution processors create the payload first and add it to
+        the inbox afterwards. The link itself is the point where the source
+        and NSU can be logged for NF-e, NFS-e and other fiscal types.
+        """
+        before = {record.id: record.dfe_document_id for record in self}
+        result = super().write(vals)
+        for record in self:
+            document = record.dfe_document_id
+            if not document:
+                continue
+            if before.get(record.id) != document:
+                document._log_dfe_history(record.document_type_dfe, dfe=record)
+                continue
+            if not {"nsu", "schema_type", "event_type_dfe"}.intersection(vals):
+                continue
+            changes = document._dfe_payload_log_values(record)
+            if not changes:
+                continue
+            document._log_dfe_payload_update(record, changes)
+        return result
+
     def create_xml_attachment(self, xml):
         self.sudo().attachment_id = self.env["ir.attachment"].create(
             {
