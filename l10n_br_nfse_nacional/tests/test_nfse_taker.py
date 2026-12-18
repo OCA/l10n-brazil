@@ -69,6 +69,31 @@ class TestNfseTaker(TransactionCase):
         self.doc._check_nfse10_taker()
         self.assertEqual(self.doc.nfse10_toma, self.partner)
 
+    def test_foreign_taker_without_nif_and_reason_is_blocked(self):
+        self._strip_identification()
+        self.partner.write(
+            {"country_id": self.env.ref("base.us").id, "nif_motive_absence": False}
+        )
+        # the DPS would still go out with cNaoNIF 1: the check must catch it
+        self.assertEqual(self.partner.nfse10_cNaoNIF, "1")
+        with self.assertRaisesRegex(UserError, "no CNPJ/CPF"):
+            self.doc._check_nfse10_taker()
+        with self.assertRaisesRegex(UserError, "no CNPJ/CPF"):
+            self.doc.action_document_confirm()
+        self.assertEqual(self.doc.state_edoc, "em_digitacao")
+
+    def test_foreign_taker_with_nif_passes(self):
+        self.partner.write(
+            {
+                "country_id": self.env.ref("base.us").id,
+                "vat": "123456789",
+                "nif_motive_absence": False,
+            }
+        )
+        self.partner.invalidate_recordset()
+        self.assertTrue(self.partner.nfse10_NIF)
+        self.doc._check_nfse10_taker()
+
     def test_other_document_types_are_not_checked(self):
         self._strip_identification()
         with mock.patch(

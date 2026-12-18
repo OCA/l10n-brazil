@@ -485,6 +485,20 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
     def _nfse10_taker_identified(partner):
         return bool(partner.cnpj_cpf_stripped or partner.nfse10_cNaoNIF)
 
+    @staticmethod
+    def _nfse10_taker_declared(partner):
+        """Whether the customer is actually identified, for the optional check.
+
+        A foreign customer always exports a taker (cNaoNIF defaults to 1 when
+        nothing is filled in), so the DPS-side test is not enough here: it
+        needs the NIF or an explicit reason for its absence.
+        """
+        if partner.cnpj_cpf_stripped:
+            return True
+        if partner._nfse10_is_abroad():
+            return bool(partner.nfse10_NIF or partner.nif_motive_absence)
+        return False
+
     @api.depends(
         "partner_id.cnpj_cpf_stripped",
         "partner_id.nfse10_cNaoNIF",
@@ -513,14 +527,14 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         )
         for rec in issued:
             partner = rec.partner_id
-            if rec._nfse10_taker_identified(partner):
+            if rec._nfse10_taker_declared(partner):
                 continue
             raise UserError(
                 _(
                     "The customer %(partner)s has no CNPJ/CPF, so the NFS-e "
                     "Nacional of %(document)s would be issued without a taker. "
                     "Fill in the CNPJ/CPF of the customer (or, for a foreign "
-                    "customer, the reason for the absence of the NIF) before "
+                    "customer, the NIF or the reason for its absence) before "
                     "confirming or sending the document.",
                     partner=partner.display_name or _("(empty)"),
                     document=rec.display_name,
