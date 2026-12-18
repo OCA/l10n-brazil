@@ -87,14 +87,6 @@
                         invisible="state not in ('reconciled', 'diverged') or open_divergence_count or not directions_ready"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
-                    <button
-                        name="action_confirm"
-                        type="object"
-                        string="Close Review"
-                        class="btn-primary"
-                        invisible="state != 'diverged' or not open_divergence_count or not directions_ready"
-                        groups="l10n_br_assisted_assessment.group_manager"
-                    />
                     <field name="state" widget="statusbar" />
                     <field name="has_notified_request" invisible="1" />
                     <field name="has_downloaded_request" invisible="1" />

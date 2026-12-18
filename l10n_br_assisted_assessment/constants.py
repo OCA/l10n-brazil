@@ -49,9 +49,6 @@ DAILY_REQUEST_QUOTA = 4
 # (Decree 12,955/2026, art. 43).
 PERIOD_TIMEZONE = "America/Sao_Paulo"
 
-# The signed download URL delivered by the webhook is valid for 48 hours.
-SIGNED_URL_HOURS = 48
-
 # Days before the deadline when the responsible user starts being warned. Silence
 # until the deadline constitutes the tax credit (LC 214/2025, art. 46, § 4).
 DEADLINE_WARNING_DAYS = 5
