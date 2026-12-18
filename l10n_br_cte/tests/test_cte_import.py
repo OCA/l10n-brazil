@@ -4,6 +4,7 @@
 
 import base64
 import importlib.resources
+import re
 
 from nfelib.cte.bindings.v4_0.cte_v4_00 import Tcte
 
@@ -164,3 +165,58 @@ class CTeImportTest(TransactionCase):
         self.assertEqual(document.fiscal_operation_id, wizard.fiscal_operation_id)
         self.assertEqual(document.fiscal_operation_type, "in")
         self.assertEqual(document.issuer, "partner")
+
+
+class CTeImportOwnCteTest(TransactionCase):
+    """The CT-e issued by the company itself, brought from another system."""
+
+    CTE_KEY = "35240759594315000157570010000057311040445890"
+    FILE_ISSUER = "59594315000157"
+    COMPANY_XMLID = "l10n_br_base.empresa_lucro_presumido"
+
+    def _binding(self, issuer_cnpj):
+        res_items = ("tests", "cte", "v4_00", "leiauteCTe", f"CTe{self.CTE_KEY}.xml")
+        xml = (
+            importlib.resources.files(l10n_br_cte.__name__)
+            .joinpath(*res_items)
+            .read_bytes()
+            .decode()
+        )
+        xml = re.sub(r"(<emit>\s*<CNPJ>)\d+", rf"\g<1>{issuer_cnpj}", xml)
+        return Tcte.from_xml(xml)
+
+    def _import(self, issuer_cnpj):
+        company = self.env.ref(self.COMPANY_XMLID)
+        documents = self.env["l10n_br_fiscal.document"].with_context(active_test=False)
+        # the demo data already holds a CT-e with the key or the number of the file
+        documents.search(
+            [
+                "|",
+                ("document_key", "=", self.CTE_KEY),
+                "&",
+                ("company_id", "=", company.id),
+                "&",
+                ("document_type_id.code", "=", "57"),
+                ("document_number", "=", "573"),
+            ]
+        ).unlink()
+        binding = self._binding(issuer_cnpj)
+        document = documents.with_company(company).import_binding_cte(
+            binding, edoc_type="in"
+        )
+        return document, binding
+
+    def test_cte_issued_by_the_company_keeps_the_freight_line(self):
+        company = self.env.ref(self.COMPANY_XMLID)
+        cnpj = re.sub(r"\D", "", company.cnpj_cpf)
+        document, binding = self._import(cnpj)
+        self.assertEqual(document.issuer, "company")
+        self.assertEqual(len(document.fiscal_line_ids), 1)
+        self.assertEqual(
+            document.fiscal_line_ids.price_unit, float(binding.infCte.vPrest.vTPrest)
+        )
+
+    def test_cte_issued_by_a_supplier_keeps_the_freight_line(self):
+        document, binding = self._import(self.FILE_ISSUER)
+        self.assertEqual(document.issuer, "partner")
+        self.assertEqual(len(document.fiscal_line_ids), 1)
