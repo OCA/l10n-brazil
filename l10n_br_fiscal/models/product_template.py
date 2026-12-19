@@ -138,7 +138,13 @@ class ProductTemplate(models.Model):
         string="Export UoM",
     )
 
-    uoe_factor = fields.Float(string="Export UoM Factor", default=1.00)
+    uoe_factor = fields.Float(
+        string="Export UoM Factor",
+        default=1.00,
+        help="Quantity in the export unit of the NCM for each unit of the "
+        "product, such as 50 for a bag of 50 kg. Used in foreign trade "
+        "operations when the unit of the product has no conversion to it.",
+    )
 
     uot_id = fields.Many2one(comodel_name="uom.uom", string="Tax UoM")
 
