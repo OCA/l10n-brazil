@@ -456,9 +456,7 @@ class AccountMoveLine(models.Model):
             if line.tax_ids:
                 fiscal_line = line.fiscal_document_line_id
                 imported_taxes = (
-                    fiscal_line._get_imported_tax_values()
-                    if fiscal_line and fiscal_line._is_imported()
-                    else None
+                    fiscal_line._get_imported_tax_values() if fiscal_line else None
                 )
                 taxes_res = line.tax_ids._origin.with_context().compute_all(
                     line_discount_price_unit,
