@@ -4,7 +4,7 @@
 import unittest
 
 from lxml import etree
-from nfelib.nfse.bindings.v1_0.dps_v1_01 import Dps
+from nfelib.nfse.bindings.v1_0.dps_v1_02 import Dps
 
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, tagged

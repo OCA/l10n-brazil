@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00">
+<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
     <infDPS Id="DPS420240420000000000000000007000000000000002">
         <tpAmb>2</tpAmb>
         <dhEmi>2023-09-09T09:42:06-03:00</dhEmi>
@@ -31,6 +31,7 @@
                 <xBairro>Centro</xBairro>
             </end>
         </toma>
+        <indDest>0</indDest>
         <serv>
             <locPrest>
                 <cLocPrestacao>4202404</cLocPrestacao>

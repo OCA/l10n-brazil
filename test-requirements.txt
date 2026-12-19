@@ -11,3 +11,6 @@ xmldiff
 # cryptography 3.4.8, and installing a newer cryptography there breaks
 # pyOpenSSL (oca_install_addons can no longer probe the addons path).
 requests_pkcs12<1.23
+
+# [DON'T MERGE] test against nfelib PR #186 (2026-12-08 NFS-e layout 1.02)
+nfelib @ git+https://github.com/akretion/nfelib.git@cb85869a0573ba7dbdee92b0d95679c67dafd4f7

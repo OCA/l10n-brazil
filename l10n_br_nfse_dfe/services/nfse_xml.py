@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from enum import Enum
 
 from lxml import etree
-from nfelib.nfse.bindings.v1_0.nfse_v1_01 import Nfse
+from nfelib.nfse.bindings.v1_0.nfse_v1_02 import Nfse
 from xsdata.exceptions import ParserError
 from xsdata.formats.dataclass.parsers.config import ParserConfig
 
@@ -24,7 +24,7 @@ from ..constants.nfse_dfe import (
 class NfseNacionalBinding:
     """Plain view of a national NFS-e, used by the import wizard.
 
-    The authorized note is read with the nfelib 1.01 binding. The wizard
+    The authorized note is read with the nfelib 1.02 binding. The wizard
     receives this flat object, not the xsdata tree.
     """
 
@@ -382,7 +382,7 @@ def _service_value(inf_nfse, inf_dps):
 
 
 def _parse_nfse_binding(xml_bytes):
-    """Return ``infNFSe`` from the nfelib 1.01 binding, or None."""
+    """Return ``infNFSe`` from the nfelib 1.02 binding, or None."""
     if isinstance(xml_bytes, bytes):
         try:
             xml_text = xml_bytes.decode()

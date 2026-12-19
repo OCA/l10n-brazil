@@ -527,10 +527,12 @@ linha, com o <tt class="docutils literal">cIndOp</tt> do indicador de operação
 não informou o indicador nem o CST recebe a DPS sem o grupo, com o
 motivo registrado no log.</li>
 <li>No grupo <tt class="docutils literal">IBSCBS</tt>, <tt class="docutils literal">CST</tt> e <tt class="docutils literal">cClassTrib</tt> saem direto em
-<tt class="docutils literal">valores/trib</tt> e o <tt class="docutils literal">indDest</tt> sai como <tt class="docutils literal">&quot;0&quot;</tt>: o leiaute 1.04.01
-(NT 009) tirou o <tt class="docutils literal">finNFSe</tt> do grupo (ele agora vai em <tt class="docutils literal">infDPS</tt>,
-obrigatório e sempre <tt class="docutils literal">&quot;0&quot;</tt>) e o <tt class="docutils literal">indDest = &quot;1&quot;</tt> depende do grupo
-<tt class="docutils literal">dest</tt>, ainda não exportado.</li>
+<tt class="docutils literal">valores/trib</tt>. O leiaute 1.04.01 (NT 009) tirou o <tt class="docutils literal">finNFSe</tt> do
+grupo (ele agora vai em <tt class="docutils literal">infDPS</tt>, obrigatório e sempre <tt class="docutils literal">&quot;0&quot;</tt>), e o
+pacote de esquemas da produção restrita de 24/11/2026 (item 2.11 da NT
+009) levou o <tt class="docutils literal">indDest</tt> para a raiz do <tt class="docutils literal">infDPS</tt>, logo depois do
+<tt class="docutils literal">toma</tt>, obrigatório em toda DPS. Ele sai como <tt class="docutils literal">&quot;0&quot;</tt>: o
+<tt class="docutils literal">indDest = &quot;1&quot;</tt> depende do grupo <tt class="docutils literal">dest</tt>, ainda não exportado.</li>
 <li>CNAB e cobrança bancária não se aplicam a este módulo.</li>
 <li>Não existe inutilização de numeração para a NFS-e Nacional (a
 numeração da DPS é livre).</li>
@@ -540,8 +542,8 @@ numeração da DPS é livre).</li>
 <li>Reconciliação de resposta perdida (<tt class="docutils literal">GET <span class="pre">/nfse/{chave}</span></tt> e
 <tt class="docutils literal">GET <span class="pre">/dps/{id}</span></tt> antes de reenviar a DPS).</li>
 <li>Eventos de substituição (<tt class="docutils literal">e105xxx</tt>) e os demais tipos de evento.</li>
-<li>Grupos <tt class="docutils literal">dest</tt>, <tt class="docutils literal">gRefNFSe</tt>, <tt class="docutils literal">cCredPres</tt>, <tt class="docutils literal">gTribRegular</tt> e
-<tt class="docutils literal">gDif</tt> do <tt class="docutils literal">IBSCBS</tt>.</li>
+<li>Grupo <tt class="docutils literal">dest</tt> do <tt class="docutils literal">infDPS</tt> e grupos <tt class="docutils literal">gRefNFSe</tt>, <tt class="docutils literal">cCredPres</tt>,
+<tt class="docutils literal">gTribRegular</tt> e <tt class="docutils literal">gDif</tt> do <tt class="docutils literal">IBSCBS</tt>.</li>
 <li>Distribuição de documentos recebidos, contingência e envio assíncrono
 com fila (<tt class="docutils literal">queue_job</tt>).</li>
 </ul>
