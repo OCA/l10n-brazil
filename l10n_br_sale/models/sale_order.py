@@ -1,8 +1,9 @@
 # Copyright (C) 2009  Renato Lima - Akretion
 # Copyright (C) 2012  Raphaël Valyi - Akretion
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import float_compare
 
 
 class SaleOrder(models.Model):
@@ -136,6 +137,7 @@ class SaleOrder(models.Model):
                 line.fiscal_operation_id = False
 
     def _get_invoiceable_lines(self, final=False):
+        final = final or self.env.context.get("l10n_br_deduct_down_payments", False)
         lines = super()._get_invoiceable_lines(final=final)
         if not self.fiscal_operation_id:
             # O caso Brasil se caracteriza por ter a Operação Fiscal
@@ -149,8 +151,29 @@ class SaleOrder(models.Model):
             lambda ln: ln._get_document_split_key()[: len(split_key or ())] == split_key
         )
         other_lines = lines.filtered(lambda ln: ln.is_downpayment or ln.display_type)
+        if split_key and not lines_doc_type:
+            # Nothing of this fiscal document to invoice: the deduction of a
+            # down payment is capped by the goods of the invoice, so it would
+            # leave an empty invoice.
+            other_lines = other_lines.filtered("display_type")
         lines_doc_type |= other_lines
         return lines_doc_type
+
+    def _l10n_br_only_deducts_down_payments(self):
+        """Down payments to deduct and no returned goods to credit: the final
+        flag only matters for the down payments then."""
+        lines = self.order_line.filtered(lambda ln: not ln.display_type)
+        precision = self.env["decimal.precision"].precision_get(
+            "Product Unit of Measure"
+        )
+
+        def negative(line):
+            return float_compare(line.qty_to_invoice, 0.0, precision) < 0
+
+        down_payments = lines.filtered("is_downpayment")
+        return any(negative(ln) for ln in down_payments) and not any(
+            negative(ln) for ln in lines - down_payments
+        )
 
     def _create_invoices(self, grouped=False, final=False, date=None):
         if not self.fiscal_operation_id:
@@ -176,6 +199,19 @@ class SaleOrder(models.Model):
                 l10n_br_fiscal_active=True,
                 raise_if_nothing_to_invoice=False,
             )
+            if final and self._l10n_br_only_deducts_down_payments():
+                # The standard final invoice spreads the difference between the
+                # deduction and the down payment on the taxes and the payable,
+                # as a rounding fix for down payments with taxes. A Brazilian
+                # down payment has no taxes, and a capped deduction (see
+                # account.move#_cap_financial_only_deductions) is not a
+                # rounding difference: the down payment lines are invoiced
+                # without that fix.
+                order = order.with_context(l10n_br_deduct_down_payments=True)
+                moves |= super(SaleOrder, order)._create_invoices(
+                    grouped=grouped, final=False, date=date
+                )
+                continue
             moves |= super(SaleOrder, order)._create_invoices(
                 grouped=grouped, final=final, date=date
             )
@@ -184,6 +220,65 @@ class SaleOrder(models.Model):
             raise UserError(self._nothing_to_invoice_error_message())
 
         return moves
+
+    def _create_simple_billing(self, operation):
+        """Simple billing of a sale for future delivery: one fiscal document,
+        under the given fiscal operation (CFOP x.922, with financial and
+        without stock), with the goods ordered and not billed yet. The goods
+        are invoiced later by the delivery, under the operation of the order,
+        and only the delivery counts as invoiced (see
+        sale.order.line#_compute_qty_invoiced)."""
+        self.ensure_one()
+        precision = self.env["decimal.precision"].precision_get(
+            "Product Unit of Measure"
+        )
+        to_bill = []
+        for line in self.order_line:
+            if line.display_type or line.is_downpayment:
+                continue
+            qty = line.product_uom_qty - line._get_simple_billing_qty()
+            if float_compare(qty, 0.0, precision_digits=precision) > 0:
+                to_bill.append((line, qty))
+        if not to_bill:
+            raise UserError(
+                self.env._(
+                    "Every product of the order %(order)s has already been "
+                    "billed in advance.",
+                    order=self.display_name,
+                )
+            )
+        fiscal_values = to_bill[0][0]._prepare_operation_fiscal_values(operation)
+        operation_line = self.env["l10n_br_fiscal.operation.line"].browse(
+            fiscal_values["fiscal_operation_line_id"]
+        )
+        document_type = operation_line.get_document_type(self.company_id)
+        order = self.with_company(self.company_id).with_context(
+            l10n_br_fiscal_active=True,
+            document_type_id=document_type.id,
+            l10n_br_simple_billing_operation=operation,
+        )
+        invoice_vals = order._prepare_invoice()
+        invoice_vals["fiscal_operation_id"] = operation.id
+        document_serie = document_type.get_document_serie(self.company_id, operation)
+        if document_serie:
+            invoice_vals["document_serie_id"] = document_serie.id
+        if operation.journal_id:
+            invoice_vals["journal_id"] = operation.journal_id.id
+        invoice_vals["invoice_line_ids"] = [
+            Command.create(
+                line.with_context(
+                    l10n_br_simple_billing_operation=operation
+                )._prepare_invoice_line(quantity=qty, sequence=sequence)
+            )
+            for sequence, (line, qty) in enumerate(to_bill, start=1)
+        ]
+        invoice = order._create_account_invoices([invoice_vals], final=False)
+        invoice.message_post_with_source(
+            "mail.message_origin_link",
+            render_values={"self": invoice, "origin": self},
+            subtype_xmlid="mail.mt_note",
+        )
+        return invoice
 
     def _prepare_invoice(self):
         self.ensure_one()

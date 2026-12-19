@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="view_sale_advance_payment_inv" model="ir.ui.view">
+        <field name="model">sale.advance.payment.inv</field>
+        <field name="inherit_id" ref="sale.view_sale_advance_payment_inv" />
+        <field name="arch" type="xml">
+            <field name="advance_payment_method" position="after">
+                <field name="l10n_br_fiscal_order" invisible="1" />
+                <field
+                    name="fiscal_operation_id"
+                    invisible="not l10n_br_fiscal_order or advance_payment_method == 'delivered'"
+                    options="{'no_create': True}"
+                />
+            </field>
+            <!-- A simple billing bills the products of the order: no amount. -->
+            <group name="down_payment_specification" position="attributes">
+                <attribute
+                    name="invisible"
+                >advance_payment_method not in ('fixed', 'percentage') or fiscal_operation_id</attribute>
+            </group>
+            <field name="fixed_amount" position="attributes">
+                <attribute
+                    name="required"
+                >advance_payment_method == 'fixed' and not fiscal_operation_id</attribute>
+            </field>
+            <field name="amount" position="attributes">
+                <attribute
+                    name="required"
+                >advance_payment_method == 'percentage' and not fiscal_operation_id</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>
