@@ -581,8 +581,12 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                 line.write(to_update)
 
     def _tax_groups_by_domain(self):
-        groups = self.env["l10n_br_fiscal.tax.group"].search([])
-        return {group.tax_domain: group for group in groups}
+        group_model = self.env["l10n_br_fiscal.tax.group"]
+        groups = {
+            domain: group_model.browse(group_id)
+            for domain, group_id in group_model._get_id_by_tax_domain().items()
+        }
+        return groups
 
     def _iter_imported_taxes(self, tax_groups=None):
         """Yield the taxes declared by the imported file, one per domain.
@@ -634,10 +638,13 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         """Return the tax values of the imported file, keyed by tax domain.
 
         The account tax computation uses them as is instead of running the
-        fiscal engine again.
+        fiscal engine again. A line that does not come from an imported
+        document returns None, while an imported line without any tax
+        returns an empty dict: the difference keeps a missing payload from
+        clearing the taxes of a regular line.
         """
         if not self._is_imported():
-            return {}
+            return None
         self.ensure_one()
         imported_values = {}
         for tax_domain, tax, tax_value, tax_group in self._iter_imported_taxes():

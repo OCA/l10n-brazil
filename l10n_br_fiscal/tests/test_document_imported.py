@@ -214,7 +214,21 @@ class TestImportedDocumentTaxAmounts(TransactionCase):
         document = self._create_imported_document({})
         document.imported_document = False
 
-        self.assertEqual(document.fiscal_line_ids._get_imported_tax_values(), {})
+        self.assertIsNone(document.fiscal_line_ids._get_imported_tax_values())
+
+    def test_imported_value_without_tax_gets_the_group_of_its_domain(self):
+        document = self._create_imported_document(
+            {"ipi_base": 210.0, "ipi_value": 13.65}
+        )
+        line = document.fiscal_line_ids
+        self.assertFalse(line.ipi_tax_id)
+
+        imported_values = line._get_imported_tax_values()
+
+        self.assertEqual(imported_values["ipi"]["tax_value"], 13.65)
+        self.assertFalse(imported_values["ipi"]["tax_include"])
+        self.assertFalse(imported_values["ipi"]["tax_withholding"])
+        self.assertEqual(line.amount_tax_not_included, 13.65)
 
     def test_recompute_keeps_explicit_taxes_without_tax_fields(self):
         document = self._create_imported_document({})
