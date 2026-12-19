@@ -51,6 +51,15 @@ class ResCompany(spec_models.SpecModel):
         "(legacy behaviour).",
     )
 
+    nfse_nacional_require_taker = fields.Boolean(
+        string="NFS-e Nacional: Require Identified Taker",
+        help="When enabled, an NFS-e Nacional issued by this company cannot be "
+        "confirmed or sent while the customer has no CNPJ/CPF (nor, for a "
+        "foreign customer, a reason for the absence of the NIF). When "
+        "disabled (default), such a note is issued without the taker group, "
+        "which the DPS layout allows, as for a consumer without CPF.",
+    )
+
     # Overriding the inherited fields to make them computed
     nfse10_opSimpNac = fields.Selection(compute="_compute_nfse10_reg_trib")
     nfse10_regApTribSN = fields.Selection(compute="_compute_nfse10_reg_trib")
