@@ -25,7 +25,9 @@
         # only decorates them, so it needs no view of its own per document type
         "views/document_import_wizard_view.xml",
         "security/ir.model.access.csv",
+        "security/ir_rule.xml",
     ],
     "post_init_hook": "post_init_hook",
+    "uninstall_hook": "uninstall_hook",
     "installable": True,
 }
