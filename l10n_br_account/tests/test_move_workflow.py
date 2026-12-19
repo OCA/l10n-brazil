@@ -257,3 +257,14 @@ class TestMoveWorkflow(AccountMoveBRCommon):
         bill.fiscal_document_id.imported_document = True
         self._cancel_imported_at_source(bill)
         self.assertFalse(self._source_cancel_alerts(bill))
+
+    def test_the_download_buttons_reach_the_fiscal_document(self):
+        invoice = self.move_out_venda
+        self.assertEqual(
+            invoice._fiscal_documents_to_download(), invoice.fiscal_document_id
+        )
+        # Without l10n_br_fiscal_edi the method is absent: legible error.
+        with self.assertRaises(UserError):
+            invoice._download_fiscal_files("action_that_does_not_exist")
+        with self.assertRaises(UserError):
+            self.env["account.move"]._fiscal_documents_to_download()
