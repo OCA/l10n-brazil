@@ -7,10 +7,23 @@
         <field name="model">l10n_br_fiscal.document</field>
         <field name="inherit_id" ref="l10n_br_fiscal.document_form" />
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="nfse_provedor" invisible="1" />
+                <field name="processador_edoc" invisible="1" />
+            </xpath>
             <button name="action_document_invalidate" position="attributes">
                 <attribute
                     name="invisible"
                 >document_type == 'SE' or state_edoc in ('em_digitacao', 'autorizada', 'cancelada', 'denegada')</attribute>
+            </button>
+            <button name="action_document_correction" position="attributes">
+                <!-- add, never replace: other modules (nfe, mdfe) also set
+                     this attribute, and their terms must be kept -->
+                <attribute
+                    name="invisible"
+                    add="(document_type == 'SE' and nfse_provedor == 'nacional' and processador_edoc == 'oca')"
+                    separator=" or "
+                />
             </button>
             <button name="action_document_cancel" position="after">
                 <button
