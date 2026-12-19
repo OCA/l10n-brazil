@@ -1164,10 +1164,12 @@ class AccountMove(models.Model):
         fiscal_document,
         move_id=None,
         move_type="in_invoice",
+        invoice_date=None,
     ):
         """
         Import the data from an existing fiscal document into a new
         invoice or into an existing invoice.
+        invoice_date is the day of issue read from the file, if any.
         First it transfers the "shadowed" fields and fill the other
         mandatory invoice fields.
         The account.move onchanges of these fields are properly
@@ -1193,12 +1195,15 @@ class AccountMove(models.Model):
 
         if not move_id or not move.fiscal_document_id:
             move_form.partner_id = fiscal_document.partner_id
-            move_form.invoice_date = fiscal_document.document_date
+            local_date = invoice_date or fiscal_document._get_local_date(
+                fiscal_document.document_date
+            )
+            move_form.invoice_date = local_date
             move_form.document_type_id = fiscal_document.document_type_id
             move_form.fiscal_document_id = fiscal_document
             move_form.fiscal_operation_id = fiscal_document.fiscal_operation_id
             for field_name, value in (
-                ("date", fiscal_document.document_date),
+                ("date", local_date),
                 ("document_serie", fiscal_document.document_serie),
             ):
                 if not move_form._get_modifier(field_name, "invisible"):
