@@ -220,6 +220,49 @@ class CNABImportWizard(models.TransientModel):
             segments.append(segment)
         return segments
 
+    # Optional records (e.g. Itau J-52 / J-52 PIX) are written with the same
+    # segment letter as their main segment (J) and are told apart only by the
+    # identification of the optional record, whose position is configured in
+    # the structure (conf_optional_record_*_pos, e.g. 18-19). Without it, no
+    # optional record is detected.
+    def _get_optional_record_pos(self):
+        """0-based slice (start, end) of the optional record id, or None."""
+        structure = self.cnab_structure_id
+        start = structure.conf_optional_record_start_pos
+        end = structure.conf_optional_record_end_pos
+        if not start or not end:
+            return None
+        return start - 1, end
+
+    def _get_optional_record_ids(self, main_template, other_templates):
+        """Values of the optional record id declared by the segments that
+        share the segment letter of the main segment."""
+        pos = self._get_optional_record_pos()
+        letter = (main_template.segment_code or "")[:1]
+        ids = set()
+        if not pos or not letter:
+            return ids
+        start, end = pos
+        for template in other_templates:
+            if (template.segment_code or "")[:1] != letter:
+                continue
+            for fld in template.field_ids:
+                if (
+                    fld.start_pos == start + 1
+                    and fld.end_pos == end
+                    and fld.default_value
+                ):
+                    ids.add(fld.default_value.zfill(end - start))
+        return ids
+
+    def _is_optional_record(self, raw_line, optional_ids):
+        pos = self._get_optional_record_pos()
+        return (
+            bool(optional_ids)
+            and bool(pos)
+            and raw_line[pos[0] : pos[1]] in optional_ids
+        )
+
     def _get_details(self, detail_lines, batch_template):
         details = []
 
@@ -240,11 +283,40 @@ class CNABImportWizard(models.TransientModel):
             if current_group:
                 details.append(self._get_segments(current_group, batch_template))
         else:
-            detail_list = self._get_unique_datail_list(detail_lines)
-            for detail in detail_list:
-                segment_lines = self._filter_lines(detail_lines, "detail", detail)
-                segments = self._get_segments(segment_lines, batch_template)
-                details.append(segments)
+            # Segments of the same record share the sequence number in the
+            # remittance, but the bank may renumber every physical segment in
+            # the return file (e.g. Itau SISPAG returns that consolidate several
+            # batches: A=00001, B=00002). So a new record only starts when the
+            # number changes on the first segment of the batch template (A, J,
+            # O, N, T...); the other segments (B, C, U...) stay with the
+            # current record. The main segment is the first one by sequence;
+            # optional records that reuse its letter (J-52, J-52 PIX) are
+            # not main. File order is kept.
+            segment_templates = batch_template.line_ids.filtered(
+                lambda line: line.type == "segment"
+            ).sorted(lambda line: (line.sequence, line.id))
+            main_template = segment_templates[:1]
+            main_segment_code = main_template.segment_code
+            optional_ids = self._get_optional_record_ids(
+                main_template, segment_templates - main_template
+            )
+            groups = []
+            current_detail = None
+            for line in detail_lines:
+                detail = self._get_content(line, "detail")
+                segment_code = self._get_content(line, "segment")
+                is_main = not main_segment_code or (
+                    segment_code == main_segment_code
+                    and not self._is_optional_record(line, optional_ids)
+                )
+                new_record = not groups or (detail != current_detail and is_main)
+                if new_record:
+                    groups.append([line])
+                else:
+                    groups[-1].append(line)
+                current_detail = detail
+            for group in groups:
+                details.append(self._get_segments(group, batch_template))
 
         return details
 
