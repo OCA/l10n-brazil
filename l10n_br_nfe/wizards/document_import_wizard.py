@@ -13,7 +13,11 @@ from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.osv import expression
 
-from odoo.addons.l10n_br_fiscal.constants.fiscal import MODELO_FISCAL_NFE
+from odoo.addons.l10n_br_fiscal.constants.fiscal import (
+    MODELO_FISCAL_NFE,
+    TAX_FRAMEWORK,
+    TAX_FRAMEWORK_SIMPLES_ALL,
+)
 
 
 class DocumentImportWizard(models.TransientModel):
@@ -39,6 +43,106 @@ class DocumentImportWizard(models.TransientModel):
         " the bill gets that line and its CFOP. Change it item by item in the"
         " products list below when the purchase mixes purposes.",
     )
+
+    # A supplier missing from the database is created by the import with the
+    # default (non contributor) fiscal profile: the NFe does not carry the
+    # issuer's indIEDest. The wizard suggests the profile from the issuer's IE
+    # and CRT and lets the user confirm or change it before importing.
+    issuer_ie = fields.Char(string="Issuer State Tax Number", readonly=True)
+    issuer_crt = fields.Selection(
+        selection=TAX_FRAMEWORK, string="Issuer Tax Framework", readonly=True
+    )
+    issuer_fiscal_profile_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal.partner.profile",
+        string="Supplier Fiscal Profile",
+        domain="[('is_company', '=', True)]",
+        help="Fiscal profile of the supplier that the import creates. It is"
+        " suggested from the issuer's state tax number (IE) and tax framework"
+        " (CRT) of the XML: check it before importing.",
+    )
+    issuer_suggested_profile_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal.partner.profile",
+        readonly=True,
+    )
+    show_issuer_fiscal_profile = fields.Boolean(
+        compute="_compute_issuer_profile_warning"
+    )
+    issuer_profile_warning = fields.Char(compute="_compute_issuer_profile_warning")
+
+    @api.depends(
+        "file",
+        "fiscal_operation_type",
+        "issuer_partner_id",
+        "issuer_fiscal_profile_id",
+        "issuer_suggested_profile_id",
+        "issuer_ie",
+        "issuer_crt",
+    )
+    def _compute_issuer_profile_warning(self):
+        regimes = dict(self._fields["issuer_crt"]._description_selection(self.env))
+        for wizard in self:
+            show = bool(
+                wizard.file
+                and wizard.document_type == MODELO_FISCAL_NFE
+                and wizard.fiscal_operation_type == "in"
+                and not wizard.issuer_partner_id
+            )
+            wizard.show_issuer_fiscal_profile = show
+            profile = wizard.issuer_fiscal_profile_id
+            suggested = wizard.issuer_suggested_profile_id
+            if not show:
+                warning = False
+            elif profile and profile == suggested:
+                warning = _(
+                    "Supplier not registered: it will be created with the"
+                    " %(profile)s profile, suggested by the document (state tax"
+                    " number %(ie)s, %(regime)s). Check it before importing.",
+                    profile=profile.name,
+                    ie=wizard.issuer_ie,
+                    regime=regimes.get(wizard.issuer_crt, "-").split(" - ", 1)[-1],
+                )
+            elif profile:
+                warning = _(
+                    "Supplier not registered: it will be created with the"
+                    " %(profile)s profile, chosen by you.",
+                    profile=profile.name,
+                )
+            else:
+                warning = _(
+                    "Supplier not registered: the document does not allow"
+                    " suggesting the fiscal profile, so it will be created with"
+                    " the default profile. Check the profile on the supplier"
+                    " after importing."
+                )
+            wizard.issuer_profile_warning = warning
+
+    @api.model
+    def _suggest_issuer_fiscal_profile(self, ie, crt):
+        """Fiscal profile of an NFe issuer from its IE and CRT.
+
+        The issuer of an NFe (model 55) has a state tax number (digits) or
+        ISENTO, and the CRT tells whether it is in the Simples Nacional.
+        """
+        ie = (ie or "").strip().upper()
+        simples = crt in TAX_FRAMEWORK_SIMPLES_ALL
+        if ie == "ISENTO":
+            xmlid = (
+                "partner_fiscal_profile_sni"
+                if simples
+                else "partner_fiscal_profile_int"
+            )
+        elif ie.isdigit():
+            xmlid = (
+                "partner_fiscal_profile_snc"
+                if simples
+                else "partner_fiscal_profile_cnt"
+            )
+        else:
+            return self.env["l10n_br_fiscal.partner.profile"]
+        return (
+            self.env.ref(f"l10n_br_fiscal.{xmlid}", raise_if_not_found=False)
+            or (self.env["l10n_br_fiscal.partner.profile"])
+        )
 
     @api.model
     def _detect_binding(self, binding):
@@ -89,8 +193,19 @@ class DocumentImportWizard(models.TransientModel):
                 cnpj=dest_document,
                 legal_name=dest.xNome,
             )
-            self.issuer_legal_name = binding.infNFe.emit.xNome
-            self.issuer_name = binding.infNFe.emit.xFant
+            emit = binding.infNFe.emit
+            self.issuer_legal_name = emit.xNome
+            self.issuer_name = emit.xFant
+            crt = getattr(emit.CRT, "value", emit.CRT)
+            self.issuer_ie = emit.IE
+            self.issuer_crt = str(crt) if crt else False
+            suggested = self.env["l10n_br_fiscal.partner.profile"]
+            if self.fiscal_operation_type == "in" and not self.issuer_partner_id:
+                suggested = self._suggest_issuer_fiscal_profile(
+                    emit.IE, self.issuer_crt
+                )
+            self.issuer_suggested_profile_id = suggested
+            self.issuer_fiscal_profile_id = suggested
 
             self.destination_cnpj = dest_document and formata(dest_document)
             self.destination_name = dest.xNome
@@ -310,6 +425,29 @@ class DocumentImportWizard(models.TransientModel):
         }
 
     def _create_edoc_from_file(self):
+        if (
+            self.document_type == MODELO_FISCAL_NFE
+            and self.fiscal_operation_type == "in"
+            and not self.issuer_partner_id
+            and self.issuer_fiscal_profile_id
+        ):
+            last_partner = self.env["res.partner"].search([], order="id desc", limit=1)
+            binding, edoc = self._create_edoc_from_file_nfe()
+            partner = edoc.partner_id
+            if partner and partner.id > last_partner.id:
+                self._apply_issuer_fiscal_profile(partner)
+            return binding, edoc
+        return self._create_edoc_from_file_nfe()
+
+    def _apply_issuer_fiscal_profile(self, partner):
+        """Set the profile chosen in the wizard on the supplier created by the
+        import, keeping the tax framework (CRT) read from the XML."""
+        crt = partner.tax_framework
+        partner.fiscal_profile_id = self.issuer_fiscal_profile_id
+        if crt and partner.tax_framework != crt:
+            partner.tax_framework = crt
+
+    def _create_edoc_from_file_nfe(self):
         if self.document_type == MODELO_FISCAL_NFE:
             binding = self._parse_file()
             edoc = (

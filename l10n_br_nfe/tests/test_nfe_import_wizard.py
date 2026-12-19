@@ -487,3 +487,65 @@ class NFeImportWizardTest(TransactionCase):
         self.assertEqual(taxes["pIPI"], 5)
         self.assertEqual(taxes["vIPI"], 100)
         self.assertEqual(self.wizard.amount_total, 14.00)
+
+    def _hide_issuer(self):
+        """The issuer of the test NF-e is a demo company: give its partner
+        another CNPJ so the import sees an unregistered supplier."""
+        issuer = self.env["res.partner"].search(
+            [("vat", "in", ["81583054000129", "81.583.054/0001-29"])]
+        )
+        self.assertTrue(issuer)
+        issuer.vat = "11.222.333/0001-81"
+        return issuer
+
+    def test_suggest_issuer_fiscal_profile(self):
+        """The supplier profile comes from the issuer's IE and CRT."""
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        cases = [
+            ("078016350838", "3", "partner_fiscal_profile_cnt"),
+            ("078016350838", "1", "partner_fiscal_profile_snc"),
+            ("078016350838", "4", "partner_fiscal_profile_snc"),
+            ("ISENTO", "3", "partner_fiscal_profile_int"),
+            ("ISENTO", "1", "partner_fiscal_profile_sni"),
+        ]
+        for ie, crt, xmlid in cases:
+            self.assertEqual(
+                wizard._suggest_issuer_fiscal_profile(ie, crt),
+                self.env.ref(f"l10n_br_fiscal.{xmlid}"),
+                f"IE {ie} CRT {crt}",
+            )
+        self.assertFalse(wizard._suggest_issuer_fiscal_profile(False, "3"))
+
+    def test_import_new_supplier_fiscal_profile(self):
+        """An unregistered supplier is created with the profile of the wizard,
+        suggested from the XML or chosen by the user, keeping the XML CRT."""
+        issuer = self._hide_issuer()
+        self._prepare_wizard(self.xml_1)
+        cnt = self.env.ref("l10n_br_fiscal.partner_fiscal_profile_cnt")
+        snc = self.env.ref("l10n_br_fiscal.partner_fiscal_profile_snc")
+        self.assertTrue(self.wizard.show_issuer_fiscal_profile)
+        self.assertEqual(self.wizard.issuer_suggested_profile_id, cnt)
+        self.assertEqual(self.wizard.issuer_fiscal_profile_id, cnt)
+        self.assertIn("078016350838", self.wizard.issuer_profile_warning)
+        self.wizard.issuer_fiscal_profile_id = snc
+        self.assertNotIn("078016350838", self.wizard.issuer_profile_warning)
+
+        _binding, edoc = self.wizard._import_edoc()
+        supplier = edoc.partner_id
+        self.assertNotIn(supplier, issuer)
+        self.assertEqual(re.sub(r"\D", "", supplier.vat), "81583054000129")
+        self.assertEqual(supplier.fiscal_profile_id, snc)
+        self.assertEqual(supplier.ind_ie_dest, "1")
+        self.assertEqual(supplier.tax_framework, "3")
+
+    def test_import_registered_supplier_keeps_fiscal_profile(self):
+        """A registered supplier is neither shown nor changed by the wizard."""
+        self._prepare_wizard(self.xml_1)
+        supplier = self.wizard.issuer_partner_id
+        profile = supplier.fiscal_profile_id
+        self.assertFalse(self.wizard.show_issuer_fiscal_profile)
+        self.assertFalse(self.wizard.issuer_profile_warning)
+        self.assertFalse(self.wizard.issuer_fiscal_profile_id)
+        _binding, edoc = self.wizard._import_edoc()
+        self.assertEqual(edoc.partner_id, supplier)
+        self.assertEqual(supplier.fiscal_profile_id, profile)
