@@ -50,7 +50,13 @@ class StockReturnPickingLine(models.TransientModel):
                     # The return move is created by copying the original move,
                     # which copies tax_classification_id (stored, readonly=False)
                     # and prevents its recompute from the return operation line.
+                    # Same priority as the fiscal mapping: the CFOP of the
+                    # return, then the return operation line, then the company.
+                    company = self.move_id.company_id
+                    cfop = refund_line._get_cfop(
+                        company, self.move_id._get_fiscal_partner()
+                    )
                     vals["tax_classification_id"] = refund_line._get_tax_classification(
-                        self.move_id.company_id
+                        company, cfop
                     ).id
         return vals

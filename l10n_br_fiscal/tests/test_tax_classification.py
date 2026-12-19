@@ -381,3 +381,77 @@ class TestTaxClassification(TransactionCase):
         result = self.operation_line.map_fiscal_taxes(**self._map_kwargs())
         self.assertEqual(result["cfop"].code, "5101")
         self.assertEqual(result["tax_classification"], self.classification_line)
+
+    def _create_fiscal_line(self, operation, operation_line, operation_type):
+        """Create a fiscal document line and return it for the assertions."""
+        doc_form = Form(
+            self.env["l10n_br_fiscal.document"].with_context(
+                default_fiscal_operation_type=operation_type,
+                default_company_id=self.company.id,
+            )
+        )
+        doc_form.partner_id = self.partner
+        doc_form.fiscal_operation_id = operation
+        doc_form.ind_final = "1"
+        with doc_form.fiscal_line_ids.new() as line_form:
+            line_form.product_id = self.product
+            line_form.fiscal_operation_line_id = operation_line
+        doc = doc_form.save()
+        return doc.fiscal_line_ids
+
+    def test_document_line_tax_classification_from_cfop(self):
+        """The CFOP classification wins over the operation line one on the
+        document line, and drives the CBS/IBS taxes (OCA/l10n-brazil#6021)."""
+        self.company.tax_classification_id = self.classification_company
+        self.operation_line.tax_classification_id = self.classification_line
+        classification_cfop = self.env.ref("l10n_br_fiscal.tax_classification_200046")
+        self.env.ref(
+            "l10n_br_fiscal.cfop_5101"
+        ).tax_classification_id = classification_cfop
+
+        line = self._create_fiscal_line(
+            self.env.ref("l10n_br_fiscal.fo_venda"), self.operation_line, "out"
+        )
+
+        self.assertEqual(line.cfop_id.code, "5101")
+        self.assertEqual(line.tax_classification_id, classification_cfop)
+        self.assertEqual(line.cbs_tax_id, classification_cfop.tax_cbs_id)
+        self.assertEqual(line.ibs_tax_id, classification_cfop.tax_ibs_id)
+        self.assertIn(classification_cfop.tax_cbs_id, line.fiscal_tax_ids)
+        self.assertIn(classification_cfop.tax_ibs_id, line.fiscal_tax_ids)
+
+    def test_return_line_tax_classification_from_cfop(self):
+        """A sale return takes the classification of its CFOP as well
+        (OCA/l10n-brazil#6021)."""
+        self.company.tax_classification_id = self.classification_company
+        return_line = self.env.ref("l10n_br_fiscal.fo_devolucao_venda_devolucao_venda")
+        return_line.tax_classification_id = self.classification_line
+        classification_cfop = self.env.ref("l10n_br_fiscal.tax_classification_200046")
+        self.env.ref(
+            "l10n_br_fiscal.cfop_1201"
+        ).tax_classification_id = classification_cfop
+
+        line = self._create_fiscal_line(
+            self.env.ref("l10n_br_fiscal.fo_devolucao_venda"), return_line, "in"
+        )
+
+        self.assertEqual(line.cfop_id.code, "1201")
+        self.assertEqual(line.tax_classification_id, classification_cfop)
+        self.assertEqual(line.cbs_tax_id, classification_cfop.tax_cbs_id)
+        self.assertEqual(line.ibs_tax_id, classification_cfop.tax_ibs_id)
+
+    def test_document_line_tax_classification_cfop_without_one(self):
+        """Without a CFOP classification the operation line one applies, and
+        without both the company one (OCA/l10n-brazil#6021)."""
+        self.company.tax_classification_id = self.classification_company
+        self.operation_line.tax_classification_id = self.classification_line
+        self.env.ref("l10n_br_fiscal.cfop_5101").tax_classification_id = False
+        operation = self.env.ref("l10n_br_fiscal.fo_venda")
+
+        line = self._create_fiscal_line(operation, self.operation_line, "out")
+        self.assertEqual(line.cfop_id.code, "5101")
+        self.assertEqual(line.tax_classification_id, self.classification_line)
+
+        self.operation_line.tax_classification_id = False
+        line = self._create_fiscal_line(operation, self.operation_line, "out")
+        self.assertEqual(line.tax_classification_id, self.classification_company)
