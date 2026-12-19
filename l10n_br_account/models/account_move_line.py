@@ -219,6 +219,12 @@ class AccountMoveLine(models.Model):
             if not fiscal_doc:
                 continue
             values["document_id"] = fiscal_doc.id or fiscal_doc
+            if self._is_fiscal_product_line_vals(values, move_id):
+                # A product line created without fiscal operation (by code, by
+                # another module) gets the one of the move, as the form view
+                # does with its default: without it, no fiscal document line
+                # would be created for it.
+                values["fiscal_operation_id"] = move_id.fiscal_operation_id.id
         # This reordering bellow is crucial to ensure accurate linkage between
         # account.move.line (aml) and the fiscal document line. In the fiscal create a
         # fiscal document line, leaving only those that should be created. Proper
@@ -231,11 +237,13 @@ class AccountMoveLine(models.Model):
         # Add index to each dictionary in vals_list
         indexed_vals_list = [(idx, val) for idx, val in enumerate(vals_list)]
 
-        # Reorder vals_list so lines with fiscal_operation_line_id will
-        # be created first
+        # Reorder vals_list so the lines that create a fiscal document line
+        # come first, with the same rule as the filter of the fiscal create
         sorted_indexed_vals_list = sorted(
             indexed_vals_list,
-            key=lambda x: not x[1].get("fiscal_operation_line_id"),
+            key=lambda x: not self.env[
+                "l10n_br_fiscal.document.line"
+            ]._is_created_from_account(x[1]),
         )
         original_indexes = [idx for idx, _ in sorted_indexed_vals_list]
         vals_list = [val for _, val in sorted_indexed_vals_list]
@@ -284,6 +292,41 @@ class AccountMoveLine(models.Model):
                 fiscal_line.write(amount_vals)
 
         return sorted_result
+
+    def _prepare_fiscal_document_line(self, fiscal_operation, document):
+        """Values of the fiscal document line of a product line that has none
+        (the invoice got its fiscal document after the line was saved)."""
+        self.ensure_one()
+        return {
+            "document_id": document.id,
+            "fiscal_operation_id": fiscal_operation.id,
+            "proxy_product_id": self.product_id.id,
+            "proxy_name": self.name,
+            "proxy_quantity": self.quantity,
+            "proxy_price_unit": self.price_unit,
+            "uom_id": self.product_uom_id.id,
+            # discount is computed from the fiscal discount_value
+            "discount_value": self.currency_id.round(
+                self.quantity * self.price_unit * self.discount / 100
+            ),
+        }
+
+    @api.model
+    def _is_fiscal_product_line_vals(self, values, move):
+        """Whether the values create a product line that should get the fiscal
+        operation of the move because none was given (same rule as the
+        display_type compute of the account module)."""
+        if (
+            "fiscal_operation_id" in values
+            or values.get("fiscal_operation_line_id")
+            or not move.fiscal_operation_id
+            or not move.is_invoice(include_receipts=True)
+            or values.get("display_type", "product") != "product"
+            or values.get("tax_line_id")
+        ):
+            return False
+        account = self.env["account.account"].browse(values.get("account_id"))
+        return account.account_type not in ("asset_receivable", "liability_payable")
 
     def copy_data(self, default=None):
         res = super().copy_data(default=default)
