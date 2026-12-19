@@ -171,6 +171,10 @@ metadados, recebimento de XML completo, resumo e eventos, importação e
 cancelamento oficial no chatter. O XML e os eventos recebidos continuam
 anexados aos registros DF-e correspondentes.
 
+A pesquisa da caixa filtra a utilização: **Available** (disponível) e
+**Posted** (escriturado). Com compras instalado, **Linked** (vinculado)
+entra entre os dois.
+
 Bug Tracker
 ===========
 
