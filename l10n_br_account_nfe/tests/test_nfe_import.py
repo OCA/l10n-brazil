@@ -71,6 +71,22 @@ class NFeImportTest(TransactionCase):
             del line["id"]
             del line["product_id"]
             del line["ncm_internal"]
+            del line["cfop_warning"]
+            # The table of imported lines is decorated by the optional
+            # l10n_br_fiscal_edi_import_match (the origin of each line): when
+            # it is installed these columns are part of the dialog and of the
+            # record set the form exposes.
+            for decorated in (
+                "match_source_id",
+                "match_source_available",
+                "match_source_product_matched",
+                "match_source_conflict",
+                "document_partner_order",
+                "document_partner_order_line",
+                "company_id",
+                "issuer_partner_id",
+            ):
+                line.pop(decorated, None)
         self.assertEqual(len(lines), 4)
         kg_uom_id = self.env.ref("uom.product_uom_kgm").id
         milheiro_uom_id = self.env.ref("l10n_br_fiscal.UOM_MILHEIRO").id

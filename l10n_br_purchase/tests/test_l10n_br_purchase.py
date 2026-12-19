@@ -426,6 +426,30 @@ class L10nBrPurchaseBaseTest(TransactionCase):
 
         self.assertFalse(move.invoice_line_ids.purchase_line_id)
 
+    def test_import_copies_the_analytic_plan_of_the_purchase_line(self):
+        """The analytic plan set on the order line reaches the imported bill."""
+        order = self._prepare_importable_order()
+        target = order.order_line.filtered(lambda line: not line.display_type)[0]
+        plan = self.env["account.analytic.plan"].create({"name": "Import plan"})
+        analytic_account = self.env["account.analytic.account"].create(
+            {
+                "name": "Import cost centre",
+                "plan_id": plan.id,
+                "company_id": order.company_id.id,
+            }
+        )
+        target.analytic_distribution = {str(analytic_account.id): 100}
+
+        move = self._import_bill_for_reference(
+            order, target.product_id, order.name, "1"
+        )
+
+        self.assertEqual(move.invoice_line_ids.purchase_line_id, target)
+        self.assertEqual(
+            move.invoice_line_ids.analytic_distribution,
+            target.analytic_distribution,
+        )
+
     def test_invoice_fiscal_quantity_not_from_po(self):
         """Test that fiscal_quantity on invoice is computed from invoice qty,
         not copied from PO line.
