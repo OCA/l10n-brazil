@@ -209,7 +209,7 @@ class DocumentImportWizard(models.TransientModel):
             "name": _("Document Imported"),
             "type": "ir.actions.act_window",
             "target": "current",
-            "views": [[False, "form"]],
+            "views": [[self.document_id.get_formview_id(), "form"]],
             "res_id": self.document_id.id,
             "res_model": "l10n_br_fiscal.document",
         }

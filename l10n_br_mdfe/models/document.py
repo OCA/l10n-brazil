@@ -126,6 +126,12 @@ class MDFe(spec_models.StackedModel):
         inverse="_inverse_mdfe30_id_tag",
     )
 
+    @api.model
+    def _get_document_type_form_views(self):
+        views = super()._get_document_type_form_views()
+        views[MODELO_FISCAL_MDFE] = "l10n_br_mdfe.mdfe_document_form_view"
+        return views
+
     ##########################
     # MDF-e tag: infMDFe
     # Methods
