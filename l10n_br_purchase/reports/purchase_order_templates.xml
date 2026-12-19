@@ -37,6 +37,15 @@
         <xpath expr="//td[@id='product']/span[@t-field='line.name']" position="after">
             <t t-call="l10n_br_fiscal.report_line_fiscal_details" />
         </xpath>
+        <xpath expr="//th[@name='th_taxes']" position="attributes">
+            <attribute name="t-if">o.company_id._report_shows_line_taxes(o.partner_id)</attribute>
+        </xpath>
+        <xpath
+            expr="//span[contains(@t-out, 'line.taxes_id')]/parent::td"
+            position="attributes"
+        >
+            <attribute name="t-if">o.company_id._report_shows_line_taxes(o.partner_id)</attribute>
+        </xpath>
         <xpath expr="//span[contains(@t-out, 'line.taxes_id')]" position="attributes">
             <attribute name="t-if">o.company_id.country_id.code != 'BR'</attribute>
         </xpath>

@@ -375,10 +375,31 @@ class ResCompany(models.Model):
         default=True,
     )
 
+    report_line_taxes = fields.Selection(
+        selection=[
+            ("all", "All partners"),
+            ("brazilian", "Brazilian partners"),
+            ("none", "No partner"),
+        ],
+        string="Line Taxes",
+        default="all",
+        help="Taxes column of the lines in quotations, orders and invoices.",
+    )
+
     def _get_report_option(self, option):
         """Printed report option, which only applies to Brazilian companies."""
         self.ensure_one()
         return self.country_id.code == "BR" and self[option]
+
+    def _report_shows_line_taxes(self, partner):
+        """Whether the printed document of this partner shows the taxes column
+        of the lines. Only Brazilian companies follow the option."""
+        self.ensure_one()
+        if self.country_id.code != "BR" or self.report_line_taxes == "all":
+            return True
+        if self.report_line_taxes == "none":
+            return False
+        return partner.commercial_partner_id.country_id.code in ("BR", False)
 
     def _del_tax_definition(self, tax_domain):
         tax_def = self.tax_definition_ids.filtered(
