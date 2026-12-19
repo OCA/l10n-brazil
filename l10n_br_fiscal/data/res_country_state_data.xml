@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Non-taxpayer DIFAL with the tax inside the base.
+         MG: Lei 6.763/1975, art. 13, par. 1-C. CE: SEFAZ-CE guidance. -->
+    <record id="base.state_br_ce" model="res.country.state">
+        <field name="icms_difal_inside_base" eval="True" />
+    </record>
+    <record id="base.state_br_mg" model="res.country.state">
+        <field name="icms_difal_inside_base" eval="True" />
+    </record>
+</odoo>
