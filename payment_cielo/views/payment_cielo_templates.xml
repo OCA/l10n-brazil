@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Inline form of the provider: the card fields for a card, a note for Pix
+         and boleto, which are issued as soon as the payer confirms. -->
+    <template id="inline_form">
+        <t
+            t-set="cielo_code"
+            t-value="pm_sudo.primary_payment_method_id.code or pm_sudo.code"
+        />
+        <div
+            name="o_cielo_form"
+            class="o_cielo_form"
+            t-att-data-cielo-inline-form-values="provider_sudo._cielo_get_inline_form_values()"
+            t-att-data-cielo-method="cielo_code"
+        >
+            <t t-if="cielo_code == 'pix'">
+                <p class="small text-600 mb-2">
+                    The Pix QR code is shown right after you confirm the payment.
+                </p>
+            </t>
+            <t t-elif="cielo_code == 'boleto'">
+                <p class="small text-600 mb-2">
+                    The boleto is issued right after you confirm the payment.
+                </p>
+            </t>
+            <t t-else="">
+                <t t-call="l10n_br_payment_gateway.card_form" />
+            </t>
+        </div>
+    </template>
+</odoo>
