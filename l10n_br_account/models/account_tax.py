@@ -198,6 +198,11 @@ class AccountTax(models.Model):
                     "id": account_tax.get("id"),
                     "name": fiscal_group.name,
                     "fiscal_name": fiscal_tax.get("name"),
+                    # As in core compute_all, every repartition entry of a
+                    # tax carries the raw (positive) base; only the amount
+                    # follows the repartition line factor. This keeps the
+                    # tax_base_amount of deductible and withholding taxes
+                    # (-100% factor) positive instead of negating the base.
                     "base": fiscal_base * tax_sign,
                     "tax_include": fiscal_tax.get("tax_include"),
                     "amount": (
@@ -277,11 +282,7 @@ class AccountTax(models.Model):
             return
 
         fiscal_line = getattr(record, "fiscal_document_line_id", False)
-        imported_taxes = (
-            fiscal_line._get_imported_tax_values()
-            if fiscal_line and fiscal_line._is_imported()
-            else None
-        )
+        imported_taxes = fiscal_line._get_imported_tax_values() if fiscal_line else None
         if imported_taxes is None and (
             not record.fiscal_operation_id or not record.fiscal_operation_line_id
         ):

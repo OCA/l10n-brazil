@@ -301,6 +301,38 @@ class TestBrazilianTaxComputation(TransactionCase):
             }
         )
 
+    def _deductible_ipi_tax(self):
+        fiscal_group = self.env.ref("l10n_br_fiscal.tax_group_ipi")
+        group = self.env["account.tax.group"].search(
+            [
+                ("company_id", "=", self.company.id),
+                ("fiscal_tax_group_id", "=", fiscal_group.id),
+            ],
+            limit=1,
+        )
+        if not group:
+            group = self.env["account.tax.group"].create(
+                {
+                    "name": fiscal_group.name,
+                    "company_id": self.company.id,
+                    "country_id": self.env.ref("base.br").id,
+                    "fiscal_tax_group_id": fiscal_group.id,
+                }
+            )
+        tax = self.env["account.tax"].create(
+            {
+                "name": "Deductible IPI",
+                "amount_type": "percent",
+                "amount": 0.0,
+                "type_tax_use": "purchase",
+                "company_id": self.company.id,
+                "tax_group_id": group.id,
+                "deductible": True,
+            }
+        )
+        tax._update_repartition_lines(False, False)
+        return tax
+
     def test_07_imported_taxes_with_split_repartition_lines(self):
         """A tax split on two repartition lines keeps each share and adds once."""
         account_tax = self._imported_split_ipi_tax()
@@ -347,6 +379,58 @@ class TestBrazilianTaxComputation(TransactionCase):
             all(not tax["amount"] and not tax["base"] for tax in result["taxes"])
         )
         self.assertAlmostEqual(result["total_included"], 100.0, places=2)
+
+    def test_08_deductible_tax_line_keeps_a_positive_base(self):
+        """Deductible and withholding taxes have a -100% repartition line.
+
+        Like core compute_all, every repartition entry carries the raw
+        positive base; only the amount follows the factor. This holds for
+        both the fiscal engine and the imported payload paths.
+        """
+        account_tax = self._deductible_ipi_tax()
+        fiscal_tax = self.env.ref("l10n_br_fiscal.tax_ipi_3_25")
+        result = account_tax.compute_all(
+            price_unit=100.0,
+            currency=self.company.currency_id,
+            quantity=1.0,
+            product=self.product_a,
+            partner=self.partner,
+            fiscal_taxes=fiscal_tax,
+            operation_line=self.fo_venda.line_ids[0],
+            cfop=self.env.ref("l10n_br_fiscal.cfop_5101"),
+            ncm=self.product_a.ncm_id,
+            discount_value=0.0,
+            insurance_value=0.0,
+            other_value=0.0,
+            freight_value=0.0,
+        )
+        self.assertEqual(len(result["taxes"]), 1)
+        engine_entry = result["taxes"][0]
+        self.assertAlmostEqual(engine_entry["base"], 100.0, places=2)
+        self.assertLess(engine_entry["amount"], 0.0)
+
+        result = account_tax.compute_all(
+            price_unit=100.0,
+            currency=self.company.currency_id,
+            quantity=1.0,
+            product=self.product_a,
+            partner=self.partner,
+            imported_taxes={
+                "ipi": {
+                    "name": "IPI",
+                    "tax_domain": "ipi",
+                    "fiscal_tax_id": fiscal_tax.id,
+                    "tax_include": False,
+                    "tax_withholding": False,
+                    "base": 100.0,
+                    "tax_value": 10.0,
+                }
+            },
+        )
+        self.assertEqual(len(result["taxes"]), 1)
+        imported_entry = result["taxes"][0]
+        self.assertAlmostEqual(imported_entry["base"], 100.0, places=2)
+        self.assertAlmostEqual(imported_entry["amount"], -10.0, places=2)
 
 
 @tagged("post_install", "-at_install")
