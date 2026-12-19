@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">Rede Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form" />
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'rede'">
+                    <field
+                        name="rede_pv"
+                        required="code == 'rede' and state != 'disabled'"
+                    />
+                    <field
+                        name="rede_integration_key"
+                        required="code == 'rede' and state != 'disabled'"
+                        password="True"
+                    />
+                </group>
+            </group>
+            <group name="provider_config" position="before">
+                <group name="rede_config" invisible="code != 'rede'">
+                    <field name="rede_soft_descriptor" />
+                    <field name="rede_reference_prefix" />
+                    <field name="rede_three_d_secure" />
+                    <field name="rede_pix_expiration_minutes" />
+                    <field name="rede_webhook_url" readonly="1" />
+                    <field name="rede_webhook_token" password="True" />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
