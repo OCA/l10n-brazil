@@ -7,6 +7,7 @@ import re
 from contextlib import suppress
 
 from cryptography import x509
+from cryptography.x509.oid import NameOID
 
 from odoo import _, api, fields, models
 from odoo.tools.misc import format_date
@@ -14,12 +15,30 @@ from odoo.tools.misc import format_date
 # The Brazilian PKI doesn't require the tax id of the certificate holder in the
 # common name: an e-CNPJ may carry only the company name there and keep the CNPJ
 # in the subject alternative name, where 2.16.76.1.3.3 holds the CNPJ and
-# 2.16.76.1.3.1 the birth date, CPF, NIS, RG and UF of an e-CPF. The numeric
-# organizational units of the subject hold the CNPJ of the certificate
-# authority, never the one of the holder.
+# 2.16.76.1.3.1 the birth date, CPF, NIS, RG and issuing body of an e-CPF. Since
+# Resolution CG ICP-Brasil 211/2024 the tax id may also be the serialNumber
+# attribute of the subject, which replaces the e-CNPJ A1 certificate. The
+# numeric organizational units of the subject hold the CNPJ of the registration
+# authority (or values such as "presencial"), never the one of the holder.
 OTHER_NAME_CNPJ = "2.16.76.1.3.3"
 OTHER_NAME_CPF = "2.16.76.1.3.1"
 CPF_BIRTH_DATE_LENGTH = 8
+# DER string tags wrapping an otherName value:
+# OCTET STRING, UTF8String, PrintableString, IA5String
+DER_STRING_TAGS = (0x04, 0x0C, 0x13, 0x16)
+
+
+def _decode_other_name(value):
+    """Return the text of a DER encoded otherName value."""
+    if len(value) < 2 or value[0] not in DER_STRING_TAGS or value[1] >= 0x80:
+        return ""
+    return value[2 : 2 + value[1]].decode("latin-1")
+
+
+def _only_tax_id(value):
+    """Return the digits of a CNPJ/CPF, or an empty string when invalid."""
+    tax_id = re.sub(r"\D", "", value or "")
+    return tax_id if len(tax_id) in (11, 14) else ""
 
 
 class Certificate(models.Model):
@@ -61,42 +80,62 @@ class Certificate(models.Model):
     def _get_owner_cnpj_cpf(self):
         """Return the CNPJ/CPF of the certificate holder."""
         self.ensure_one()
-        cnpj_cpf = self._get_owner_cnpj_cpf_from_other_name()
-        if cnpj_cpf:
-            return cnpj_cpf
-        # Certificates issued to a person carry the tax id after a colon of the
-        # common name, e.g. "NOME DA EMPRESA:12345678000190".
+        x509_cert = self._get_x509_certificate()
+        if x509_cert:
+            cnpj_cpf = self._get_owner_cnpj_cpf_from_other_name(
+                x509_cert
+            ) or self._get_owner_cnpj_cpf_from_serial_number(x509_cert)
+            if cnpj_cpf:
+                return cnpj_cpf
+        # Older certificates carry the tax id after a colon of the common name,
+        # e.g. "NOME DA EMPRESA:12345678000190".
         subject = self.subject_common_name or ""
         if ":" not in subject:
             return ""
-        cnpj_cpf = re.sub(r"\D", "", subject.rsplit(":", 1)[1])
-        return cnpj_cpf if len(cnpj_cpf) in (11, 14) else ""
+        return _only_tax_id(subject.rsplit(":", 1)[1])
 
-    def _get_owner_cnpj_cpf_from_other_name(self):
-        """Return the CNPJ/CPF stored in the subject alternative name."""
+    def _get_x509_certificate(self):
+        """Return the certificate loaded from the PEM content, if any."""
         self.ensure_one()
         pem_certificate = self.with_context(bin_size=False).pem_certificate
         if not pem_certificate:
-            return ""
-        with suppress(ValueError, TypeError, x509.ExtensionNotFound):
-            x509_cert = x509.load_pem_x509_certificate(
-                base64.b64decode(pem_certificate)
-            )
+            return None
+        with suppress(ValueError, TypeError):
+            return x509.load_pem_x509_certificate(base64.b64decode(pem_certificate))
+        return None
+
+    def _get_owner_cnpj_cpf_from_other_name(self, x509_cert):
+        """Return the CNPJ/CPF stored in the subject alternative name."""
+        with suppress(x509.ExtensionNotFound):
             alternative_names = x509_cert.extensions.get_extension_for_class(
                 x509.SubjectAlternativeName
             ).value
             for name in alternative_names:
                 if not isinstance(name, x509.OtherName):
                     continue
-                # The value is DER encoded: an OCTET STRING wrapping the text.
-                text = re.sub(rb"[^\x20-\x7e]", b"", name.value).decode("ascii")
-                if name.type_id.dotted_string == OTHER_NAME_CNPJ:
-                    match = re.search(r"\d{14}", text)
-                    return match.group(0) if match else ""
-                if name.type_id.dotted_string == OTHER_NAME_CPF:
+                dotted = name.type_id.dotted_string
+                if dotted not in (OTHER_NAME_CNPJ, OTHER_NAME_CPF):
+                    continue
+                text = _decode_other_name(name.value)
+                if dotted == OTHER_NAME_CNPJ:
+                    cnpj = text[:14]
+                    if cnpj.isdigit():
+                        return cnpj
+                else:
                     # The CPF follows the 8 digits of the birth date.
-                    match = re.search(r"\d{11}", text[CPF_BIRTH_DATE_LENGTH:])
-                    return match.group(0) if match else ""
+                    cpf = text[CPF_BIRTH_DATE_LENGTH : CPF_BIRTH_DATE_LENGTH + 11]
+                    if cpf.isdigit() and cpf != "0" * 11:
+                        return cpf
+        return ""
+
+    def _get_owner_cnpj_cpf_from_serial_number(self, x509_cert):
+        """Return the CNPJ/CPF stored in the serialNumber attribute."""
+        for attribute in x509_cert.subject.get_attributes_for_oid(
+            NameOID.SERIAL_NUMBER
+        ):
+            tax_id = _only_tax_id(attribute.value)
+            if tax_id:
+                return tax_id
         return ""
 
     @api.depends("pem_certificate")

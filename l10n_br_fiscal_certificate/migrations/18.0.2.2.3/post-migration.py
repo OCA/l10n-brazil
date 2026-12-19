@@ -16,6 +16,8 @@ def migrate(cr, version):
     if not version:
         return
     env = api.Environment(cr, SUPERUSER_ID, {})
-    certificates = env["certificate.certificate"].search([])
+    certificates = (
+        env["certificate.certificate"].with_context(active_test=False).search([])
+    )
     env.add_to_compute(certificates._fields["owner_cnpj_cpf"], certificates)
     env.flush_all()
