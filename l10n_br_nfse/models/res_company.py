@@ -4,6 +4,7 @@
 from odoo import fields, models
 
 from ..constants.nfse import (
+    FOREIGN_TRADE_MODE,
     NFSE_ENVIRONMENT_DEFAULT,
     NFSE_ENVIRONMENTS,
     OPERATION_NATURE,
@@ -34,6 +35,14 @@ class ResCompany(models.Model):
     taxation_special_regime = fields.Selection(
         selection=TAXATION_SPECIAL_REGIME,
         default="1",
+    )
+
+    nfse_foreign_trade_mode = fields.Selection(
+        selection=FOREIGN_TRADE_MODE,
+        string="NFSe Foreign Trade Mode",
+        default="1",
+        help="Default service mode (mdPrestacao) of the NFS-e of invoices in "
+        "foreign currency.",
     )
     nfse_city_logo = fields.Binary(
         string="NFSe City Logo",
