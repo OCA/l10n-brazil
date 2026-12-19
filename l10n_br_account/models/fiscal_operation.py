@@ -48,10 +48,18 @@ class Operation(models.Model):
             company=company, partner=partner, product=product, ind_final=ind_final
         )
 
+        fiscal_position = (
+            self.env["account.fiscal.position"]
+            .with_company(company)
+            ._get_fiscal_position(partner)
+        )
         domain += [
             "|",
-            ("fiscal_position_id", "=", partner.property_account_position_id.id),
+            ("fiscal_position_id", "=", fiscal_position.id),
             ("fiscal_position_id", "=", False),
         ]
 
         return domain
+
+    def _line_score_fields(self):
+        return super()._line_score_fields() + ["fiscal_position_id"]

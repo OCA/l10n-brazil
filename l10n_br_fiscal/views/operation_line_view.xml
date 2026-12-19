@@ -5,6 +5,7 @@
         <field name="model">l10n_br_fiscal.operation.line</field>
         <field name="arch" type="xml">
             <list>
+                <field name="sequence" widget="handle" />
                 <field name="name" />
                 <field name="cfop_internal_id" context="{'show_code_only': 1}" />
                 <field name="cfop_external_id" context="{'show_code_only': 1}" />
