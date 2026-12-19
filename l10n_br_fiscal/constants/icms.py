@@ -105,14 +105,6 @@ ICMS_SN_TAX_WITHOUT_CREDIT = {
 }
 
 
-ICMS_DIFAL_PARTITION = {
-    2016: {"difal_origin_perc": 60.00, "difal_dest_perc": 40.00},
-    2017: {"difal_origin_perc": 40.00, "difal_dest_perc": 60.00},
-    2018: {"difal_origin_perc": 20.00, "difal_dest_perc": 80.00},
-    2019: {"difal_origin_perc": 0.00, "difal_dest_perc": 100.00},
-}
-
-
 # Non-taxpayer DIFAL: states that gross up the single base with the
 # destination internal rate and FCP (LC 87/1996, art. 13, par. 7).
 # MG: Lei 6.763/1975, art. 13, par. 1-C. CE: SEFAZ-CE guidance.
