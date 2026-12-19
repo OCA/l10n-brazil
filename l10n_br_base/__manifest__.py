@@ -44,6 +44,7 @@
             "erpbrasil-base>=2.4.2",
             "phonenumbers",
             "email-validator",
+            "openupgradelib",
         ]
     },
 }

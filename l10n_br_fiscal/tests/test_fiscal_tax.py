@@ -3,7 +3,7 @@
 
 from unittest.mock import patch
 
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import float_compare
 
 from ..constants.fiscal import FINAL_CUSTOMER_NO, FINAL_CUSTOMER_YES
@@ -11,6 +11,7 @@ from ..constants.icms import ICMS_ORIGIN_DEFAULT, ICMS_ORIGIN_TAX_IMPORTED
 from .tools import load_fiscal_fixture_files
 
 
+@tagged("post_install", "-at_install")
 class TestFiscalTax(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -329,6 +330,25 @@ class TestFiscalTax(TransactionCase):
 
         self._check_compute_taxes_result(test_result, compute_result, currency)
 
+    def test_ibs_cbs_rate_reduction(self):
+        """IBS and CBS keep the full base and reduce the rate (cClassTrib 200032
+        case of the official RTC calculator: vBC 200.00, vIBSUF 0.08, vCBS 0.72)"""
+        kwargs = self._create_compute_taxes_kwargs()
+        kwargs.update(fiscal_price=200.0, fiscal_quantity=1.0)
+        fiscal_taxes = self.env.ref("l10n_br_fiscal.tax_ibs_0_1_red_60") + self.env.ref(
+            "l10n_br_fiscal.tax_cbs_0_9_red_60"
+        )
+        taxes = fiscal_taxes.compute_taxes(**kwargs)["taxes"]
+        self.assertEqual(taxes["ibs"]["base"], 200.0)
+        self.assertEqual(taxes["ibs"]["tax_value"], 0.08)
+        self.assertEqual(taxes["cbs"]["base"], 200.0)
+        self.assertEqual(taxes["cbs"]["tax_value"], 0.72)
+
+    def test_copy(self):
+        """The name is unique, so the copy must get one of its own."""
+        tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        self.assertNotEqual(tax.copy().name, tax.name)
+
     def test_icmsst_forces_icms_cst_10(self):
         """When ICMS ST also applies to the line, the ICMS tax CST must be
         forced to "10" (Tributada e com cobrança do ICMS por substituição
@@ -563,3 +583,59 @@ class TestFiscalTax(TransactionCase):
         self.assertEqual(product.operation_indicator_id, nbs.operation_indicator_id)
         product.nbs_id = nbs_without
         self.assertEqual(product.operation_indicator_id, nbs.operation_indicator_id)
+
+    def test_withholding_revenue_code(self):
+        """The federal taxes withheld at source carry the code of their DARF."""
+        self.assertEqual(
+            self.env.ref("l10n_br_fiscal.tax_irpj_wh_1").revenue_code, "1708"
+        )
+        self.assertEqual(
+            self.env.ref("l10n_br_fiscal.tax_csll_wh_1").revenue_code, "5952"
+        )
+
+    def test_withheld_irpj_in_the_withholding_group(self):
+        """Every IRPJ RET tax is in the group of the IRPJ withheld at source."""
+        group = self.env.ref("l10n_br_fiscal.tax_group_irpj_wh")
+        taxes = self.env["l10n_br_fiscal.tax"].search([("name", "=like", "IRPJ RET%")])
+        self.assertIn(self.env.ref("l10n_br_fiscal.tax_irpj_wh_4_6"), taxes)
+        self.assertEqual(taxes.tax_group_id, group)
+
+    def test_federal_body_withholding_taxes(self):
+        """A federal body withholds IR, CSLL, PIS and COFINS in one DARF per
+        code (IN RFB 1.234/2012, Annex I): one tax per group and code."""
+        ref = self.env.ref
+        expected = {
+            "6190": ("tax_irpj_wh_4_6", 4.8),
+            "6147": ("tax_irpj_wh_1_2_6147", 1.2),
+            "6175": ("tax_irpj_wh_2_4_6175", 2.4),
+            "6188": ("tax_irpj_wh_2_4_6188", 2.4),
+        }
+        for code, (irpj, percent) in expected.items():
+            taxes = {
+                "tax_group_irpj_wh": (ref(f"l10n_br_fiscal.{irpj}"), percent),
+                "tax_group_csll_wh": (ref(f"l10n_br_fiscal.tax_csll_wh_1_{code}"), 1.0),
+                "tax_group_pis_wh": (
+                    ref(f"l10n_br_fiscal.tax_pis_wh_0_65_{code}"),
+                    0.65,
+                ),
+                "tax_group_cofins_wh": (
+                    ref(f"l10n_br_fiscal.tax_cofins_wh_3_{code}"),
+                    3.0,
+                ),
+            }
+            for group, (tax, tax_percent) in taxes.items():
+                self.assertEqual(tax.revenue_code, code, tax.name)
+                self.assertEqual(tax.tax_group_id, ref(f"l10n_br_fiscal.{group}"))
+                self.assertAlmostEqual(tax.percent_amount, tax_percent)
+                self.assertIn(f"({code})", tax.name)
+        self.assertEqual(
+            ref("l10n_br_fiscal.tax_irpj_wh_4_6").name, "IRPJ RET 4,8% (6190)"
+        )
+
+    def test_private_csrf_revenue_code(self):
+        """The PIS and the COFINS withheld by a private company go in the DARF
+        5952 of the CSRF, the same of the CSLL."""
+        for xmlid in ("tax_pis_wh_0_65", "tax_cofins_wh_3"):
+            tax = self.env.ref(f"l10n_br_fiscal.{xmlid}")
+            self.assertEqual(tax.revenue_code, "5952")
+            self.assertNotIn("(", tax.name)

@@ -158,6 +158,47 @@ TAX_FRAMEWORK_SIMPLES_EX = "2"
 TAX_FRAMEWORK_NORMAL = "3"
 TAX_FRAMEWORK_SIMPLES_ALL = ("1", "2", "4")
 
+# Apuração do IBS e da CBS pelo optante do Simples Nacional: dentro do regime
+# único (DAS) ou, por opção semestral, pelo regime regular.
+SIMPLES_IBS_CBS_REGIME = [
+    ("unified", "Unified (within the DAS)"),
+    ("regular", "Regular regime (outside the DAS)"),
+]
+
+SIMPLES_IBS_CBS_REGIME_UNIFIED = "unified"
+SIMPLES_IBS_CBS_REGIME_REGULAR = "regular"
+
+# Atividade do optante do Simples Nacional para o cálculo do IBS e da CBS,
+# informada em cada item do documento fiscal (NT 2026.005, campo cAtivSN).
+SIMPLES_IBS_CBS_ACTIVITY = [
+    (
+        "01",
+        (
+            "01 - Revenda de mercadorias, venda de mercadorias industrializadas "
+            "pelo contribuinte - Anexo I"
+        ),
+    ),
+    (
+        "02",
+        "02 - Operações com os demais bens materiais, sem incidência de ICMS - Anexo I",
+    ),
+    (
+        "03",
+        (
+            "03 - Venda de mercadorias industrializadas pelo contribuinte, com "
+            "industrialização incentivada na Zona Franca de Manaus - Anexo II"
+        ),
+    ),
+    (
+        "04",
+        (
+            "04 - Operações com os demais bens materiais, com industrialização "
+            "incentivada na Zona Franca de Manaus, sem incidência de ICMS - Anexo II"
+        ),
+    ),
+    ("90", "90 - Operações não tributáveis"),
+]
+
 SIMPLIFIED_TAX_ANNEX_COMMERCE = "l10n_br_fiscal.simplefied_tax_anexo1"
 SIMPLIFIED_TAX_ANNEX_INDUSTRY = "l10n_br_fiscal.simplefied_tax_anexo2"
 
@@ -492,18 +533,37 @@ EDOC_PURPOSE_NORMAL = "1"
 EDOC_PURPOSE_COMPLEMENTAR = "2"
 EDOC_PURPOSE_AJUSTE = "3"
 EDOC_PURPOSE_DEVOLUCAO = "4"
+EDOC_PURPOSE_CREDITO = "5"
+EDOC_PURPOSE_DEBITO = "6"
 
+# NT 2025.002, tpNFDebito (B25.1) and tpNFCredito (B25.2)
 EDOC_REFUND_DEBIT_TYPE = [
     ("01", "Transferência de créditos para Cooperativas"),
     ("02", "Anulação de Crédito por Saídas Imunes/Isentas"),
     ("03", "Débitos de notas fiscais não processadas na apuração"),
     ("04", "Multa e juros"),
-    ("05", "Transferência de crédito de sucessão"),
+    ("05", "Transferência de crédito na sucessão"),
+    ("06", "Pagamento antecipado"),
+    ("07", "Perda em estoque (Perecimento, Perda, Furto, Roubo)"),
+    ("08", "Desenquadramento do Simples Nacional"),
 ]
 
-# TODO - Implementar nas proximas versões da NT da Reforma tributária
 EDOC_REFUND_CREDIT_TYPE = [
-    ("00", "Não Implementado"),
+    ("01", "Multa e juros"),
+    (
+        "02",
+        "Apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM",
+    ),
+    (
+        "03",
+        (
+            "Retorno por recusa total na entrega ou por não localização do "
+            "destinatário na tentativa de entrega"
+        ),
+    ),
+    ("04", "Redução de valores"),
+    ("05", "Transferência de crédito na sucessão"),
+    ("06", "Retorno por recusa parcial na entrega"),
 ]
 
 PROCESSADOR_NENHUM = "nenhum"

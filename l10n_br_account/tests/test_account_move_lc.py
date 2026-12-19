@@ -5,7 +5,7 @@
 import logging
 
 from odoo import Command, fields
-from odoo.tests.common import tagged
+from odoo.tests import Form, tagged
 
 from .common import AccountMoveBRCommon
 
@@ -440,6 +440,33 @@ class AccountMoveLucroPresumido(AccountMoveBRCommon):
             self.move_out_venda.invoice_line_ids[0].label,
             self.product_a.display_name,
         )
+
+    def test_venda_in_foreign_currency_with_payment_term(self):
+        """The installments are converted to the company currency, as the
+        other lines of the entry."""
+        move = self.init_invoice(
+            "out_invoice",
+            products=[self.product_a],
+            currency=self.setup_other_currency("USD"),
+            document_type=self.env.ref("l10n_br_fiscal.document_55"),
+            document_serie_id=self.empresa_lc_document_55_serie_1,
+            fiscal_operation=self.env.ref("l10n_br_fiscal.fo_venda"),
+            fiscal_operation_lines=[self.env.ref("l10n_br_fiscal.fo_venda_venda")],
+        )
+        for payment_term in (self.pay_terms_a, self.pay_terms_b):
+            move.invoice_payment_term_id = payment_term
+            terms = move.line_ids.filtered(
+                lambda line: line.display_type == "payment_term"
+            )
+            self.assertEqual(len(terms), len(payment_term.line_ids))
+            self.assertAlmostEqual(
+                sum(terms.mapped("amount_currency")),
+                move.amount_total_in_currency_signed,
+            )
+            self.assertAlmostEqual(
+                sum(terms.mapped("balance")), move.amount_total_signed
+            )
+        move.action_post()
 
     def test_venda_with_icms_reduction(self):
         product_line_vals_1 = {
@@ -910,6 +937,44 @@ class AccountMoveLucroPresumido(AccountMoveBRCommon):
         self.assertAlmostEqual(
             self.move_out_venda_with_icms_reduction.amount_total, 1032.5, places=2
         )
+
+    def _init_additional_values_invoice(self):
+        # freight/insurance/other fields are only injected in the line view
+        # for users with these groups (and with delivery costs by line):
+        self.env.user.group_ids |= self.env.ref("l10n_br_fiscal.group_user")
+        self.env.user.group_ids |= self.env.ref(
+            "l10n_br_account.group_line_fiscal_detail"
+        )
+        invoice = self.init_invoice(
+            "out_invoice",
+            products=[self.product_a],
+            document_type=self.env.ref("l10n_br_fiscal.document_55"),
+            document_serie_id=self.empresa_lc_document_55_serie_1,
+            fiscal_operation=self.env.ref("l10n_br_fiscal.fo_venda"),
+            fiscal_operation_lines=[self.env.ref("l10n_br_fiscal.fo_venda_venda")],
+        )
+        invoice.company_id.delivery_costs = "line"
+        move_form = Form(invoice)
+        with move_form.invoice_line_ids.edit(0) as line:
+            line.freight_value = 100.0
+            line.insurance_value = 100.0
+            line.other_value = 100.0
+        return move_form.save()
+
+    def test_venda_additional_values_force_excluded(self):
+        """Tests forced exclusion of additional values in IPI tax base."""
+        fiscal_operation_line = self.env.ref("l10n_br_fiscal.fo_venda_venda")
+        fiscal_operation_line.additional_values_definition = "do_not_add"
+        self.addCleanup(
+            setattr, fiscal_operation_line, "additional_values_definition", "tax"
+        )
+
+        invoice = self._init_additional_values_invoice()
+
+        # Expected non-inclusive value calculation:
+        # expected = price_unit * (1 + ipi_percent) + additional_values
+        # expected = 1000 * (1 + 0.0325) + 300 = 1332.50
+        self.assertEqual(invoice.amount_total, 1332.50)
 
     def test_simples_remessa(self):
         product_line_vals_1 = {
@@ -2303,3 +2368,55 @@ class AccountMoveLucroPresumido(AccountMoveBRCommon):
         )
         self.assertEqual(len(self.move_in_compra_para_revenda.line_ids), 11)
         self.assertEqual(self.move_in_compra_para_revenda.amount_total, 2065.0)
+
+    def test_simples_remessa_with_deductible_taxes(self):
+        """Remessa without financial movement, with deductible taxes.
+
+        In this chart every tax has an "X Saída"/"X Saída Dedutível" pair: with
+        ``deductible_taxes`` checked on the operation, the line ``tax_ids``
+        gains the deductible account.tax, whose repartition is -100%. The two
+        tax lines of each pair cancel out, so the product line has to post
+        zero — without that the ``create`` raises "The entry is not balanced.".
+        """
+        operation = self.env.ref("l10n_br_fiscal.fo_simples_remessa")
+        operation.with_company(self.company_data["company"]).deductible_taxes = True
+
+        move = self.init_invoice(
+            "out_invoice",
+            products=[self.product_a],
+            document_type=self.env.ref("l10n_br_fiscal.document_55"),
+            document_serie_id=self.empresa_lc_document_55_serie_1,
+            fiscal_operation=operation,
+            fiscal_operation_lines=[
+                self.env.ref("l10n_br_fiscal.fo_simples_remessa_simples_remessa")
+            ],
+        )
+        product_line = move.invoice_line_ids.filtered(lambda line: line.product_id)
+
+        # Premises of the case: CFOP without movement and the deductible pair
+        # present in tax_ids.
+        self.assertFalse(
+            product_line.cfop_id.finance_move, "o CFOP da remessa não movimenta"
+        )
+        self.assertTrue(
+            product_line.tax_ids.filtered("deductible"),
+            "o caso precisa do imposto dedutível no tax_ids",
+        )
+        self.assertAlmostEqual(
+            sum(move.line_ids.mapped("balance")),
+            0.0,
+            places=2,
+            msg="as tax lines do par dedutível devem se anular",
+        )
+
+        # The pair cancels out in the tax lines: the product line posts nothing.
+        tax_lines = move.line_ids.filtered(lambda line: line.display_type == "tax")
+        self.assertTrue(tax_lines, "o caso precisa das tax lines do par")
+        for tax_line in tax_lines:
+            self.assertIn(
+                tax_line.tax_line_id,
+                product_line.tax_ids,
+                "a tax line tem de vir de um tax_ids da linha de produto",
+            )
+        self.assertAlmostEqual(move.amount_total, 0.0, places=2)
+        self.assertAlmostEqual(product_line.balance, 0.0, places=2)

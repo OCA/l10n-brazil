@@ -3,9 +3,10 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 
+@tagged("post_install", "-at_install")
 class ValidCreateIdTest(TransactionCase):
     """Test if ValidationError is raised well during create({})"""
 
@@ -134,7 +135,8 @@ class ValidCreateIdTest(TransactionCase):
             .with_context(tracking_disable=True)
             .create(self.company_valid)
         )
-        self.assertTrue(company.id, "Error when using .create() with a valid CNPJ")
+        self.assertEqual(company.vat, "02960895000131")
+        self.assertEqual(company.l10n_br_ie_code, "081.981.37-6")
 
     def test_comp_invalid_cnpj(self):
         """Test if ValidationError raised during .create() with invalid CNPJ
@@ -161,7 +163,8 @@ class ValidCreateIdTest(TransactionCase):
             .with_context(tracking_disable=True)
             .create(self.partner_valid)
         )
-        self.assertTrue(partner.id, "Error when using .create() with a valid CPF")
+        self.assertEqual(partner.vat, "73441962206")
+        self.assertEqual(partner.l10n_br_ie_code, "176.754.07-5")
 
     def test_part_invalid_cpf(self):
         """Test if ValidationError raised during .create() with invalid CPF

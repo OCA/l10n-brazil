@@ -5,13 +5,14 @@ import base64
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import BinaryBytes, mute_logger
 
 WIZARD_MODULE = "odoo.addons.l10n_br_fiscal.wizards.document_import_wizard"
 WIZARD_LOGGER = WIZARD_MODULE
 
 
+@tagged("post_install", "-at_install")
 class TestDocumentImportWizardFile(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -45,6 +46,7 @@ class TestDocumentImportWizardFile(TransactionCase):
         self.assertIn("Could not read this file", str(error.exception))
 
 
+@tagged("post_install", "-at_install")
 class TestDocumentImportWizardOperationType(TransactionCase):
     @classmethod
     def setUpClass(cls):
