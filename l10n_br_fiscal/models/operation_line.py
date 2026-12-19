@@ -62,6 +62,23 @@ class OperationLine(models.Model):
         string="Tax Classification",
     )
 
+    service_type_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal.service.type",
+        string="Service Type",
+        domain="[('internal_type', '=', 'normal')]",
+        help="When empty, the line takes the service type of the product.",
+    )
+
+    city_taxation_code_ids = fields.Many2many(
+        comodel_name="l10n_br_fiscal.city.taxation.code",
+        relation="l10n_br_fiscal_operation_line_city_tax_code_rel",
+        column1="operation_line_id",
+        column2="city_taxation_code_id",
+        string="City Taxation Codes",
+        help="The code of the company's city replaces the one of the product. "
+        "When there is none for that city, the line takes the code of the product.",
+    )
+
     cfop_internal_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.cfop",
         string="CFOP Internal",
