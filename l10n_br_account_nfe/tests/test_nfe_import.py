@@ -437,6 +437,58 @@ class NFeImportTest(TransactionCase):
         fiscal_line = line.fiscal_document_line_id
         fiscal_line.write({"ipi_value": (fiscal_line.ipi_value or 0.0) + 10.0})
         self.assertAlmostEqual(line.price_total, price_before + 10.0, places=2)
+        base_lines, _tax_lines = move._get_rounded_base_and_tax_lines(
+            round_from_tax_lines=False
+        )
+        product_base_line = next(
+            base_line for base_line in base_lines if base_line.get("record") == line
+        )
+        ipi_data = [
+            tax_data
+            for tax_data in product_base_line["tax_details"]["taxes_data"]
+            if tax_data["tax"].tax_group_id.fiscal_tax_group_id.tax_domain == "ipi"
+        ]
+        self.assertTrue(ipi_data)
+        self.assertAlmostEqual(
+            sum(tax_data["raw_tax_amount_currency"] for tax_data in ipi_data),
+            142.14,
+            places=2,
+        )
+
+    def test_import_in_nfe_uses_xml_values_without_fiscal_operation(self):
+        """An imported line without fiscal operation still uses the XML values."""
+        move = self._import_sample_nfe_move()
+        line = move.invoice_line_ids[0]
+        # Clearing the operation recomputes tax_ids to empty; put them back so
+        # the imported branch still has taxes to compute.
+        tax_ids = line.tax_ids
+        line.with_context(check_move_validity=False).write(
+            {"fiscal_operation_id": False, "fiscal_operation_line_id": False}
+        )
+        line.with_context(check_move_validity=False).write(
+            {"tax_ids": [Command.set(tax_ids.ids)]}
+        )
+        tax_model_class = type(self.env["l10n_br_fiscal.tax"])
+        with patch.object(
+            tax_model_class,
+            "compute_taxes",
+            side_effect=AssertionError("fiscal engine called for imported lines"),
+        ):
+            base_lines, _tax_lines = move._get_rounded_base_and_tax_lines()
+        product_base_line = next(
+            base_line for base_line in base_lines if base_line.get("record") == line
+        )
+        icms_data = [
+            tax_data
+            for tax_data in product_base_line["tax_details"]["taxes_data"]
+            if tax_data["tax"].tax_group_id.fiscal_tax_group_id.tax_domain == "icms"
+        ]
+        self.assertTrue(icms_data)
+        self.assertAlmostEqual(
+            sum(tax_data["raw_tax_amount_currency"] for tax_data in icms_data),
+            487.90,
+            places=2,
+        )
 
     def test_import_in_nfe_uses_xml_values_without_operation_line(self):
         """An imported line without operation line still uses the XML values."""
