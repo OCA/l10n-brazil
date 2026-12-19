@@ -26,7 +26,7 @@ from ..constants.fiscal import (
     TAX_FRAMEWORK_NORMAL,
     TAX_ICMS_OR_ISSQN,
 )
-from ..constants.icms import ICMS_ORIGIN, ICMS_SN_TAX_WITHOUT_CREDIT
+from ..constants.icms import ICMS_ORIGIN
 
 
 class OperationLine(models.Model):
@@ -272,10 +272,8 @@ class OperationLine(models.Model):
             or partner.ind_ie_dest != NFE_IND_IE_DEST_9
         ):
             return
-        cst = tax.cst_from_tax(self.fiscal_operation_type)
-        xmlid = ICMS_SN_TAX_WITHOUT_CREDIT.get(cst.code)
-        if xmlid:
-            mapping_result["taxes"][TAX_DOMAIN_ICMS_SN] = self.env.ref(xmlid)
+        if tax.tax_without_credit_id:
+            mapping_result["taxes"][TAX_DOMAIN_ICMS_SN] = tax.tax_without_credit_id
 
     def _build_mapping_result(self, mapping_result, tax_definition):
         mapping_result["taxes"][tax_definition.tax_domain] = tax_definition.tax_id
