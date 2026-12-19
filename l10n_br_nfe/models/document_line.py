@@ -20,7 +20,10 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     TAX_FRAMEWORK_SIMPLES_EX,
 )
 from odoo.addons.l10n_br_fiscal.constants.icms import ICMS_CST, ICMS_SN_CST
-from odoo.addons.l10n_br_fiscal.tools import remove_non_ascii_characters
+from odoo.addons.l10n_br_fiscal.tools import (
+    company_datetime,
+    remove_non_ascii_characters,
+)
 from odoo.addons.spec_driven_model.models import spec_models
 
 from ..constants.nfe import (
@@ -1088,8 +1091,8 @@ class NFeLine(spec_models.StackedModel):
 
     def _export_tag_nfe_40_gajustecompet(self, xsd_fields, class_obj, export_dict):
         # The adjustment is informed in the period of the document
-        document_date = fields.Datetime.context_timestamp(
-            self, self.document_id.document_date or fields.Datetime.now()
+        document_date = company_datetime(
+            self.document_id.company_id, self.document_id.document_date
         )
         export_dict["competApur"] = XmlPeriod(document_date.strftime("%Y-%m"))
         export_dict["vIBS"] = self.ibs_value

@@ -54,7 +54,10 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     SITUACAO_FISCAL_CANCELADO,
     SITUACAO_FISCAL_CANCELADO_EXTEMPORANEO,
 )
-from odoo.addons.l10n_br_fiscal.tools import remove_non_ascii_characters
+from odoo.addons.l10n_br_fiscal.tools import (
+    company_datetime,
+    remove_non_ascii_characters,
+)
 from odoo.addons.l10n_br_fiscal_edi.constants.fiscal import (
     DOCUMENT_STATE_AUTHORIZED,
     DOCUMENT_STATE_DENIED,
@@ -1095,6 +1098,27 @@ class NFe(spec_models.StackedModel):
             return res
         return None
 
+    def _export_company_datetime(self, field_name):
+        """
+        Export a date of the NF-e with the offset of the time zone of the
+        company, the same one the month of the access key is taken in, and
+        not with the one of the user that happens to export the document
+        (UTC when the user has none).
+        """
+        self.ensure_one()
+        value = fields.Datetime.from_string(self[field_name])
+        return company_datetime(self.company_id, value).isoformat("T")
+
+    def _export_value_nfe40_dhEmi(self, class_obj, member_spec, export_value=None):
+        if self.nfe40_dhEmi and self.company_id:
+            return self._export_company_datetime("nfe40_dhEmi")
+        return None
+
+    def _export_value_nfe40_dhSaiEnt(self, class_obj, member_spec, export_value=None):
+        if self.nfe40_dhSaiEnt and self.company_id:
+            return self._export_company_datetime("nfe40_dhSaiEnt")
+        return None
+
     def _export_o2m_nfe40_det(self, relational_data, class_obj):
         i = 0
         for field_data in relational_data:
@@ -1260,12 +1284,9 @@ class NFe(spec_models.StackedModel):
                 key_date_str = rec.document_key[2:6]
                 key_date = datetime.strptime(key_date_str, "%y%m")
 
-                # Converting the document_date to the user's timezone
-                # This is necessary because the NFe is printed
-                # using the user's local timezone
-                document_date = fields.Datetime.context_timestamp(
-                    rec, rec.document_date
-                )
+                # The key carries the month of the emission in the time zone
+                # of the company (not of the user), see _generate_key
+                document_date = company_datetime(rec.company_id, rec.document_date)
 
                 if rec.state_edoc in [
                     DOCUMENT_STATE_OPEN,
@@ -1889,7 +1910,7 @@ class NFe(spec_models.StackedModel):
                     _("To Generate EDoc Key, you need to fill the %s field.") % field
                 )
 
-            date = fields.Datetime.context_timestamp(record, record.document_date)
+            date = company_datetime(record.company_id, record.document_date)
             chave_edoc = ChaveEdoc(
                 ano_mes=date.strftime("%y%m").zfill(4),
                 cnpj_cpf_emitente=record.company_id.vat,
@@ -2590,7 +2611,7 @@ class NFe(spec_models.StackedModel):
         )
 
     def _prepare_nfce_danfe_values(self):
-        date = fields.Datetime.context_timestamp(self, self.document_date).strftime(
+        date = company_datetime(self.company_id, self.document_date).strftime(
             "%d/%m/%Y %H:%M:%S"
         )
         return {
@@ -2620,9 +2641,9 @@ class NFe(spec_models.StackedModel):
             "document_date": date,
             "authorization_protocol": self.authorization_protocol,
             "authorization_date": self.authorization_date
-            and fields.Datetime.context_timestamp(
-                self, self.authorization_date
-            ).strftime("%d/%m/%Y %H:%M:%S"),
+            and company_datetime(self.company_id, self.authorization_date).strftime(
+                "%d/%m/%Y %H:%M:%S"
+            ),
             "document_qrcode": self.get_nfce_qrcode(),
             "system_env": self.nfe40_tpAmb,
             "unformatted_amount_freight_value": self.amount_freight_value,

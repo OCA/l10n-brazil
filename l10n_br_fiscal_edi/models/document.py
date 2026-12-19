@@ -25,6 +25,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     PROCESSADOR_NENHUM,
     SITUACAO_FISCAL_SPED_CONSIDERA_CANCELADO,
 )
+from odoo.addons.l10n_br_fiscal.tools import company_datetime
 
 from ..constants.fiscal import (
     DOCUMENT_STATE_AUTHORIZED,
@@ -678,7 +679,8 @@ class Document(models.Model):
         if self.date_in_out and self.date_in_out < now:
             vals["date_in_out"] = now
         key_month = self.document_key and self.document_key[2:6]
-        new_month = fields.Datetime.context_timestamp(self, now).strftime("%y%m")
+        # month of the key in the time zone of the company
+        new_month = company_datetime(self.company_id, now).strftime("%y%m")
         key_is_stale = bool(key_month) and key_month != new_month
         if key_is_stale:
             vals["document_key"] = False
@@ -707,7 +709,7 @@ class Document(models.Model):
                 MODELO_FISCAL_CTE,
                 MODELO_FISCAL_MDFE,
             ):
-                date = fields.Datetime.context_timestamp(record, record.document_date)
+                date = company_datetime(record.company_id, record.document_date)
                 chave_edoc = ChaveEdoc(
                     ano_mes=date.strftime("%y%m").zfill(4),
                     cnpj_cpf_emitente=record.company_id.vat,
