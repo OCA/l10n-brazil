@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Card fields of the inline form. The card goes to Asaas through the
+         server, which never logs nor stores it. -->
+    <template id="inline_form">
+        <div name="o_asaas_inline_form" class="mb-2">
+            <t t-call="l10n_br_payment_gateway.card_form" />
+        </div>
+    </template>
+</odoo>
