@@ -1,0 +1,25 @@
+# Copyright 2026 - TODAY, Akretion
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
+
+from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.l10n_br_fiscal.tests.tools import assert_document_type_form
+
+
+@tagged("post_install", "-at_install")
+class TestNFeDocumentFormView(TransactionCase):
+    def test_nfe_form(self):
+        """The NF-e and NFC-e are opened with the NF-e form, a primary view."""
+        assert_document_type_form(
+            self,
+            "l10n_br_nfe.nfe_document_form_inherit",
+            [
+                "l10n_br_fiscal.document_55",
+                "l10n_br_fiscal.document_65",
+            ],
+            "//field[@name='nfe40_modFrete']",
+            [
+                "l10n_br_fiscal.nfe_document_action",
+                "l10n_br_nfe.nfe_document_action",
+            ],
+        )

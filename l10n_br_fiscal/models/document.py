@@ -378,6 +378,35 @@ class Document(models.Model):
     def _get_fiscal_lines_field_name(self):
         return "fiscal_line_ids"
 
+    @api.model
+    def _get_document_type_form_views(self):
+        """Map document type codes to the xmlid of their own form view.
+
+        The module of an electronic document (l10n_br_nfe, l10n_br_cte...)
+        defines its form as a primary view of ``l10n_br_fiscal_edi.document_form``
+        rather than as an extension of the generic form, so the generic form
+        and the forms of the other document types are left untouched. It
+        registers that view here, so a document opened from a generic place
+        (a many2one link, a list of several document types, the invoice...)
+        is shown with the form of its own type.
+        """
+        return {}
+
+    @api.model
+    def _get_document_type_form_view_id(self, document_type):
+        """Return the id of the form view of a document type code, or False
+        when the type has no form of its own (the generic form is used)."""
+        xmlid = self._get_document_type_form_views().get(document_type)
+        view = xmlid and self.env.ref(xmlid, raise_if_not_found=False)
+        return view.id if view else False
+
+    def get_formview_id(self, access_uid=None):
+        if len(self) == 1:
+            view_id = self._get_document_type_form_view_id(self.document_type)
+            if view_id:
+                return view_id
+        return super().get_formview_id(access_uid=access_uid)
+
     def _import_document_serie(self):
         """Serie of an imported document issued by the company, by its code."""
         self.ensure_one()
