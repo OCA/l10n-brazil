@@ -409,7 +409,19 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         return mask_dict
 
     def write(self, vals):
+        # The tax engine writes False even when the tax was already absent.
+        # Preserve a manual CST on those lines and any CST supplied in this write.
+        previous_icms = self.browse()
+        if (
+            "icms_cst_id" not in vals
+            and ("icms_tax_id" in vals or "icmssn_tax_id" in vals)
+            and not (vals.get("icms_tax_id") or vals.get("icmssn_tax_id"))
+        ):
+            previous_icms = self.filtered(
+                lambda line: line.icms_tax_id or line.icmssn_tax_id
+            )
         res = super().write(vals)
+        previous_icms._clear_icms_cst_if_untaxed()
 
         # Verifica se algum campo de imposto relevante foi alterado no 'write'
         tax_fields_in_vals = [fld for fld in vals if fld in FISCAL_TAX_ID_FIELDS]
@@ -446,8 +458,18 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     def _onchange_fiscal_taxes(self):
         self._update_fiscal_tax_ids()
 
+    @api.onchange("icms_tax_id", "icmssn_tax_id")
+    def _clear_icms_cst_if_untaxed(self):
+        for line in self:
+            if not (line.icms_tax_id or line.icmssn_tax_id or line._is_imported()):
+                line.icms_cst_id = False
+
     @api.depends(
-        "icms_tax_id", "icmssn_tax_id", "icmsst_tax_id", "fiscal_operation_line_id"
+        "icms_tax_id",
+        "icmssn_tax_id",
+        "icmsst_tax_id",
+        "fiscal_operation_line_id",
+        "tax_icms_or_issqn",
     )
     def _compute_icms_cst_id(self):
         for line in self.filtered(lambda ln: not ln._is_imported()):
@@ -460,6 +482,8 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                     line.fiscal_operation_line_id
                 )
                 line.icms_cst_id = tax.cst_from_tax(operation_type)
+            elif line.tax_icms_or_issqn == TAX_DOMAIN_ISSQN:
+                line.icms_cst_id = False
 
     @api.depends(
         "partner_id",
