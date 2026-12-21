@@ -642,6 +642,30 @@ class TestMoveEdition(TransactionCase):
         move_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
         return move_form
 
+    def test_manual_icms_cst(self):
+        self._setup_fiscal_user()
+        form = self._create_fiscal_invoice_form(
+            self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        )
+        with form.invoice_line_ids.new() as line:
+            line.product_id = self.product_id
+            line.price_unit = 100
+            self.assertTrue(line.icms_tax_id)
+            self.assertTrue(line.icms_cst_id)
+        move = form.save()
+        manual_cst = self.env.ref("l10n_br_fiscal.cst_icms_40")
+        with Form(move) as form:
+            with form.invoice_line_ids.edit(0) as line:
+                line.icms_tax_id = self.env["l10n_br_fiscal.tax"]
+                self.assertFalse(line.icms_cst_id)
+                line.icms_cst_id = manual_cst
+                line.quantity = 2
+                self.assertEqual(line.icms_cst_id, manual_cst)
+        self.assertEqual(move.invoice_line_ids.icms_cst_id, manual_cst)
+        self.assertEqual(
+            move.invoice_line_ids.fiscal_document_line_id.icms_cst_id, manual_cst
+        )
+
     def test_lines_added_after_first_save_book_fiscal_amounts(self):
         """Lines added on a second save must book the fiscal
         amounts on the product line and keep payment terms at the fiscal

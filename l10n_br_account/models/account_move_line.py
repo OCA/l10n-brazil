@@ -880,6 +880,10 @@ class AccountMoveLine(models.Model):
         if self.fiscal_document_line_id:
             self.fiscal_document_line_id._onchange_tax_classification_id()
 
+    @api.onchange("icms_tax_id", "icmssn_tax_id")
+    def _onchange_icms_tax_id(self):
+        self.fiscal_document_line_id._clear_icms_cst_if_untaxed()
+
     @api.onchange(*FISCAL_TAX_ID_FIELDS)
     def _onchange_fiscal_taxes(self):
         taxes = self.env["l10n_br_fiscal.tax"]
