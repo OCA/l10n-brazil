@@ -21,3 +21,4 @@ xmldiff
 # l10n_br_nfse_nacional depends on l10n_br_nfse_spec, which has not landed on
 # 19.0 yet: install the module from its migration PR until that PR is merged,
 # then drop this line.
+odoo-addon-account_move_base_import @ git+https://github.com/OCA/account-reconcile.git@refs/pull/1076/head#subdirectory=account_move_base_import
