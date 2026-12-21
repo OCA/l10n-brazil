@@ -79,7 +79,7 @@ class TestUi(HttpCase):
             }
         )
 
-    def test_freight_checkout(self):
+    def _run_freight_checkout(self):
         with patch(
             "odoo.addons.l10n_br_zip.models.l10n_br_zip.get_address_from_cep",
             return_value={
@@ -107,13 +107,7 @@ class TestUi(HttpCase):
         self.assertTrue(order.force_compute_delivery_costs_by_total)
         self.assertEqual(self.company.delivery_costs, "line")
         self.assertEqual(order.carrier_id, self.paid_carrier)
-        lines = order.order_line
-        self.assertFalse(lines.filtered("is_delivery"))
-        self.assertEqual(lines.product_uom_qty, 2)
-        self.assertEqual(self.currency.compare_amounts(lines.freight_value, 20), 0)
-        self.assertEqual(
-            self.currency.compare_amounts(order.amount_freight_value, 20), 0
-        )
+        self.assertEqual(order._get_non_delivery_lines().product_uom_qty, 2)
         self.assertEqual(self.currency.compare_amounts(order.amount_delivery, 20), 0)
         self.assertEqual(self.currency.compare_amounts(order.amount_total, 220), 0)
         self.assertEqual(
@@ -128,10 +122,31 @@ class TestUi(HttpCase):
             ),
             0,
         )
+        return order
+
+    def test_freight_checkout(self):
+        order = self._run_freight_checkout()
+        lines = order.order_line
+        self.assertFalse(lines.filtered("is_delivery"))
+        self.assertEqual(self.currency.compare_amounts(lines.freight_value, 20), 0)
+        self.assertEqual(
+            self.currency.compare_amounts(order.amount_freight_value, 20), 0
+        )
         order.action_confirm()
         self.assertEqual(order.state, "sale")
         self.assertEqual(
             self.currency.compare_amounts(order.amount_freight_value, 20), 0
+        )
+
+    def test_freight_checkout_with_delivery_line(self):
+        self.company.sale_fiscal_operation_id = False
+        order = self._run_freight_checkout()
+        self.assertFalse(order.fiscal_operation_id)
+        self.assertFalse(order.amount_freight_value)
+        delivery_line = order.order_line.filtered("is_delivery")
+        self.assertEqual(len(delivery_line), 1)
+        self.assertEqual(
+            self.currency.compare_amounts(delivery_line.price_total, 20), 0
         )
 
     def test_create_website_and_backend_orders_together(self):

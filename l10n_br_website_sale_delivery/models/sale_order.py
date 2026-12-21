@@ -7,26 +7,18 @@ from odoo import api, models
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
-    @api.depends("amount_freight_value", "company_id.country_id")
+    @api.depends(
+        "amount_freight_value", "company_id.country_id", "order_line.is_delivery"
+    )
     def _compute_amount_delivery(self):
         result = super()._compute_amount_delivery()
         for order in self:
-            if order.company_id.country_id.code == "BR":
+            if (
+                order.company_id.country_id.code == "BR"
+                and not order.order_line.filtered("is_delivery")
+            ):
                 order.amount_delivery = order.amount_freight_value
         return result
-
-    def _get_website_fiscal_freight(self):
-        self.ensure_one()
-        if not self.website_id or self.company_id.country_id.code != "BR":
-            return 0.0
-        fiscal_lines = self._get_non_delivery_lines().filtered("fiscal_operation_id")
-        return sum(fiscal_lines.mapped("freight_value"))
-
-    def _compute_amount_total_without_delivery(self):
-        return (
-            super()._compute_amount_total_without_delivery()
-            - self._get_website_fiscal_freight()
-        )
 
     def _get_amount_total_excluding_delivery(self):
         if (
