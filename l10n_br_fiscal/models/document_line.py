@@ -128,6 +128,26 @@ class DocumentLine(models.Model):
             )
 
     @api.model
+    def _get_imported_rate_reduction(self, rate_node):
+        """Rate reduction (gRed/pRedAliq) of an imported IBS/CBS rate node."""
+        red = getattr(rate_node, "gRed", None)
+        return float(red.pRedAliq) if red and red.pRedAliq else 0.0
+
+    @api.model
+    def _get_imported_ibscbs_tax(self, tax_group_xmlid, percent, reduction):
+        """IBS/CBS tax matching both the rate and the rate reduction of the
+        XML, so that a reduced rate item (gRed) gets the reduced tax. Falls
+        back to the rate alone when no tax has that reduction."""
+        tax_model = self.env["l10n_br_fiscal.tax"]
+        domain = [
+            ("tax_group_id", "=", self.env.ref(tax_group_xmlid).id),
+            ("percent_amount", "=", percent),
+        ]
+        return tax_model.search(
+            domain + [("percent_reduction", "=", reduction)], limit=1
+        ) or tax_model.search(domain, limit=1)
+
+    @api.model
     def _add_imported_ibscbs_vals(self, ibscbs, vals):
         """Merge into ``vals`` the IBS/CBS values of an imported IBSCBS
         binding node (NFe and CTe share the same DFe schema for it).
@@ -144,14 +164,16 @@ class DocumentLine(models.Model):
         gibscbs = ibscbs.gIBSCBS
         base = float(gibscbs.vBC) if gibscbs.vBC else 0.0
 
-        ibs_percent = ibs_value = 0.0
+        ibs_percent = ibs_value = ibs_reduction = 0.0
         if gibscbs.gIBSUF:
             ibs_percent = float(gibscbs.gIBSUF.pIBSUF) if gibscbs.gIBSUF.pIBSUF else 0.0
             ibs_value = float(gibscbs.gIBSUF.vIBSUF) if gibscbs.gIBSUF.vIBSUF else 0.0
-        cbs_percent = cbs_value = 0.0
+            ibs_reduction = self._get_imported_rate_reduction(gibscbs.gIBSUF)
+        cbs_percent = cbs_value = cbs_reduction = 0.0
         if gibscbs.gCBS:
             cbs_percent = float(gibscbs.gCBS.pCBS) if gibscbs.gCBS.pCBS else 0.0
             cbs_value = float(gibscbs.gCBS.vCBS) if gibscbs.gCBS.vCBS else 0.0
+            cbs_reduction = self._get_imported_rate_reduction(gibscbs.gCBS)
 
         cst_code = ibscbs.CST if ibscbs.CST else "000"
         cst_ibs = self.env.ref(
@@ -176,27 +198,21 @@ class DocumentLine(models.Model):
             ibs_base=base,
             ibs_percent=ibs_percent,
             ibs_value=ibs_value,
+            ibs_reduction=ibs_reduction,
             cbs_base=base,
             cbs_percent=cbs_percent,
             cbs_value=cbs_value,
+            cbs_reduction=cbs_reduction,
         )
 
-        ibs_tax = self.env["l10n_br_fiscal.tax"].search(
-            [
-                ("tax_group_id", "=", self.env.ref("l10n_br_fiscal.tax_group_ibs").id),
-                ("percent_amount", "=", ibs_percent),
-            ],
-            limit=1,
+        ibs_tax = self._get_imported_ibscbs_tax(
+            "l10n_br_fiscal.tax_group_ibs", ibs_percent, ibs_reduction
         )
         if ibs_tax:
             vals["ibs_tax_id"] = ibs_tax.id
             tax_ids.append(ibs_tax.id)
-        cbs_tax = self.env["l10n_br_fiscal.tax"].search(
-            [
-                ("tax_group_id", "=", self.env.ref("l10n_br_fiscal.tax_group_cbs").id),
-                ("percent_amount", "=", cbs_percent),
-            ],
-            limit=1,
+        cbs_tax = self._get_imported_ibscbs_tax(
+            "l10n_br_fiscal.tax_group_cbs", cbs_percent, cbs_reduction
         )
         if cbs_tax:
             vals["cbs_tax_id"] = cbs_tax.id
