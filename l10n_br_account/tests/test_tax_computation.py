@@ -157,62 +157,6 @@ class TestBrazilianTaxComputation(TransactionCase):
 
         _logger.info(f"Invoice totals - debit: {total_debit}, credit: {total_credit}")
 
-    def test_03_compute_all_tax_field(self):
-        """
-        Test the _compute_all_tax method on account.move.line (Odoo 17 only).
-
-        This method computes taxes and stores them in compute_all_tax field,
-        which is used by the dynamic line sync to create tax lines.
-
-        In Odoo 18, this field and method don't exist, so this test is skipped.
-        """
-        # Skip in Odoo 18+ where compute_all_tax field doesn't exist
-        if not hasattr(self.env["account.move.line"], "compute_all_tax"):
-            _logger.info(
-                "Skipping test_03_compute_all_tax_field - "
-                "compute_all_tax field doesn't exist in Odoo 18+"
-            )
-            return
-
-        # Create an invoice line
-        invoice = self.env["account.move"].create(
-            {
-                "move_type": "out_invoice",
-                "partner_id": self.partner.id,
-                "company_id": self.company.id,
-                "fiscal_operation_id": self.fo_venda.id,
-                "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
-                "invoice_line_ids": [
-                    Command.create(
-                        {
-                            "product_id": self.product_a.id,
-                            "quantity": 1.0,
-                            "price_unit": 100.0,
-                            "fiscal_operation_id": self.fo_venda.id,
-                            "fiscal_operation_line_id": self.fo_venda.line_ids[0].id,
-                        }
-                    )
-                ],
-            }
-        )
-
-        # Get the product line
-        product_line = invoice.invoice_line_ids.filtered(
-            lambda line: line.display_type == "product"
-        )
-        self.assertTrue(product_line, "Product line should exist")
-
-        # Trigger _compute_all_tax
-        product_line._compute_all_tax()
-
-        # Check the compute_all_tax field structure
-        compute_all_tax = product_line.compute_all_tax
-        _logger.info(f"compute_all_tax type: {type(compute_all_tax)}")
-        _logger.info(f"compute_all_tax value: {compute_all_tax}")
-
-        # The field should be a dict with frozendict keys
-        self.assertIsInstance(compute_all_tax, dict)
-
     def test_04_fiscal_tax_integration(self):
         """
         Test that fiscal taxes (l10n_br_fiscal.tax) integrate with account taxes.
@@ -319,6 +263,95 @@ class TestBrazilianTaxComputation(TransactionCase):
             product_line.fiscal_amount_untaxed,
             "price_subtotal should match fiscal_amount_untaxed",
         )
+
+    def _imported_split_ipi_tax(self):
+        fiscal_group = self.env.ref("l10n_br_fiscal.tax_group_ipi")
+        group = self.env["account.tax.group"].search(
+            [
+                ("company_id", "=", self.company.id),
+                ("fiscal_tax_group_id", "=", fiscal_group.id),
+            ],
+            limit=1,
+        )
+        if not group:
+            group = self.env["account.tax.group"].create(
+                {
+                    "name": fiscal_group.name,
+                    "company_id": self.company.id,
+                    "country_id": self.env.ref("base.br").id,
+                    "fiscal_tax_group_id": fiscal_group.id,
+                }
+            )
+        base_vals = {"repartition_type": "base", "factor_percent": 100}
+        tax_vals = {"repartition_type": "tax"}
+        return self.env["account.tax"].create(
+            {
+                "name": "Imported split IPI",
+                "amount_type": "percent",
+                "amount": 0.0,
+                "type_tax_use": "purchase",
+                "company_id": self.company.id,
+                "tax_group_id": group.id,
+                "deductible": False,
+                "invoice_repartition_line_ids": [
+                    Command.create(base_vals),
+                    Command.create({**tax_vals, "factor_percent": 50}),
+                    Command.create({**tax_vals, "factor_percent": 50}),
+                ],
+                "refund_repartition_line_ids": [
+                    Command.create(base_vals),
+                    Command.create({**tax_vals, "factor_percent": 50}),
+                    Command.create({**tax_vals, "factor_percent": 50}),
+                ],
+            }
+        )
+
+    def test_07_imported_taxes_with_split_repartition_lines(self):
+        """A tax split on two repartition lines keeps each share and adds once."""
+        account_tax = self._imported_split_ipi_tax()
+        result = account_tax.compute_all(
+            price_unit=100.0,
+            currency=self.company.currency_id,
+            quantity=1.0,
+            product=self.product_a,
+            partner=self.partner,
+            imported_taxes={
+                "ipi": {
+                    "name": "IPI",
+                    "tax_domain": "ipi",
+                    "fiscal_tax_id": self.env.ref("l10n_br_fiscal.tax_ipi_3_25").id,
+                    "tax_include": False,
+                    "tax_withholding": False,
+                    "base": 100.0,
+                    "tax_value": 10.0,
+                }
+            },
+        )
+        self.assertEqual(len(result["taxes"]), 2)
+        self.assertEqual(
+            sorted(round(tax["amount"], 2) for tax in result["taxes"]),
+            [5.0, 5.0],
+        )
+        self.assertEqual(
+            [round(tax["base"], 2) for tax in result["taxes"]],
+            [100.0, 100.0],
+        )
+        self.assertAlmostEqual(result["total_included"], 110.0, places=2)
+
+        # An empty payload from the file is authoritative: clear native amounts.
+        account_tax.amount = 10.0
+        result = account_tax.compute_all(
+            price_unit=100.0,
+            currency=self.company.currency_id,
+            quantity=1.0,
+            product=self.product_a,
+            partner=self.partner,
+            imported_taxes={},
+        )
+        self.assertTrue(
+            all(not tax["amount"] and not tax["base"] for tax in result["taxes"])
+        )
+        self.assertAlmostEqual(result["total_included"], 100.0, places=2)
 
 
 @tagged("post_install", "-at_install")
@@ -487,67 +520,6 @@ class TestTaxDataStructure(TransactionCase):
             first_tax = result["taxes"][0]
             for key, value in first_tax.items():
                 _logger.info(f"  {key}: {type(value)} = {value}")
-
-    def test_02_compute_all_tax_field_structure(self):
-        """
-        Document the compute_all_tax field structure (Odoo 17 only).
-
-        This field contains the computed tax data that drives tax line creation.
-        In Odoo 18+, this field doesn't exist.
-        """
-        # Skip in Odoo 18+ where compute_all_tax field doesn't exist
-        if not hasattr(self.env["account.move.line"], "compute_all_tax"):
-            _logger.info(
-                "Skipping test_02_compute_all_tax_field_structure - "
-                "compute_all_tax field doesn't exist in Odoo 18+"
-            )
-            return
-
-        invoice = self.env["account.move"].create(
-            {
-                "move_type": "out_invoice",
-                "partner_id": self.env.ref("l10n_br_base.res_partner_cliente1_sp").id,
-                "company_id": self.company.id,
-                "fiscal_operation_id": self.env.ref("l10n_br_fiscal.fo_venda").id,
-                "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
-                "invoice_line_ids": [
-                    Command.create(
-                        {
-                            "product_id": self.env.ref(
-                                "l10n_br_fiscal.customized_development_sale"
-                            ).id,
-                            "quantity": 1.0,
-                            "price_unit": 100.0,
-                            "fiscal_operation_id": self.env.ref(
-                                "l10n_br_fiscal.fo_venda"
-                            ).id,
-                            "fiscal_operation_line_id": self.env.ref(
-                                "l10n_br_fiscal.fo_venda"
-                            )
-                            .line_ids[0]
-                            .id,
-                        }
-                    )
-                ],
-            }
-        )
-
-        line = invoice.invoice_line_ids[0]
-        line._compute_all_tax()
-
-        _logger.info("=" * 60)
-        _logger.info("compute_all_tax field structure:")
-        _logger.info("=" * 60)
-        _logger.info(f"Type: {type(line.compute_all_tax)}")
-
-        if line.compute_all_tax:
-            for key, value in line.compute_all_tax.items():
-                _logger.info(f"\nKey: {key}")
-                _logger.info(f"  Type: {type(key)}")
-                _logger.info(f"  Value type: {type(value)}")
-                if isinstance(value, dict):
-                    for k, v in value.items():
-                        _logger.info(f"    {k}: {type(v)} = {v}")
 
     def test_03_tax_repartition_line_structure(self):
         """
