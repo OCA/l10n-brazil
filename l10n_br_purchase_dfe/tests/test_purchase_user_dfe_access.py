@@ -19,7 +19,13 @@ class TestPurchaseUserDfeAccess(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company = cls.env.company
+        cls.company = (
+            cls.env.ref(
+                "l10n_br_base.empresa_lucro_presumido",
+                raise_if_not_found=False,
+            )
+            or cls.env.company
+        )
         if cls.company.country_id.code != "BR":
             cls.company.country_id = cls.env.ref("base.br")
         if not cls.company.vat:
@@ -160,6 +166,15 @@ class TestPurchaseUserDfeAccess(TransactionCase):
         )
         self.assertTrue(complete)
         self.assertTrue(complete.attachment_id)
+
+    def test_purchase_user_can_read_piscofins_rates(self):
+        env = self._purchase_env()
+        env["l10n_br_fiscal.tax.pis.cofins"].name_search("", limit=1)
+        company = env["res.company"].browse(self.company.id)
+        piscofins = company.piscofins_id
+        self.assertTrue(piscofins)
+        self.assertTrue(piscofins.tax_pis_id)
+        self.assertTrue(piscofins.tax_cofins_id)
 
     @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_purchase_user_can_import_the_vendor_bill_from_the_xml(self):
