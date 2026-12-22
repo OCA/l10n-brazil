@@ -6,7 +6,7 @@
         <field name="name">l10n_br_assisted_assessment.period.list</field>
         <field name="model">l10n_br_assisted_assessment.period</field>
         <field name="arch" type="xml">
-            <list
+            <tree
                 decoration-danger="state == 'expired'"
                 decoration-warning="state == 'diverged'"
             >
@@ -20,8 +20,8 @@
                 <field name="open_divergence_count" />
                 <field name="company_id" groups="base.group_multi_company" />
                 <field name="state" />
-                <field name="currency_id" column_invisible="1" />
-            </list>
+                <field name="currency_id" invisible="1" />
+            </tree>
         </field>
     </record>
     <record id="view_assessment_period_form" model="ir.ui.view">
@@ -35,7 +35,7 @@
                         type="object"
                         string="Request Debits"
                         confirm="Opening a request consumes the daily quota of the tax administration. Continue?"
-                        invisible="state in ('confirmed', 'expired')"
+                        attrs="{'invisible': [('state', 'in', ['confirmed', 'expired'])]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <button
@@ -43,7 +43,7 @@
                         type="object"
                         string="Request Credits"
                         confirm="Opening a request consumes the daily quota of the tax administration. Continue?"
-                        invisible="state in ('confirmed', 'expired')"
+                        attrs="{'invisible': [('state', 'in', ['confirmed', 'expired'])]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <button
@@ -51,7 +51,7 @@
                         type="object"
                         string="Download"
                         class="btn-primary"
-                        invisible="not has_notified_request"
+                        attrs="{'invisible': [('has_notified_request', '=', False)]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <button
@@ -59,7 +59,7 @@
                         type="object"
                         string="Apply"
                         class="btn-primary"
-                        invisible="not has_downloaded_request"
+                        attrs="{'invisible': [('has_downloaded_request', '=', False)]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <button
@@ -67,7 +67,7 @@
                         type="object"
                         string="Reconcile"
                         class="btn-primary"
-                        invisible="state != 'received' or not directions_ready"
+                        attrs="{'invisible': ['|', ('state', '!=', 'received'), ('directions_ready', '=', False)]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <button
@@ -75,7 +75,7 @@
                         type="object"
                         string="Reconcile"
                         confirm="Reconciling again clears the open divergences and builds them once more. Handled or ignored divergences stay as they are, and reopen only when the amounts changed. Continue?"
-                        invisible="state not in ('reconciled', 'diverged') or not directions_ready"
+                        attrs="{'invisible': ['|', ('state', 'not in', ['reconciled', 'diverged']), ('directions_ready', '=', False)]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <button
@@ -84,7 +84,7 @@
                         string="Close Review"
                         class="btn-primary"
                         confirm="This closes the local review. It does not confirm the assessment at the RFB. Continue?"
-                        invisible="state not in ('reconciled', 'diverged') or open_divergence_count or not directions_ready"
+                        attrs="{'invisible': ['|', '|', ('state', 'not in', ['reconciled', 'diverged']), ('open_divergence_count', '!=', 0), ('directions_ready', '=', False)]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <field name="state" widget="statusbar" />
@@ -103,7 +103,7 @@
                     <div
                         class="alert alert-warning"
                         role="alert"
-                        invisible="directions_ready or state not in ('requested', 'received')"
+                        attrs="{'invisible': ['|', ('directions_ready', '!=', False), ('state', 'not in', ['requested', 'received'])]}"
                     >Debits and credits arrive in separate requests. Request the missing direction, or mark it as absent, before reconciling.</div>
                     <group>
                         <group name="period" string="Period">
@@ -111,11 +111,11 @@
                             <field name="request_ids" invisible="1" />
                             <field
                                 name="per_apur"
-                                readonly="line_ids or divergence_ids or origin_request_ids or request_ids"
+                                attrs="{'readonly': ['|', '|', '|', ('line_ids', '!=', False), ('divergence_ids', '!=', False), ('origin_request_ids', '!=', False), ('request_ids', '!=', False)]}"
                             />
                             <field
                                 name="tribute"
-                                readonly="line_ids or divergence_ids or origin_request_ids or request_ids"
+                                attrs="{'readonly': ['|', '|', '|', ('line_ids', '!=', False), ('divergence_ids', '!=', False), ('origin_request_ids', '!=', False), ('request_ids', '!=', False)]}"
                             />
                             <field
                                 name="company_id"
@@ -130,11 +130,11 @@
                             <field name="days_to_deadline" />
                             <field
                                 name="date_confirmed"
-                                invisible="not date_confirmed"
+                                attrs="{'invisible': [('date_confirmed', '=', False)]}"
                             />
                             <field
                                 name="confirmed_by_id"
-                                invisible="not confirmed_by_id"
+                                attrs="{'invisible': [('confirmed_by_id', '=', False)]}"
                             />
                         </group>
                         <group
@@ -157,17 +157,17 @@
                             />
                             <field
                                 name="no_debits"
-                                invisible="debit_delivery == 'received'"
+                                attrs="{'invisible': [('debit_delivery', '=', 'received')]}"
                             />
                             <field
                                 name="no_credits"
-                                invisible="credit_delivery == 'received'"
+                                attrs="{'invisible': [('credit_delivery', '=', 'received')]}"
                             />
                             <field name="fisco_debit" />
                             <field name="fisco_credit" />
                             <field
                                 name="previous_balance"
-                                readonly="state in ('confirmed', 'expired')"
+                                attrs="{'readonly': [('state', 'in', ['confirmed', 'expired'])]}"
                             />
                             <field name="fisco_balance" />
                         </group>
@@ -176,12 +176,15 @@
                                 class="alert alert-info"
                                 colspan="2"
                                 role="alert"
-                                invisible="not local_awaiting_download"
+                                attrs="{'invisible': [('local_awaiting_download', '=', False)]}"
                             >Booked totals include every authorized document. Comparison waits until each direction is downloaded or marked as absent.</div>
                             <field name="local_debit" />
                             <field name="local_credit" />
                             <field name="local_balance" />
-                            <field name="difference" invisible="not directions_ready" />
+                            <field
+                                name="difference"
+                                attrs="{'invisible': [('directions_ready', '=', False)]}"
+                            />
                         </group>
                     </group>
                     <notebook>
@@ -189,7 +192,7 @@
                             <field
                                 name="divergence_ids"
                                 nolabel="1"
-                                readonly="state in ('confirmed', 'expired')"
+                                attrs="{'readonly': [('state', 'in', ['confirmed', 'expired'])]}"
                             />
                         </page>
                         <page name="bookkeeping" string="Bookkeeping">
@@ -208,7 +211,11 @@
                     </notebook>
                     <field name="currency_id" invisible="1" />
                 </sheet>
-                <chatter />
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" groups="base.group_user" />
+                    <field name="activity_ids" />
+                    <field name="message_ids" />
+                </div>
             </form>
         </field>
     </record>
@@ -256,7 +263,7 @@
     <record id="action_assessment_period" model="ir.actions.act_window">
         <field name="name">Assisted Assessments</field>
         <field name="res_model">l10n_br_assisted_assessment.period</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
         <field name="context">{}</field>
     </record>
 </odoo>

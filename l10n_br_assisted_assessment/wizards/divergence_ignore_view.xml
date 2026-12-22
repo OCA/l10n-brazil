@@ -21,14 +21,14 @@
                         type="object"
                         string="Ignore"
                         class="btn-primary"
-                        invisible="editing"
+                        attrs="{'invisible': [('editing', '=', True)]}"
                     />
                     <button
                         name="action_confirm"
                         type="object"
                         string="Save"
                         class="btn-primary"
-                        invisible="not editing"
+                        attrs="{'invisible': [('editing', '=', False)]}"
                     />
                     <button special="cancel" string="Cancel" />
                 </footer>

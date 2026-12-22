@@ -315,11 +315,12 @@ class AssistedAssessment(models.Model):
     @staticmethod
     def _is_business_day(calendar, candidate):
         if calendar:
-            # is_business_day is added by l10n_br_resource. Core resource.calendar
-            # has no such method, and that module also walks the parent calendars
-            # when it decides whether the day is a holiday. Leaves are stored as
-            # datetimes, so a plain date cannot be compared.
-            return calendar.is_business_day(datetime.combine(candidate, time(12, 0)))
+            # data_eh_dia_util is added by l10n_br_resource (named
+            # is_business_day from 17.0 onwards). Core resource.calendar has
+            # no such method, and that module also walks the parent
+            # calendars when it decides whether the day is a holiday. Leaves
+            # are stored as datetimes, so a plain date cannot be compared.
+            return calendar.data_eh_dia_util(datetime.combine(candidate, time(12, 0)))
         return candidate.weekday() < 5
 
     @api.depends("date_deadline")

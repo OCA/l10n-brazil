@@ -5,6 +5,7 @@ from datetime import datetime, time, timedelta
 from unittest.mock import patch
 
 import pytz
+from erpbrasil.base.misc import modulo11
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
@@ -43,7 +44,24 @@ class TestAssessmentReconciliation(TransactionCase):
 
     @staticmethod
     def _key(suffix):
-        return f"3526{str(suffix).rjust(40, '0')}"
+        """Build a deterministic, layout-valid NF-e access key for ``suffix``.
+
+        l10n_br_fiscal validates the key layout (UF, model, check digit) on
+        any l10n_br_fiscal.document, so a placeholder of zeros is rejected.
+        The fields here are otherwise arbitrary; only the model (55) and the
+        mod-11 check digit need to be real.
+        """
+        fields_ = (
+            "35"  # cUF: SP
+            "2610"  # AAMM
+            + "59594315000157"  # CNPJ
+            + "55"  # mod: NF-e
+            + "001"  # serie
+            + str(suffix).rjust(9, "0")  # nNF
+            + "1"  # tpEmis
+            + "00000001"  # cNF
+        )
+        return fields_ + str(modulo11(fields_))
 
     def _upsert_debits(self, values, origin=0):
         """Apply a debit increment from ``{access key: assessed value}``."""

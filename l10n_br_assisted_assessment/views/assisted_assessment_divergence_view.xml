@@ -6,7 +6,7 @@
         <field name="name">l10n_br_assisted_assessment.divergence.list</field>
         <field name="model">l10n_br_assisted_assessment.divergence</field>
         <field name="arch" type="xml">
-            <list decoration-warning="state == 'open'" create="false" delete="false">
+            <tree decoration-warning="state == 'open'" create="false" delete="false">
                 <field name="divergence_type" />
                 <field name="line_type" />
                 <field name="document_key" />
@@ -18,14 +18,14 @@
                 <field name="suggested_action" />
                 <field name="notes" />
                 <field name="state" />
-                <field name="period_state" column_invisible="1" />
-                <field name="currency_id" column_invisible="1" />
+                <field name="period_state" invisible="1" />
+                <field name="currency_id" invisible="1" />
                 <button
                     name="action_mark_handled"
                     type="object"
                     icon="fa-check"
                     title="Mark as handled"
-                    invisible="state != 'open'"
+                    attrs="{'invisible': [('state', '!=', 'open')]}"
                     groups="l10n_br_assisted_assessment.group_manager"
                 />
                 <button
@@ -33,7 +33,7 @@
                     type="object"
                     icon="fa-ban"
                     title="Ignore"
-                    invisible="state != 'open'"
+                    attrs="{'invisible': [('state', '!=', 'open')]}"
                     groups="l10n_br_assisted_assessment.group_manager"
                 />
                 <button
@@ -41,10 +41,10 @@
                     type="object"
                     icon="fa-pencil"
                     title="Edit Reason"
-                    invisible="state != 'ignored' or period_state in ('confirmed', 'expired')"
+                    attrs="{'invisible': ['|', ('state', '!=', 'ignored'), ('period_state', 'in', ['confirmed', 'expired'])]}"
                     groups="l10n_br_assisted_assessment.group_manager"
                 />
-            </list>
+            </tree>
         </field>
     </record>
     <record id="view_assessment_divergence_form" model="ir.ui.view">
@@ -58,21 +58,21 @@
                         type="object"
                         string="Mark as handled"
                         class="btn-primary"
-                        invisible="state != 'open'"
+                        attrs="{'invisible': [('state', '!=', 'open')]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <button
                         name="action_open_ignore"
                         type="object"
                         string="Ignore"
-                        invisible="state != 'open'"
+                        attrs="{'invisible': [('state', '!=', 'open')]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <button
                         name="action_open_ignore"
                         type="object"
                         string="Edit Reason"
-                        invisible="state != 'ignored' or period_state in ('confirmed', 'expired')"
+                        attrs="{'invisible': ['|', ('state', '!=', 'ignored'), ('period_state', 'in', ['confirmed', 'expired'])]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <field
@@ -90,12 +90,13 @@
                             <field name="document_key" readonly="1" />
                             <field
                                 name="document_id"
-                                readonly="period_state in ('confirmed', 'expired')"
+                                attrs="{'readonly': [('period_state', 'in', ['confirmed', 'expired'])]}"
                             />
                             <field
                                 name="adjustment_document_id"
-                                readonly="period_state in ('confirmed', 'expired')"
+                                attrs="{'readonly': [('period_state', 'in', ['confirmed', 'expired'])]}"
                             />
+                            <field name="company_id" invisible="1" />
                             <field
                                 name="company_id"
                                 groups="base.group_multi_company"
@@ -112,12 +113,24 @@
                             <field
                                 name="notes"
                                 string="Reason"
-                                readonly="period_state in ('confirmed', 'expired')"
+                                attrs="{'readonly': [('period_state', 'in', ['confirmed', 'expired'])]}"
                             />
-                            <field name="handled_by_id" invisible="not handled_by_id" />
-                            <field name="handled_date" invisible="not handled_date" />
-                            <field name="ignored_by_id" invisible="not ignored_by_id" />
-                            <field name="ignored_date" invisible="not ignored_date" />
+                            <field
+                                name="handled_by_id"
+                                attrs="{'invisible': [('handled_by_id', '=', False)]}"
+                            />
+                            <field
+                                name="handled_date"
+                                attrs="{'invisible': [('handled_date', '=', False)]}"
+                            />
+                            <field
+                                name="ignored_by_id"
+                                attrs="{'invisible': [('ignored_by_id', '=', False)]}"
+                            />
+                            <field
+                                name="ignored_date"
+                                attrs="{'invisible': [('ignored_date', '=', False)]}"
+                            />
                             <field name="currency_id" invisible="1" />
                         </group>
                     </group>
@@ -151,7 +164,7 @@
     <record id="action_assessment_divergence" model="ir.actions.act_window">
         <field name="name">Divergences</field>
         <field name="res_model">l10n_br_assisted_assessment.divergence</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
         <field name="context">{'search_default_open': 1}</field>
     </record>
 </odoo>

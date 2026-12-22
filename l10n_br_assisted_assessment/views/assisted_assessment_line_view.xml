@@ -6,7 +6,7 @@
         <field name="name">l10n_br_assisted_assessment.line.list</field>
         <field name="model">l10n_br_assisted_assessment.line</field>
         <field name="arch" type="xml">
-            <list>
+            <tree>
                 <field name="line_type" />
                 <field name="document_model_name" string="Document Model" />
                 <field name="document_key" />
@@ -18,8 +18,8 @@
                 <field name="value_suspended" optional="hide" />
                 <field name="value_excess" optional="hide" />
                 <field name="document_id" />
-                <field name="currency_id" column_invisible="1" />
-            </list>
+                <field name="currency_id" invisible="1" />
+            </tree>
         </field>
     </record>
 </odoo>
