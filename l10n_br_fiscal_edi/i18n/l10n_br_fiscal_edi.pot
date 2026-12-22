@@ -528,6 +528,11 @@ msgid "ID"
 msgstr ""
 
 #. module: l10n_br_fiscal_edi
+#: model:ir.model,name:l10n_br_fiscal_edi.model_l10n_br_fiscal_document_import_wizard
+msgid "Import Document Wizard"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi
 #: model:ir.model.fields,help:l10n_br_fiscal_edi.field_l10n_br_fiscal_event__lot_receipt_number
 msgid ""
 "In asynchronous processing, a lot receipt number is generated, which is used"
