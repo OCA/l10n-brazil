@@ -398,8 +398,9 @@ class NFeImportTest(TransactionCase):
                 ("type", "=", "purchase"),
             ]
         )
+        company = self.company
+        journal = self.env["account.journal"]
         if "l10n_latam_use_documents" in purchase_journals._fields:
-            company = self.company
             # Other test classes may leave another active company. Create the
             # journal without the onchange resetting its company or document flag.
             journal = (
