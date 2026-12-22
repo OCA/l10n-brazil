@@ -1,0 +1,340 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_br_fiscal_edi_import_match
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_wizard_line.py:0
+msgid ""
+"%(match_source)s is already selected for another line of this document, and "
+"the import will refuse it."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__analytic_distribution
+msgid "Analytic Distribution"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,help:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__analytic_distribution
+msgid ""
+"Analytic distribution carried by the source line, copied onto the bill lines"
+" the import creates so the analytic plan of the order is not lost when the "
+"supplier bill replaces it."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,help:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__document_partner_order
+msgid ""
+"Buyer purchase order reference carried by the document itself (xPed in an "
+"NF-e). It is the supplier's own statement: the wizard preselects the match "
+"source from it and keeps it on the imported document, so a source that "
+"points elsewhere is refused instead of silently replacing it."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi_import_match.document_import_wizard_form
+msgid ""
+"Colours: green = match source confirmed; blue = a match source\n"
+"                    is available, select it; orange = no open order or receipt for\n"
+"                    this product; red = the selected source refers to another order\n"
+"                    than the XML."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__company_id
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__company_id
+msgid "Company"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__date_ref
+msgid "Document Date"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__document_partner_order_line
+msgid "Document Order Line"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__document_partner_order
+msgid "Document Order Ref."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model,name:l10n_br_fiscal_edi_import_match.model_l10n_br_fiscal_document_import_match_candidate
+msgid "Fiscal Document Import Match Source Candidate"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model,name:l10n_br_fiscal_edi_import_match.model_l10n_br_fiscal_document_import_wizard_line
+msgid "Fiscal Document Import Wizard Line"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi_import_match.document_import_match_candidate_search
+msgid "Group By"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__id
+msgid "ID"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model,name:l10n_br_fiscal_edi_import_match.model_l10n_br_fiscal_document_import_wizard
+msgid "Import Document Wizard"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields.selection,name:l10n_br_fiscal_edi_import_match.selection__l10n_br_fiscal_document_import_match_candidate__source_type__stock_move
+msgid "Incoming Picking Line"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__issuer_partner_id
+msgid "Issuer Partner"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__line_no
+msgid "Line Position"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_match_candidate.py:0
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__match_source_id
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi_import_match.document_import_wizard_line_tree
+msgid "Match Source"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard__match_source_available
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__match_source_available
+msgid "Match Source Available"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__match_source_conflict
+msgid "Match Source Conflict"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__match_source_product_matched
+msgid "Match Source Product Matched"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_wizard_line.py:0
+msgid "Match source already used"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__qty
+msgid "Open Quantity"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__order_id
+msgid "Order"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,help:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__date_ref
+msgid ""
+"Order date for a purchase order line, scheduled date for a pending receipt. "
+"Drives the proposal order of the candidates."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model,name:l10n_br_fiscal_edi_import_match.model_l10n_br_fiscal_document_import_match
+msgid "Origin engine of the imported fiscal document lines"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_match_candidate.py:0
+msgid "PO"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__po_line_no
+msgid "PO Line Position"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__partner_id
+msgid "Partner"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_match_candidate.py:0
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__picking_id
+msgid "Picking"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__po_line_id
+msgid "Po Line"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,help:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__match_source_id
+msgid ""
+"Pre-existing purchase order line or incoming picking move this XML line "
+"corresponds to. Selecting it sets the product and the internal UoM "
+"automatically and ties the imported document to the referenced "
+"order/receipt."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__price_unit
+msgid "Price Unit"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__product_id
+msgid "Product"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__po_ref
+msgid "Purchase Order"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields.selection,name:l10n_br_fiscal_edi_import_match.selection__l10n_br_fiscal_document_import_match_candidate__source_type__po_line
+msgid "Purchase Order Line"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi_import_match.document_import_match_candidate_search
+msgid "Purchase Orders"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi_import_match.document_import_match_candidate_search
+msgid "Receipts"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi_import_match.document_import_match_candidate_search
+msgid "Source"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__ref_name
+msgid "Source Reference"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__source_type
+msgid "Source Type"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_wizard.py:0
+msgid ""
+"The fiscal document %(document)s already exists and its line for %(product)s"
+" is linked to order %(order)s item %(current_item)s; the selected match "
+"source points to order %(new_order)s item %(new_item)s. Re-importing does "
+"not rewrite the origin of an existing document: clear the match source or "
+"correct the reference on the document."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_wizard.py:0
+msgid ""
+"The match source %(match_source)s is selected twice: on the document line "
+"%(first)s and on %(second)s. An order line or a receipt move can be matched "
+"by one document line only — clear one of them, or import the line without a "
+"source and reconcile it in the bill matching screen."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_wizard_line.py:0
+msgid ""
+"The match source %(ref)s belongs to another company than the imported "
+"document."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_wizard_line.py:0
+msgid ""
+"The match source %(ref)s belongs to another supplier than the imported "
+"document."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#. odoo-python
+#: code:addons/l10n_br_fiscal_edi_import_match/wizards/document_import_wizard_line.py:0
+msgid ""
+"The match source %(ref)s is not for the line's product %(product_name)s."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,help:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__match_source_conflict
+msgid ""
+"The selected match source designates another order line than the one the "
+"document itself refers to."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,help:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard__match_source_available
+#: model:ir.model.fields,help:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__match_source_available
+msgid ""
+"True when the document issuer has open purchase order lines or pending "
+"incoming picking moves the imported lines can be matched against (requires "
+"the purchase and/or stock modules)."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,help:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_wizard_line__match_source_product_matched
+msgid ""
+"True when the issuer has at least one open purchase order line or pending "
+"incoming picking move for this line's product. False means there is nothing "
+"to match the line against (the imported bill will not be reconcilable with a"
+" receipt for it)."
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,field_description:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__uom_id
+msgid "Uom"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model_terms:ir.ui.view,arch_db:l10n_br_fiscal_edi_import_match.document_import_match_candidate_search
+msgid "Vendor"
+msgstr ""
+
+#. module: l10n_br_fiscal_edi_import_match
+#: model:ir.model.fields,help:l10n_br_fiscal_edi_import_match.field_l10n_br_fiscal_document_import_match_candidate__po_line_id
+msgid ""
+"purchase.order.line id: the line itself for po_line candidates, the linked "
+"PO line (purchase_line_id) for stock_move candidates. Used to collapse a PO "
+"line and its own receipt move into a single logical candidate."
+msgstr ""
