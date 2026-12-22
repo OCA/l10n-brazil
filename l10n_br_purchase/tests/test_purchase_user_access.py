@@ -27,6 +27,7 @@ PURCHASE_USER_FISCAL_MODELS = (
     "l10n_br_fiscal.simplified.tax",
     "l10n_br_fiscal.simplified.tax.range",
     "l10n_br_fiscal.tax.ipi.guideline",
+    "l10n_br_fiscal.tax.pis.cofins",
     "l10n_br_fiscal.tax.pis.cofins.base",
     "l10n_br_fiscal.tax.pis.cofins.credit",
 )
@@ -88,6 +89,41 @@ class TestPurchaseUserAccess(TransactionCase):
         self.assertTrue(line.fiscal_operation_id)
         self.assertTrue(line.cfop_id)
         self.assertTrue(line.fiscal_tax_ids)
+
+    def test_purchase_user_can_map_piscofins_taxes(self):
+        env = self._purchase_env()
+        company = env["res.company"].browse(self.company.id)
+        piscofins = company.piscofins_id
+        self.assertTrue(piscofins)
+        self.assertTrue(piscofins.tax_pis_id)
+        self.assertTrue(piscofins.tax_cofins_id)
+        order_form = Form(
+            env["purchase.order"].with_context(default_company_id=self.company.id)
+        )
+        order_form.partner_id = self.partner
+        with order_form.order_line.new() as line_form:
+            line_form.product_id = self.product
+            line_form.product_qty = 1.0
+        purchase_order = order_form.save()
+        line = purchase_order.order_line.filtered(lambda ln: not ln.display_type)
+        mapping = line.fiscal_operation_line_id.map_fiscal_taxes(
+            company=line.company_id,
+            partner=line.partner_id,
+            product=line.product_id,
+            ncm=line.ncm_id,
+            nbm=line.nbm_id,
+            nbs=line.nbs_id,
+            cest=line.cest_id,
+            city_taxation_code=line.city_taxation_code_id,
+            national_taxation_code=line.national_taxation_code_id,
+            service_type=line.service_type_id,
+            ind_final=line.ind_final,
+            tax_classification=line.tax_classification_id,
+        )
+        mapped_taxes = env["l10n_br_fiscal.tax"]
+        for tax in mapping["taxes"].values():
+            mapped_taxes |= tax
+        self.assertTrue(mapped_taxes)
 
     def test_purchase_user_can_select_service_type_and_nbs(self):
         env = self._purchase_env()

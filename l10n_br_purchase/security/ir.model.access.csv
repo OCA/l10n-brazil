@@ -20,5 +20,6 @@
 "l10n_br_fiscal_simplified_tax","l10n_br_fiscal.simplified.tax","l10n_br_fiscal.model_l10n_br_fiscal_simplified_tax","purchase.group_purchase_user",1,0,0,0
 "l10n_br_fiscal_simplified_tax_range","l10n_br_fiscal.simplified.tax.range","l10n_br_fiscal.model_l10n_br_fiscal_simplified_tax_range","purchase.group_purchase_user",1,0,0,0
 "l10n_br_fiscal_tax_ipi_guideline","l10n_br_fiscal.tax.ipi.guideline","l10n_br_fiscal.model_l10n_br_fiscal_tax_ipi_guideline","purchase.group_purchase_user",1,0,0,0
+"l10n_br_fiscal_tax_pis_cofins","l10n_br_fiscal.tax.pis.cofins","l10n_br_fiscal.model_l10n_br_fiscal_tax_pis_cofins","purchase.group_purchase_user",1,0,0,0
 "l10n_br_fiscal_tax_pis_cofins_base","l10n_br_fiscal.tax.pis.cofins.base","l10n_br_fiscal.model_l10n_br_fiscal_tax_pis_cofins_base","purchase.group_purchase_user",1,0,0,0
 "l10n_br_fiscal_tax_pis_cofins_credit","l10n_br_fiscal.tax.pis.cofins.credit","l10n_br_fiscal.model_l10n_br_fiscal_tax_pis_cofins_credit","purchase.group_purchase_user",1,0,0,0
