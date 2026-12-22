@@ -6,4 +6,11 @@
         <field name="key">ibpt_request_timeout</field>
         <field name="value">30</field>
     </record>
+    <!-- Tax reform (LC 214/2025): PIS/COFINS are replaced by the CBS from
+         this date. May still change by STF/RFB decision, so it is kept as
+         a system parameter instead of a constant in the code. -->
+    <record id="pis_cofins_sunset_date" model="ir.config_parameter" forcecreate="False">
+        <field name="key">l10n_br_fiscal.pis_cofins_sunset_date</field>
+        <field name="value">2027-03-01</field>
+    </record>
 </odoo>

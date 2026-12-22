@@ -2,7 +2,6 @@
 # Copyright (C) 2019  Luis Felipe Mileo - KMEE <mileo@kmee.com.br>
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-
 OPERATION_STATE = [
     ("draft", "Draft"),
     ("review", "Review"),
@@ -107,6 +106,15 @@ TAX_DOMAIN_PCC = (TAX_DOMAIN_PIS, TAX_DOMAIN_COFINS, TAX_DOMAIN_CSLL)
 
 TAX_DOMAIN_PCC_RET = (TAX_DOMAIN_PIS_WH, TAX_DOMAIN_COFINS_WH, TAX_DOMAIN_CSLL_WH)
 
+
+TAX_DOMAIN_PIS_COFINS = (
+    TAX_DOMAIN_PIS,
+    TAX_DOMAIN_PIS_ST,
+    TAX_DOMAIN_PIS_WH,
+    TAX_DOMAIN_COFINS,
+    TAX_DOMAIN_COFINS_ST,
+    TAX_DOMAIN_COFINS_WH,
+)
 
 TAX_DOMAIN = [
     (TAX_DOMAIN_IPI, "IPI"),
