@@ -1146,14 +1146,20 @@ class AccountMove(models.Model):
         if not self.imported_document or not self.fiscal_document_id:
             return False
         lines = self._importable_invoice_lines()
-        return bool(lines) and set(lines.fiscal_document_line_id.ids) == set(
-            self.fiscal_document_id.fiscal_line_ids.ids
+        fiscal_lines = self.fiscal_document_id.fiscal_line_ids
+        # An extra product line without a fiscal line is outside the ID set,
+        # so the comparison alone would still look complete.
+        return (
+            bool(lines)
+            and len(lines) == len(fiscal_lines)
+            and set(lines.fiscal_document_line_id.ids) == set(fiscal_lines.ids)
         )
 
     @api.depends(
         "imported_document",
         "fiscal_document_id",
         "fiscal_document_id.fiscal_line_ids",
+        "invoice_line_ids",
         "invoice_line_ids.fiscal_document_line_id",
         "invoice_line_ids.display_type",
     )

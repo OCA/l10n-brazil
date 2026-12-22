@@ -402,7 +402,11 @@ class TestImportExistingBill(AccountMoveBRCommon):
     def _set_move_state(self, move, state):
         # A direct SQL update tests the guards without triggering the Brazilian
         # fiscal posting workflow. Give LATAM documents their legal unique name.
-        if state == "posted" and move.l10n_latam_document_type_id:
+        if (
+            state == "posted"
+            and "l10n_latam_document_type_id" in move._fields
+            and move.l10n_latam_document_type_id
+        ):
             self.env.cr.execute(
                 "UPDATE account_move SET state = %s, name = %s WHERE id = %s",
                 (state, f"TEST-BILL-{move.id}", move.id),
@@ -506,7 +510,12 @@ class TestImportExistingBill(AccountMoveBRCommon):
         shell.document_key = kept_key
         wizard.document_id = False
         parent_find(wizard)
+        # 18.0 already reuses only an official imported document.
+        self.assertFalse(wizard.document_id)
+        shell.imported_document = True
+        parent_find(wizard)
         self.assertEqual(wizard.document_id, shell)
+        shell.imported_document = False
         link = self._class_method(
             "l10n_br_fiscal.document.import.wizard",
             "l10n_br_account.wizards.document_import_wizard",
@@ -683,6 +692,50 @@ class TestImportExistingBill(AccountMoveBRCommon):
         again = self._wizard(bill, number="941", serie="1", key=key, target=False)
         self.assertEqual(again._draft_imported_move(), bill)
         self.assertEqual(len(bill._importable_invoice_lines()), 2)
+
+    def test_an_extra_unlinked_line_is_not_already_applied(self):
+        bill = self._vendor_bill(number="944", serie="1")
+        specs = self._line_specs(bill)
+        key = self._key(45)
+        wizard = self._wizard(bill, number="944", serie="1", key=key)
+        self._apply(wizard, specs)
+        self.assertTrue(bill._fiscal_lines_already_applied())
+
+        bill.write(
+            {
+                "invoice_line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product_b.id,
+                            "quantity": 1.0,
+                            "price_unit": 20.0,
+                            "display_type": "product",
+                        },
+                    )
+                ]
+            }
+        )
+        extra = bill._importable_invoice_lines().filtered(
+            lambda line: not line.fiscal_document_line_id
+        )
+        self.assertEqual(len(extra), 1)
+        self.assertFalse(bill._fiscal_lines_already_applied())
+        self.assertTrue(bill.fiscal_document_import_pending)
+
+        wizard = self._wizard(bill, number="944", serie="1", key=key)
+        wizard.confirm_divergence = True
+        action = wizard.action_import_and_open_move()
+        self.assertEqual(action["res_id"], bill.id)
+        lines = bill._importable_invoice_lines()
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(
+            set(lines.fiscal_document_line_id.ids),
+            set(bill.fiscal_document_id.fiscal_line_ids.ids),
+        )
+        self.assertTrue(bill._fiscal_lines_already_applied())
+        self.assertFalse(bill.fiscal_document_import_pending)
 
     def test_an_issuer_contact_without_vat_is_matched(self):
         contact = self.env["res.partner"].create(
