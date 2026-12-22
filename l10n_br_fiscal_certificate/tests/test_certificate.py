@@ -1,8 +1,13 @@
 # Copyright 2019 Akretion - Renato Lima <renato.lima@akretion.com.br>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from datetime import timedelta
+import base64
+from datetime import datetime, timedelta, timezone
 
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID, ObjectIdentifier
 from erpbrasil.assinatura import misc
 from lxml import etree
 
@@ -74,6 +79,64 @@ class TestCertificate(TransactionCase):
             "content": cert_file,
             "company_id": (company or self.company).id,
         }
+
+    @staticmethod
+    def _other_name_value(text):
+        """DER encode an otherName payload the way the Brazilian PKI does"""
+        payload = text.encode("ascii")
+        return b"\x04" + bytes([len(payload)]) + payload
+
+    def _certificate_with_other_names(
+        self, subject, other_names=(), serial_number=None
+    ):
+        """Create a certificate carrying ICP-Brasil otherNames
+
+        The certificates the Brazilian PKI issues to a company don't always
+        carry the CNPJ in the common name: the subject has the company name in
+        the CN, the numeric organizational unit of the registration authority
+        and the tax id in the subject alternative name.
+        """
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        attributes = [
+            x509.NameAttribute(NameOID.COUNTRY_NAME, "BR"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "ICP-Brasil"),
+            x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "AC VALID BRASIL"),
+            x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "62226170000146"),
+        ]
+        if serial_number:
+            attributes.append(x509.NameAttribute(NameOID.SERIAL_NUMBER, serial_number))
+        attributes.append(x509.NameAttribute(NameOID.COMMON_NAME, subject))
+        name = x509.Name(attributes)
+        builder = (
+            x509.CertificateBuilder()
+            .subject_name(name)
+            .issuer_name(name)
+            .public_key(key.public_key())
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(datetime.now(timezone.utc) - timedelta(days=1))
+            .not_valid_after(datetime.now(timezone.utc) + timedelta(days=365))
+        )
+        if other_names:
+            builder = builder.add_extension(
+                x509.SubjectAlternativeName(
+                    [
+                        x509.OtherName(ObjectIdentifier(oid), value)
+                        for oid, value in other_names
+                    ]
+                ),
+                critical=False,
+            )
+        certificate = builder.sign(key, hashes.SHA256())
+        return self.certificate_model.create(
+            {
+                "scope": "l10n_br",
+                "company_id": self.company.id,
+                # core expects the content base64 encoded, as the p12 fixtures
+                "content": base64.b64encode(
+                    certificate.public_bytes(serialization.Encoding.PEM)
+                ),
+            }
+        )
 
     def test_valid_certificate(self):
         """Create and check a valid certificate"""
@@ -185,6 +248,68 @@ class TestCertificate(TransactionCase):
         )
         self.assertEqual(company.certificate.owner_cnpj_cpf, "42245642000109")
         self.assertTrue(company._get_br_ecertificate(only_ecnpj=True))
+
+    def test_owner_cnpj_cpf_from_other_name(self):
+        """An e-CNPJ keeps its CNPJ outside of the common name"""
+        certificate = self._certificate_with_other_names(
+            "COMPANY TEST FISCAL BR",
+            [
+                ("2.16.76.1.3.2", self._other_name_value("RESPONSIBLE TEST")),
+                ("2.16.76.1.3.3", self._other_name_value("42245642000109")),
+            ],
+        )
+        self.assertEqual(certificate.subject_common_name, "COMPANY TEST FISCAL BR")
+        self.assertEqual(certificate.owner_cnpj_cpf, "42245642000109")
+        self.company.certificate_id = certificate
+        self.assertEqual(self.company._get_br_certificate(only_ecnpj=True), certificate)
+
+    def test_owner_cpf_from_other_name(self):
+        """The CPF follows the birth date in the alternative name of an e-CPF"""
+        certificate = self._certificate_with_other_names(
+            "PERSON TEST",
+            [
+                (
+                    "2.16.76.1.3.1",
+                    self._other_name_value(
+                        # DOC-ICP-04: birth date, CPF, NIS, RG, issuing body
+                        "010119801234567890100000000000000000123456789SSPSP "
+                    ),
+                )
+            ],
+        )
+        self.assertEqual(certificate.owner_cnpj_cpf, "12345678901")
+        self.company.certificate_id = certificate
+        with self.assertRaises(ValidationError):
+            self.company._get_br_certificate(only_ecnpj=True)
+
+    def test_owner_cpf_from_other_name_and_common_name(self):
+        """The full e-CPF alternative name doesn't shift the CPF of the CN"""
+        certificate = self._certificate_with_other_names(
+            "PERSON TEST:12345678901",
+            [
+                (
+                    "2.16.76.1.3.1",
+                    self._other_name_value(
+                        "010119801234567890100000000000000000123456789SSPSP "
+                    ),
+                )
+            ],
+        )
+        self.assertEqual(certificate.owner_cnpj_cpf, "12345678901")
+
+    def test_owner_cnpj_cpf_from_serial_number(self):
+        """The holder CNPJ may come as the serialNumber of the subject"""
+        certificate = self._certificate_with_other_names(
+            "COMPANY TEST FISCAL BR", serial_number="42245642000109"
+        )
+        self.assertEqual(certificate.owner_cnpj_cpf, "42245642000109")
+        self.company.certificate_id = certificate
+        self.assertEqual(self.company._get_br_certificate(only_ecnpj=True), certificate)
+
+    def test_owner_cnpj_cpf_ignores_authority_cnpj(self):
+        """The CNPJ of the registration authority is not the holder tax id"""
+        certificate = self._certificate_with_other_names("COMPANY TEST FISCAL BR")
+        self.assertEqual(certificate.owner_cnpj_cpf, "")
 
     def test_fiscal_user_cannot_read_certificate(self):
         """A fiscal user can't read the certificate, but can still sign with it"""
