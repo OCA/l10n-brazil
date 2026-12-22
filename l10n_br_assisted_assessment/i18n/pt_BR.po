@@ -1,0 +1,1701 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_br_assisted_assessment
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"Language: pt_BR\n"
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"%(name)s still has %(count)s open divergences. Handle or ignore them before "
+"closing the local review."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"%(service)s increment applied. New lines: %(created)s. Updated lines: "
+"%(updated)s."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+msgid ""
+"A discarded request cannot be transmitted again. Open a new request for the "
+"same service."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_res_company__assessment_tolerance
+msgid ""
+"Absolute difference below which an assessment line is considered reconciled "
+"against the bookkeeping."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__document_key
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__document_key
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__document_key
+msgid "Access Key"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__document_key
+msgid "Access key of the electronic document that produced the value."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__service__withholdings
+msgid "Acquirer withholdings"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__adjustment_document_id
+msgid "Adjustment Document"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid "An ignored divergence must keep the reason."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__state__done
+msgid "Applied"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Apply"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__fisco_value
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__fisco_value
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__value
+msgid "Assessed Value"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid "Assessed and booked values cannot be edited."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_res_company__assessment_calendar_id
+msgid "Assessment Calendar"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__line_ids
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Assessment Lines"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__per_apur
+msgid "Assessment Period"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_res_company__assessment_responsible_id
+msgid "Assessment Responsible"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__per_apur
+msgid "Assessment period in the YYYY-MM format."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.ui.menu,name:l10n_br_assisted_assessment.menu_assessment_period
+msgid "Assessments"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.module.category,name:l10n_br_assisted_assessment.module_category_l10n_br_assisted_assessment
+#: model:ir.ui.menu,name:l10n_br_assisted_assessment.menu_assessment_root
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_company_form_assessment
+msgid "Assisted Assessment"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:res.groups,name:l10n_br_assisted_assessment.group_manager
+msgid "Assisted Assessment Manager"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:res.groups,name:l10n_br_assisted_assessment.group_user
+msgid "Assisted Assessment User"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.actions.server,name:l10n_br_assisted_assessment.ir_cron_check_deadlines_ir_actions_server
+msgid "Assisted Assessment: warn about and expire deadlines"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.actions.act_window,name:l10n_br_assisted_assessment.action_assessment_period
+msgid "Assisted Assessments"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_bookkeeping_line__status__awaiting
+msgid "Awaiting Download"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__previous_balance
+msgid "Balance to recover"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__previous_balance
+msgid ""
+"Balance to recover carried from previous periods, as considered by the tax "
+"administration."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__local_value
+msgid "Booked Value"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__document_id
+msgid "Booked document matched by access key."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__local_awaiting_download
+msgid ""
+"Booked totals already include every authorized document of the period. The "
+"comparison with the tax administration waits until each direction is "
+"downloaded or marked as absent."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid ""
+"Booked totals include every authorized document. Comparison waits until each"
+" direction is downloaded or marked as absent."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__bookkeeping_line_ids
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Bookkeeping"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.module.category,description:l10n_br_assisted_assessment.module_category_l10n_br_assisted_assessment
+msgid "Brazilian IBS/CBS assisted assessment (LC 214/2025, art. 46)"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__tribute__cbs
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__tribute__cbs
+msgid "CBS"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__expected_value
+msgid "CBS or IBS booked on the authorized fiscal document."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_res_company__assessment_calendar_id
+msgid ""
+"Calendar used to find the last business day of the assessment deadline. It "
+"must hold the national, state and municipal holidays of the head office "
+"domicile."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__return_url
+msgid "Callback URL"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_ignore_form
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_discard_form
+msgid "Cancel"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Check Status"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Close Review"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"Close the local review or adjust the assessment by %s. Without a "
+"manifestation the presented balance is presumed correct."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__confirmed_by_id
+msgid "Closed by"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model,name:l10n_br_assisted_assessment.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__company_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__company_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__company_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__company_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__company_id
+msgid "Company"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__create_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__create_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__create_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__create_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__create_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request_discard__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__create_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__create_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__create_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__create_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__create_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request_discard__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_bookkeeping_line__line_type__credit
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__line_type__credit
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_line__line_type__credit
+msgid "Credit"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__divergence_type__credit_denied
+msgid "Credit not granted"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__adjustment_document_id
+msgid ""
+"Credit or debit note that adjusts this row. Required to handle a value gap "
+"(or a booked debit missing from the assessment) unless a note explains the "
+"treatment."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__credit_delivery
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__service__credits
+msgid "Credits"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__currency_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__currency_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__currency_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__currency_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__date_confirmed
+msgid "Date Confirmed"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__date_available
+msgid "Date by which the tax administration presents the assessment."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__days_to_deadline
+msgid "Days To Deadline"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__date_deadline
+msgid "Deadline"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Deadlines"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_bookkeeping_line__line_type__debit
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__line_type__debit
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_line__line_type__debit
+msgid "Debit"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__debit_delivery
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__service__debits
+msgid "Debits"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid ""
+"Debits and credits arrive in separate requests. Request the missing "
+"direction, or mark it as absent, before reconciling."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__credit_delivery__received
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__debit_delivery__received
+msgid "Delivered"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__delivered_amount
+msgid "Delivered Amount"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__delivered_line_count
+msgid "Delivered Lines"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__request_ids
+msgid "Delivered Requests"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__difference
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__difference
+msgid "Difference"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_bookkeeping_line__status__value
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__divergence_type__value
+msgid "Different value"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__directions_ready
+msgid "Directions Ready"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_discard_form
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Discard Request"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__discarded_at
+msgid "Discarded At"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__discarded_by_id
+msgid "Discarded By"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__display_name
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__display_name
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__display_name
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__display_name
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__display_name
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__display_name
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request_discard__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__divergence_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__divergence_ids
+msgid "Divergence"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__divergence_type
+msgid "Divergence Type"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.actions.act_window,name:l10n_br_assisted_assessment.action_assessment_divergence
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__divergence_ids
+#: model:ir.ui.menu,name:l10n_br_assisted_assessment.menu_assessment_divergence
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Divergences"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__state__diverged
+msgid "Divergences Found"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid "Divergences can only be removed by reconciling again."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__document_model
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_line_list
+msgid "Document Model"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__document_model_name
+msgid "Document Model Name"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__document_utc_from
+msgid "Document Utc From"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__document_utc_to
+msgid "Document Utc To"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__divergence_type__missing_local
+msgid "Document only in the assessment"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__divergence_type__missing_fisco
+msgid "Document only in the bookkeeping"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Download"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"Download both directions, or mark the missing one as absent, before closing "
+"the local review of %s."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"Download both directions, or mark the missing one as absent, before "
+"reconciling %s."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid "Download the assessment before reconciling %s."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__state__downloaded
+msgid "Downloaded"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__state__draft
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model,name:l10n_br_assisted_assessment.model_l10n_br_assisted_assessment_bookkeeping_line
+msgid "ERP document expected in the assisted assessment"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_form
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_list
+msgid "Edit Reason"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__editing
+msgid "Editing"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__date_emission
+msgid "Emission"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__date_to
+msgid "End Date"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__state__error
+msgid "Error"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__error_code
+msgid "Error Code"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__error_message
+msgid "Error Message"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__estimated_seconds
+msgid "Estimated Seconds"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__value_excess
+msgid "Excess"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__expected_value
+msgid "Expected Value"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__state__expired
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_search
+msgid "Expired"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#: code:addons/l10n_br_assisted_assessment/wizards/divergence_ignore.py:0
+msgid ""
+"Explain why this divergence is ignored before closing the local review "
+"without fixing it."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#: code:addons/l10n_br_assisted_assessment/wizards/request_discard.py:0
+msgid "Explain why this request is discarded."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__document_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__document_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__document_id
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__fisco_credit
+msgid "Fisco Credit"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__fisco_debit
+msgid "Fisco Debit"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__suggested_action__fix_registration
+msgid "Fix the tax registration"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__value_detail
+msgid ""
+"Full value group as delivered by the tax administration, kept for auditing "
+"the figures that are not modelled as fields."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_search
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_search
+msgid "Group By"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__state__handled
+msgid "Handled"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__handled_date
+msgid "Handled Date"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__handled_by_id
+msgid "Handled by"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__has_downloaded_request
+msgid "Has Downloaded Request"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__has_notified_request
+msgid "Has Notified Request"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__tribute__ibs
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__tribute__ibs
+msgid "IBS"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model,name:l10n_br_assisted_assessment.model_l10n_br_assisted_assessment_request
+msgid "IBS/CBS assisted assessment asynchronous request"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model,name:l10n_br_assisted_assessment.model_l10n_br_assisted_assessment_divergence
+msgid "IBS/CBS assisted assessment divergence"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model,name:l10n_br_assisted_assessment.model_l10n_br_assisted_assessment_line
+msgid "IBS/CBS assisted assessment line"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model,name:l10n_br_assisted_assessment.model_l10n_br_assisted_assessment_period
+msgid "IBS/CBS assisted assessment period"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request_discard__id
+msgid "ID"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_has_error
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_form
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_ignore_form
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_list
+msgid "Ignore"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid "Ignore Divergence"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__state__ignored
+msgid "Ignored"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__ignored_date
+msgid "Ignored Date"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__ignored_by_id
+msgid "Ignored by"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__credit_delivery__requested
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__debit_delivery__requested
+msgid "In Progress"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__suggested_action__credit_note
+msgid "Issue credit note"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__suggested_action__debit_note
+msgid "Issue debit note"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__response_text
+msgid "Last Response"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__date_update
+msgid "Last Update"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__write_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__write_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__write_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__write_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__write_uid
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request_discard__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__write_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__write_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__write_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__write_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__write_date
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request_discard__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__date_deadline
+msgid ""
+"Last business day to confirm or adjust the assessment. It is also the due "
+"date of the payable balance."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__line_id
+msgid "Line"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__line_type
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__line_type
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__line_type
+msgid "Line Type"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__delivered_line_count
+msgid ""
+"Lines this request delivered. Debits and credits are separate requests, so "
+"this is not the period balance."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid ""
+"Link the credit or debit note that adjusts this row, or explain the "
+"treatment in the notes, before marking the divergence as handled."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid ""
+"Link the fiscal document that registers this access key before marking the "
+"divergence as handled."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__local_awaiting_download
+msgid "Local Awaiting Download"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__local_balance
+msgid "Local Balance"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__local_credit
+msgid "Local Credit"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__local_debit
+msgid "Local Debit"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"Local review closed. This does not confirm the assessment at the tax "
+"administration."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_form
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_list
+msgid "Mark as handled"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__no_credits
+msgid ""
+"Mark when the tax administration has nothing to deliver for credits, so the "
+"period can be reconciled without that service."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__no_debits
+msgid ""
+"Mark when the tax administration has nothing to deliver for debits, so the "
+"period can be reconciled without that service."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_bookkeeping_line__status__match
+msgid "Matches"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__name
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__name
+msgid "Name"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_line.py:0
+msgid "New"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__no_credits
+msgid "No Credits in this Period"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__no_debits
+msgid "No Debits in this Period"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+msgid ""
+"No transport module is installed for %s. Install the transport addon or "
+"import the payload manually."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__credit_delivery__none
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__debit_delivery__none
+msgid "None in this Period"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__credit_delivery__pending
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__debit_delivery__pending
+msgid "Not Requested"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__notes
+msgid "Notes"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid "Only an assessment manager can decide on a divergence."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "Only an assessment manager can discard an open request."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "Only an open request can be discarded."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_bookkeeping_line__status__only_erp
+msgid "Only in the Bookkeeping"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__state__open
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_search
+msgid "Open"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__open_divergence_count
+msgid "Open Divergence Count"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__origin_request_ids
+msgid "Opened Requests"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid ""
+"Opening a request consumes the daily quota of the tax administration. "
+"Continue?"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__origin
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_line_list
+msgid "Origin"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__origin_name
+msgid "Origin Name"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__origin
+msgid ""
+"Origin reported by the tax administration. The same document can produce "
+"more than one line, such as a normal debit and a debit note."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__value_balance
+msgid "Payable balance for debits and creditable balance for credits."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__payload
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Payload"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__service__payments
+msgid "Payments"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_search
+msgid "Pending Action"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__period_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__period_id
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__period_id
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Period"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__period_state
+msgid "Period Status"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__period_id
+msgid ""
+"Period the request was triggered from. The answer can carry other periods, "
+"since the endpoints answer per taxpayer."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__period_ids
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Periods Delivered"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__signed_url
+msgid ""
+"Pre-signed download URL returned by the download endpoint after the request "
+"is concluded. It authorises the download while valid and must be treated as "
+"a secret."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__date_available
+msgid "Presentation Date"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Presented by the Tax Administration"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Processing"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__estimated_seconds
+msgid "Processing time estimated by the tax administration."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__payload
+msgid "Raw payload downloaded from the tax administration."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__state__notified
+msgid "Ready to Download"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__notes
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request_discard__reason
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_form
+msgid "Reason"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model,name:l10n_br_assisted_assessment.model_l10n_br_assisted_assessment_request_discard
+msgid "Reason for discarding an assessment request"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model,name:l10n_br_assisted_assessment.model_l10n_br_assisted_assessment_divergence_ignore
+msgid "Reason for ignoring an assessment divergence"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__state__received
+msgid "Received"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Reconcile"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid "Reconcile %s before closing the local review."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__state__reconciled
+msgid "Reconciled"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_res_company__assessment_tolerance
+msgid "Reconciliation Tolerance"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid ""
+"Reconciling again clears the open divergences and builds them once more. "
+"Handled or ignored divergences stay as they are, and reopen only when the "
+"amounts changed. Continue?"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__suggested_action__register_document
+msgid "Register the missing document"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__date_registration
+msgid "Registration"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__value_balance
+msgid "Remaining Balance"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request_discard__request_id
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Request"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"Request %(request)s did not return data for this period. The answer covered "
+"%(periods)s."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid "Request %s did not return data for this period."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "Request %s has no payload to apply."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "Request %s has no signed URL to download from."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Request Credits"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__request_date
+msgid "Request Date"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Request Debits"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__ticket
+msgid "Request Ticket"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__state__requested
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_request__state__requested
+msgid "Requested"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__period_id
+msgid "Requested From"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.actions.act_window,name:l10n_br_assisted_assessment.action_assessment_request
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__all_request_ids
+#: model:ir.ui.menu,name:l10n_br_assisted_assessment.menu_assessment_request
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid "Requests"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__all_request_ids
+msgid ""
+"Requests opened from this period together with the ones that delivered data "
+"for it."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__request_ids
+msgid ""
+"Requests that delivered data for this period. A single request can carry "
+"several periods, because the endpoints answer per taxpayer."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__notes
+msgid ""
+"Required when the divergence is ignored, so the reason for accepting the tax"
+" administration figure stays on the record. Also required when handling a "
+"value gap without an adjustment document."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Response"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_period__state__confirmed
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_search
+msgid "Review Closed"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid "Review the assisted assessment of %s"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__suggested_action__review_credit
+msgid "Review the credit eligibility"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid "Review the increment applied after confirmation of %s"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_ignore_form
+msgid "Save"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__service
+msgid "Service"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid "Service %s does not produce assessment lines."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__signed_url
+msgid "Signed URL"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__signed_url_expires_at
+msgid "Signed URL Expires At"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__date_from
+msgid "Start Date"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line__status
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__state
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__state
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__state
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_search
+msgid "Status"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_res_company__assessment_dere_subject
+msgid "Subject to the DeRE"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence__suggested_action
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_search
+msgid "Suggested Action"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__delivered_amount
+msgid ""
+"Sum of the assessed values this request delivered for its own service. It is"
+" not the payable balance of the period."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__value_suspended
+msgid "Suspended"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__fisco_balance
+msgid "Tax Administration Balance"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_res_company__assessment_dere_subject
+msgid ""
+"Taxpayers required to file the DeRE receive the assisted assessment by the "
+"20th instead of the 15th of the following month."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid "The assessment period %s is not in the YYYY-MM format."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+msgid ""
+"The daily quota of %(quota)s calls for the %(service)s endpoint has been "
+"used. Try again tomorrow."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"The deadline expired without closing the local review. Whether the tax "
+"credit is constituted is decided at the tax administration."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid "The fiscal document access key does not match the assessment line."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid "The local review of %s is closed. A divergence can no longer be added."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"The local review of %s is closed. The balance to recover can no longer be "
+"changed."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+msgid ""
+"The local review of %s is closed. This divergence can no longer be changed."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "The refreshed signed URL of %s is already expired. Try again later."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"The tax administration changed %(name)s after confirmation. New lines: "
+"%(created)s. Updated lines: %(updated)s."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"The tax administration sent new %(service)s data after this assessment was "
+"confirmed."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"The tribute and the period of %s are already in use. Create another "
+"assessment instead of changing them."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.constraint,message:l10n_br_assisted_assessment.constraint_l10n_br_assisted_assessment_period_period_tribute_company_uniq
+msgid "There is already an assessment for this company, tribute and period."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"There is already an open %(service)s request for %(tribute)s. Download or "
+"apply %(name)s before opening another one."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_form
+msgid ""
+"This closes the local review. It does not confirm the assessment at the RFB."
+" Continue?"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_discard_form
+msgid ""
+"This stops automatic retries and allows a new request of the\n"
+"                    same service. The downloaded file and imported lines are\n"
+"                    preserved. A new opening consumes the daily quota."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__ticket
+msgid ""
+"Ticket returned when the request was opened, used to poll its status when "
+"the callback does not arrive."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+msgid "Transmit"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__tribute
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__tribute
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_search
+msgid "Tribute"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_search
+msgid "Type"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__return_url
+msgid ""
+"URL informed as urlRetorno when the request is opened. Leave empty to use "
+"the company webhook."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_res_company__assessment_responsible_id
+msgid ""
+"User assigned the deadline activity and the notice sent when the tax "
+"administration changes a closed review. When empty, the period author is "
+"used."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__value_detail
+msgid "Value Breakdown"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__value
+msgid ""
+"Value assessed by the tax administration, compared against the bookkeeping "
+"during the reconciliation."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line__value_excess
+msgid "Value reported as not processed by the tax administration."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore__notes
+msgid "Why the local review is closed without fixing this divergence."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_ignore_form
+msgid "Why this divergence is accepted without a fix."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_discard_form
+msgid "Why this request must not be retried."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_period_search
+msgid "With Divergences"
+msgstr ""
