@@ -9,7 +9,7 @@
     "maintainers": ["renatonlima"],
     "website": "https://github.com/OCA/l10n-brazil",
     "development_status": "Production/Stable",
-    "version": "18.0.2.2.3",
+    "version": "18.0.3.0.0",
     "depends": [
         "l10n_br_fiscal",
         "certificate",
