@@ -262,12 +262,12 @@ msgid "Aliquota suportada pelo consumidor final"
 msgstr "Alíquota suportada pelo consumidor final"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__icms_percent
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__icms_percent
 msgid "Alíquota ICMS"
 msgstr "Alíquota ICMS"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__ipi_percent
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__ipi_percent
 msgid "Alíquota IPI"
 msgstr "Alíquota IPI"
 
@@ -811,11 +811,6 @@ msgid "Cfop"
 msgstr "CFOP"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__new_cfop_id
-msgid "Change CFOP"
-msgstr "Alterar CFOP"
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_veicprod__nfe40_chassi
 msgid "Chassi do veículo - VIN"
 msgstr "Chassi do veículo - VIN"
@@ -923,16 +918,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:l10n_br_nfe.selection__l10n_br_fiscal_document_line__nfe40_choice_prod__nfe40_comb
 msgid "Combustível"
 msgstr "Combustível"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__price_unit_com
-msgid "Comercial Price Unit"
-msgstr "Preço unitário comercial"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__quantity_com
-msgid "Comercial Quantity"
-msgstr "Quantidade comercial"
 
 #. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_res_company
@@ -1087,7 +1072,6 @@ msgstr "Criar um perfil de DANFE"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__create_uid
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__create_uid
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__create_uid
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event__create_uid
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard__create_uid
 msgid "Created by"
@@ -1096,7 +1080,6 @@ msgstr "Criado por"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__create_date
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__create_date
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__create_date
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event__create_date
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard__create_date
 msgid "Created on"
@@ -1928,7 +1911,6 @@ msgstr "Exibir dados do lote"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__display_name
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event__display_name
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard__display_name
 msgid "Display Name"
@@ -2220,6 +2202,11 @@ msgid "Fiscal Document"
 msgstr "Documento Fiscal"
 
 #. module: l10n_br_nfe
+#: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_import_wizard_line
+msgid "Fiscal Document Import Wizard Line"
+msgstr ""
+
+#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_document_line
 msgid "Fiscal Document Line"
 msgstr "Linha do documento fiscal"
@@ -2235,7 +2222,7 @@ msgid "Fiscal Document Type"
 msgstr "Tipo de Documento Fiscal"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__price_unit_trib
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__price_unit_trib
 msgid "Fiscal Price Unit"
 msgstr "Preço unitário fiscal"
 
@@ -2592,7 +2579,7 @@ msgid "ICMS SN Crédito"
 msgstr "ICMS SN crédito"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__icms_value
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__icms_value
 msgid "ICMS Value"
 msgstr "Valor do ICMS"
 
@@ -2699,7 +2686,6 @@ msgstr "ICMSST"
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_supplement__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__id
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard__id
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__id
@@ -2723,7 +2709,7 @@ msgid "IPI"
 msgstr "IPI"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__ipi_value
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__ipi_value
 msgid "IPI Value"
 msgstr "Valor do IPI"
 
@@ -2894,16 +2880,6 @@ msgid "Import Document Wizard"
 msgstr "Assistente de importação de documento"
 
 #. module: l10n_br_nfe
-#: model:ir.model,name:l10n_br_nfe.model_l10n_br_nfe_import_xml_products
-msgid "Import XML NFe Products"
-msgstr "Importar produtos do XML da NF-e"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__import_xml_id
-msgid "Import Xml"
-msgstr "Importar XML"
-
-#. module: l10n_br_nfe
 #: model:ir.actions.act_window,name:l10n_br_nfe.l10n_br_nfe_import_xml_action
 msgid "Importar NF-e XML"
 msgstr "Importar NF-e XML"
@@ -2913,11 +2889,6 @@ msgstr "Importar NF-e XML"
 #: model:ir.ui.menu,name:l10n_br_nfe.imported_document_menu
 msgid "Imported Document"
 msgstr "Documento importado"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard__imported_products_ids
-msgid "Imported Products"
-msgstr "Produtos importados"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfe_authorize_accountant_download_xml
@@ -3421,16 +3392,6 @@ msgid "Inscrição na SUFRAMA (nfe_ISUF)"
 msgstr "Inscrição na SUFRAMA (nfe_ISUF)"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__ncm_internal
-msgid "Internal NCM Code"
-msgstr "Código NCM interno"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__uom_internal
-msgid "Internal UoM, equivalent to the comercial one in the document"
-msgstr "Unidade de medida interna, equivalente à comercial do documento"
-
-#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_l10n_br_fiscal_invalidate_number
 msgid "Invalidate Number"
 msgstr "Inutilização de numeração"
@@ -3516,7 +3477,6 @@ msgstr ""
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__write_uid
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__write_uid
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__write_uid
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event__write_uid
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard__write_uid
 msgid "Last Updated by"
@@ -3525,7 +3485,6 @@ msgstr "Última atualização por"
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_autxml__write_date
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__write_date
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__write_date
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_md_event__write_date
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_recipient_manifestation_event_wizard__write_date
 msgid "Last Updated on"
@@ -3937,11 +3896,6 @@ msgstr "Usuário de NF-e"
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_res_company__nfe_version
 msgid "NFe Version"
 msgstr "Versão da NF-e"
-
-#. module: l10n_br_nfe
-#: model_terms:ir.ui.view,arch_db:l10n_br_nfe.document_import_wizard_form
-msgid "NFe XML Products"
-msgstr "Produtos no XML da NF-e"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_danfe_profile__name
@@ -4476,7 +4430,7 @@ msgstr ""
 "Colegiada da ANVISA (RDC)."
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__operation_line_id
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__operation_line_id
 msgid "Operation Line"
 msgstr ""
 
@@ -4580,11 +4534,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.nfe_document_form_inherit
 msgid "Parcelas"
 msgstr "Parcelas"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__imported_partner_id
-msgid "Partner"
-msgstr "Parceiro"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_di__partner_acquirer_id
@@ -4972,21 +4921,6 @@ msgid "Product Description"
 msgstr "Descrição do produto"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__product_id
-msgid "Product Internal Reference"
-msgstr "Referência interna do produto"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__product_name
-msgid "Product Name"
-msgstr "Nome do produto"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__product_supplier_id
-msgid "Product Supplier"
-msgstr "Fornecedor do produto"
-
-#. module: l10n_br_nfe
 #: model:ir.model,name:l10n_br_nfe.model_uom_uom
 msgid "Product Unit of Measure"
 msgstr "Unidade de medida do produto"
@@ -5039,7 +4973,7 @@ msgid "Protocolo:"
 msgstr "Protocolo:"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__operation_line_id
+#: model:ir.model.fields,help:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__operation_line_id
 msgid ""
 "Purpose of the purchase of this item. The product created for it gets the "
 "product fiscal type of the line."
@@ -5173,7 +5107,7 @@ msgid "Quantity Precision"
 msgstr "Precisão da quantidade"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__quantity_trib
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__quantity_trib
 msgid "Quantity Trib"
 msgstr "Quantidade tributável"
 
@@ -5800,11 +5734,6 @@ msgid "Top margin of the label in mm."
 msgstr ""
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__total
-msgid "Total"
-msgstr "Total"
-
-#. module: l10n_br_nfe
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_cana__nfe40_qTotAnt
 msgid "Total Anterior"
 msgstr "Total anterior"
@@ -5959,17 +5888,7 @@ msgid "UFGuia"
 msgstr "UFGuia"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__uom_com
-msgid "UOM Comercial"
-msgstr "Unidade comercial"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__uom_conversion_factor
-msgid "UOM Conversion Factor"
-msgstr "Fator de conversão da unidade de medida"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__uom_trib
+#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_fiscal_document_import_wizard_line__uom_trib
 msgid "UOM Fiscal"
 msgstr "Unidade tributável"
 
@@ -6018,11 +5937,6 @@ msgstr "Desconhecido"
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe.view_l10n_br_nfe_recipient_manifestation_event_filter
 msgid "Unrealized"
 msgstr "Não realizada"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__uom_internal
-msgid "Uom Internal"
-msgstr "Unidade de medida interna"
 
 #. module: l10n_br_nfe
 #: model:ir.model.fields,help:l10n_br_nfe.field_res_company__nfe40_xNome
@@ -7007,21 +6921,6 @@ msgid "X"
 msgstr "X"
 
 #. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__cfop_xml
-msgid "XML CFOP"
-msgstr "CFOP do XML"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__ncm_xml
-msgid "XML NCM Code"
-msgstr "Código NCM no XML"
-
-#. module: l10n_br_nfe
-#: model:ir.model.fields,field_description:l10n_br_nfe.field_l10n_br_nfe_import_xml_products__product_code
-msgid "XML Product Code"
-msgstr "Código do produto no XML"
-
-#. module: l10n_br_nfe
 #. odoo-python
 #: code:addons/l10n_br_nfe/report/ir_actions_report.py:0
 msgid "You can only print a DANFE Simplificado - Etiqueta of a NFe(55)."
@@ -7511,6 +7410,66 @@ msgstr "xTexto"
 #: model:ir.model.fields,field_description:l10n_br_nfe.field_nfe_40_avulsa__nfe40_xOrgao
 msgid "Órgão emitente"
 msgstr "Órgão emitente"
+
+#~ msgid "Change CFOP"
+#~ msgstr "Alterar CFOP"
+
+#~ msgid "Comercial Price Unit"
+#~ msgstr "Preço unitário comercial"
+
+#~ msgid "Comercial Quantity"
+#~ msgstr "Quantidade comercial"
+
+#~ msgid "Import XML NFe Products"
+#~ msgstr "Importar produtos do XML da NF-e"
+
+#~ msgid "Import Xml"
+#~ msgstr "Importar XML"
+
+#~ msgid "Imported Products"
+#~ msgstr "Produtos importados"
+
+#~ msgid "Internal NCM Code"
+#~ msgstr "Código NCM interno"
+
+#~ msgid "Internal UoM, equivalent to the comercial one in the document"
+#~ msgstr "Unidade de medida interna, equivalente à comercial do documento"
+
+#~ msgid "NFe XML Products"
+#~ msgstr "Produtos no XML da NF-e"
+
+#~ msgid "Partner"
+#~ msgstr "Parceiro"
+
+#~ msgid "Product Internal Reference"
+#~ msgstr "Referência interna do produto"
+
+#~ msgid "Product Name"
+#~ msgstr "Nome do produto"
+
+#~ msgid "Product Supplier"
+#~ msgstr "Fornecedor do produto"
+
+#~ msgid "Total"
+#~ msgstr "Total"
+
+#~ msgid "UOM Comercial"
+#~ msgstr "Unidade comercial"
+
+#~ msgid "UOM Conversion Factor"
+#~ msgstr "Fator de conversão da unidade de medida"
+
+#~ msgid "Uom Internal"
+#~ msgstr "Unidade de medida interna"
+
+#~ msgid "XML CFOP"
+#~ msgstr "CFOP do XML"
+
+#~ msgid "XML NCM Code"
+#~ msgstr "Código NCM no XML"
+
+#~ msgid "XML Product Code"
+#~ msgstr "Código do produto no XML"
 
 #~ msgid "CEST"
 #~ msgstr "CEST"
