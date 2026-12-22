@@ -6,18 +6,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"Last-Translator: Automatically generated\n"
+"Last-Translator: Marcel Savegnago <marcel.savegnago@gmail.com>\n"
 "Language-Team: none\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "Language: pt_BR\n"
+"PO-Revision-Date: 2026-12-22 23:27+0000\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_form_purchase
 msgid ". Link it instead of creating another purchase order."
-msgstr ""
+msgstr ". Vincule-o em vez de criar outro pedido de compra."
 
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.purchase_order_form_dfe
@@ -26,17 +28,21 @@ msgid ""
 "                            Confirm the purchase order to import this vendor bill.\n"
 "                        </span>"
 msgstr ""
+"<span invisible=\"state in ('purchase', 'done')\">\n"
+"                            Confirme o pedido de compra para importar esta "
+"fatura do fornecedor.\n"
+"                        </span>"
 
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.purchase_order_form_dfe
 msgid "<span>DF-e documents from this supplier.</span>"
-msgstr ""
+msgstr "<span>Documentos DF-e deste fornecedor.</span>"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/wizards/document_import_wizard.py:0
 msgid "A purchase order can only be imported for an incoming document."
-msgstr ""
+msgstr "Um pedido de compra só pode ser importado para um documento de entrada."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,help:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__utilization
@@ -46,154 +52,159 @@ msgid ""
 "open. Posted while a vendor bill is posted. Empty when the source cancelled "
 "or denied the document."
 msgstr ""
+"Disponível enquanto o documento ainda estiver autorizado na origem e não "
+"houver pedido de compra nem fatura de fornecedor em aberto. Vinculado "
+"enquanto houver um pedido de compra em aberto. Lançado enquanto houver uma "
+"fatura de fornecedor lançada. Vazio quando a origem tiver cancelado ou "
+"denegado o documento."
 
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.dfe_purchase_wizard_form
 msgid "Cancel"
-msgstr ""
+msgstr "Cancelar"
 
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.purchase_order_form_dfe
 msgid "Choose DF-e"
-msgstr ""
+msgstr "Selecione o DF-e"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/purchase_order.py:0
 msgid "Choose a DF-e document to import the vendor bill."
-msgstr ""
+msgstr "Escolha um documento DF-e para importar a fatura do fornecedor."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__purchase_link_order_id
 msgid "Cited Purchase Order"
-msgstr ""
+msgstr "Pedido de compra citado"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__company_id
 msgid "Company"
-msgstr ""
+msgstr "Empresa"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/purchase_order.py:0
 msgid "Confirm the purchase order before importing the vendor bill."
-msgstr ""
+msgstr "Confirme o pedido de compra antes de importar a fatura do fornecedor."
 
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.dfe_purchase_wizard_form
 msgid "Create Purchase Order"
-msgstr ""
+msgstr "Criar pedido de compra"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__create_uid
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Criado por"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__create_date
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Criado em"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__currency_id
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__currency_id
 msgid "Currency"
-msgstr ""
+msgstr "Moeda"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/purchase_order.py:0
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.purchase_order_form_dfe
 msgid "DF-e"
-msgstr ""
+msgstr "DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_preselected_amount
 msgid "DF-e Amount"
-msgstr ""
+msgstr "Valor do DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_candidate_count
 msgid "DF-e Count"
-msgstr ""
+msgstr "Quantidade de DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_preselected_date
 msgid "DF-e Date"
-msgstr ""
+msgstr "Data do DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_document_id
 msgid "DF-e Document"
-msgstr ""
+msgstr "Documento DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_candidate_ids
 msgid "DF-e Documents"
-msgstr ""
+msgstr "Documentos DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_preselected_number
 msgid "DF-e Number"
-msgstr ""
+msgstr "Número do DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_preselected_type
 msgid "DF-e Type"
-msgstr ""
+msgstr "Tipo de DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__dfe_bill_block_reason
 msgid "Dfe Bill Block Reason"
-msgstr ""
+msgstr "Motivo do bloqueio da fatura do DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__dfe_document_id
 msgid "Dfe Document"
-msgstr ""
+msgstr "Documento DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__dfe_is_preselected
 msgid "Dfe Is Preselected"
-msgstr ""
+msgstr "DF-e pré-selecionado"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_line_warning
 msgid "Dfe Line Warning"
-msgstr ""
+msgstr "Aviso da linha do DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_preselected_currency_id
 msgid "Dfe Preselected Currency"
-msgstr ""
+msgstr "Moeda pré-selecionada do DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__dfe_show_import_bill
 msgid "Dfe Show Import Bill"
-msgstr ""
+msgstr "DFe Exibir nota fiscal de importação"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__display_name
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Nome de Exibição"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__amount_total
 msgid "Document Total"
-msgstr ""
+msgstr "Total do Documento"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_eligible_count
 msgid "Eligible DF-e Count"
-msgstr ""
+msgstr "Quantidade de DF-e elegíveis"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__fiscal_operation_id
 msgid "Fiscal Operation"
-msgstr ""
+msgstr "Operação fiscal"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
@@ -201,79 +212,79 @@ msgstr ""
 #: model:mail.activity.type,name:l10n_br_purchase_dfe.mail_activity_dfe_linked_order_cancelled_at_source
 #: model:mail.activity.type,summary:l10n_br_purchase_dfe.mail_activity_dfe_linked_order_cancelled_at_source
 msgid "Fiscal document cancelled at the source"
-msgstr ""
+msgstr "Documento fiscal cancelado na origem"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model,name:l10n_br_purchase_dfe.model_l10n_br_fiscal_dfe_document
 msgid "Fiscal document from distribution service"
-msgstr ""
+msgstr "Documento fiscal do serviço de distribuição"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model,name:l10n_br_purchase_dfe.model_l10n_br_fiscal_dfe_purchase_wizard
 msgid "Generate a purchase order from a DF-e document"
-msgstr ""
+msgstr "Gerar um pedido de compra a partir de um documento DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__id
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model,name:l10n_br_purchase_dfe.model_l10n_br_fiscal_document_import_wizard
 msgid "Import Document Wizard"
-msgstr ""
+msgstr "Assistente de Importação de Documentos"
 
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.document_import_wizard_form_purchase
 msgid "Import Purchase Order"
-msgstr ""
+msgstr "Importar pedido de compra"
 
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.purchase_order_form_dfe
 msgid "Import Vendor Bill"
-msgstr ""
+msgstr "Importar fatura do fornecedor"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "Import XML"
-msgstr ""
+msgstr "Importar XML"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,help:l10n_br_purchase_dfe.field_purchase_order__dfe_document_id
 msgid "Inbox document this order was generated from."
-msgstr ""
+msgstr "Documento da caixa de entrada a partir do qual este pedido foi gerado."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/wizards/document_import_wizard.py:0
 #: code:addons/l10n_br_purchase_dfe/wizards/purchase_wizard.py:0
 msgid "Item"
-msgstr ""
+msgstr "Item"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model,name:l10n_br_purchase_dfe.model_account_move
 msgid "Journal Entry"
-msgstr ""
+msgstr "Lançamento no Diário"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__write_uid
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Última Atualização por"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__write_date
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Última Atualização em"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__line_ids
 msgid "Lines"
-msgstr ""
+msgstr "Linhas"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
@@ -281,48 +292,48 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_form_purchase
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.purchase_order_dfe_link_list
 msgid "Link Purchase Order"
-msgstr ""
+msgstr "Vincular pedido de compra"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields.selection,name:l10n_br_purchase_dfe.selection__l10n_br_fiscal_dfe_document__utilization__linked
 msgid "Linked"
-msgstr ""
+msgstr "Vinculado"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/wizards/document_import_wizard.py:0
 #: code:addons/l10n_br_purchase_dfe/wizards/purchase_wizard.py:0
 msgid "Map a product for: %(names)s"
-msgstr ""
+msgstr "Associar um produto para: %(names)s"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/wizards/purchase_wizard.py:0
 msgid "Match the supplier before generating the purchase order."
-msgstr ""
+msgstr "Associe o fornecedor antes de gerar o pedido de compra."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__name
 msgid "Name"
-msgstr ""
+msgstr "Nome"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "None"
-msgstr ""
+msgstr "Nenhum"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "Only an authorized document can be imported."
-msgstr ""
+msgstr "Somente um documento autorizado pode ser importado."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "Only an authorized document can generate a purchase order."
-msgstr ""
+msgstr "Somente um documento autorizado pode gerar um pedido de compra."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,help:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__purchase_link_order_id
@@ -330,38 +341,40 @@ msgid ""
 "Open purchase order of this supplier cited by a single xPed in the complete "
 "XML. Empty when none or several match."
 msgstr ""
+"Pedido de compra em aberto deste fornecedor citado por um único xPed no XML "
+"completo. Vazio quando não houver correspondência ou houver várias."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/purchase_order.py:0
 msgid "Open the DF-e document to link this purchase order."
-msgstr ""
+msgstr "Abra o documento DF-e para vincular este pedido de compra."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "Open the purchase order to import this vendor bill."
-msgstr ""
+msgstr "Abra o pedido de compra para importar esta fatura do fornecedor."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_purchase_order__dfe_preselected_id
 msgid "Preselected DF-e"
-msgstr ""
+msgstr "DF-e pré-selecionado"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__price_unit
 msgid "Price Unit"
-msgstr ""
+msgstr "Preço por Unidade"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__product_id
 msgid "Product"
-msgstr ""
+msgstr "Produto"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__purchase_block_reason
 msgid "Purchase Block Reason"
-msgstr ""
+msgstr "Motivo do bloqueio de compra"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
@@ -372,49 +385,50 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_form_purchase
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_tree_purchase
 msgid "Purchase Order"
-msgstr ""
+msgstr "Pedido de Compra"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model,name:l10n_br_purchase_dfe.model_purchase_order_line
 msgid "Purchase Order Line"
-msgstr ""
+msgstr "Linha de Encomenda"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__purchase_order_ids
 msgid "Purchase Orders"
-msgstr ""
+msgstr "Ordens de Compra"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,help:l10n_br_purchase_dfe.field_purchase_order__dfe_line_warning
 msgid "Purchase lines left without a DF-e line after the last import."
 msgstr ""
+"Linhas de compra que ficaram sem uma linha de DF-e após a última importação."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/purchase_order.py:0
 msgid "Purchase lines without a matching DF-e line: %(names)s"
-msgstr ""
+msgstr "Linhas de compra sem uma linha correspondente no DF-e: %(names)s"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model,name:l10n_br_purchase_dfe.model_l10n_br_fiscal_dfe_purchase_wizard_line
 msgid "Purchase order line preview from a DF-e document"
-msgstr ""
+msgstr "Prévia das linhas do pedido de compra de um documento DF-e"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__quantity
 msgid "Quantity"
-msgstr ""
+msgstr "Quantidade"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/wizards/purchase_wizard.py:0
 msgid "Service"
-msgstr ""
+msgstr "Serviço"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__partner_id
 msgid "Supplier"
-msgstr ""
+msgstr "Fornecedor"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
@@ -423,12 +437,13 @@ msgid ""
 "The fiscal document linked to this purchase order was cancelled at the "
 "source."
 msgstr ""
+"O documento fiscal vinculado a este pedido de compra foi cancelado na origem."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "This document cannot be imported because the recipient rejected it."
-msgstr ""
+msgstr "Este documento não pode ser importado porque o destinatário o rejeitou."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
@@ -437,47 +452,49 @@ msgid ""
 "This document cannot generate a purchase order because the recipient "
 "rejected it."
 msgstr ""
+"Este documento não pode gerar um pedido de compra porque o destinatário o "
+"rejeitou."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/wizards/purchase_wizard.py:0
 msgid "This document has no line to purchase."
-msgstr ""
+msgstr "Este documento não tem linhas para compra."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "This document is already linked to %(order)s."
-msgstr ""
+msgstr "Este documento já está vinculado a %(order)s."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "This document is already posted on a vendor bill."
-msgstr ""
+msgstr "Este documento já foi contabilizado em uma fatura de fornecedor."
 
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_form_purchase
 msgid "This document refers to"
-msgstr ""
+msgstr "Este documento se refere a"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "This document was cancelled at the source."
-msgstr ""
+msgstr "Este documento foi cancelado na origem."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "This document was denied at the source."
-msgstr ""
+msgstr "Este documento foi denegado na origem."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/purchase_order.py:0
 msgid "This purchase order is not referenced by the DF-e."
-msgstr ""
+msgstr "Este pedido de compra não é referenciado pelo DF-e."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,help:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__dfe_show_import_bill
@@ -485,6 +502,8 @@ msgid ""
 "True when the open purchase order is confirmed and this document can become "
 "its vendor bill."
 msgstr ""
+"Verdadeiro quando o pedido de compra aberto está confirmado e este documento "
+"pode se tornar sua fatura de fornecedor."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,help:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__dfe_is_preselected
@@ -492,27 +511,29 @@ msgid ""
 "True when this is the only document that can be imported on the purchase "
 "order currently open."
 msgstr ""
+"Verdadeiro quando este é o único documento que pode ser importado para o "
+"pedido de compra aberto no momento."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__uom_id
 msgid "Unit of Measure"
-msgstr ""
+msgstr "Unidade de Medida"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "Unknown supplier"
-msgstr ""
+msgstr "Fornecedor desconhecido"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__utilization
 msgid "Utilization"
-msgstr ""
+msgstr "Utilização"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__warning
 msgid "Warning"
-msgstr ""
+msgstr "Atenção"
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,help:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__dfe_bill_block_reason
@@ -520,6 +541,9 @@ msgid ""
 "Why this document cannot be imported as a vendor bill on a purchase order. "
 "Empty when the import can proceed."
 msgstr ""
+"Motivo pelo qual este documento não pode ser importado como fatura de "
+"fornecedor para um pedido de compra. Vazio quando a importação pode "
+"prosseguir."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,help:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__purchase_block_reason
@@ -527,21 +551,25 @@ msgid ""
 "Why this document cannot generate a purchase order. Empty when generation "
 "can proceed."
 msgstr ""
+"Motivo pelo qual este documento não pode gerar um pedido de compra. Vazio "
+"quando a geração pode prosseguir."
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__wizard_id
 msgid "Wizard"
-msgstr ""
+msgstr "Assistente"
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 #: code:addons/l10n_br_purchase_dfe/wizards/purchase_wizard.py:0
 msgid "You can only generate a purchase order when the DF-e is completed."
-msgstr ""
+msgstr "Você só pode gerar um pedido de compra quando o DF-e estiver concluído."
 
 #. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 msgid "You can only import a vendor bill when the DF-e is completed."
 msgstr ""
+"Você só pode importar uma fatura de fornecedor quando o DF-e estiver "
+"concluído."
