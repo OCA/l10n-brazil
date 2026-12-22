@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-26 18:55+0000\n"
-"Last-Translator: Luis Felipe Miléo <mileo@kmee.com.br>\n"
+"PO-Revision-Date: 2026-12-23 02:21+0000\n"
+"Last-Translator: Marcel Savegnago <marcel.savegnago@gmail.com>\n"
 "Language-Team: none\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
@@ -165,7 +165,7 @@ msgstr "Última Consulta"
 #. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_nbs_code
 msgid "NBS"
-msgstr ""
+msgstr "NBS"
 
 #. module: l10n_br_nfse_dfe
 #: model:ir.model.fields.selection,name:l10n_br_nfse_dfe.selection__dfe_specific_search_wizard__fiscal_type__nfse
@@ -209,7 +209,7 @@ msgstr "Configurações DF-e (NFS-e)"
 #. odoo-python
 #: code:addons/l10n_br_nfse_dfe/wizards/document_import_wizard.py:0
 msgid "NFS-e Imported Service"
-msgstr ""
+msgstr "NFS-e de Serviço Importado"
 
 #. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_res_company__nfse_last_nsu
@@ -270,7 +270,7 @@ msgstr "O item de NFS-e sem chave de acesso de 50 dígitos foi ignorado."
 #. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_service_code
 msgid "National Taxation Code"
-msgstr ""
+msgstr "Código Tributário Nacional"
 
 #. module: l10n_br_nfse_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfse_dfe.nfse_dfe_res_company_form
@@ -332,7 +332,7 @@ msgstr "Serviço"
 #. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__nfse_service_description
 msgid "Service Description"
-msgstr ""
+msgstr "Descrição do Serviço"
 
 #. module: l10n_br_nfse_dfe
 #: model:ir.model.fields,field_description:l10n_br_nfse_dfe.field_l10n_br_fiscal_document_import_wizard__product_id
@@ -393,6 +393,8 @@ msgid ""
 "The national DPS declares a single service. When the issuer joined several "
 "lines, their descriptions are in this text."
 msgstr ""
+"A DPS nacional declara um único serviço. Quando o emitente agrupou várias "
+"linhas, as descrições delas estão neste texto."
 
 #. module: l10n_br_nfse_dfe
 #. odoo-python
