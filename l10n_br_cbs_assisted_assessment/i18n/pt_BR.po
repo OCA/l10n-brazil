@@ -1,0 +1,535 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_br_cbs_assisted_assessment
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"Language: pt_BR\n"
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_api_url
+msgid "API URL"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_cbs_payment_search
+msgid "Acquirer Withholdings"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_cbs_assisted_assessment_payment__service__withholdings
+msgid "Acquirer withholdings"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_environment
+msgid "CBS Assessment Environment"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.actions.server,name:l10n_br_cbs_assisted_assessment.ir_cron_request_daily_ir_actions_server
+msgid "CBS Assessment: open the daily requests"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.actions.server,name:l10n_br_cbs_assisted_assessment.ir_cron_poll_requests_ir_actions_server
+msgid "CBS Assessment: poll and download pending requests"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.actions.act_window,name:l10n_br_cbs_assisted_assessment.action_cbs_payment
+#: model:ir.ui.menu,name:l10n_br_cbs_assisted_assessment.menu_cbs_payment
+msgid "CBS Payments"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_company_form_cbs_assessment
+msgid "CBS Transport (Receita Federal)"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model,name:l10n_br_cbs_assisted_assessment.model_l10n_br_cbs_assisted_assessment_payment_line
+msgid "CBS payment composition line"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model,name:l10n_br_cbs_assisted_assessment.model_l10n_br_cbs_assisted_assessment_payment
+msgid "CBS payment returned by the assessment APIs"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_webhook_url
+msgid "Callback URL"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__collection_date
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_cbs_payment_search
+msgid "Collection Date"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model,name:l10n_br_cbs_assisted_assessment.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__company_id
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__company_id
+msgid "Company"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+msgid ""
+"Configure the Receita Integra client id and secret of %s before requesting "
+"the assessment."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__counterparty_vat
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__counterparty_vat
+msgid "Counterparty Tax ID"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__create_uid
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__create_date
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_cbs_assisted_assessment_payment__service__credits
+msgid "Credits"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__currency_id
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__document_key
+msgid "DFE Key"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__darf_number
+msgid "Darf Number"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_cbs_assisted_assessment_payment__service__debits
+msgid "Debits"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_assisted_assessment_period__payment_delivery__received
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_assisted_assessment_period__withholding_delivery__received
+msgid "Delivered"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_use_webhook
+msgid ""
+"Disable this option to poll the tax administration without a public callback"
+" URL."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__display_name
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__date_due
+msgid "Due Date"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__amount_fine
+msgid "Fine"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__document_id
+msgid "Fiscal Document"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/res_company.py:0
+msgid "Generate the webhook token of %s before requesting the assessment."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_cbs_payment_search
+msgid "Group By"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_cbs_assisted_assessment.field_l10n_br_assisted_assessment_period__withholding_delivery
+msgid ""
+"How far the acquirer withholdings request got. An open request shows in "
+"progress even after a previous file was applied, and it does not change the "
+"period status."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_cbs_assisted_assessment.field_l10n_br_assisted_assessment_period__payment_delivery
+msgid ""
+"How far the payments request got. An open request shows in progress even "
+"after a previous file was applied, and it does not change the period status."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model,name:l10n_br_cbs_assisted_assessment.model_l10n_br_assisted_assessment_request
+msgid "IBS/CBS assisted assessment asynchronous request"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model,name:l10n_br_cbs_assisted_assessment.model_l10n_br_assisted_assessment_period
+msgid "IBS/CBS assisted assessment period"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__id
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__id
+msgid "ID"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_assisted_assessment_period__payment_delivery__requested
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_assisted_assessment_period__withholding_delivery__requested
+msgid "In Progress"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__amount_interest
+msgid "Interest"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/tests/test_cbs_transport.py:0
+msgid "Invalid business data"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__request_id
+msgid "Last Request"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__write_uid
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__write_date
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__line_ids
+msgid "Line"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/payment.py:0
+msgid "New"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_assisted_assessment_period__payment_delivery__none
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_assisted_assessment_period__withholding_delivery__none
+msgid "None in this Period"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_assisted_assessment_period__payment_delivery__pending
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_assisted_assessment_period__withholding_delivery__pending
+msgid "Not Requested"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_assessment_period_form_cbs_payments
+msgid ""
+"Opening a request consumes the daily quota of the tax administration. "
+"Continue?"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_cbs_assisted_assessment_payment__payment_type__2
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_cbs_payment_search
+msgid "PCONT"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__payment_id
+msgid "Payment"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_assisted_assessment_period__payment_line_ids
+msgid "Payment Lines"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__payment_type
+msgid "Payment Type"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_assisted_assessment_period__payment_delivery
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_cbs_assisted_assessment_payment__service__payments
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_assessment_period_form_cbs_payments
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_cbs_payment_search
+msgid "Payments"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment.py:0
+msgid ""
+"Payments and acquirer withholdings are served by the CBS assessment APIs. %s"
+" is not a CBS period."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__period_id
+msgid "Period"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_assisted_assessment_request__poll_retry_after
+msgid "Poll Retry After"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__amount_principal
+msgid "Principal"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__res_company__cbs_assessment_environment__production
+msgid "Production"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__l10n_br_cbs_assisted_assessment_payment__payment_type__1
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_cbs_payment_search
+msgid "RAD"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_client_id
+msgid "Receita Integra Client Id"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_client_secret
+msgid "Receita Integra Client Secret"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model,name:l10n_br_cbs_assisted_assessment.model_l10n_br_cbs_assisted_assessment_client
+msgid "Receita Integra client for the CBS assessment APIs"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+msgid "Receita Integra token error %(code)s: %(body)s"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "Request %s has no payload to apply."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "Request %s has no ticket to fetch the download link with."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "Request %s has no ticket to poll the status with."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_assessment_period_form_cbs_payments
+msgid "Request Payments"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_assessment_period_form_cbs_payments
+msgid "Request Withholdings"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__request_id
+msgid ""
+"Request that last delivered this DARF. An increment updates the stored "
+"payment instead of creating another one."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields.selection,name:l10n_br_cbs_assisted_assessment.selection__res_company__cbs_assessment_environment__restricted
+msgid "Restricted Production"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_company_form_cbs_assessment
+msgid "Rotate token"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_company_form_cbs_assessment
+msgid ""
+"Rotating the token invalidates the callback URL of requests still being "
+"processed. Continue?"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_webhook_token
+msgid ""
+"Secret embedded in the callback URL. Rotating it invalidates the URL "
+"informed in requests that are still being processed."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__service
+#: model_terms:ir.ui.view,arch_db:l10n_br_cbs_assisted_assessment.view_cbs_payment_search
+msgid "Service"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "Service %s does not deliver assessment lines."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+msgid "Service %s is not served by the CBS assessment APIs."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__counterparty_vat
+msgid ""
+"Supplier of an acquirer withholding, or the taxpayer whose debit a RAD "
+"payment extinguished."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment__counterparty_vat
+msgid ""
+"Tax id of the other party of the payment: the acquirer for a RAD that "
+"extinguished this taxpayer's debit, or the taxpayer for a payment made by "
+"the taxpayer."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+msgid ""
+"The CNPJ of %s does not provide the 8 digit root the assessment endpoints "
+"require."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+msgid "The assessment download failed with HTTP %(code)s: %(body)s"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+msgid "The downloaded file of %s is not valid JSON."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_cbs_assisted_assessment.field_l10n_br_assisted_assessment_request__poll_retry_after
+msgid ""
+"The poll cron skips this request until this moment after a failed attempt."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#. odoo-python
+#: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+msgid "The tax administration could not be reached: %s"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.constraint,message:l10n_br_cbs_assisted_assessment.constraint_l10n_br_cbs_assisted_assessment_payment_payment_natural_key
+msgid "This DARF was already stored for the company and service."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.constraint,message:l10n_br_cbs_assisted_assessment.constraint_l10n_br_cbs_assisted_assessment_payment_line_payment_sequence_uniq
+msgid "This composition sequence was already stored for the DARF."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_token_url
+msgid "Token URL"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line__amount_total
+msgid "Total"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,help:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_webhook_url
+msgid ""
+"URL to inform as urlRetorno when the webhook is enabled. It must be "
+"reachable over HTTPS."
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_use_webhook
+msgid "Use CBS Assessment Webhook"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_res_company__cbs_assessment_webhook_token
+msgid "Webhook Token"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_assisted_assessment_period__withholding_delivery
+msgid "Withholdings"
+msgstr ""
