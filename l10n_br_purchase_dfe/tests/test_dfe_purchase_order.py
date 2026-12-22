@@ -1228,6 +1228,7 @@ class TestDfePurchaseOrder(TransactionCase):
         )
         candidate_arch = document.get_view(candidates.id, view_type="list")["arch"]
         self.assertIn("dfe_bill_block_reason", candidate_arch)
+        self.assertIn('name="make_pdf"', candidate_arch)
         self.assertNotIn("purchase_block_reason", candidate_arch)
 
     def test_a_rejected_manifestation_blocks_the_purchase_order(self):

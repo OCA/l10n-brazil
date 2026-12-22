@@ -24,9 +24,11 @@ a lista.
 
 O botão **DF-e**, ao lado das faturas, abre a lista completa.
 Bloqueadas aparecem com o motivo e sem o botão de importar. Abrir a
-lista não grava nada. Pedido cancelado ou já faturado esconde a faixa
-e o botão. Em rascunho ou enviado a faixa continua visível, sem o botão de
-importar. **Import Vendor Bill** aparece depois de confirmar o pedido.
+lista não grava nada. Cada linha tem **PDF**, que gera o DANFE ou o
+DANFSE a partir do XML completo. Pedido cancelado ou já faturado
+esconde a faixa e o botão. Em rascunho ou enviado a faixa continua
+visível, sem o botão de importar. **Import Vendor Bill** aparece depois
+de confirmar o pedido.
 
 A fatura nasce do XML, ou reaproveita o rascunho já importado, e liga
 a linha do pedido quando o alvo é único: `xPed` e `nItemPed`, ou um
