@@ -1576,3 +1576,62 @@ class AccountMove(models.Model):
                 if candidate.analytic_distribution:
                     line.analytic_distribution = candidate.analytic_distribution
                     break
+
+    def _l10n_br_import_bill_label(self):
+        """Identify a draft vendor bill in the XML import wizard.
+
+        A draft without a journal number is shown as Draft Bill, which
+        does not tell one candidate from another. The purchase origin,
+        fiscal number, supplier and amount do.
+        """
+        self.ensure_one()
+        parts = []
+        if self.invoice_origin:
+            parts.append(self.invoice_origin)
+        if self.document_number:
+            if self.document_serie:
+                parts.append(f"{self.document_serie}/{self.document_number}")
+            else:
+                parts.append(self.document_number)
+        if self.partner_id:
+            parts.append(self.partner_id.display_name)
+        if self.currency_id:
+            parts.append(self.currency_id.format(self.amount_total))
+        return " · ".join(parts) or self._get_move_display_name()
+
+    @api.depends(
+        "partner_id",
+        "date",
+        "state",
+        "move_type",
+        "invoice_origin",
+        "document_serie",
+        "document_number",
+        "amount_total",
+        "currency_id",
+    )
+    @api.depends_context("input_full_display_name", "l10n_br_import_bill_label")
+    def _compute_display_name(self):
+        if not self.env.context.get("l10n_br_import_bill_label"):
+            return super()._compute_display_name()
+        for move in self:
+            move.display_name = move._l10n_br_import_bill_label()
+
+    @api.model
+    def name_search(self, name="", args=None, operator="ilike", limit=100):
+        """Search candidate bills by origin, supplier, number or reference."""
+        if not self.env.context.get("l10n_br_import_bill_label") or not name:
+            return super().name_search(
+                name=name, args=args, operator=operator, limit=limit
+            )
+        domain = [
+            "|",
+            "|",
+            "|",
+            ("invoice_origin", operator, name),
+            ("partner_id", operator, name),
+            ("document_number", operator, name),
+            ("ref", operator, name),
+        ]
+        moves = self.search((args or []) + domain, limit=limit)
+        return [(move.id, move.display_name) for move in moves]

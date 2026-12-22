@@ -18,6 +18,7 @@
                         name="target_move_id"
                         invisible="create_new_move"
                         options="{'no_create': True}"
+                        context="{'l10n_br_import_bill_label': True}"
                     />
                     <field
                         name="confirm_divergence"

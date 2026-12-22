@@ -978,3 +978,25 @@ class TestImportExistingBill(AccountMoveBRCommon):
                 applied.fiscal_document_id
             )
         self.assertIn("non draft", str(blocked.exception))
+
+    def test_candidate_bill_label_identifies_the_draft(self):
+        bill = self._vendor_bill(number="986", serie="1")
+        bill.invoice_origin = "P00012"
+        labeled = bill.with_context(l10n_br_import_bill_label=True, lang="en_US")
+        self.assertIn("P00012", labeled.display_name)
+        self.assertIn("1/986", labeled.display_name)
+        self.assertIn(bill.partner_id.display_name, labeled.display_name)
+        self.assertIn(
+            bill.currency_id.format(bill.amount_total),
+            labeled.display_name,
+        )
+        self.assertNotEqual(
+            labeled.display_name,
+            bill.with_context(lang="en_US").display_name,
+        )
+        found = (
+            self.env["account.move"]
+            .with_context(l10n_br_import_bill_label=True)
+            .name_search("P00012", args=[("id", "=", bill.id)])
+        )
+        self.assertEqual(found, [(bill.id, labeled.display_name)])
