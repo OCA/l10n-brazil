@@ -269,7 +269,8 @@ class StackedModel(SpecModel):
         if field.type == "many2one":
             for cls in type(self).mro():
                 if issubclass(cls, StackedModel):
-                    for attr in dir(cls):
+                    # vars() and not dir(): the mro is already being walked
+                    for attr in vars(cls):
                         if attr != "_get_stacking_points" and attr.endswith(
                             "_stacking_points"
                         ):
