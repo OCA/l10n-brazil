@@ -128,6 +128,59 @@ class TestDocumentEdition(TransactionCase):
         self.assertEqual(line.icmsfcp_base, line.price_unit)
         self.assertEqual(line.icmsfcp_value, 3)
 
+    def test_manual_icms_cst(self):
+        """Removing ICMS clears its CST, then the user can set one manually."""
+        form = Form(
+            self.env["l10n_br_fiscal.document"].with_context(
+                default_fiscal_operation_type="out",
+            )
+        )
+        form.company_id = self.company
+        form.partner_id = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_venda")
+        manual_cst = self.env.ref("l10n_br_fiscal.cst_icms_10")
+        with form.fiscal_line_ids.new() as line:
+            line.product_id = self.env.ref("product.product_product_6")
+            self.assertTrue(line.icms_tax_id)
+            self.assertTrue(line.icms_cst_id)
+            line.icms_tax_id = self.env["l10n_br_fiscal.tax"]
+            self.assertFalse(line.icms_cst_id)
+            line.icms_cst_id = manual_cst
+            line.icmsst_tax_id = self.env.ref("l10n_br_fiscal.tax_icmsst_40")
+            line.price_unit = 100
+            self.assertEqual(line.icms_cst_id, manual_cst)
+        line = form.save().fiscal_line_ids
+        line.quantity = 2
+        self.assertEqual(line.icms_cst_id, manual_cst)
+        line.icms_tax_id = self.env.ref("l10n_br_fiscal.tax_icms_12")
+        self.assertEqual(line.icms_cst_id, line.icmsst_tax_id.cst_out_id)
+        line.icmsst_tax_id = False
+        self.assertEqual(line.icms_cst_code, "00")
+        line.icms_tax_id = False
+        self.assertFalse(line.icms_cst_id)
+
+    def test_clear_icms_cst_on_tax_removal(self):
+        for xmlid in ("demo_nfe_same_state", "demo_nfe_sn_same_state"):
+            line = self.env.ref("l10n_br_fiscal." + xmlid).fiscal_line_ids[0]
+            tax = line.icms_tax_id or line.icmssn_tax_id
+            self.assertTrue(line.icms_cst_id)
+            line.fiscal_tax_ids -= tax
+            self.assertFalse(line.icms_cst_id)
+
+    def test_manual_icms_cst_on_service(self):
+        line = self.env.ref("l10n_br_fiscal.demo_nfe_same_state").fiscal_line_ids[0]
+        cst = self.env.ref("l10n_br_fiscal.cst_icms_40")
+        line.write({"icms_tax_id": False, "icms_cst_id": cst.id})
+        self.assertEqual(line.icms_cst_id, cst)
+        line.product_id = self.env.ref("l10n_br_fiscal.customized_development_sale")
+        self.assertFalse(line.icms_cst_id)
+
+    def test_clear_icms_cst_on_service(self):
+        line = self.env.ref("l10n_br_fiscal.demo_nfe_same_state").fiscal_line_ids[0]
+        self.assertTrue(line.icms_cst_id)
+        line.product_id = self.env.ref("l10n_br_fiscal.customized_development_sale")
+        self.assertFalse(line.icms_cst_id)
+
     def test_product_fiscal_factor(self):
         doc_form = Form(
             self.env["l10n_br_fiscal.document"].with_context(
