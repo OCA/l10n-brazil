@@ -161,6 +161,14 @@ class NFeMock:
             side_effect=self.custom_send,
         ).start()
 
+        # Both stacks sleep for the average time informed by SEFAZ before
+        # querying the receipt: there is nothing to wait for in the tests.
+        for client in (
+            "nfelib.nfe.client.v4_0.nfe.NfeClient",
+            "erpbrasil.edoc.nfe.NFe",
+        ):
+            mock.patch(f"{client}._aguarda_tempo_medio").start()
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         mock.patch.stopall()
 
