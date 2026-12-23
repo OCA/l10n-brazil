@@ -100,6 +100,20 @@ class CNABStructure(models.Model):
         help="Last position of segment of an detail record. Only for detail" " records."
     )
 
+    conf_optional_record_start_pos = fields.Integer(
+        string="Optional Record Start Position",
+        help="Start position of the optional record identification of a detail"
+        " record, e.g. FEBRABAN 240 J-52 at 18-19. Empty disables the detection"
+        " of optional records.",
+    )
+
+    conf_optional_record_end_pos = fields.Integer(
+        string="Optional Record Last Position",
+        help="Last position of the optional record identification of a detail"
+        " record, e.g. FEBRABAN 240 J-52 at 18-19. Empty disables the detection"
+        " of optional records.",
+    )
+
     record_type_file_header_id = fields.Integer(
         string="File Header Type ID",
         help="What`s the identification for header of file type?",
@@ -177,6 +191,8 @@ class CNABStructure(models.Model):
             self.conf_detail_end_pos = 13
             self.conf_segment_start_pos = 14
             self.conf_segment_end_pos = 14
+            self.conf_optional_record_start_pos = 18
+            self.conf_optional_record_end_pos = 19
 
             # Default Record Types
             self.record_type_file_header_id = 0
@@ -199,6 +215,8 @@ class CNABStructure(models.Model):
             self.conf_detail_end_pos = None
             self.conf_segment_start_pos = None
             self.conf_segment_end_pos = None
+            self.conf_optional_record_start_pos = None
+            self.conf_optional_record_end_pos = None
 
             # Default Record Types
             self.record_type_file_header_id = 0
@@ -220,6 +238,8 @@ class CNABStructure(models.Model):
             self.conf_detail_end_pos = None
             self.conf_segment_start_pos = None
             self.conf_segment_end_pos = None
+            self.conf_optional_record_start_pos = None
+            self.conf_optional_record_end_pos = None
 
             # Default Record Types
             self.record_type_file_header_id = None
@@ -397,6 +417,23 @@ class CNABStructure(models.Model):
         ]
 
         last_position = int(self.cnab_format)
+        optional = [
+            self.conf_optional_record_start_pos,
+            self.conf_optional_record_end_pos,
+        ]
+        if any(optional) and (
+            not all(optional)
+            or optional[0] < 1
+            or optional[0] > optional[1]
+            or optional[1] > last_position
+        ):
+            raise UserError(
+                _(
+                    f"{self.name}: The optional record positions need to be both "
+                    f"set, in order, and between 1 and {last_position}!"
+                )
+            )
+
         for f in positions:
             if f is not None and f < 1 or f > last_position:
                 raise UserError(
