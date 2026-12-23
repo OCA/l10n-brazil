@@ -20,3 +20,4 @@ from . import test_dfe_utilization
 from . import test_search_filters
 from . import test_document_correction_message
 from . import test_bill_matching_reference
+from . import test_fiscal_operation_line
