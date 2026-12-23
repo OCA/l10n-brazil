@@ -124,7 +124,7 @@ class AccountMoveBRCommon(AccountTestInvoicingCommon):
                 "cfop_external_id": cls.env.ref("l10n_br_fiscal.cfop_6101").id,
                 "cfop_export_id": cls.env.ref("l10n_br_fiscal.cfop_7101").id,
                 "state": "approved",
-                "product_type": "04",
+                "product_types": "04",
                 "fiscal_operation_id": cls.env.ref("l10n_br_fiscal.fo_venda").id,
             }
         )
