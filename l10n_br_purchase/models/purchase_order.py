@@ -191,3 +191,16 @@ class PurchaseOrder(models.Model):
                 partner.address_get(["invoice"]).get("invoice")
             )
         return partner
+
+    # Only an onchange (not an @api.depends): action_confirm() itself writes
+    # date_order, and @api.depends would recompute fiscal_tax_ids (and its
+    # cfop_id side effect) on every such write, including ones made by code,
+    # which broke computes elsewhere that depend on cfop_id. An onchange only
+    # ever runs from interactive form edits. Declared here (not on
+    # purchase.order.line) because @api.onchange doesn't support related
+    # field paths like "order_id.date_order".
+    @api.onchange("date_order")
+    def _onchange_date_order_br(self):
+        for line in self.order_line:
+            line._compute_fiscal_operation_line_id()
+            line._compute_fiscal_tax_ids()

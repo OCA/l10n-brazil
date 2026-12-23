@@ -176,6 +176,24 @@ class AccountMove(models.Model):
         if self.fiscal_document_id:
             self.fiscal_document_id.partner_id = self.partner_id
 
+    # Only an onchange (not an @api.depends): account.move._post() itself
+    # writes invoice_date when unset, and @api.depends would recompute
+    # fiscal_tax_ids (and its cfop_id side effect) on every such write,
+    # including ones made by code, which broke computes elsewhere that
+    # depend on cfop_id. An onchange only ever runs from interactive form
+    # edits. account.move.line uses _inherits (not _inherit) for its fiscal
+    # fields, so the mixin's methods aren't available on it directly; go
+    # through fiscal_document_line_id instead (same reason _onchange_ind_final
+    # below has to be re-declared here rather than relying on the mixin's own
+    # onchange).
+    @api.onchange("invoice_date")
+    def _onchange_invoice_date_br(self):
+        for line in self.invoice_line_ids:
+            fiscal_line = line.fiscal_document_line_id
+            if fiscal_line:
+                fiscal_line._compute_fiscal_operation_line_id()
+                fiscal_line._compute_fiscal_tax_ids()
+
     @api.constrains("fiscal_document_id", "document_type_id")
     def _check_fiscal_document_type(self):
         for rec in self:
