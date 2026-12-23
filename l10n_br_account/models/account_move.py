@@ -3,9 +3,11 @@
 # Copyright (C) 2020 - TODAY Luis Felipe Mileo - KMEE
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+import copy
+from collections import defaultdict
 from contextlib import contextmanager
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import frozendict
 
@@ -133,6 +135,15 @@ class AccountMove(models.Model):
 
     def write(self, vals):
         self._sync_proxy_fields_vals(vals)
+        if (
+            vals.get("document_type_id") or vals.get("document_serie_id")
+        ) and self.filtered(lambda move: move._is_missing_fiscal_document()):
+            if len(self) > 1:
+                # each move gets its own fiscal document in the values
+                for move in self:
+                    move.write(copy.deepcopy(vals))
+                return True
+            self._add_missing_fiscal_document(vals)
         # Pop tax_totals to prevent Odoo from overriding our tax lines on save
         if "tax_totals" in vals and (
             any(self.mapped("fiscal_operation_id"))
@@ -145,6 +156,144 @@ class AccountMove(models.Model):
         if "partner_id" in vals:
             self._onchange_ind_final()
         return res
+
+    def _get_default_issuer(self):
+        self.ensure_one()
+        if MOVE_TO_OPERATION[self.move_type] == FISCAL_OUT:
+            return DOCUMENT_ISSUER_COMPANY
+        return DOCUMENT_ISSUER_PARTNER
+
+    def _is_missing_fiscal_document(self):
+        self.ensure_one()
+        return (
+            not self.fiscal_document_id
+            and self.state == "draft"
+            and self.is_invoice(include_receipts=True)
+        )
+
+    def _add_missing_fiscal_document(self, vals):
+        """Give its fiscal document to a draft invoice saved without one.
+
+        The create of the move gets the fiscal document from _inherits when
+        the document type or serie is given. A move saved without them has no
+        fiscal document, and the _inherits system has then no record to write
+        the fiscal values to: they would be lost. So the fiscal document and
+        the fiscal document line of each product line are created here, and
+        linked through the values of the write itself, so that the taxes and
+        the balance are checked once, as in a create.
+        """
+        self.ensure_one()
+        if not self._is_missing_fiscal_document():
+            return
+        document_vals = {
+            "proxy_partner_id": self.partner_id.id,
+            "proxy_partner_shipping_id": self.partner_shipping_id.id,
+            "proxy_company_id": self.company_id.id,
+            "proxy_user_id": self.invoice_user_id.id,
+            "issuer": self._get_default_issuer(),
+        }
+        document_vals.update(
+            {
+                fname: value
+                for fname, value in vals.items()
+                if fname in self._fields and self._fields[fname].inherited
+            }
+        )
+        document = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(create_from_account=True)
+            .create(document_vals)
+        )
+        # the form sends the link to the document it made in memory as empty
+        vals["fiscal_document_id"] = document.id
+
+        Operation = self.env["l10n_br_fiscal.operation"]
+        operation = Operation.browse(vals.get("fiscal_operation_id"))
+        operation = operation or self.fiscal_operation_id
+        if not operation:
+            return
+        # the form sends the values of a line in both invoice_line_ids and
+        # line_ids, with an empty link to the fiscal line it made in memory:
+        # every one of them gets the link to the real one
+        line_vals_by_id = defaultdict(list)
+        for fname in ("invoice_line_ids", "line_ids"):
+            if fname in vals:
+                vals[fname] = list(vals[fname])
+                for command in vals[fname]:
+                    if command[0] == Command.UPDATE:
+                        line_vals_by_id[command[1]].append(command[2])
+        lines = self.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+            and not line.fiscal_document_line_id
+        )
+        for line in lines:
+            line_vals_list = line_vals_by_id[line.id]
+            if not line_vals_list:
+                line_vals_list.append({})
+                vals.setdefault("invoice_line_ids", []).append(
+                    Command.update(line.id, line_vals_list[0])
+                )
+            line_operation = Operation.browse(
+                next(
+                    (
+                        line_vals["fiscal_operation_id"]
+                        for line_vals in line_vals_list
+                        if line_vals.get("fiscal_operation_id")
+                    ),
+                    False,
+                )
+            )
+            fiscal_line = (
+                self.env["l10n_br_fiscal.document.line"]
+                .with_context(create_from_account=True)
+                .create(
+                    line._prepare_fiscal_document_line(
+                        line_operation or operation, document
+                    )
+                )
+            )
+            for line_vals in line_vals_list:
+                line_vals["fiscal_document_line_id"] = fiscal_line.id
+                # also sent empty by the form, for the document made in memory
+                if "document_id" in line_vals:
+                    line_vals["document_id"] = document.id
+
+    @api.onchange("fiscal_operation_id")
+    def _onchange_fiscal_operation_id_lines(self):
+        """A draft invoice saved without fiscal operation gets one later: its
+        product lines without operation get it, as the new lines get it from
+        the default of the form view, so that the form shows the taxes and the
+        amounts of the operation before saving. Lines with an operation keep
+        it. Nothing is written before the invoice is saved."""
+        operation = self.fiscal_operation_id
+        if not operation or self.state != "draft":
+            return
+        if not self.fiscal_document_id:
+            document = self._new_fiscal_decorated_record()
+            document.update(
+                {
+                    "partner_id": self.partner_id,
+                    "partner_shipping_id": self.partner_shipping_id,
+                    "company_id": self.company_id,
+                    "issuer": self.issuer or self._get_default_issuer(),
+                }
+            )
+            self.fiscal_document_id = document
+        for line in self.invoice_line_ids:
+            if line.display_type != "product":
+                continue
+            if not line.fiscal_document_line_id:
+                fiscal_line = line._new_fiscal_decorated_record()
+                fiscal_line.update(
+                    line._prepare_fiscal_document_line(
+                        operation, self.fiscal_document_id
+                    )
+                )
+                line.fiscal_document_line_id = fiscal_line
+            if not line.fiscal_operation_id:
+                line.fiscal_operation_id = operation
+            if line.ind_final != self.ind_final:
+                line.ind_final = self.ind_final
 
     def _inverse_tax_totals(self):
         # Never let the tax_totals widget override the tax values of a fiscal

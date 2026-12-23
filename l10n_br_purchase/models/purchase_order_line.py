@@ -8,10 +8,7 @@ from odoo import api, fields, models
 class PurchaseOrderLine(models.Model):
     _name = "purchase.order.line"
     _inherit = [_name, "l10n_br_fiscal.document.line.mixin"]
-
-    @api.model
-    def _default_fiscal_operation(self):
-        return self.env.company.purchase_fiscal_operation_id
+    _fiscal_operation_parent_field = "order_id"
 
     @api.model
     def _fiscal_operation_domain(self):
@@ -24,7 +21,6 @@ class PurchaseOrderLine(models.Model):
     # Adapt Mixin's fields
     fiscal_operation_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.operation",
-        default=_default_fiscal_operation,
         domain=lambda self: self._fiscal_operation_domain(),
     )
 
@@ -70,6 +66,14 @@ class PurchaseOrderLine(models.Model):
         self.ensure_one()
         return self.order_id
 
+    def _get_lines_with_parent_fiscal_operation(self):
+        # Sections and notes are not fiscal items.
+        return (
+            super()
+            ._get_lines_with_parent_fiscal_operation()
+            .filtered(lambda line: not line.display_type)
+        )
+
     @api.depends("product_id", "fiscal_operation_id")
     def _compute_price_unit_fiscal(self):
         # The core purchase module already computes price_unit from seller
@@ -110,15 +114,14 @@ class PurchaseOrderLine(models.Model):
         return result
 
     def _compute_tax_id(self):
-        for line in self:
-            res = super()._compute_tax_id()
-            if line.fiscal_operation_line_id:
-                line.taxes_id = line.fiscal_tax_ids.account_taxes(
-                    user_type="purchase",
-                    fiscal_operation=line.fiscal_operation_id,
-                    company=line.company_id,
-                )
-            return res
+        res = super()._compute_tax_id()
+        for line in self.filtered("fiscal_operation_line_id"):
+            line.taxes_id = line.fiscal_tax_ids.account_taxes(
+                user_type="purchase",
+                fiscal_operation=line.fiscal_operation_id,
+                company=line.company_id,
+            )
+        return res
 
     @api.onchange("fiscal_tax_ids")
     def _onchange_fiscal_tax_ids(self):

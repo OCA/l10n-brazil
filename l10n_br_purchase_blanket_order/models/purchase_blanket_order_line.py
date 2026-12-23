@@ -9,6 +9,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import FISCAL_TAX_ID_FIELDS
 class PurchaseBlanketOrderLine(models.Model):
     _name = "purchase.blanket.order.line"
     _inherit = [_name, "l10n_br_fiscal.document.line.mixin"]
+    _fiscal_operation_parent_field = "order_id"
 
     country_id = fields.Many2one(related="company_id.country_id", store=True)
 
