@@ -6,6 +6,8 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from ..hooks import ensure_purchase_user_nfe_access
+
 
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
@@ -60,6 +62,17 @@ class PurchaseOrder(models.Model):
     dfe_line_warning = fields.Char(
         help="Purchase lines left without a DF-e line after the last import.",
     )
+
+    def _register_hook(self):
+        """Grant NF-e import rights when that module is already installed.
+
+        ``post_init_hook`` runs only when this module is installed. NF-e
+        can arrive later, so the same grant runs once the registry is
+        complete.
+        """
+        res = super()._register_hook()
+        ensure_purchase_user_nfe_access(self.env)
+        return res
 
     @api.depends("partner_id", "company_id")
     def _compute_dfe_candidates(self):
