@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import UserError
+from odoo.tests import Form
 from odoo.tests.common import tagged
 
 from .common import AccountMoveBRCommon
@@ -361,3 +362,27 @@ class TestImportFiscalDocument(AccountMoveBRCommon):
         self.assertEqual(sum(payment_term_lines.mapped("credit")), 1000.0)
         self.assertEqual(move.amount_residual, move.amount_total)
         self.assertEqual(move.amount_total, 1000.0)
+
+    def test_a_withholding_added_on_an_imported_line_is_computed(self):
+        """A withholding the file does not declare keeps being computed."""
+        _document, move = self._import_document_with_taxes_from_a_file(
+            {"quantity": 1, "price_unit": 1000.0}
+        )
+        wh_tax = self.env.ref("l10n_br_fiscal.tax_pis_wh_0_65")
+
+        with Form(move) as move_form:
+            with move_form.invoice_line_ids.edit(0) as line_form:
+                line_form.pis_wh_tax_id = wh_tax
+
+        move.invalidate_recordset()
+        fiscal_line = move.invoice_line_ids.fiscal_document_line_id
+        tax_lines = move.line_ids.filtered(
+            lambda line: line.tax_line_id.tax_group_id.fiscal_tax_group_id.tax_domain
+            == "pis_wh"
+        )
+
+        self.assertEqual(fiscal_line.amount_tax_withholding, 6.5)
+        self.assertEqual(len(tax_lines), 1)
+        self.assertAlmostEqual(abs(tax_lines.balance), 6.5, places=2)
+        self.assertAlmostEqual(move.amount_total, 993.5, places=2)
+        self.assertAlmostEqual(move.amount_residual, 993.5, places=2)

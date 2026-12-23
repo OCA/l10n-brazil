@@ -97,33 +97,50 @@ class AccountTax(models.Model):
         else:
             company = self[0].company_id
 
+        compute_kwargs = {
+            "company": company,
+            "partner": partner,
+            "product": product,
+            "price_unit": price_unit,
+            "quantity": quantity,
+            "uom_id": product.uom_id,
+            "fiscal_price": fiscal_price or price_unit,
+            "fiscal_quantity": fiscal_quantity or quantity,
+            "uot_id": uot_id or product.uot_id,
+            "ncm": ncm or product.ncm_id,
+            "nbs": nbs or product.nbs_id,
+            "nbm": nbm or product.nbm_id,
+            "cest": cest or product.cest_id,
+            "cfop": cfop,
+            "discount_value": discount_value,
+            "insurance_value": insurance_value,
+            "other_value": other_value,
+            "ii_customhouse_charges": ii_customhouse_charges,
+            "freight_value": freight_value,
+            "operation_line": operation_line,
+            "icms_origin": icms_origin or product.icms_origin,
+            "ind_final": ind_final,
+        }
+
         if imported_taxes is None:
-            fiscal_taxes_results = fiscal_taxes.compute_taxes(
-                company=company,
-                partner=partner,
-                product=product,
-                price_unit=price_unit,
-                quantity=quantity,
-                uom_id=product.uom_id,
-                fiscal_price=fiscal_price or price_unit,
-                fiscal_quantity=fiscal_quantity or quantity,
-                uot_id=uot_id or product.uot_id,
-                ncm=ncm or product.ncm_id,
-                nbs=nbs or product.nbs_id,
-                nbm=nbm or product.nbm_id,
-                cest=cest or product.cest_id,
-                cfop=cfop,
-                discount_value=discount_value,
-                insurance_value=insurance_value,
-                other_value=other_value,
-                ii_customhouse_charges=ii_customhouse_charges,
-                freight_value=freight_value,
-                operation_line=operation_line,
-                icms_origin=icms_origin or product.icms_origin,
-                ind_final=ind_final,
-            )
+            fiscal_taxes_results = fiscal_taxes.compute_taxes(**compute_kwargs)
         else:
-            fiscal_taxes_results = self._prepare_imported_tax_results(imported_taxes)
+            # The file is authoritative for the taxes it declares; a
+            # withholding tax selected on the line that the file does not
+            # declare (the recipient defines it) is still computed by the
+            # fiscal engine.
+            missing_withholding = fiscal_taxes.filtered(
+                lambda tax: tax.tax_group_id.tax_withholding
+                and tax.tax_domain not in imported_taxes
+            )
+            engine_results = (
+                missing_withholding.compute_taxes(**compute_kwargs)
+                if missing_withholding
+                else None
+            )
+            fiscal_taxes_results = self._prepare_imported_tax_results(
+                imported_taxes, engine_results
+            )
 
         taxes_results["amount_tax_included"] = fiscal_taxes_results["amount_included"]
         taxes_results["amount_tax_not_included"] = fiscal_taxes_results[
@@ -187,6 +204,7 @@ class AccountTax(models.Model):
 
             if (
                 not fiscal_tax.get("tax_include")
+                and not fiscal_tax.get("tax_withholding")
                 and not tax.deductible
                 and tax.id not in total_included_tax_ids
             ):
@@ -216,14 +234,22 @@ class AccountTax(models.Model):
         return taxes_results
 
     @api.model
-    def _prepare_imported_tax_results(self, imported_taxes):
+    def _prepare_imported_tax_results(self, imported_taxes, engine_results=None):
         """Build the fiscal tax results of an imported line from its file.
 
         The imported line already carries the tax values of the document:
         using them directly avoids recomputing (and overwriting) them with
+        the fiscal engine. ``engine_results`` carries the taxes the file
+        does not declare (a withholding tax added on the line), computed by
         the fiscal engine.
         """
         amount_included = amount_not_included = amount_withholding = 0.0
+        taxes = dict(imported_taxes)
+        if engine_results:
+            taxes.update(engine_results["taxes"])
+            amount_included += engine_results.get("amount_included", 0.0)
+            amount_not_included += engine_results.get("amount_not_included", 0.0)
+            amount_withholding += engine_results.get("amount_withholding", 0.0)
         for tax_values in imported_taxes.values():
             tax_value = tax_values.get("tax_value", 0.0)
             if tax_values.get("tax_withholding"):
@@ -237,7 +263,7 @@ class AccountTax(models.Model):
             "amount_not_included": amount_not_included,
             "amount_withholding": amount_withholding,
             "estimate_tax": 0.0,
-            "taxes": imported_taxes,
+            "taxes": taxes,
         }
 
     def _add_tax_details_in_base_line(self, base_line, company, rounding_method=None):
