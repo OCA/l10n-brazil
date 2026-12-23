@@ -28,13 +28,13 @@ class TestImportedDocumentTaxAmounts(TransactionCase):
         cls.icmssn_tax = cls.env.ref("l10n_br_fiscal.tax_icms_sn_com_credito")
         cls.cst_icmssn_101 = cls.env.ref("l10n_br_fiscal.cst_icmssn_101")
 
-    def _create_imported_document(self, tax_values):
+    def _create_imported_document(self, tax_values, price_unit=210.0):
         line_values = {
             "name": "Imported purchase line",
             "product_id": self.product.id,
             "uom_id": self.uom.id,
             "quantity": 1,
-            "price_unit": 210.0,
+            "price_unit": price_unit,
             "fiscal_operation_type": "in",
             "fiscal_operation_id": self.operation.id,
             "fiscal_operation_line_id": self.operation_line.id,
@@ -168,3 +168,134 @@ class TestImportedDocumentTaxAmounts(TransactionCase):
             tax_domain = tax_field[: -len("_tax_id")]
             self.assertIn(tax_domain, TAX_VALUE_FIELDS)
             self.assertIn(TAX_VALUE_FIELDS[tax_domain], line_fields)
+
+    def test_recomputing_keeps_the_taxes_of_the_file(self):
+        document = self._create_imported_document(
+            {
+                "ipi_tax_id": self.ipi_tax.id,
+                "ipi_base": 210.0,
+                "ipi_percent": 6.5,
+                "ipi_value": 13.65,
+                "icms_tax_id": self.icms_tax.id,
+                "icms_base": 210.0,
+                "icms_percent": 18.0,
+                "icms_value": 37.8,
+            }
+        )
+        line = document.fiscal_line_ids
+        self.assertEqual(line.fiscal_tax_ids, self.ipi_tax | self.icms_tax)
+
+        line._compute_fiscal_tax_ids()
+
+        self.assertEqual(line.fiscal_tax_ids, self.ipi_tax | self.icms_tax)
+
+    def test_imported_tax_values_come_from_the_file(self):
+        document = self._create_imported_document(
+            {
+                "ipi_tax_id": self.ipi_tax.id,
+                "ipi_base": 210.0,
+                "ipi_percent": 6.5,
+                "ipi_value": 13.65,
+                "icms_tax_id": self.icms_tax.id,
+                "icms_base": 210.0,
+                "icms_percent": 18.0,
+                "icms_value": 37.8,
+            }
+        )
+        imported_values = document.fiscal_line_ids._get_imported_tax_values()
+
+        self.assertEqual(sorted(imported_values), ["icms", "ipi"])
+        self.assertEqual(imported_values["ipi"]["tax_value"], 13.65)
+        self.assertFalse(imported_values["ipi"]["tax_include"])
+        self.assertEqual(imported_values["icms"]["tax_value"], 37.8)
+        self.assertTrue(imported_values["icms"]["tax_include"])
+
+    def test_a_line_that_was_not_imported_has_no_imported_tax_values(self):
+        document = self._create_imported_document({})
+        document.imported_document = False
+
+        self.assertIsNone(document.fiscal_line_ids._get_imported_tax_values())
+
+    def test_imported_value_without_tax_gets_the_group_of_its_domain(self):
+        document = self._create_imported_document(
+            {"ipi_base": 210.0, "ipi_value": 13.65}
+        )
+        line = document.fiscal_line_ids
+        self.assertFalse(line.ipi_tax_id)
+
+        imported_values = line._get_imported_tax_values()
+
+        self.assertEqual(imported_values["ipi"]["tax_value"], 13.65)
+        self.assertFalse(imported_values["ipi"]["tax_include"])
+        self.assertFalse(imported_values["ipi"]["tax_withholding"])
+        self.assertEqual(line.amount_tax_not_included, 13.65)
+
+    def test_recompute_keeps_explicit_taxes_without_tax_fields(self):
+        document = self._create_imported_document({})
+        line = document.fiscal_line_ids
+        line.write(
+            {"fiscal_tax_ids": [Command.set((self.ipi_tax | self.icms_tax).ids)]}
+        )
+
+        line._compute_fiscal_tax_ids()
+
+        self.assertEqual(line.fiscal_tax_ids, self.ipi_tax | self.icms_tax)
+
+    def test_an_imported_line_without_operation_line_keeps_the_taxes_of_the_file(
+        self,
+    ):
+        document = self._create_imported_document(
+            {
+                "fiscal_operation_line_id": False,
+                "ipi_tax_id": self.ipi_tax.id,
+                "ipi_base": 210.0,
+                "ipi_percent": 6.5,
+                "ipi_value": 13.65,
+                "icms_tax_id": self.icms_tax.id,
+                "icms_base": 210.0,
+                "icms_percent": 18.0,
+                "icms_value": 37.8,
+            }
+        )
+        line = document.fiscal_line_ids
+        self.assertFalse(line.fiscal_operation_line_id)
+        self.assertEqual(line.fiscal_tax_ids, self.ipi_tax | self.icms_tax)
+
+    def test_a_withholding_added_manually_is_computed_by_the_engine(self):
+        """A withholding the file does not declare keeps being computed."""
+        document = self._create_imported_document({}, price_unit=1000.0)
+        line = document.fiscal_line_ids
+        self.assertNotIn("pis_wh", line._get_imported_tax_values())
+        pis_wh_tax = self.env.ref("l10n_br_fiscal.tax_pis_wh_0_65")
+
+        line.write({"pis_wh_tax_id": pis_wh_tax.id})
+
+        self.assertEqual(line.amount_tax_withholding, 6.5)
+        self.assertAlmostEqual(document.fiscal_amount_total, 993.5, places=2)
+        self.assertEqual(line._get_missing_imported_withholding_taxes(), pis_wh_tax)
+        self.assertNotIn("pis_wh", line._get_imported_tax_values())
+        # The value follows the line price instead of being frozen as if it
+        # came from the file.
+        line.write({"price_unit": 2000.0})
+        self.assertEqual(line.amount_tax_withholding, 13.0)
+
+    def test_a_withheld_tax_from_the_file_is_not_recomputed(self):
+        """The withholding declared by the file stays authoritative."""
+        document = self._create_imported_document(
+            {
+                "cofins_wh_tax_id": self.cofins_wh_tax.id,
+                "cofins_wh_base": 210.0,
+                "cofins_wh_percent": 3.0,
+                "cofins_wh_value": 9.99,
+            }
+        )
+        line = document.fiscal_line_ids
+
+        self.assertEqual(line.amount_tax_withholding, 9.99)
+        self.assertEqual(
+            line._get_imported_tax_values()["cofins_wh"]["tax_value"], 9.99
+        )
+        self.assertEqual(
+            line._get_missing_imported_withholding_taxes(),
+            self.env["l10n_br_fiscal.tax"],
+        )
