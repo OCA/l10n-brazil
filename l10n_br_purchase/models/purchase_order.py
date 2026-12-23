@@ -83,6 +83,10 @@ class PurchaseOrder(models.Model):
             .with_company(self.company_id)
             ._get_fiscal_position(self.partner_id)
         )
+        # the lines without operation get the one of the order (computed
+        # field), and with it the fiscal taxes: their accounting taxes follow,
+        # also when the fiscal position does not change
+        self.order_line._compute_tax_id()
 
     @api.model
     def _get_fiscal_lines_field_name(self):

@@ -225,13 +225,7 @@ class FiscalDocumentLine(models.Model):
         if self._context.get("create_from_account"):
             # Filter out the dictionaries that do not meet the conditions
             filtered_vals_list = [
-                vals
-                for vals in vals_list
-                if vals.get("document_id")
-                and (
-                    vals.get("fiscal_operation_id")
-                    or vals.get("fiscal_operation_line_id")
-                )
+                vals for vals in vals_list if self._is_created_from_account(vals)
             ]
             # Stop execution and return empty if no dictionary meets the conditions
             if not filtered_vals_list:
@@ -240,6 +234,19 @@ class FiscalDocumentLine(models.Model):
             vals_list = filtered_vals_list
 
         return super().create(vals_list)
+
+    @api.model
+    def _is_created_from_account(self, vals):
+        """Whether values coming from an account.move.line create a fiscal
+        document line. account.move.line orders its values with the same rule,
+        so that each one gets the right fiscal document line (_inherits links
+        them by position)."""
+        return bool(
+            vals.get("document_id")
+            and (
+                vals.get("fiscal_operation_id") or vals.get("fiscal_operation_line_id")
+            )
+        )
 
     def _update_cache(self, values, validate=True):
         """
