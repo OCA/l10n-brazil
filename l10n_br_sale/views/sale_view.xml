@@ -133,6 +133,18 @@
                     invisible="company_country_id != %(base.br)d"
                     readonly="state != 'draft'"
                 />
+                <field name="show_update_fiscal_operation" invisible="1" />
+                <button
+                    name="action_update_fiscal_operation_lines"
+                    type="object"
+                    string="Update Lines"
+                    help="Give this fiscal operation to all the lines and compute their taxes again"
+                    class="btn-link mb-1 px-0"
+                    icon="fa-refresh"
+                    confirm="All the lines will take this fiscal operation, and their CFOP and taxes will be computed again."
+                    invisible="not show_update_fiscal_operation or state != 'draft'"
+                    colspan="2"
+                />
                 <field
                     name="ind_final"
                     invisible="not fiscal_operation_id"
