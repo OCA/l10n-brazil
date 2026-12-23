@@ -279,6 +279,7 @@ class DocumentImportWizard(models.TransientModel):
         cited = self._purchase_orders_cited_by_document(move, fiscal_document)
         if len(cited) == 1:
             cited._apply_dfe_purchase_products(move)
+            cited._split_dfe_service_allocation(move)
             cited._link_dfe_bill_lines(move)
             return move
         if cited:
@@ -286,6 +287,7 @@ class DocumentImportWizard(models.TransientModel):
         order = self._sole_open_purchase_order(move)
         if order:
             order._apply_dfe_purchase_products(move)
+            order._split_dfe_service_allocation(move)
             order._link_dfe_bill_lines(move)
             self._link_single_open_service_line(move, order)
         return move

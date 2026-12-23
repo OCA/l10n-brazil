@@ -425,9 +425,12 @@ comprador lançou, e a fatura não é criada. O <tt class="docutils literal">xPe
 nesse clique. <strong>Fill from DF-e</strong> abre a prévia e, na confirmação, grava
 fornecedor, linhas, quantidade, preço e impostos no rascunho, sem criar
 fatura. Se o rascunho já tiver linhas, a prévia avisa que a confirmação
-as substitui. Cada linha gerada ou preenchida pela DF-e guarda o pedido
-e o item da nota. Se o XML já trouxe <tt class="docutils literal">xPed</tt> e <tt class="docutils literal">nItemPed</tt>, esses
-valores permanecem.</p>
+as substitui. Quando a nota tem um único serviço e as linhas de serviço
+do rascunho somam o valor da nota, a prévia mantém essas linhas, com a
+quantidade do pedido e o preço unitário que preserva o total de cada
+linha. Cada linha gerada ou preenchida pela DF-e guarda o pedido e o
+item da nota. Se o XML já trouxe <tt class="docutils literal">xPed</tt> e <tt class="docutils literal">nItemPed</tt>, esses valores
+permanecem.</p>
 <p>O botão <strong>DF-e</strong>, ao lado das faturas, abre a lista completa. Bloqueadas
 aparecem com o motivo e sem o botão de importar. Abrir a lista não grava
 nada. Cada linha mostra a série e tem <strong>PDF</strong>, que gera o DANFE ou o
@@ -446,6 +449,13 @@ NFS-e já tinha recebido o produto padrão da empresa. O preço e a
 descrição do XML permanecem. Duas linhas no pedido, sem essa marca, não
 escolhem o produto. Valor parecido não casa. Linha sem par fica sem
 vínculo, e o pedido avisa as linhas que sobraram.</p>
+<p>Quando a nota tem um único serviço e o pedido tem várias linhas de
+serviço cujos valores somam o valor da nota, a fatura ganha uma linha
+para cada linha do pedido. Cada linha usa o produto e a quantidade do
+pedido, e o preço unitário preserva o total da linha. A linha fica
+ligada ao pedido e lança na conta de despesa do produto. Os impostos da
+nota são rateados na mesma proporção. Se a soma não fecha, a fatura
+continua com a linha única do XML. Mercadoria não é rateada dessa forma.</p>
 <p>Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para <strong>Available</strong>.</p>
 <p>Quando o XML completo traz um <tt class="docutils literal">xPed</tt> de um pedido aberto do mesmo

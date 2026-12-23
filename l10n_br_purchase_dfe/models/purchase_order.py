@@ -5,6 +5,7 @@ import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import float_compare
 
 
 class PurchaseOrder(models.Model):
@@ -238,6 +239,8 @@ class PurchaseOrder(models.Model):
         )
         values["purchase_order_id"] = self.id
         wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(values)
+        wizard._apply_unique_order_line(self)
+        wizard._apply_service_allocation(self)
         return {
             "name": _("Fill Purchase Order"),
             "type": "ir.actions.act_window",
@@ -357,6 +360,7 @@ class PurchaseOrder(models.Model):
             if fiscal and fiscal.name != name:
                 fiscal.name = name
         self._apply_dfe_purchase_products(move)
+        self._split_dfe_service_allocation(move)
         return move
 
     def _complete_dfe_fiscal_lines(self, fiscal_document):
@@ -450,6 +454,176 @@ class PurchaseOrder(models.Model):
                 restore["price_unit"] = price
             if restore:
                 invoice_line.write(restore)
+
+    def _split_dfe_service_allocation(self, move):
+        """Split one service DF-e line across the order service lines.
+
+        The XML keeps one service. The buyer may have allocated that
+        service on several purchase lines so each expense account
+        receives its share. The split runs only when every open
+        purchase line is a service and those line amounts add up to
+        the XML line. A different total stays one bill line. Goods
+        are not split this way. Each bill line keeps its own fiscal
+        line, because the bill line reads quantity, price and taxes
+        from that fiscal line. The stored tax amounts follow the
+        same share, and the last line takes the remainder.
+        """
+        self.ensure_one()
+        if not move or move.state != "draft":
+            return
+        fiscal_document = move.fiscal_document_id
+        if not fiscal_document or len(fiscal_document.fiscal_line_ids) != 1:
+            return
+        invoice_lines = move.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        if len(invoice_lines) != 1:
+            return
+        purchase_lines = self.order_line.filtered(self._open_product_line).sorted(
+            key=lambda line: (line.sequence, line.id)
+        )
+        if len(purchase_lines) < 2:
+            return
+        if any(line.product_id.type != "service" for line in purchase_lines):
+            return
+        if any(not line.product_qty for line in purchase_lines):
+            return
+        fiscal_line = fiscal_document.fiscal_line_ids
+        xml_amount = fiscal_line.price_gross or (
+            (fiscal_line.quantity or 0.0) * (fiscal_line.price_unit or 0.0)
+        )
+        purchase_total = sum(purchase_lines.mapped("price_subtotal"))
+        precision = self.currency_id.decimal_places or 2
+        if float_compare(purchase_total, xml_amount, precision_digits=precision):
+            return
+        snapshot = self._dfe_allocation_snapshot(fiscal_line)
+        allocated = dict.fromkeys(snapshot, 0.0)
+        fiscal_lines = fiscal_line
+        for _purchase_line in purchase_lines[1:]:
+            fiscal_lines |= fiscal_line.copy({"document_id": fiscal_document.id})
+        last_index = len(purchase_lines) - 1
+        for index, purchase_line in enumerate(purchase_lines):
+            target = fiscal_lines[index]
+            ratio = purchase_line.price_subtotal / xml_amount if xml_amount else 0.0
+            amounts = self._dfe_allocation_amounts(
+                snapshot,
+                allocated,
+                ratio,
+                remainder=index == last_index,
+            )
+            self._write_dfe_allocation_line(
+                target, purchase_line, amounts, position=index + 1
+            )
+            for name, value in amounts.items():
+                allocated[name] = allocated.get(name, 0.0) + value
+        invoice_line = invoice_lines
+        self._write_dfe_allocation_invoice_line(
+            invoice_line, purchase_lines[0], fiscal_lines[0]
+        )
+        for purchase_line, target in zip(
+            purchase_lines[1:], fiscal_lines[1:], strict=True
+        ):
+            created = self.env["account.move.line"].create(
+                {
+                    "move_id": move.id,
+                    "display_type": "product",
+                    "fiscal_document_line_id": target.id,
+                    "product_id": purchase_line.product_id.id,
+                    "name": purchase_line.name or purchase_line.product_id.display_name,
+                    "quantity": purchase_line.product_qty,
+                    "price_unit": self._dfe_allocation_price(purchase_line),
+                    "purchase_line_id": purchase_line.id,
+                }
+            )
+            self._write_dfe_allocation_invoice_line(created, purchase_line, target)
+
+    def _dfe_allocation_price(self, purchase_line):
+        """Unit price that keeps the purchase line total at its quantity."""
+        quantity = purchase_line.product_qty
+        if not quantity:
+            return purchase_line.price_unit
+        return purchase_line.price_subtotal / quantity
+
+    def _dfe_allocation_snapshot(self, fiscal_line):
+        """Stored tax amounts of the XML line, before the split."""
+        snapshot = {}
+        for name, field in fiscal_line._fields.items():
+            if field.type != "monetary" or not field.store:
+                continue
+            if field.compute and field.readonly:
+                continue
+            snapshot[name] = fiscal_line[name] or 0.0
+        return snapshot
+
+    def _dfe_allocation_amounts(self, snapshot, allocated, ratio, remainder=False):
+        currency = self.currency_id or self.company_id.currency_id
+        amounts = {}
+        for name, original in snapshot.items():
+            if remainder:
+                amounts[name] = currency.round(original - allocated.get(name, 0.0))
+            else:
+                amounts[name] = currency.round(original * ratio)
+        return amounts
+
+    def _write_dfe_allocation_line(
+        self, fiscal_line, purchase_line, amounts, position=1
+    ):
+        """Write one allocated fiscal line, including its purchase item.
+
+        The later product pass matches the stored item, so each
+        allocated line cites its own purchase line and keeps that
+        line's product.
+        """
+        price_unit = self._dfe_allocation_price(purchase_line)
+        values = {
+            "product_id": purchase_line.product_id.id,
+            "name": purchase_line.name or purchase_line.product_id.display_name,
+            "quantity": purchase_line.product_qty,
+            "price_unit": price_unit,
+        }
+        if purchase_line.product_uom and "uom_id" in fiscal_line._fields:
+            values["uom_id"] = purchase_line.product_uom.id
+        if "fiscal_quantity" in fiscal_line._fields:
+            values["fiscal_quantity"] = purchase_line.product_qty
+        if "fiscal_price" in fiscal_line._fields:
+            values["fiscal_price"] = price_unit
+        if "partner_order" in fiscal_line._fields:
+            values["partner_order"] = (
+                purchase_line.partner_order or self.name or ""
+            ).strip()
+            values["partner_order_line"] = (
+                purchase_line.partner_order_line or str(position)
+            ).strip()
+        values.update(amounts)
+        fiscal_line.write(values)
+        fiscal_line.write(amounts)
+
+    def _write_dfe_allocation_invoice_line(self, invoice_line, purchase_line, fiscal):
+        values = {
+            "product_id": purchase_line.product_id.id,
+            "name": purchase_line.name or purchase_line.product_id.display_name,
+            "quantity": purchase_line.product_qty,
+            "price_unit": self._dfe_allocation_price(purchase_line),
+            "purchase_line_id": purchase_line.id,
+            "fiscal_document_line_id": fiscal.id,
+        }
+        if purchase_line.product_uom:
+            values["product_uom_id"] = purchase_line.product_uom.id
+        account = purchase_line.product_id.product_tmpl_id.get_product_accounts(
+            fiscal_pos=invoice_line.move_id.fiscal_position_id
+        ).get("expense")
+        if account:
+            values["account_id"] = account.id
+        if purchase_line.analytic_distribution:
+            values["analytic_distribution"] = purchase_line.analytic_distribution
+        invoice_line.write(values)
+        invoice_line.write(
+            {
+                "name": values["name"],
+                "quantity": values["quantity"],
+                "price_unit": values["price_unit"],
+            }
+        )
 
     def _purchase_line_for_dfe_product(self, fiscal_line, fiscal_lines, purchase_lines):
         """Purchase line that supplies the internal product of this DF-e line."""

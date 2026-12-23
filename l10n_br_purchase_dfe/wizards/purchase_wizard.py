@@ -3,6 +3,7 @@
 
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import float_compare
 
 
 class DfePurchaseWizard(models.TransientModel):
@@ -174,9 +175,13 @@ class DfePurchaseWizard(models.TransientModel):
             ]
         if "product_id" in wizard._fields:
             product = wizard.product_id
+            description = False
+            if "nfse_service_description" in wizard._fields:
+                description = wizard.nfse_service_description
             return [
                 {
-                    "name": product.display_name if product else _("Service"),
+                    "name": description
+                    or (product.display_name if product else _("Service")),
                     "product_id": product.id,
                     "quantity": 1.0,
                     "price_unit": wizard.amount_total or 0.0,
@@ -197,6 +202,66 @@ class DfePurchaseWizard(models.TransientModel):
             "price_unit": product.price_unit_com or 0.0,
             "uom_id": uom.id,
         }
+
+    def _apply_unique_order_line(self, order):
+        """Copy the product and unit of the only purchase line.
+
+        Fill keeps the XML description, quantity and price. The product
+        and unit come from the order only when that order has one
+        product line and the preview has one line. Several order lines
+        stay unmatched here.
+        """
+        self.ensure_one()
+        order_lines = order.order_line.filtered(
+            lambda line: not line.display_type and line.product_id
+        )
+        if len(order_lines) != 1 or len(self.line_ids) != 1:
+            return
+        order_line = order_lines[0]
+        preview = self.line_ids[0]
+        preview.product_id = order_line.product_id
+        preview.uom_id = order_line.product_uom or order_line.product_id.uom_po_id
+
+    def _apply_service_allocation(self, order):
+        """Preview the order service lines when they add up to the XML service.
+
+        The NFS-e has one service and no quantity. When the draft already
+        splits that service across several lines and the line amounts add
+        up to the note, the preview keeps each order line: product,
+        quantity and the unit price that preserves the line total.
+        A different total leaves the single XML line in the preview.
+        """
+        self.ensure_one()
+        order_lines = order.order_line.filtered(
+            lambda line: not line.display_type and line.product_id
+        ).sorted(key=lambda line: (line.sequence, line.id))
+        if len(self.line_ids) != 1 or len(order_lines) < 2:
+            return
+        if any(line.product_id.type != "service" for line in order_lines):
+            return
+        if any(not line.product_qty for line in order_lines):
+            return
+        preview = self.line_ids[0]
+        xml_amount = (preview.quantity or 0.0) * (preview.price_unit or 0.0)
+        purchase_total = sum(order_lines.mapped("price_subtotal"))
+        precision = order.currency_id.decimal_places or 2
+        if float_compare(purchase_total, xml_amount, precision_digits=precision):
+            return
+        preview.unlink()
+        for order_line in order_lines:
+            quantity = order_line.product_qty
+            self.env["l10n_br_fiscal_dfe.purchase.wizard.line"].create(
+                {
+                    "wizard_id": self.id,
+                    "product_id": order_line.product_id.id,
+                    "name": order_line.name or order_line.product_id.display_name,
+                    "quantity": quantity,
+                    "uom_id": (
+                        order_line.product_uom or order_line.product_id.uom_po_id
+                    ).id,
+                    "price_unit": order_line.price_subtotal / quantity,
+                }
+            )
 
     def action_confirm(self):
         """Create one draft purchase order, or fill the open draft, and open it.
@@ -349,6 +414,8 @@ class DfePurchaseWizard(models.TransientModel):
             parsed = wizard._dfe_purchase_line_taxes()
         except UserError:
             return []
+        if len(parsed) == 1 and len(self.line_ids) > 1:
+            return parsed * len(self.line_ids)
         if len(parsed) != len(self.line_ids):
             return []
         return parsed
