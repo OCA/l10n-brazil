@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dfe_document_account_invoice,dfe.document.account.invoice,l10n_br_fiscal_dfe.model_l10n_br_fiscal_dfe_document,account.group_account_invoice,1,0,0,0
+access_dfe_account_invoice,dfe.account.invoice,l10n_br_fiscal_dfe.model_l10n_br_fiscal_dfe_dfe,account.group_account_invoice,1,0,0,0
