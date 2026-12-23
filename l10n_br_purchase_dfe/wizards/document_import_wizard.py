@@ -278,12 +278,16 @@ class DocumentImportWizard(models.TransientModel):
             return move
         cited = self._purchase_orders_cited_by_document(move, fiscal_document)
         if len(cited) == 1:
+            cited._apply_dfe_purchase_products(move)
+            cited._split_dfe_service_allocation(move)
             cited._link_dfe_bill_lines(move)
             return move
         if cited:
             return move
         order = self._sole_open_purchase_order(move)
         if order:
+            order._apply_dfe_purchase_products(move)
+            order._split_dfe_service_allocation(move)
             order._link_dfe_bill_lines(move)
             self._link_single_open_service_line(move, order)
         return move
@@ -351,7 +355,7 @@ class DocumentImportWizard(models.TransientModel):
         return self.env["purchase.order"]
 
     def _link_single_open_service_line(self, move, order):
-        """NFS-e without a product: the single open line supplies it.
+        """The single open line supplies the product of the bill line.
 
         The XML price and description stay. Two open lines do not guess.
         """
@@ -364,15 +368,12 @@ class DocumentImportWizard(models.TransientModel):
             return
         invoice_line = invoice_lines
         purchase_line = purchase_lines
-        same_product = invoice_line.product_id == purchase_line.product_id
-        if invoice_line.product_id and not same_product:
-            return
         price = invoice_line.price_unit
         name = invoice_line.name
         invoice_line.purchase_line_id = purchase_line
-        if not invoice_line.product_id:
+        if invoice_line.product_id != purchase_line.product_id:
             invoice_line.product_id = purchase_line.product_id
-            if purchase_line.product_uom and not invoice_line.product_uom_id:
+            if purchase_line.product_uom:
                 invoice_line.product_uom_id = purchase_line.product_uom
         restore = {}
         if name and invoice_line.name != name:

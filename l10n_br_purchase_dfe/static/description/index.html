@@ -416,19 +416,46 @@ das linhas dessa fatura, inclusive o produto. Uma fatura já lançada não
 gera pedido.</p>
 <p>No pedido de compra ainda sem fatura, uma faixa abaixo do status mostra
 as NF-e e NFS-e elegíveis daquele fornecedor. Com um único documento, a
-faixa traz tipo, número, data, valor e <strong>Import Vendor Bill</strong>. Com
-vários, a faixa informa a quantidade e <strong>Choose DF-e</strong> abre a lista.</p>
+faixa traz tipo, série, número, data, valor, <strong>PDF</strong>, <strong>Link DF-e</strong> e,
+no rascunho, <strong>Fill from DF-e</strong>. <strong>Import DF-e</strong> aparece depois de
+confirmar o pedido. Com vários, a faixa informa a quantidade e <strong>Choose
+DF-e</strong> abre a lista.</p>
+<p><strong>Link DF-e</strong> só grava a nota no pedido. As linhas permanecem como o
+comprador lançou, e a fatura não é criada. O <tt class="docutils literal">xPed</tt> não é exigido
+nesse clique. <strong>Fill from DF-e</strong> abre a prévia e, na confirmação, grava
+fornecedor, linhas, quantidade, preço e impostos no rascunho, sem criar
+fatura. Se o rascunho já tiver linhas, a prévia avisa que a confirmação
+as substitui. Quando a nota tem um único serviço e as linhas de serviço
+do rascunho somam o valor da nota, a prévia mantém essas linhas, com a
+quantidade do pedido e o preço unitário que preserva o total de cada
+linha. Cada linha gerada ou preenchida pela DF-e guarda o pedido e o
+item da nota. Se o XML já trouxe <tt class="docutils literal">xPed</tt> e <tt class="docutils literal">nItemPed</tt>, esses valores
+permanecem.</p>
 <p>O botão <strong>DF-e</strong>, ao lado das faturas, abre a lista completa. Bloqueadas
 aparecem com o motivo e sem o botão de importar. Abrir a lista não grava
-nada. Pedido cancelado ou já faturado esconde a faixa e o botão. Em
-rascunho ou enviado a faixa continua visível, sem o botão de importar.
-<strong>Import Vendor Bill</strong> aparece depois de confirmar o pedido.</p>
+nada. Cada linha mostra a série e tem <strong>PDF</strong>, que gera o DANFE ou o
+DANFSE a partir do XML completo, <strong>Link DF-e</strong>, <strong>Fill from DF-e</strong> no
+rascunho e <strong>Import DF-e</strong> no pedido confirmado. Quando o pedido já está
+vinculado a uma nota, <strong>Import DF-e</strong> fica só nessa nota. As outras do
+mesmo fornecedor continuam na lista, com o motivo, e o PDF segue
+disponível. Pedido cancelado ou já faturado esconde a faixa e o botão.
+Em rascunho ou enviado a faixa continua visível, sem o botão de
+importar.</p>
 <p>A fatura nasce do XML, ou reaproveita o rascunho já importado, e liga a
-linha do pedido quando o alvo é único: <tt class="docutils literal">xPed</tt> e <tt class="docutils literal">nItemPed</tt>, ou um
-único produto dos dois lados. Uma NFS-e sem produto usa o produto e a
-unidade dessa única linha do pedido, e mantém o preço do XML. Valor
-parecido não casa. Linha sem par fica sem vínculo, e o pedido avisa as
-linhas que sobraram.</p>
+linha do pedido quando o alvo é único: <tt class="docutils literal">xPed</tt> e <tt class="docutils literal">nItemPed</tt>, a marca
+gravada na linha gerada pela DF-e, ou uma única linha dos dois lados.
+Nesse caso a fatura usa o produto da linha do pedido, inclusive quando a
+NFS-e já tinha recebido o produto padrão da empresa. O preço e a
+descrição do XML permanecem. Duas linhas no pedido, sem essa marca, não
+escolhem o produto. Valor parecido não casa. Linha sem par fica sem
+vínculo, e o pedido avisa as linhas que sobraram.</p>
+<p>Quando a nota tem um único serviço e o pedido tem várias linhas de
+serviço cujos valores somam o valor da nota, a fatura ganha uma linha
+para cada linha do pedido. Cada linha usa o produto e a quantidade do
+pedido, e o preço unitário preserva o total da linha. A linha fica
+ligada ao pedido e lança na conta de despesa do produto. Os impostos da
+nota são rateados na mesma proporção. Se a soma não fecha, a fatura
+continua com a linha única do XML. Mercadoria não é rateada dessa forma.</p>
 <p>Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para <strong>Available</strong>.</p>
 <p>Quando o XML completo traz um <tt class="docutils literal">xPed</tt> de um pedido aberto do mesmo
@@ -437,8 +464,8 @@ Purchase Order</strong>. Ele grava o documento nesse pedido, a utilização fica
 <strong>Linked</strong> e o formulário do pedido abre. Nenhum pedido novo é criado e
 a fatura não é importada nesse clique. O pedido pode estar em rascunho;
 a faixa do pedido continua pedindo a confirmação antes de <strong>Import
-Vendor Bill</strong>. Vários pedidos citados abrem uma lista só deles, e o
-vínculo só é gravado no pedido escolhido. Sem <tt class="docutils literal">xPed</tt>, ou sem pedido
+DF-e</strong>. Vários pedidos citados abrem uma lista só deles, e o vínculo só
+é gravado no pedido escolhido. Sem <tt class="docutils literal">xPed</tt>, ou sem pedido
 correspondente, o botão continua <strong>Purchase Order</strong> e cria um pedido
 novo. Pedido cancelado, ou já vinculado a outro documento da caixa, fica
 de fora.</p>
