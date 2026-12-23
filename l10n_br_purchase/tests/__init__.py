@@ -6,4 +6,5 @@ from . import test_purchase_edition
 from . import test_purchase_order_amount
 from . import test_purchase_order_edition
 from . import test_purchase_report
+from . import test_purchase_user_access
 from . import test_search_filters
