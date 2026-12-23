@@ -40,6 +40,10 @@ class AccountMove(models.Model):
         compute="_compute_dfe_candidates",
         string="DF-e Type",
     )
+    dfe_preselected_serie = fields.Char(
+        compute="_compute_dfe_candidates",
+        string="DF-e Series",
+    )
     dfe_preselected_number = fields.Char(
         compute="_compute_dfe_candidates",
         string="DF-e Number",
@@ -107,6 +111,7 @@ class AccountMove(models.Model):
                 preselected._fields["fiscal_type"]._description_selection(move.env)
             )
             move.dfe_preselected_type = labels.get(preselected.fiscal_type)
+            move.dfe_preselected_serie = preselected.serie
             move.dfe_preselected_number = preselected.document_number
             move.dfe_preselected_date = preselected.document_emission_date
             move.dfe_preselected_amount = preselected.document_amount
@@ -120,6 +125,7 @@ class AccountMove(models.Model):
         self.dfe_candidate_count = 0
         self.dfe_eligible_count = 0
         self.dfe_preselected_type = False
+        self.dfe_preselected_serie = False
         self.dfe_preselected_number = False
         self.dfe_preselected_date = False
         self.dfe_preselected_amount = 0.0
@@ -202,6 +208,13 @@ class AccountMove(models.Model):
             raise UserError(_("Choose a DF-e document to import this vendor bill."))
         return self.action_import_dfe_document(self.dfe_preselected_id)
 
+    def action_pdf_preselected_dfe_document(self):
+        """Open the PDF of the preselected inbox document of this bill."""
+        self.ensure_one()
+        if not self.dfe_preselected_id:
+            raise UserError(_("Choose a DF-e document to open the PDF."))
+        return self.dfe_preselected_id.make_pdf()
+
     def action_view_dfe_candidates(self):
         """Open the supplier documents. Opening the list changes nothing."""
         self.ensure_one()
@@ -227,6 +240,7 @@ class AccountMove(models.Model):
                 "create": False,
                 "edit": False,
                 "delete": False,
+                "dialog_size": "extra-large",
             },
         }
 

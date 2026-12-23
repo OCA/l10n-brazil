@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 import base64
+from unittest.mock import patch
 
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, tagged
@@ -140,6 +141,7 @@ class TestVendorBillDfe(TransactionCase):
         self.assertIn(document, bill.dfe_candidate_ids)
         self.assertEqual(bill.dfe_preselected_id, document)
         self.assertEqual(bill.dfe_eligible_count, 1)
+        self.assertEqual(bill.dfe_preselected_serie, document.serie)
         self.assertEqual(bill.dfe_preselected_number, "98101")
 
     def test_the_bill_number_preselects_the_matching_document(self):
@@ -166,8 +168,38 @@ class TestVendorBillDfe(TransactionCase):
         action = bill.action_view_dfe_candidates()
         self.assertEqual(action["res_model"], "l10n_br_fiscal_dfe.document")
         self.assertEqual(action["context"]["dfe_account_move_id"], bill.id)
+        self.assertEqual(action["context"]["dialog_size"], "extra-large")
         self.assertFalse(bill.imported_document)
         self.assertFalse(document.fiscal_document_id)
+        candidates = self.env.ref(
+            "l10n_br_account_dfe.l10n_br_fiscal_dfe_document_move_candidate_list"
+        )
+        candidate_arch = document.get_view(candidates.id, view_type="list")["arch"]
+        self.assertIn('name="serie"', candidate_arch)
+        self.assertIn('name="make_pdf"', candidate_arch)
+        self.assertIn("Import DF-e", candidate_arch)
+        form = bill.get_view(view_type="form")
+        self.assertIn("action_pdf_preselected_dfe_document", form["arch"])
+        self.assertIn("dfe_preselected_serie", form["arch"])
+
+    def test_the_unique_banner_opens_the_preselected_pdf(self):
+        bill = self._bill()
+        document = self._inbox(_nfe_access_key(SUPPLIER_CNPJ, "98116"), "98116")
+        self.assertEqual(bill.dfe_preselected_id, document)
+        with patch.object(
+            type(document),
+            "make_pdf",
+            return_value={"type": "ir.actions.act_url", "url": "/dfe.pdf"},
+        ):
+            action = bill.action_pdf_preselected_dfe_document()
+        self.assertEqual(action["url"], "/dfe.pdf")
+        self._inbox(_nfe_access_key(SUPPLIER_CNPJ, "98117"), "98117")
+        bill.invalidate_recordset(["dfe_candidate_ids", "dfe_preselected_id"])
+        self.assertFalse(bill.dfe_preselected_id)
+        with self.assertRaisesRegex(
+            UserError, "Choose a DF-e document to open the PDF"
+        ):
+            bill.with_context(lang="en_US").action_pdf_preselected_dfe_document()
 
     def test_a_cancelled_document_stays_blocked(self):
         bill = self._bill()
