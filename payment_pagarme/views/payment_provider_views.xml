@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">Pagar.me Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form" />
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'pagarme'" name="pagarme_credentials">
+                    <field
+                        name="pagarme_public_key"
+                        required="code == 'pagarme' and state != 'disabled'"
+                    />
+                    <field
+                        name="pagarme_secret_key"
+                        password="True"
+                        required="code == 'pagarme' and state != 'disabled'"
+                    />
+                    <field name="pagarme_3ds" />
+                    <field name="pagarme_pix_expiration" />
+                    <field name="pagarme_boleto_days" />
+                    <field name="pagarme_invoice_charge" />
+                    <field name="pagarme_statement_descriptor" />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
