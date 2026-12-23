@@ -189,7 +189,8 @@ class PartyMixin(models.AbstractModel):
     #  chamado, por isso aqui está sendo adicionado o final _id
     @api.onchange("state_id")
     def _onchange_state_id(self):
-        self.city_id = None
+        if self.city_id.state_id != self.state_id:
+            self.city_id = None
 
     @api.onchange("city_id")
     def _onchange_city_id(self):

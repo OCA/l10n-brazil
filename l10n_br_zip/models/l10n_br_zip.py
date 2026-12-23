@@ -173,7 +173,7 @@ class L10nBrZip(models.Model):
         return values
 
     @api.model
-    def zip_search(self, obj):
+    def _search_zips(self, obj):
         try:
             domain = self._set_domain(
                 country_id=obj.country_id.id,
@@ -188,24 +188,25 @@ class L10nBrZip(models.Model):
 
         zips = self.search(domain)
 
+        # Address not found in local DB, search by PyCEP-Correios
+        if not zips and obj.zip:
+            cep_values = self._consultar_cep(obj.zip)
+            if cep_values:
+                zips = self.create(cep_values)
+        return zips
+
+    @api.model
+    def zip_search(self, obj):
+        zips = self._search_zips(obj)
+
         # One ZIP was found
         if len(zips) == 1:
-            obj.write(zips[0].set_result())
+            obj.write(zips.set_result())
             return True
 
         # More than one ZIP was found
         elif len(zips) > 1:
             return self.create_wizard(obj, zips)
-
-        # Address not found in local DB, search by PyCEP-Correios
-        elif not zips and obj.zip:
-            cep_values = self._consultar_cep(obj.zip)
-
-            if cep_values:
-                # Create zip object
-                z = self.create(cep_values)
-                obj.write(z.set_result())
-                return True
 
     def create_wizard(self, obj, zips):
         context = dict(self.env.context)

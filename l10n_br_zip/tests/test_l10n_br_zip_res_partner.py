@@ -4,7 +4,7 @@
 
 from unittest import mock
 
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 from odoo.tests.common import TransactionCase
 
 MODULE_NS = "odoo.addons.l10n_br_zip"
@@ -73,6 +73,18 @@ class L10nBRZipTest(TransactionCase):
             "São Paulo",
             "Error in method zip_search to mapping field city.",
         )
+
+    def test_search_zip_code_unsaved_partner(self):
+        """Test search zip code in a partner that was not saved yet."""
+        # The search button is in the Brazilian address view
+        company = self.env.ref("l10n_br_base.empresa_simples_nacional")
+        partner_form = Form(self.env["res.partner"].with_company(company))
+        partner_form.country_id = self.env.ref("base.br")
+        partner_form.zip = "01310923"
+        partner_form.zip_search_trigger = True
+        self.assertFalse(partner_form.zip_search_trigger)
+        self.assertEqual(partner_form.district, "Bela Vista")
+        self.assertEqual(partner_form.city_id.name, "São Paulo")
 
     def test_search_zip_code_by_other_fields_company(self):
         """Test search by address in res_partner."""
