@@ -463,6 +463,52 @@ class DfeDocument(models.Model):
                 values.append(text)
         return values
 
+    def _dfe_item_refs(self):
+        """``xPed`` and item of each complete XML line, in document order.
+
+        An NF-e keeps those tags on each product. An NFS-e has at most one
+        pair, under the service complement. A missing tag stays empty so
+        the generated purchase line can receive the order name and the
+        item position instead.
+        """
+        self.ensure_one()
+        complete = self.dfe_ids.filtered(
+            lambda item: item.document_type_dfe == "complete"
+        )[:1]
+        attachment = complete.attachment_id
+        if not attachment:
+            return []
+        raw = attachment.with_context(bin_size=False).datas
+        if not raw:
+            return []
+        try:
+            root = etree.fromstring(base64.b64decode(raw))
+        except (etree.XMLSyntaxError, ValueError):
+            return []
+        items = root.xpath("//*[local-name()='det']")
+        if items:
+            refs = []
+            for item in items:
+                refs.append(self._xml_item_ref(item))
+            return refs
+        complement = root.xpath("//*[local-name()='infoCompl']")[:1]
+        if complement:
+            return [self._xml_item_ref(complement[0])]
+        return []
+
+    @staticmethod
+    def _xml_child_text(node, name):
+        found = node.xpath(f".//*[local-name()='{name}']")[:1]
+        if not found:
+            return ""
+        return (found[0].text or "").strip()
+
+    def _xml_item_ref(self, node):
+        item = self._xml_child_text(node, "nItemPed") or self._xml_child_text(
+            node, "xItemPed"
+        )
+        return self._xml_child_text(node, "xPed"), item
+
     def _purchase_orders_cited_by_xml(self):
         """Open orders of this supplier cited by ``xPed``.
 

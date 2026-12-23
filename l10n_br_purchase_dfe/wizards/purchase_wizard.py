@@ -283,6 +283,7 @@ class DfePurchaseWizard(models.TransientModel):
                 }
             )
             order_line._apply_dfe_fiscal_taxes(taxes)
+        order._stamp_dfe_item_refs(document)
         return document._action_open_purchase_orders(order)
 
     def _create_purchase_order(self):
@@ -310,6 +311,7 @@ class DfePurchaseWizard(models.TransientModel):
             )
             order_line._apply_dfe_fiscal_taxes(taxes)
         order.origin = document.access_key
+        order._stamp_dfe_item_refs(document)
         return order
 
     def _purchase_line_taxes(self):

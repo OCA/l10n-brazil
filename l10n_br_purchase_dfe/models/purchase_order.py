@@ -344,6 +344,7 @@ class PurchaseOrder(models.Model):
         descriptions = {
             line.id: line.name for line in fiscal_document.fiscal_line_ids if line.name
         }
+        self._apply_generated_dfe_item_refs(fiscal_document, document)
         self._complete_dfe_fiscal_lines(fiscal_document)
         move = wizard._vendor_bill_for_purchase(fiscal_document)
         for invoice_line in move.invoice_line_ids:
@@ -364,12 +365,15 @@ class PurchaseOrder(models.Model):
         An NFS-e often arrives with a description and either no product
         or the company default. When this order has a single product
         line, or ``xPed`` and ``nItemPed`` point at one line, that
-        product and its unit are used. The XML price and description
-        stay. Two purchase lines do not guess.
+        product and its unit are used. A line generated from this DF-e
+        keeps that item mark, so the same product rule applies after the
+        buyer changes the product. The XML price and description stay.
+        Two purchase lines without that mark do not guess.
         """
         self.ensure_one()
         if not fiscal_document:
             return
+        self._apply_generated_dfe_item_refs(fiscal_document)
         lines = fiscal_document.fiscal_line_ids
         purchase_lines = self.order_line.filtered(
             lambda line: not line.display_type and line.product_id
@@ -466,10 +470,85 @@ class PurchaseOrder(models.Model):
             return purchase_lines
         return self.env["purchase.order.line"]
 
+    def _stamp_dfe_item_refs(self, document):
+        """Keep the DF-e item that originated each generated line.
+
+        The XML pair wins when the note already cites the order. Otherwise
+        the line stores this order and the item position. A later import
+        can then match the same item even if the buyer changes the product.
+        """
+        self.ensure_one()
+        document.ensure_one()
+        lines = self.order_line.filtered(lambda line: not line.display_type).sorted(
+            key=lambda line: (line.sequence, line.id)
+        )
+        refs = document._dfe_item_refs()
+        fiscal_lines = document.fiscal_document_id.fiscal_line_ids
+        use_fiscal = bool(fiscal_lines) and len(fiscal_lines) == len(lines)
+        for position, line in enumerate(lines, start=1):
+            xml_order, xml_item = (
+                refs[position - 1] if position <= len(refs) else ("", "")
+            )
+            fiscal_order = ""
+            fiscal_item = ""
+            if use_fiscal:
+                fiscal = fiscal_lines[position - 1]
+                fiscal_order = (fiscal.partner_order or "").strip()
+                fiscal_item = (fiscal.partner_order_line or "").strip()
+            line.write(
+                {
+                    "partner_order": xml_order or fiscal_order or self.name,
+                    "partner_order_line": xml_item or fiscal_item or str(position),
+                }
+            )
+
+    def _apply_generated_dfe_item_refs(self, fiscal_document, document=None):
+        """Copy the stored DF-e item onto a fiscal line that has no XML pair.
+
+        The XML pair stays when the note already cites an order. The stored
+        mark is used only for the DF-e linked to this order, and only when
+        one purchase line still holds that item.
+        """
+        self.ensure_one()
+        fiscal_lines = fiscal_document.fiscal_line_ids if fiscal_document else False
+        if not fiscal_lines or "partner_order" not in fiscal_lines._fields:
+            return
+        document = document or self.dfe_document_id
+        if not document or self.dfe_document_id != document:
+            return
+        fiscal_key = (fiscal_document.document_key or "").replace(" ", "")
+        document_key = (document.access_key or "").replace(" ", "")
+        if fiscal_key and document_key and fiscal_key != document_key:
+            return
+        lines = self.order_line.filtered(lambda line: not line.display_type)
+        for position, fiscal_line in enumerate(
+            fiscal_document.fiscal_line_ids, start=1
+        ):
+            if (fiscal_line.partner_order or "").strip() and (
+                fiscal_line.partner_order_line or ""
+            ).strip():
+                continue
+            targets = lines.filtered(
+                lambda line, position=position: self._same_purchase_item(
+                    line.partner_order_line, str(position)
+                )
+            )
+            if len(targets) != 1:
+                continue
+            fiscal_line.write(
+                {
+                    "partner_order": (targets.partner_order or self.name).strip(),
+                    "partner_order_line": (
+                        targets.partner_order_line or str(position)
+                    ).strip(),
+                }
+            )
+
     def _link_dfe_bill_lines(self, move):
         """Link bill lines to this order when the target is unique.
 
-        ``xPed`` and ``nItemPed`` win. Otherwise a product links only when
+        ``xPed`` and ``nItemPed`` win. A line generated from this DF-e
+        already stores that pair. Otherwise a product links only when
         it remains on one bill line and one purchase line. A line already
         judged by the order name and the item position is left as the
         purchase module decided. Amount is not used. An ambiguous pair,
@@ -477,6 +556,7 @@ class PurchaseOrder(models.Model):
         unlinked. A line already invoiced is ignored.
         """
         self.ensure_one()
+        self._apply_generated_dfe_item_refs(move.fiscal_document_id)
         invoice_lines = move.invoice_line_ids.filtered(
             lambda line: line.display_type not in ("line_section", "line_note")
             and not line.purchase_line_id

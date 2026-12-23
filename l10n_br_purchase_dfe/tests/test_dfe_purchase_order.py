@@ -141,6 +141,8 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(order.order_line.product_qty, 2.0)
         self.assertEqual(order.order_line.price_unit, 25.0)
         self.assertEqual(order.order_line.name, "XML description")
+        self.assertEqual(order.order_line.partner_order, order.name)
+        self.assertEqual(order.order_line.partner_order_line, "1")
         self.assertEqual(self.document.utilization, "linked")
         self.assertEqual(self.document.purchase_order_id, order)
 
@@ -1036,6 +1038,8 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(order.order_line.name, "XML fill")
         self.assertEqual(order.order_line.product_qty, 3.0)
         self.assertEqual(order.order_line.price_unit, 15.0)
+        self.assertEqual(order.order_line.partner_order, order.name)
+        self.assertEqual(order.order_line.partner_order_line, "1")
         self.assertEqual(order.origin, document.access_key)
         self.assertEqual(
             self.env["account.move"].search_count(
@@ -1359,6 +1363,186 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(bill.invoice_line_ids.price_unit, 80.0)
         self.assertEqual(bill.invoice_line_ids.name, "SERVICO MOCK")
         self.assertFalse(order.dfe_line_warning)
+
+    def test_generated_lines_keep_the_dfe_item_when_the_product_changes(self):
+        supplier = self._supplier()
+        first = self.env["product.product"].create(
+            {
+                "name": "Generated item one",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        second = self.env["product.product"].create(
+            {
+                "name": "Generated item two",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        chosen = self.env["product.product"].create(
+            {
+                "name": "Buyer chosen item two",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92067")
+        document = self._inbox(key, supplier, "92067")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92067",
+            [
+                {
+                    "product_id": first.id,
+                    "name": "XML item one",
+                    "quantity": 1.0,
+                    "price_unit": 10.0,
+                },
+                {
+                    "product_id": second.id,
+                    "name": "XML item two",
+                    "quantity": 2.0,
+                    "price_unit": 20.0,
+                },
+            ],
+        )
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(
+            {
+                "dfe_document_id": document.id,
+                "partner_id": supplier.id,
+                "fiscal_operation_id": False,
+                "line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": first.id,
+                            "name": "XML item one",
+                            "quantity": 1.0,
+                            "uom_id": first.uom_po_id.id,
+                            "price_unit": 10.0,
+                        },
+                    ),
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": second.id,
+                            "name": "XML item two",
+                            "quantity": 2.0,
+                            "uom_id": second.uom_po_id.id,
+                            "price_unit": 20.0,
+                        },
+                    ),
+                ],
+            }
+        )
+        action = wizard.action_confirm()
+        order = self.env["purchase.order"].browse(action["res_id"])
+        lines = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        self.assertEqual(lines.mapped("partner_order"), [order.name, order.name])
+        self.assertEqual(lines.mapped("partner_order_line"), ["1", "2"])
+        lines[1].product_id = chosen
+        order.button_confirm()
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        ).sorted(key=lambda line: line.id)
+        self.assertEqual(bill_lines[0].product_id, first)
+        self.assertEqual(bill_lines[1].product_id, chosen)
+        self.assertEqual(bill_lines[0].purchase_line_id, lines[0])
+        self.assertEqual(bill_lines[1].purchase_line_id, lines[1])
+        self.assertEqual(bill_lines[1].name, "XML item two")
+        self.assertEqual(bill_lines[1].price_unit, 20.0)
+        self.assertFalse(order.dfe_line_warning)
+
+    def test_a_removed_generated_line_is_not_guessed_on_import(self):
+        supplier = self._supplier()
+        first = self.env["product.product"].create(
+            {
+                "name": "Kept generated item",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        second = self.env["product.product"].create(
+            {
+                "name": "Removed generated item",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92068")
+        document = self._inbox(key, supplier, "92068")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92068",
+            [
+                {
+                    "product_id": first.id,
+                    "name": "XML kept",
+                    "quantity": 1.0,
+                    "price_unit": 10.0,
+                },
+                {
+                    "product_id": second.id,
+                    "name": "XML removed",
+                    "quantity": 1.0,
+                    "price_unit": 20.0,
+                },
+            ],
+        )
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(
+            {
+                "dfe_document_id": document.id,
+                "partner_id": supplier.id,
+                "fiscal_operation_id": False,
+                "line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": first.id,
+                            "name": "XML kept",
+                            "quantity": 1.0,
+                            "uom_id": first.uom_po_id.id,
+                            "price_unit": 10.0,
+                        },
+                    ),
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": second.id,
+                            "name": "XML removed",
+                            "quantity": 1.0,
+                            "uom_id": second.uom_po_id.id,
+                            "price_unit": 20.0,
+                        },
+                    ),
+                ],
+            }
+        )
+        order = self.env["purchase.order"].browse(wizard.action_confirm()["res_id"])
+        lines = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        lines[1].unlink()
+        order.button_confirm()
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        linked = bill_lines.filtered("purchase_line_id")
+        self.assertEqual(linked.purchase_line_id, order.order_line)
+        self.assertEqual(len(bill_lines), 2)
 
     def test_reimport_updates_the_draft_bill_product_from_the_order(self):
         supplier = self._supplier()

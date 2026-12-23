@@ -28,7 +28,9 @@ comprador lançou, e a fatura não é criada. O `xPed` não é exigido
 nesse clique. **Fill from DF-e** abre a prévia e, na confirmação,
 grava fornecedor, linhas, quantidade, preço e impostos no rascunho,
 sem criar fatura. Se o rascunho já tiver linhas, a prévia avisa que a
-confirmação as substitui.
+confirmação as substitui. Cada linha gerada ou preenchida pela DF-e
+guarda o pedido e o item da nota. Se o XML já trouxe `xPed` e
+`nItemPed`, esses valores permanecem.
 
 O botão **DF-e**, ao lado das faturas, abre a lista completa.
 Bloqueadas aparecem com o motivo e sem o botão de importar. Abrir a
@@ -42,12 +44,13 @@ Pedido cancelado ou já faturado esconde a faixa e o botão. Em rascunho
 ou enviado a faixa continua visível, sem o botão de importar.
 
 A fatura nasce do XML, ou reaproveita o rascunho já importado, e liga
-a linha do pedido quando o alvo é único: `xPed` e `nItemPed`, ou uma
-única linha dos dois lados. Nesse caso a fatura usa o produto da linha
-do pedido, inclusive quando a NFS-e já tinha recebido o produto padrão
-da empresa. O preço e a descrição do XML permanecem. Duas linhas no
-pedido não escolhem o produto. Valor parecido não casa. Linha sem par
-fica sem vínculo, e o pedido avisa as linhas que sobraram.
+a linha do pedido quando o alvo é único: `xPed` e `nItemPed`, a marca
+gravada na linha gerada pela DF-e, ou uma única linha dos dois lados.
+Nesse caso a fatura usa o produto da linha do pedido, inclusive quando
+a NFS-e já tinha recebido o produto padrão da empresa. O preço e a
+descrição do XML permanecem. Duas linhas no pedido, sem essa marca,
+não escolhem o produto. Valor parecido não casa. Linha sem par fica
+sem vínculo, e o pedido avisa as linhas que sobraram.
 
 Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para **Available**.
