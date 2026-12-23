@@ -2,7 +2,7 @@
 #   Magno Costa <magno.costa@akretion.com.br>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 
 
 class SaleOrderLine(models.Model):
@@ -208,17 +208,125 @@ class SaleOrderLine(models.Model):
                 )
         return result
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        # A down payment is not a sale of goods or services: it never carries
+        # a fiscal operation nor taxes on a Brazilian order.
+        for vals in vals_list:
+            if not vals.get("is_downpayment") or not vals.get("order_id"):
+                continue
+            order = self.env["sale.order"].browse(vals["order_id"])
+            if order.fiscal_operation_id:
+                vals["fiscal_operation_id"] = False
+                vals["fiscal_operation_line_id"] = False
+                vals["tax_id"] = [Command.clear()]
+        return super().create(vals_list)
+
+    @api.depends("invoice_lines.balance", "invoice_lines.cfop_id")
+    def _compute_qty_invoiced(self):
+        # A down payment line counts as invoiced from the balance of its invoice
+        # lines, which a capped deduction changes without changing the quantity
+        # (see account.move#_cap_financial_only_deductions).
+        res = super()._compute_qty_invoiced()
+        # The simple billing of a sale for future delivery is not the invoice
+        # of the goods: they are invoiced by the delivery that follows it.
+        for line in self:
+            line.qty_invoiced -= line._get_simple_billing_qty()
+        return res
+
+    def _get_simple_billing_qty(self):
+        """Quantity of the line in simple billings of a sale for future
+        delivery (CFOP x.922)."""
+        self.ensure_one()
+        qty = 0.0
+        for inv_line in self._get_invoice_lines():
+            move = inv_line.move_id
+            if not inv_line.cfop_id or not inv_line.cfop_id._is_simple_billing():
+                continue
+            if move.state == "cancel" and move.payment_state != "invoicing_legacy":
+                continue
+            sign = {"out_invoice": 1, "out_refund": -1}.get(move.move_type, 0)
+            qty += sign * inv_line.product_uom_id._compute_quantity(
+                inv_line.quantity, self.product_uom, round=False
+            )
+        return qty
+
+    def _is_br_downpayment(self):
+        self.ensure_one()
+        return self.is_downpayment and bool(self.order_id.fiscal_operation_id)
+
+    def _deduct_downpayment_remaining_amount(self):
+        """The final invoice deducts what is left of the down payment. Flows
+        that deduct a share of it on each invoice (invoice plans) turn it off."""
+        self.ensure_one()
+        return True
+
+    def _get_downpayment_remaining_amount(self):
+        """Amount of the down payment invoiced and not deducted yet from the
+        final invoices, in the currency of the order."""
+        self.ensure_one()
+        order = self.order_id
+        amount = 0.0
+        for inv_line in self._get_invoice_lines():
+            move = inv_line.move_id
+            if move.state == "cancel":
+                continue
+            if move.move_type == "out_invoice":
+                sign = 1
+            elif move.move_type == "out_refund":
+                sign = -1
+            else:
+                continue
+            amount += sign * inv_line.currency_id._convert(
+                inv_line.price_subtotal,
+                order.currency_id,
+                order.company_id,
+                move.invoice_date or move.date or fields.Date.context_today(self),
+                round=False,
+            )
+        return order.currency_id.round(amount)
+
     def _prepare_invoice_line(self, **optional_values):
         self.ensure_one()
+        if self._is_br_downpayment():
+            res = super()._prepare_invoice_line(**optional_values)
+            res["tax_ids"] = [Command.clear()]
+            if (
+                res.get("quantity", 0.0) < 0
+                and self._deduct_downpayment_remaining_amount()
+            ):
+                # One deduction line with the amount still to deduct: a final
+                # invoice may have deducted only part of it (see
+                # account.move#_cap_financial_only_deductions).
+                res["quantity"] = -1.0
+                res["price_unit"] = self._get_downpayment_remaining_amount()
+            return res
         result = {}
         super_result = super()._prepare_invoice_line(**optional_values)
+        # operation of a simple billing (see sale.order#_create_simple_billing)
+        operation = self.env.context.get("l10n_br_simple_billing_operation")
+        account_taxes = False
         if not self.display_type and self.fiscal_operation_id:
             result = self._prepare_br_fiscal_dict()
             invoice_qty = super_result["quantity"]
-            if invoice_qty != result["quantity"]:
+            if operation:
+                fiscal_values = self._prepare_operation_fiscal_values(operation)
+                account_taxes = (
+                    self.env["l10n_br_fiscal.tax"]
+                    .browse(fiscal_values["fiscal_tax_ids"][0][2])
+                    .account_taxes(
+                        user_type="sale",
+                        fiscal_operation=operation,
+                        company=self.company_id,
+                    )
+                )
+                result.update(fiscal_values)
+            if operation or invoice_qty != result["quantity"]:
                 # Tax fields must be recomputed for the invoiced quantity.
                 virtual = self.env["l10n_br_fiscal.document.line"].new(result)
                 virtual.quantity = invoice_qty
+                if operation:
+                    virtual._compute_tax_fields()
                 result = {
                     fname: virtual._fields[fname].convert_to_write(
                         virtual[fname], virtual
@@ -226,6 +334,8 @@ class SaleOrderLine(models.Model):
                     for fname in result
                 }
         result.update(super_result)
+        if account_taxes is not False:
+            result["tax_ids"] = [Command.set(account_taxes.ids)]
         return result
 
     @api.depends(

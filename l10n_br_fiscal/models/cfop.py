@@ -8,6 +8,8 @@ from ..constants.fiscal import (
     CFOP_DESTINATION_EXPORT,
     CFOP_DESTINATION_EXTERNAL,
     CFOP_DESTINATION_INTERNAL,
+    CFOP_FUTURE_DELIVERY,
+    CFOP_SIMPLE_BILLING,
     CFOP_TYPE_MOVE,
     CFOP_TYPE_MOVE_DEFAULT,
     FISCAL_IN_OUT,
@@ -180,6 +182,18 @@ class Cfop(models.Model):
         inverse_name="cfop_id",
         string="Tax Definition",
     )
+
+    def _is_simple_billing(self):
+        """Simple billing of a sale or purchase for future delivery: the
+        financial side of the operation, without the goods."""
+        self.ensure_one()
+        return self.code in CFOP_SIMPLE_BILLING
+
+    def _is_future_delivery(self):
+        """Delivery of goods sold or bought for future delivery, after the
+        simple billing."""
+        self.ensure_one()
+        return self.code in CFOP_FUTURE_DELIVERY
 
     @api.depends("code")
     def _compute_is_import(self):
