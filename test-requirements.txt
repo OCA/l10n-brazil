@@ -11,3 +11,11 @@ xmldiff
 # cryptography 3.4.8, and installing a newer cryptography there breaks
 # pyOpenSSL (oca_install_addons can no longer probe the addons path).
 requests_pkcs12<1.23
+# brbank needs cryptography>=38 and the pyOpenSSL of the oca-ci 18.0 image
+# breaks with it; pyopenssl 22.1.0 works with it and holds it at 38.x.
+pyopenssl==22.1.0
+brbank>=0.0.20  # Needed by l10n_br_bank_connection
+# Not yet in PyPI: pending OCA/account-payment pull requests (#1017 payment_installment
+# and #1018 account_payment_installment), from the branches of the stack.
+odoo-addon-payment_installment @ git+https://github.com/kmee/account-payment@18.0-add-payment_installment-v2#subdirectory=payment_installment
+odoo-addon-account_payment_installment @ git+https://github.com/kmee/account-payment@18.0-add-account_payment_installment#subdirectory=account_payment_installment
