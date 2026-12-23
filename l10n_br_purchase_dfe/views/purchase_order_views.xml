@@ -30,6 +30,7 @@
                             nolabel="1"
                             class="fw-bold"
                         />
+                        <field name="dfe_preselected_serie" nolabel="1" />
                         <field name="dfe_preselected_number" nolabel="1" />
                         <field name="dfe_preselected_date" nolabel="1" />
                         <field name="dfe_preselected_amount" nolabel="1" />
@@ -37,9 +38,17 @@
                             Confirm the purchase order to import this vendor bill.
                         </span>
                         <button
+                            name="action_pdf_preselected_dfe_bill"
+                            type="object"
+                            string="PDF"
+                            class="btn btn-secondary"
+                            icon="fa-file-pdf-o"
+                            groups="purchase.group_purchase_user"
+                        />
+                        <button
                             name="action_import_preselected_dfe_bill"
                             type="object"
-                            string="Import Vendor Bill"
+                            string="Import DF-e"
                             class="btn btn-primary"
                             groups="purchase.group_purchase_user"
                             invisible="state not in ('purchase', 'done')"
@@ -119,14 +128,11 @@
                 decoration-info="dfe_is_preselected"
             >
                 <field name="fiscal_type" />
-                <field name="document_number" />
-                <field name="document_emission_date" />
-                <field name="document_amount" />
+                <field name="serie" />
+                <field name="document_number" string="Number" />
+                <field name="document_emission_date" string="Date" />
+                <field name="document_amount" string="Amount" />
                 <field name="currency_id" column_invisible="1" />
-                <field name="utilization" />
-                <field name="dfe_bill_block_reason" />
-                <field name="dfe_is_preselected" column_invisible="1" />
-                <field name="dfe_show_import_bill" column_invisible="1" />
                 <button
                     name="make_pdf"
                     type="object"
@@ -137,11 +143,15 @@
                 <button
                     name="action_import_vendor_bill_for_purchase"
                     type="object"
-                    string="Import Vendor Bill"
+                    string="Import DF-e"
                     icon="fa-file-text-o"
                     groups="purchase.group_purchase_user"
                     invisible="dfe_bill_block_reason or not dfe_show_import_bill"
                 />
+                <field name="utilization" />
+                <field name="dfe_bill_block_reason" string="Reason" />
+                <field name="dfe_is_preselected" column_invisible="1" />
+                <field name="dfe_show_import_bill" column_invisible="1" />
             </list>
         </field>
     </record>

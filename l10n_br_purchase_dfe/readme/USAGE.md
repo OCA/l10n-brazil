@@ -18,17 +18,17 @@ lançada não gera pedido.
 
 No pedido de compra ainda sem fatura, uma faixa abaixo do status
 mostra as NF-e e NFS-e elegíveis daquele fornecedor. Com um único
-documento, a faixa traz tipo, número, data, valor e **Import Vendor
-Bill**. Com vários, a faixa informa a quantidade e **Choose DF-e** abre
-a lista.
+documento, a faixa traz tipo, série, número, data, valor, **PDF** e
+**Import DF-e**. Com vários, a faixa informa a quantidade e **Choose
+DF-e** abre a lista.
 
 O botão **DF-e**, ao lado das faturas, abre a lista completa.
 Bloqueadas aparecem com o motivo e sem o botão de importar. Abrir a
-lista não grava nada. Cada linha tem **PDF**, que gera o DANFE ou o
-DANFSE a partir do XML completo. Pedido cancelado ou já faturado
-esconde a faixa e o botão. Em rascunho ou enviado a faixa continua
-visível, sem o botão de importar. **Import Vendor Bill** aparece depois
-de confirmar o pedido.
+lista não grava nada. Cada linha mostra a série e tem **PDF**, que
+gera o DANFE ou o DANFSE a partir do XML completo, e **Import DF-e**.
+Pedido cancelado ou já faturado esconde a faixa e o botão. Em rascunho
+ou enviado a faixa continua visível, sem o botão de importar.
+**Import DF-e** aparece depois de confirmar o pedido.
 
 A fatura nasce do XML, ou reaproveita o rascunho já importado, e liga
 a linha do pedido quando o alvo é único: `xPed` e `nItemPed`, ou um
@@ -46,7 +46,7 @@ fornecedor e da mesma empresa, o botão do formulário passa a
 utilização fica **Linked** e o formulário do pedido abre. Nenhum
 pedido novo é criado e a fatura não é importada nesse clique. O pedido
 pode estar em rascunho; a faixa do pedido continua pedindo a
-confirmação antes de **Import Vendor Bill**. Vários pedidos citados
+confirmação antes de **Import DF-e**. Vários pedidos citados
 abrem uma lista só deles, e o vínculo só é gravado no pedido escolhido.
 Sem `xPed`, ou sem pedido correspondente, o botão continua
 **Purchase Order** e cria um pedido novo. Pedido cancelado, ou já

@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 import base64
+from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
@@ -816,6 +817,7 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(order.dfe_candidate_count, 2)
         self.assertEqual(order.dfe_eligible_count, 1)
         self.assertEqual(order.dfe_preselected_type, "NF-e")
+        self.assertEqual(order.dfe_preselected_serie, own.serie)
         self.assertEqual(order.dfe_preselected_number, "92001")
         own.invalidate_recordset(["dfe_bill_block_reason", "dfe_is_preselected"])
         self.assertTrue(
@@ -858,6 +860,7 @@ class TestDfePurchaseOrder(TransactionCase):
         action = order.action_view_dfe_candidates()
         self.assertEqual(action["target"], "new")
         self.assertEqual(action["context"]["purchase_order_id"], order.id)
+        self.assertEqual(action["context"]["dialog_size"], "extra-large")
         self.assertEqual(set(action["domain"][0][2]), set(order.dfe_candidate_ids.ids))
 
     def test_a_draft_purchase_order_does_not_import_the_bill(self):
@@ -874,6 +877,34 @@ class TestDfePurchaseOrder(TransactionCase):
         ):
             order.with_context(lang="en_US").action_import_preselected_dfe_bill()
         self.assertFalse(order.dfe_document_id)
+
+    def test_the_unique_banner_opens_the_preselected_pdf(self):
+        supplier = self._supplier()
+        document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92012"),
+            supplier,
+            "92012",
+        )
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        self.assertEqual(order.dfe_preselected_id, document)
+        with patch.object(
+            type(document),
+            "make_pdf",
+            return_value={"type": "ir.actions.act_url", "url": "/dfe.pdf"},
+        ):
+            action = order.action_pdf_preselected_dfe_bill()
+        self.assertEqual(action["url"], "/dfe.pdf")
+        self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92013"),
+            supplier,
+            "92013",
+        )
+        order.invalidate_recordset(["dfe_candidate_ids", "dfe_preselected_id"])
+        self.assertFalse(order.dfe_preselected_id)
+        with self.assertRaisesRegex(
+            UserError, "Choose a DF-e document to open the PDF"
+        ):
+            order.with_context(lang="en_US").action_pdf_preselected_dfe_bill()
 
     def test_a_posted_or_cancelled_document_is_not_eligible(self):
         supplier = self._supplier()
@@ -1228,8 +1259,13 @@ class TestDfePurchaseOrder(TransactionCase):
         )
         candidate_arch = document.get_view(candidates.id, view_type="list")["arch"]
         self.assertIn("dfe_bill_block_reason", candidate_arch)
+        self.assertIn('name="serie"', candidate_arch)
         self.assertIn('name="make_pdf"', candidate_arch)
+        self.assertIn("Import DF-e", candidate_arch)
         self.assertNotIn("purchase_block_reason", candidate_arch)
+        form = self.env["purchase.order"].get_view(view_type="form")
+        self.assertIn("action_pdf_preselected_dfe_bill", form["arch"])
+        self.assertIn("dfe_preselected_serie", form["arch"])
 
     def test_a_rejected_manifestation_blocks_the_purchase_order(self):
         supplier = self._supplier()
