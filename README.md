@@ -121,7 +121,7 @@ addon | version | maintainers | summary
 [l10n_br_website_sale_oca](l10n_br_website_sale_oca/) | 16.0.2.1.0 |  | Website sale localização brasileira.
 [l10n_br_zip](l10n_br_zip/) | 16.0.2.7.2 | <a href='https://github.com/renatonlima'><img src='https://github.com/renatonlima.png' width='32' height='32' style='border-radius:50%;' alt='renatonlima'/></a> | Brazilian Localisation ZIP Codes
 [payment_cielo](payment_cielo/) | 16.0.1.0.0 | <a href='https://github.com/DiegoParadeda'><img src='https://github.com/DiegoParadeda.png' width='32' height='32' style='border-radius:50%;' alt='DiegoParadeda'/></a> | Payment Provider: Cielo Implementation
-[spec_driven_model](spec_driven_model/) | 16.0.5.3.2 | <a href='https://github.com/rvalyi'><img src='https://github.com/rvalyi.png' width='32' height='32' style='border-radius:50%;' alt='rvalyi'/></a> | XML binding for Odoo: XML to Odoo models and models to XML.
+[spec_driven_model](spec_driven_model/) | 16.0.5.3.3 | <a href='https://github.com/rvalyi'><img src='https://github.com/rvalyi.png' width='32' height='32' style='border-radius:50%;' alt='rvalyi'/></a> | XML binding for Odoo: XML to Odoo models and models to XML.
 
 [//]: # (end addons)
 
