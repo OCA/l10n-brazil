@@ -27,6 +27,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
 )
 
 from ..constants.fiscal import (
+    DOCUMENT_DATE_REJECTION_CODES,
     DOCUMENT_STATE_AUTHORIZED,
     DOCUMENT_STATE_DENIED,
     DOCUMENT_STATE_REJECTED,
@@ -608,7 +609,7 @@ class Document(models.Model):
                     errors=self.xml_error_message,
                 )
             )
-        self._refresh_future_document_date()
+        self._refresh_document_date_before_send()
 
     def _after_document_send(self):
         # Trigger actual sending logic
@@ -656,12 +657,19 @@ class Document(models.Model):
         if not self.date_in_out:
             self.date_in_out = fields.Datetime.now()
 
-    def _refresh_future_document_date(self):
-        """Avoid the SEFAZ rejection 703 (emission date later than the
-        reception date) when the document is sent with a future emission date.
+    def _refresh_document_date_before_send(self):
+        """Replace the emission date by the current one before sending.
 
-        The date is replaced by the current one. As the document key carries
-        the emission year and month, it is rebuilt when the month changes.
+        Done when the date is in the future (SEFAZ rejection 703), or when
+        the document is sent again after a rejection caused by the emission
+        date (see DOCUMENT_DATE_REJECTION_CODES). Any other resend keeps the
+        date: the XML must stay the same so that SEFAZ can answer 204 and the
+        protocol of an already authorized document is recovered by the
+        transmission module. The date is also kept while a lot receipt is
+        pending, as the previous transmission is still being consulted.
+
+        As the document key carries the emission year and month, it is
+        rebuilt when the month changes.
         """
         self.ensure_one()
         if (
@@ -671,8 +679,14 @@ class Document(models.Model):
         ):
             return
         now = fields.Datetime.now()
-        if self.document_date <= now:
+        resend = (
+            self.state_edoc == DOCUMENT_STATE_REJECTED
+            and self.status_code in DOCUMENT_DATE_REJECTION_CODES
+            and not self.authorization_event_id.lot_receipt_number
+        )
+        if self.document_date <= now and not resend:
             return
+        old_date = self.document_date
         vals = {"document_date": now}
         # The output date cannot be earlier than the emission date
         if self.date_in_out and self.date_in_out < now:
@@ -685,6 +699,17 @@ class Document(models.Model):
         self.write(vals)
         if key_is_stale:
             self._document_number()
+        self.message_post(
+            body=_(
+                "The emission date was replaced before sending: " "%(old)s -> %(new)s.",
+                old=fields.Datetime.to_string(old_date),
+                new=fields.Datetime.to_string(now),
+            )
+        )
+
+    def _refresh_future_document_date(self):
+        """Deprecated alias kept for overriders."""
+        return self._refresh_document_date_before_send()
 
     def _document_check(self):
         return True
