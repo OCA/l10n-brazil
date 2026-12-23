@@ -416,13 +416,15 @@ das linhas dessa fatura, inclusive o produto. Uma fatura já lançada não
 gera pedido.</p>
 <p>No pedido de compra ainda sem fatura, uma faixa abaixo do status mostra
 as NF-e e NFS-e elegíveis daquele fornecedor. Com um único documento, a
-faixa traz tipo, número, data, valor e <strong>Import Vendor Bill</strong>. Com
-vários, a faixa informa a quantidade e <strong>Choose DF-e</strong> abre a lista.</p>
+faixa traz tipo, série, número, data, valor, <strong>PDF</strong> e <strong>Import DF-e</strong>.
+Com vários, a faixa informa a quantidade e <strong>Choose DF-e</strong> abre a lista.</p>
 <p>O botão <strong>DF-e</strong>, ao lado das faturas, abre a lista completa. Bloqueadas
 aparecem com o motivo e sem o botão de importar. Abrir a lista não grava
-nada. Pedido cancelado ou já faturado esconde a faixa e o botão. Em
-rascunho ou enviado a faixa continua visível, sem o botão de importar.
-<strong>Import Vendor Bill</strong> aparece depois de confirmar o pedido.</p>
+nada. Cada linha mostra a série e tem <strong>PDF</strong>, que gera o DANFE ou o
+DANFSE a partir do XML completo, e <strong>Import DF-e</strong>. Pedido cancelado ou
+já faturado esconde a faixa e o botão. Em rascunho ou enviado a faixa
+continua visível, sem o botão de importar. <strong>Import DF-e</strong> aparece
+depois de confirmar o pedido.</p>
 <p>A fatura nasce do XML, ou reaproveita o rascunho já importado, e liga a
 linha do pedido quando o alvo é único: <tt class="docutils literal">xPed</tt> e <tt class="docutils literal">nItemPed</tt>, ou um
 único produto dos dois lados. Uma NFS-e sem produto usa o produto e a
@@ -437,8 +439,8 @@ Purchase Order</strong>. Ele grava o documento nesse pedido, a utilização fica
 <strong>Linked</strong> e o formulário do pedido abre. Nenhum pedido novo é criado e
 a fatura não é importada nesse clique. O pedido pode estar em rascunho;
 a faixa do pedido continua pedindo a confirmação antes de <strong>Import
-Vendor Bill</strong>. Vários pedidos citados abrem uma lista só deles, e o
-vínculo só é gravado no pedido escolhido. Sem <tt class="docutils literal">xPed</tt>, ou sem pedido
+DF-e</strong>. Vários pedidos citados abrem uma lista só deles, e o vínculo só
+é gravado no pedido escolhido. Sem <tt class="docutils literal">xPed</tt>, ou sem pedido
 correspondente, o botão continua <strong>Purchase Order</strong> e cria um pedido
 novo. Pedido cancelado, ou já vinculado a outro documento da caixa, fica
 de fora.</p>

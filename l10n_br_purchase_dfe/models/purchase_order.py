@@ -40,6 +40,10 @@ class PurchaseOrder(models.Model):
         compute="_compute_dfe_candidates",
         string="DF-e Type",
     )
+    dfe_preselected_serie = fields.Char(
+        compute="_compute_dfe_candidates",
+        string="DF-e Series",
+    )
     dfe_preselected_number = fields.Char(
         compute="_compute_dfe_candidates",
         string="DF-e Number",
@@ -88,6 +92,7 @@ class PurchaseOrder(models.Model):
             order.dfe_candidate_count = len(documents)
             order.dfe_eligible_count = len(eligible)
             order.dfe_preselected_type = False
+            order.dfe_preselected_serie = False
             order.dfe_preselected_number = False
             order.dfe_preselected_date = False
             order.dfe_preselected_amount = 0.0
@@ -97,6 +102,7 @@ class PurchaseOrder(models.Model):
                     preselected._fields["fiscal_type"]._description_selection(order.env)
                 )
                 order.dfe_preselected_type = labels.get(preselected.fiscal_type)
+                order.dfe_preselected_serie = preselected.serie
                 order.dfe_preselected_number = preselected.document_number
                 order.dfe_preselected_date = preselected.document_emission_date
                 order.dfe_preselected_amount = preselected.document_amount
@@ -191,6 +197,13 @@ class PurchaseOrder(models.Model):
             raise UserError(_("Choose a DF-e document to import the vendor bill."))
         return self.action_import_dfe_bill(self.dfe_preselected_id)
 
+    def action_pdf_preselected_dfe_bill(self):
+        """Open the PDF of the only eligible inbox document of this order."""
+        self.ensure_one()
+        if not self.dfe_preselected_id:
+            raise UserError(_("Choose a DF-e document to open the PDF."))
+        return self.dfe_preselected_id.make_pdf()
+
     def action_view_dfe_candidates(self):
         """Open the supplier documents. Opening the list changes nothing."""
         self.ensure_one()
@@ -218,6 +231,7 @@ class PurchaseOrder(models.Model):
                 "create": False,
                 "edit": False,
                 "delete": False,
+                "dialog_size": "extra-large",
             },
         }
 
