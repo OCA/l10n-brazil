@@ -513,7 +513,11 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             if line._is_imported():
                 if tax_groups is None:
                     tax_groups = line._tax_groups_by_domain()
-                line._update_imported_tax_amounts(tax_groups)
+                to_update = line._prepare_imported_tax_fields(tax_groups)
+                if line != line._origin:
+                    line.update(to_update)
+                else:
+                    line.write(to_update)
                 continue
             if null_mask is None:
                 null_mask = self._build_null_mask_dict()
@@ -536,32 +540,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             )
             if line.fiscal_operation_line_id:
                 compute_result = line.fiscal_tax_ids.compute_taxes(
-                    company=line._get_company(),
-                    partner=line._get_fiscal_partner(),
-                    product=line.product_id,
-                    price_unit=line.price_unit,
-                    quantity=line.quantity,
-                    uom_id=line.uom_id,
-                    fiscal_price=line.fiscal_price,
-                    fiscal_quantity=line.fiscal_quantity,
-                    uot_id=line.uot_id,
-                    discount_value=line.discount_value,
-                    insurance_value=line.insurance_value,
-                    ii_customhouse_charges=line.ii_customhouse_charges,
-                    ii_iof_value=line.ii_iof_value,
-                    other_value=line.other_value,
-                    freight_value=line.freight_value,
-                    ncm=line.ncm_id,
-                    nbs=line.nbs_id,
-                    nbm=line.nbm_id,
-                    cest=line.cest_id,
-                    operation_line=line.fiscal_operation_line_id,
-                    cfop=line.cfop_id,
-                    icms_origin=line.icms_origin,
-                    icms_cst_id=line.icms_cst_id,
-                    ind_final=line.ind_final,
-                    icms_relief_id=line.icms_relief_id,
-                    reference_date=line._get_fiscal_reference_date(),
+                    **line._get_compute_taxes_kwargs()
                 )
                 to_update.update(line._prepare_tax_fields(compute_result))
             else:
@@ -583,6 +562,37 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                 line.update(to_update)
             else:
                 line.write(to_update)
+
+    def _get_compute_taxes_kwargs(self):
+        self.ensure_one()
+        return {
+            "company": self._get_company(),
+            "partner": self._get_fiscal_partner(),
+            "product": self.product_id,
+            "price_unit": self.price_unit,
+            "quantity": self.quantity,
+            "uom_id": self.uom_id,
+            "fiscal_price": self.fiscal_price,
+            "fiscal_quantity": self.fiscal_quantity,
+            "uot_id": self.uot_id,
+            "discount_value": self.discount_value,
+            "insurance_value": self.insurance_value,
+            "ii_customhouse_charges": self.ii_customhouse_charges,
+            "ii_iof_value": self.ii_iof_value,
+            "other_value": self.other_value,
+            "freight_value": self.freight_value,
+            "ncm": self.ncm_id,
+            "nbs": self.nbs_id,
+            "nbm": self.nbm_id,
+            "cest": self.cest_id,
+            "operation_line": self.fiscal_operation_line_id,
+            "cfop": self.cfop_id,
+            "icms_origin": self.icms_origin,
+            "icms_cst_id": self.icms_cst_id,
+            "ind_final": self.ind_final,
+            "icms_relief_id": self.icms_relief_id,
+            "reference_date": self._get_fiscal_reference_date(),
+        }
 
     def _tax_groups_by_domain(self):
         group_model = self.env["l10n_br_fiscal.tax.group"]
@@ -614,8 +624,32 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                 tax_group = fallback_groups.get(tax_domain, empty_group)
             yield tax_domain, tax, tax_value, tax_group
 
-    def _update_imported_tax_amounts(self, tax_groups):
+    def _get_missing_imported_withholding_taxes(self):
+        """Return the withholding taxes an imported file does not declare.
+
+        The file carries the taxes charged by the supplier, but the
+        withholding is often defined by the recipient: a withholding tax
+        selected on the line without any value in the file keeps being
+        calculated by the fiscal engine instead of being zeroed.
+        """
         self.ensure_one()
+        imported_values = self._get_imported_tax_values()
+        if imported_values is None:
+            return self.env["l10n_br_fiscal.tax"]
+        return self.fiscal_tax_ids.filtered(
+            lambda tax: tax.tax_group_id.tax_withholding
+            and tax.tax_domain not in imported_values
+        )
+
+    def _prepare_imported_tax_fields(self, tax_groups):
+        """Return the tax fields an imported line must carry.
+
+        The values of the file stay authoritative; the withholding taxes the
+        file does not declare are computed by the fiscal engine so a
+        withholding added on the line is neither zeroed nor lost.
+        """
+        self.ensure_one()
+        to_update = {}
         amount_included = amount_not_included = amount_withholding = 0.0
         for _domain, _tax, tax_value, tax_group in self._iter_imported_taxes(
             tax_groups
@@ -628,10 +662,52 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                 amount_included += tax_value
             else:
                 amount_not_included += tax_value
+        missing_withholding = self._get_missing_imported_withholding_taxes()
+        if missing_withholding:
+            compute_result = missing_withholding.compute_taxes(
+                **self._get_compute_taxes_kwargs()
+            )
+            # Keep the per-tax field in sync when the withholding tax was
+            # added through fiscal_tax_ids, but leave its amount fields out:
+            # keeping the domain out of the imported payload lets the fiscal
+            # engine recompute it on every change instead of freezing a value
+            # that would then look like one declared by the file.
+            prepared_fields = self._prepare_tax_fields(
+                compute_result, missing_withholding
+            )
+            to_update.update(
+                {
+                    field: value
+                    for field, value in prepared_fields.items()
+                    if field in FISCAL_TAX_ID_FIELDS and self[field].id != value
+                }
+            )
+            amount_included += compute_result.get("amount_included", 0.0)
+            amount_not_included += compute_result.get("amount_not_included", 0.0)
+            amount_withholding += compute_result.get("amount_withholding", 0.0)
+        to_update.update(
+            {
+                "amount_tax_included": amount_included,
+                "amount_tax_not_included": amount_not_included,
+                "amount_tax_withholding": amount_withholding,
+            }
+        )
+        return to_update
+
+    def _update_imported_tax_amounts(self, tax_groups):
+        self.ensure_one()
+        to_update = self._prepare_imported_tax_fields(tax_groups)
+        # Only the amounts are written from write(): writing the tax value
+        # fields here would re-enter this method.
         to_update = {
-            "amount_tax_included": amount_included,
-            "amount_tax_not_included": amount_not_included,
-            "amount_tax_withholding": amount_withholding,
+            field: value
+            for field, value in to_update.items()
+            if field
+            in (
+                "amount_tax_included",
+                "amount_tax_not_included",
+                "amount_tax_withholding",
+            )
         }
         if self != self._origin:
             self.update(to_update)
@@ -645,7 +721,9 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         fiscal engine again. A line that does not come from an imported
         document returns None, while an imported line without any tax
         returns an empty dict: the difference keeps a missing payload from
-        clearing the taxes of a regular line.
+        clearing the taxes of a regular line. A withholding tax without any
+        value or base in the file is not part of the payload: the recipient
+        defines it, so the fiscal engine still computes it.
         """
         if not self._is_imported():
             return None
@@ -655,6 +733,8 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             base_field = f"{tax_domain}_base"
             base_value = self[base_field] if base_field in self._fields else 0.0
             if not tax and not tax_value and not base_value:
+                continue
+            if tax_group.tax_withholding and not tax_value and not base_value:
                 continue
             imported_values[tax_domain] = {
                 "name": tax.name or tax_group.name,
@@ -667,13 +747,11 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             }
         return imported_values
 
-    def _prepare_tax_fields(self, compute_result):
+    def _prepare_tax_fields(self, compute_result, taxes=None):
         self.ensure_one()
         tax_values = {}
-        if self._is_imported():
-            return tax_values
         computed_taxes = compute_result.get("taxes", {})
-        for tax in self.fiscal_tax_ids:
+        for tax in taxes if taxes is not None else self.fiscal_tax_ids:
             computed_tax = computed_taxes.get(tax.tax_domain, {})
             tax_field_name = f"{tax.tax_domain}_tax_id"
             if hasattr(self, tax_field_name):
