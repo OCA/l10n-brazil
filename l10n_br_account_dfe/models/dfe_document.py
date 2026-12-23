@@ -1,7 +1,8 @@
 # Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo import models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class DfeDocument(models.Model):
@@ -97,3 +98,93 @@ class DfeDocument(models.Model):
             # imported document must match none.
             return domain or [("id", "=", 0)]
         return NotImplemented
+
+    dfe_move_block_reason = fields.Char(
+        compute="_compute_dfe_move_block_reason",
+        help="Why this document cannot complete the vendor bill on screen. "
+        "Empty when the import can proceed.",
+    )
+    dfe_move_is_preselected = fields.Boolean(
+        compute="_compute_dfe_move_block_reason",
+        help="True when this document is the one preselected on the vendor bill.",
+    )
+    dfe_move_show_import = fields.Boolean(
+        compute="_compute_dfe_move_block_reason",
+        help="True when the open vendor bill is a draft and this document "
+        "can complete it.",
+    )
+
+    @api.depends(
+        "document_state",
+        "access_key",
+        "company_id",
+        "fiscal_document_id",
+        "dfe_ids.document_type_dfe",
+        "dfe_ids.attachment_id",
+    )
+    def _compute_dfe_move_block_reason(self):
+        move = self.env["account.move"].browse(
+            self.env.context.get("dfe_account_move_id")
+        )[:1]
+        preselected_id = self.env.context.get("dfe_preselected_id") or False
+        draft_bill = bool(
+            move and move.move_type == "in_invoice" and move.state == "draft"
+        )
+        for record in self:
+            reason = record._get_dfe_move_block_reason(move)
+            record.dfe_move_block_reason = reason
+            record.dfe_move_is_preselected = bool(
+                preselected_id and record.id == preselected_id and not reason
+            )
+            record.dfe_move_show_import = draft_bill and not reason
+
+    def _get_dfe_move_block_reason(self, move=None):
+        """Return why this document cannot complete ``move``.
+
+        A draft bill already on screen is the target, so a shell of that
+        bill is not a second use. Another vendor bill still blocks.
+        """
+        self.ensure_one()
+        state = self.document_state
+        if state == "3":
+            return _("This document was cancelled at the source.")
+        if state == "2":
+            return _("This document was denied at the source.")
+        if state and state != "1":
+            return _("Only an authorized document can be imported.")
+        if not self._has_complete_xml():
+            return _("You can only import a vendor bill when the DF-e is completed.")
+        if "manifestation_status" in self._fields and self.manifestation_status in (
+            "desconhecido",
+            "nao_realizado",
+        ):
+            return _(
+                "This document cannot be imported because the recipient rejected it."
+            )
+        document = self._same_company_fiscal_document()
+        if not document or not document.imported_document:
+            return False
+        bills = document.sudo().move_ids.filtered(
+            lambda bill: bill.move_type in ("in_invoice", "in_refund")
+            and bill.state != "cancel"
+        )
+        if move:
+            bills = bills - move
+        posted = bills.filtered(lambda bill: bill.state == "posted")
+        if posted:
+            return _("This document is already posted on a vendor bill.")
+        if bills:
+            return _("This document is already linked to %(bill)s.") % {
+                "bill": bills[:1].display_name
+            }
+        return False
+
+    def action_import_vendor_bill_for_move(self):
+        """Complete the open draft vendor bill with this inbox document."""
+        self.ensure_one()
+        move = self.env["account.move"].browse(
+            self.env.context.get("dfe_account_move_id")
+        )
+        if not move:
+            raise UserError(_("Open the vendor bill to import this DF-e."))
+        return move.action_import_dfe_document(self)
