@@ -175,6 +175,17 @@ class Cfop(models.Model):
         default="0",
     )
 
+    ind_exc_ibscbs = fields.Selection(
+        selection=[
+            ("0", "0 - No"),
+            ("1", "1 - Yes"),
+        ],
+        string="IBS/CBS Only Taxpayer?",
+        help="Allowed on an NF-e issued by a taxpayer of IBS and CBS only.",
+        required=True,
+        default="0",
+    )
+
     tax_definition_ids = fields.One2many(
         comodel_name="l10n_br_fiscal.tax.definition",
         inverse_name="cfop_id",
