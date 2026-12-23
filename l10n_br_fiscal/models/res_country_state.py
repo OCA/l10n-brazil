@@ -13,3 +13,10 @@ class ResCountryState(models.Model):
         string="Tax Definitions",
         domain="['|', ('state_from_ids', '=', id), ('state_to_ids', '=', id)]",
     )
+
+    icms_difal_inside_base = fields.Boolean(
+        string="DIFAL Base with the Tax Inside",
+        help="The base of the DIFAL owed to this state on a sale to a "
+        "non-taxpayer is grossed up with its internal rate and FCP (LC "
+        "87/1996, art. 13, par. 7). Otherwise the base is the operation value.",
+    )
