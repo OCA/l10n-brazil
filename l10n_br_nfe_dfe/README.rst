@@ -225,7 +225,10 @@ O fluxo padrão permite as seguintes ações:
    oficialmente um evento à SEFAZ (Ciência, Confirmação, Desconhecimento
    ou Operação Não Realizada). Lembre-se: por regras da SEFAZ, o XML
    completo com validade jurídica (``procNFe``) só é liberado para
-   download após uma manifestação de Ciência ou Confirmação.
+   download após uma manifestação de Ciência ou Confirmação. A pesquisa
+   da lista filtra a última manifestação registrada: sem manifestação,
+   ciência, confirmação, desconhecimento e operação não realizada. Um
+   evento ainda em rascunho não entra no filtro.
 2. **Importar como Documento Fiscal:** Disponível apenas quando o XML
    completo já foi baixado. Este botão converte o XML imediatamente em
    um registro de ``l10n_br_fiscal.document``, preenchendo

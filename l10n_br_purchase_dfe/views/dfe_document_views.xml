@@ -83,4 +83,22 @@
             </button>
         </field>
     </record>
+
+    <record id="l10n_br_fiscal_dfe_document_search_purchase" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal_dfe.document.search.purchase</field>
+        <field name="model">l10n_br_fiscal_dfe.document</field>
+        <field
+            name="inherit_id"
+            ref="l10n_br_fiscal_dfe.l10n_br_fiscal_dfe_document_search"
+        />
+        <field name="arch" type="xml">
+            <filter name="utilization_posted" position="before">
+                <filter
+                    name="utilization_linked"
+                    string="Linked"
+                    domain="[('utilization', '=', 'linked')]"
+                />
+            </filter>
+        </field>
+    </record>
 </odoo>

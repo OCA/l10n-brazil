@@ -19,7 +19,7 @@ No topo da listagem, o sistema exibe um painel de status em tempo real da sua co
 
 Ao clicar em um documento na listagem, você poderá identificar a sua situação através das cores (Azul para Resumo, Verde para XML Completo). O fluxo padrão permite as seguintes ações:
 
-1. **Manifestar:** Botão que abre o assistente para você enviar oficialmente um evento à SEFAZ (Ciência, Confirmação, Desconhecimento ou Operação Não Realizada). Lembre-se: por regras da SEFAZ, o XML completo com validade jurídica (`procNFe`) só é liberado para download após uma manifestação de Ciência ou Confirmação.
+1. **Manifestar:** Botão que abre o assistente para você enviar oficialmente um evento à SEFAZ (Ciência, Confirmação, Desconhecimento ou Operação Não Realizada). Lembre-se: por regras da SEFAZ, o XML completo com validade jurídica (`procNFe`) só é liberado para download após uma manifestação de Ciência ou Confirmação. A pesquisa da lista filtra a última manifestação registrada: sem manifestação, ciência, confirmação, desconhecimento e operação não realizada. Um evento ainda em rascunho não entra no filtro.
 2. **Importar como Documento Fiscal:** Disponível apenas quando o XML completo já foi baixado. Este botão converte o XML imediatamente em um registro de `l10n_br_fiscal.document`, preenchendo automaticamente os fornecedores, CFOPs e valores para uso nos módulos de compras e estoque.
 3. **Download PDF:** Utiliza os dados do XML para gerar e baixar o arquivo PDF do DANFE.
 4. **Pesquisa Específica:** No painel superior das listagens, você encontra o assistente de busca específica. Ele permite pular o sequencial de NSU e forçar a requisição pontual de uma NF-e utilizando apenas a sua **Chave de Acesso** (44 dígitos), ideal para notas de recebimento urgente.
