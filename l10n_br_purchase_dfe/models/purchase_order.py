@@ -61,21 +61,32 @@ class PurchaseOrder(models.Model):
         string="DF-e Amount",
         currency_field="dfe_preselected_currency_id",
     )
+    dfe_show_link = fields.Boolean(
+        compute="_compute_dfe_candidates",
+        help="True when the only eligible DF-e can be linked to this order.",
+    )
+    dfe_show_fill = fields.Boolean(
+        compute="_compute_dfe_candidates",
+        help="True when this draft order can be filled from the only eligible DF-e.",
+    )
     dfe_line_warning = fields.Char(
         help="Purchase lines left without a DF-e line after the last import.",
     )
 
-    @api.depends("partner_id", "company_id")
+    @api.depends("partner_id", "company_id", "state", "dfe_document_id")
     def _compute_dfe_candidates(self):
         for order in self:
             documents = order._supplier_dfe_documents()
-            # The link block depends on which order is on screen. A link to
-            # this order is not a block, so the same bill can be imported again.
+            # The bill block depends on which order is on screen. A link to
+            # this order is not a block, so the same bill can be imported
+            # again. Another note stays blocked while this order is linked.
             documents.invalidate_recordset(
                 [
                     "dfe_bill_block_reason",
                     "dfe_is_preselected",
                     "dfe_show_import_bill",
+                    "dfe_show_link",
+                    "dfe_show_fill",
                 ]
             )
             contextual = documents.with_context(
@@ -97,6 +108,8 @@ class PurchaseOrder(models.Model):
             order.dfe_preselected_date = False
             order.dfe_preselected_amount = 0.0
             order.dfe_preselected_currency_id = order.currency_id
+            order.dfe_show_link = False
+            order.dfe_show_fill = False
             if preselected:
                 labels = dict(
                     preselected._fields["fiscal_type"]._description_selection(order.env)
@@ -108,6 +121,14 @@ class PurchaseOrder(models.Model):
                 order.dfe_preselected_amount = preselected.document_amount
                 order.dfe_preselected_currency_id = (
                     preselected.currency_id or order.currency_id
+                )
+                link_reason = preselected._get_dfe_link_block_reason(order)
+                already_linked = order.dfe_document_id == preselected
+                order.dfe_show_link = not link_reason
+                order.dfe_show_fill = (
+                    order.state in ("draft", "sent")
+                    and preselected._has_complete_xml()
+                    and (not link_reason or already_linked)
                 )
 
     def _supplier_digits(self):
@@ -161,6 +182,77 @@ class PurchaseOrder(models.Model):
         if self not in document._purchase_orders_cited_by_xml():
             raise UserError(_("This purchase order is not referenced by the DF-e."))
         return document._link_cited_purchase_order(self)
+
+    def action_link_dfe(self, document):
+        """Attach an inbox document to this order and leave the lines unchanged.
+
+        The buyer chooses the document on the order. ``xPed`` is not
+        required. Linking does not create a vendor bill.
+        """
+        self.ensure_one()
+        document.ensure_one()
+        if self.state == "cancel":
+            raise UserError(_("A cancelled purchase order cannot be linked to a DF-e."))
+        if document not in self._supplier_dfe_documents():
+            raise UserError(
+                _("This DF-e does not belong to the supplier of this purchase order.")
+            )
+        reason = document.with_env(self.env)._get_dfe_link_block_reason(self)
+        if reason:
+            raise UserError(reason)
+        self.dfe_document_id = document
+        return True
+
+    def action_link_preselected_dfe(self):
+        """Link the only eligible inbox document of this order."""
+        self.ensure_one()
+        if not self.dfe_preselected_id:
+            raise UserError(_("Choose a DF-e document to link to this purchase order."))
+        return self.action_link_dfe(self.dfe_preselected_id)
+
+    def action_fill_dfe(self, document):
+        """Open the preview that fills this draft order from the DF-e.
+
+        Confirming the preview writes the XML lines. It does not create
+        a vendor bill.
+        """
+        self.ensure_one()
+        document.ensure_one()
+        if self.state not in ("draft", "sent"):
+            raise UserError(
+                _("Fill the purchase order from the DF-e while it is still a draft.")
+            )
+        if document not in self._supplier_dfe_documents():
+            raise UserError(
+                _("This DF-e does not belong to the supplier of this purchase order.")
+            )
+        reason = document.with_env(self.env)._get_dfe_link_block_reason(self)
+        if reason and self.dfe_document_id != document:
+            raise UserError(reason)
+        if not document._has_complete_xml():
+            raise UserError(
+                _("You can only fill a purchase order when the DF-e is completed.")
+            )
+        values = self.env["l10n_br_fiscal_dfe.purchase.wizard"]._values_from_document(
+            document
+        )
+        values["purchase_order_id"] = self.id
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(values)
+        return {
+            "name": _("Fill Purchase Order"),
+            "type": "ir.actions.act_window",
+            "res_model": "l10n_br_fiscal_dfe.purchase.wizard",
+            "view_mode": "form",
+            "res_id": wizard.id,
+            "target": "new",
+        }
+
+    def action_fill_preselected_dfe(self):
+        """Fill this draft order from the only eligible inbox document."""
+        self.ensure_one()
+        if not self.dfe_preselected_id:
+            raise UserError(_("Choose a DF-e document to fill this purchase order."))
+        return self.action_fill_dfe(self.dfe_preselected_id)
 
     def action_import_dfe_bill(self, document):
         """Import the vendor bill of an inbox document onto this order.
@@ -263,37 +355,35 @@ class PurchaseOrder(models.Model):
                 invoice_line.name = name
             if fiscal and fiscal.name != name:
                 fiscal.name = name
+        self._apply_dfe_purchase_products(move)
         return move
 
     def _complete_dfe_fiscal_lines(self, fiscal_document):
-        """Fill a service line that arrived without a product.
+        """Use the purchase product when the DF-e target is unique.
 
-        NFS-e lines often have a description and no product. When this
-        order has a single product line, or ``xPed`` and ``nItemPed``
-        point at one line, that product and its unit are used. The XML
-        price and description stay. Two purchase lines do not guess.
+        An NFS-e often arrives with a description and either no product
+        or the company default. When this order has a single product
+        line, or ``xPed`` and ``nItemPed`` point at one line, that
+        product and its unit are used. The XML price and description
+        stay. Two purchase lines do not guess.
         """
         self.ensure_one()
         if not fiscal_document:
             return
         lines = fiscal_document.fiscal_line_ids
-        missing = lines.filtered(lambda line: not line.product_id)
         purchase_lines = self.order_line.filtered(
             lambda line: not line.display_type and line.product_id
         )
         for line in lines:
             vals = {}
             product = line.product_id
-            target = self.env["purchase.order.line"]
-            if not product:
-                target = self._purchase_line_for_unmapped_dfe_line(
-                    line, missing, purchase_lines
-                )
-                if target:
-                    product = target.product_id
+            target = self._purchase_line_for_dfe_product(line, lines, purchase_lines)
+            if target:
+                product = target.product_id
+                if line.product_id != product:
                     vals["product_id"] = product.id
-                    if not line.uom_id and target.product_uom:
-                        vals["uom_id"] = target.product_uom.id
+                if target.product_uom and line.uom_id != target.product_uom:
+                    vals["uom_id"] = target.product_uom.id
             if product and not line.uom_id and "uom_id" not in vals:
                 uom = product.uom_po_id or product.uom_id
                 if uom:
@@ -311,9 +401,54 @@ class PurchaseOrder(models.Model):
             if restore:
                 line.write(restore)
 
-    def _purchase_line_for_unmapped_dfe_line(
-        self, fiscal_line, missing, purchase_lines
-    ):
+    def _apply_dfe_purchase_products(self, move):
+        """Put the unique purchase product on the draft bill line.
+
+        A bill imported before the buyer chose the product still holds
+        the company default. Reusing that draft writes the purchase
+        product and keeps the XML description and price.
+        """
+        self.ensure_one()
+        if not move or move.state != "draft":
+            return
+        fiscal_document = move.fiscal_document_id
+        self._complete_dfe_fiscal_lines(fiscal_document)
+        invoice_lines = move.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        purchase_lines = self.order_line.filtered(
+            lambda line: not line.display_type and line.product_id
+        )
+        fiscal_lines = (
+            fiscal_document.fiscal_line_ids if fiscal_document else invoice_lines
+        )
+        for invoice_line in invoice_lines:
+            fiscal = invoice_line.fiscal_document_line_id
+            source = fiscal or invoice_line
+            match_lines = fiscal_lines if fiscal else invoice_lines
+            target = self._purchase_line_for_dfe_product(
+                source, match_lines, purchase_lines
+            )
+            if not target and len(invoice_lines) == 1 and len(purchase_lines) == 1:
+                target = purchase_lines
+            if not target or invoice_line.product_id == target.product_id:
+                continue
+            name = invoice_line.name
+            price = invoice_line.price_unit
+            vals = {"product_id": target.product_id.id}
+            if target.product_uom:
+                vals["product_uom_id"] = target.product_uom.id
+            invoice_line.write(vals)
+            restore = {}
+            if name and invoice_line.name != name:
+                restore["name"] = name
+            if price and invoice_line.price_unit != price:
+                restore["price_unit"] = price
+            if restore:
+                invoice_line.write(restore)
+
+    def _purchase_line_for_dfe_product(self, fiscal_line, fiscal_lines, purchase_lines):
+        """Purchase line that supplies the internal product of this DF-e line."""
         self.ensure_one()
         xped = ""
         item = ""
@@ -323,7 +458,11 @@ class PurchaseOrder(models.Model):
         targets = self._xped_purchase_lines(xped, item)
         if xped and item and len(targets) == 1:
             return targets
-        if len(missing) == 1 and fiscal_line in missing and len(purchase_lines) == 1:
+        if (
+            len(fiscal_lines) == 1
+            and fiscal_line in fiscal_lines
+            and len(purchase_lines) == 1
+        ):
             return purchase_lines
         return self.env["purchase.order.line"]
 

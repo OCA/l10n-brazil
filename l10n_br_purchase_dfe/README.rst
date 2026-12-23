@@ -70,23 +70,36 @@ gera pedido.
 
 No pedido de compra ainda sem fatura, uma faixa abaixo do status mostra
 as NF-e e NFS-e elegíveis daquele fornecedor. Com um único documento, a
-faixa traz tipo, série, número, data, valor, **PDF** e **Import DF-e**.
-Com vários, a faixa informa a quantidade e **Choose DF-e** abre a lista.
+faixa traz tipo, série, número, data, valor, **PDF**, **Link DF-e** e,
+no rascunho, **Fill from DF-e**. **Import DF-e** aparece depois de
+confirmar o pedido. Com vários, a faixa informa a quantidade e **Choose
+DF-e** abre a lista.
+
+**Link DF-e** só grava a nota no pedido. As linhas permanecem como o
+comprador lançou, e a fatura não é criada. O ``xPed`` não é exigido
+nesse clique. **Fill from DF-e** abre a prévia e, na confirmação, grava
+fornecedor, linhas, quantidade, preço e impostos no rascunho, sem criar
+fatura. Se o rascunho já tiver linhas, a prévia avisa que a confirmação
+as substitui.
 
 O botão **DF-e**, ao lado das faturas, abre a lista completa. Bloqueadas
 aparecem com o motivo e sem o botão de importar. Abrir a lista não grava
 nada. Cada linha mostra a série e tem **PDF**, que gera o DANFE ou o
-DANFSE a partir do XML completo, e **Import DF-e**. Pedido cancelado ou
-já faturado esconde a faixa e o botão. Em rascunho ou enviado a faixa
-continua visível, sem o botão de importar. **Import DF-e** aparece
-depois de confirmar o pedido.
+DANFSE a partir do XML completo, **Link DF-e**, **Fill from DF-e** no
+rascunho e **Import DF-e** no pedido confirmado. Quando o pedido já está
+vinculado a uma nota, **Import DF-e** fica só nessa nota. As outras do
+mesmo fornecedor continuam na lista, com o motivo, e o PDF segue
+disponível. Pedido cancelado ou já faturado esconde a faixa e o botão.
+Em rascunho ou enviado a faixa continua visível, sem o botão de
+importar.
 
 A fatura nasce do XML, ou reaproveita o rascunho já importado, e liga a
-linha do pedido quando o alvo é único: ``xPed`` e ``nItemPed``, ou um
-único produto dos dois lados. Uma NFS-e sem produto usa o produto e a
-unidade dessa única linha do pedido, e mantém o preço do XML. Valor
-parecido não casa. Linha sem par fica sem vínculo, e o pedido avisa as
-linhas que sobraram.
+linha do pedido quando o alvo é único: ``xPed`` e ``nItemPed``, ou uma
+única linha dos dois lados. Nesse caso a fatura usa o produto da linha
+do pedido, inclusive quando a NFS-e já tinha recebido o produto padrão
+da empresa. O preço e a descrição do XML permanecem. Duas linhas no
+pedido não escolhem o produto. Valor parecido não casa. Linha sem par
+fica sem vínculo, e o pedido avisa as linhas que sobraram.
 
 Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para **Available**.

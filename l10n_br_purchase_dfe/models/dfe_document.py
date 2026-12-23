@@ -51,6 +51,16 @@ class DfeDocument(models.Model):
         help="True when the open purchase order is confirmed and this "
         "document can become its vendor bill.",
     )
+    dfe_show_link = fields.Boolean(
+        compute="_compute_dfe_bill_block_reason",
+        help="True when this document can be linked to the purchase order "
+        "currently open, without creating a vendor bill.",
+    )
+    dfe_show_fill = fields.Boolean(
+        compute="_compute_dfe_bill_block_reason",
+        help="True when the open purchase order is still a draft and this "
+        "document can fill it, without creating a vendor bill.",
+    )
     utilization = fields.Selection(
         selection_add=[("linked", "Linked")],
         help="Available while the document is still authorized at the "
@@ -98,6 +108,7 @@ class DfeDocument(models.Model):
         "company_id",
         "fiscal_document_id",
         "purchase_order_ids.state",
+        "purchase_order_ids.dfe_document_id",
         "dfe_ids.document_type_dfe",
         "dfe_ids.attachment_id",
     )
@@ -110,19 +121,31 @@ class DfeDocument(models.Model):
             "purchase",
             "done",
         )
+        draft = self.env.context.get("dfe_purchase_order_state") in ("draft", "sent")
         for record in self:
             reason = record._get_dfe_bill_block_reason(order)
+            link_reason = record._get_dfe_link_block_reason(order)
             record.dfe_bill_block_reason = reason
             record.dfe_is_preselected = bool(
                 preselected_id and record.id == preselected_id and not reason
             )
             record.dfe_show_import_bill = confirmed and not reason
+            already_linked = bool(order) and order.dfe_document_id == record
+            record.dfe_show_link = bool(order) and not link_reason
+            record.dfe_show_fill = (
+                bool(order)
+                and draft
+                and record._has_complete_xml()
+                and (not link_reason or already_linked)
+            )
 
     def _get_dfe_bill_block_reason(self, order=None):
         """Return why this document cannot become a vendor bill of ``order``.
 
         A link to ``order`` itself is not a block: importing again reuses
-        the bill. A link to another open purchase order is.
+        the bill. A link to another open purchase order is. When ``order``
+        is already linked to a different document, the other notes stay
+        visible and cannot be imported onto that order.
         """
         self.ensure_one()
         state = self.document_state
@@ -152,7 +175,83 @@ class DfeDocument(models.Model):
             return _("This document is already linked to %(order)s.") % {
                 "order": orders[:1].display_name
             }
+        if order and order.dfe_document_id and order.dfe_document_id != self:
+            return _("This purchase order is already linked to %(document)s.") % {
+                "document": order.dfe_document_id.display_name
+            }
         return False
+
+    def _get_dfe_link_block_reason(self, order=None):
+        """Return why this document cannot be linked to ``order``.
+
+        Linking does not need the complete XML. A document already linked
+        to ``order`` is not offered again. A link to another open order is
+        a block.
+        """
+        self.ensure_one()
+        if not order:
+            return _("Open the purchase order to link this DF-e.")
+        if order.state == "cancel":
+            return _("A cancelled purchase order cannot be linked to a DF-e.")
+        if order.dfe_document_id and order.dfe_document_id != self:
+            return _("This purchase order is already linked to %(document)s.") % {
+                "document": order.dfe_document_id.display_name
+            }
+        if order.dfe_document_id == self:
+            return _("This document is already linked to this purchase order.")
+        state = self.document_state
+        if state == "3":
+            return _("This document was cancelled at the source.")
+        if state == "2":
+            return _("This document was denied at the source.")
+        if state and state != "1":
+            return _("Only an authorized document can be linked.")
+        document = self._same_company_fiscal_document()
+        utilization_from_bills = getattr(document, "dfe_utilization_from_bills", None)
+        if document and utilization_from_bills and utilization_from_bills() == "posted":
+            return _("This document is already posted on a vendor bill.")
+        if "manifestation_status" in self._fields and self.manifestation_status in (
+            "desconhecido",
+            "nao_realizado",
+        ):
+            return _(
+                "This document cannot be linked because the recipient rejected it."
+            )
+        orders = self._open_purchase_orders() - order
+        if orders:
+            return _("This document is already linked to %(order)s.") % {
+                "order": orders[:1].display_name
+            }
+        return False
+
+    def action_link_dfe_for_purchase(self):
+        """Link this document to the purchase order currently open."""
+        self.ensure_one()
+        order = self.env["purchase.order"].browse(
+            self.env.context.get("purchase_order_id")
+        )
+        if not order:
+            raise UserError(_("Open the purchase order to link this DF-e."))
+        order.action_link_dfe(self)
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Purchase Order"),
+            "res_model": "purchase.order",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "res_id": order.id,
+            "target": "current",
+        }
+
+    def action_fill_purchase_order_from_dfe(self):
+        """Open the preview that fills the open draft purchase order."""
+        self.ensure_one()
+        order = self.env["purchase.order"].browse(
+            self.env.context.get("purchase_order_id")
+        )
+        if not order:
+            raise UserError(_("Open the purchase order to fill it from this DF-e."))
+        return order.action_fill_dfe(self)
 
     def action_import_vendor_bill_for_purchase(self):
         """Import this document as the vendor bill of the purchase order."""

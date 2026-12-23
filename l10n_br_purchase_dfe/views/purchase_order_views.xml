@@ -16,6 +16,8 @@
                 <field name="dfe_eligible_count" invisible="1" />
                 <field name="dfe_preselected_id" invisible="1" />
                 <field name="dfe_preselected_currency_id" invisible="1" />
+                <field name="dfe_show_link" invisible="1" />
+                <field name="dfe_show_fill" invisible="1" />
                 <div
                     class="alert alert-info d-flex align-items-center flex-wrap gap-2 mb-0"
                     role="status"
@@ -34,9 +36,6 @@
                         <field name="dfe_preselected_number" nolabel="1" />
                         <field name="dfe_preselected_date" nolabel="1" />
                         <field name="dfe_preselected_amount" nolabel="1" />
-                        <span invisible="state in ('purchase', 'done')">
-                            Confirm the purchase order to import this vendor bill.
-                        </span>
                         <button
                             name="action_pdf_preselected_dfe_bill"
                             type="object"
@@ -44,6 +43,22 @@
                             class="btn btn-secondary"
                             icon="fa-file-pdf-o"
                             groups="purchase.group_purchase_user"
+                        />
+                        <button
+                            name="action_link_preselected_dfe"
+                            type="object"
+                            string="Link DF-e"
+                            class="btn btn-secondary"
+                            groups="purchase.group_purchase_user"
+                            invisible="not dfe_show_link"
+                        />
+                        <button
+                            name="action_fill_preselected_dfe"
+                            type="object"
+                            string="Fill from DF-e"
+                            class="btn btn-secondary"
+                            groups="purchase.group_purchase_user"
+                            invisible="not dfe_show_fill"
                         />
                         <button
                             name="action_import_preselected_dfe_bill"
@@ -127,18 +142,28 @@
                 edit="false"
                 decoration-info="dfe_is_preselected"
             >
-                <field name="fiscal_type" />
-                <field name="serie" />
-                <field name="document_number" string="Number" />
-                <field name="document_emission_date" string="Date" />
-                <field name="document_amount" string="Amount" />
-                <field name="currency_id" column_invisible="1" />
                 <button
                     name="make_pdf"
                     type="object"
                     string="PDF"
                     icon="fa-file-pdf-o"
                     groups="purchase.group_purchase_user"
+                />
+                <button
+                    name="action_link_dfe_for_purchase"
+                    type="object"
+                    string="Link DF-e"
+                    icon="fa-link"
+                    groups="purchase.group_purchase_user"
+                    invisible="not dfe_show_link"
+                />
+                <button
+                    name="action_fill_purchase_order_from_dfe"
+                    type="object"
+                    string="Fill from DF-e"
+                    icon="fa-pencil"
+                    groups="purchase.group_purchase_user"
+                    invisible="not dfe_show_fill"
                 />
                 <button
                     name="action_import_vendor_bill_for_purchase"
@@ -148,10 +173,18 @@
                     groups="purchase.group_purchase_user"
                     invisible="dfe_bill_block_reason or not dfe_show_import_bill"
                 />
+                <field name="fiscal_type" />
+                <field name="serie" />
+                <field name="document_number" string="Number" />
+                <field name="document_emission_date" string="Date" />
+                <field name="document_amount" string="Amount" />
+                <field name="currency_id" column_invisible="1" />
                 <field name="utilization" />
                 <field name="dfe_bill_block_reason" string="Reason" />
                 <field name="dfe_is_preselected" column_invisible="1" />
                 <field name="dfe_show_import_bill" column_invisible="1" />
+                <field name="dfe_show_link" column_invisible="1" />
+                <field name="dfe_show_fill" column_invisible="1" />
             </list>
         </field>
     </record>

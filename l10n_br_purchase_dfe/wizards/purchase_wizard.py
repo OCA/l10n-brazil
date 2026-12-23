@@ -14,6 +14,13 @@ class DfePurchaseWizard(models.TransientModel):
         required=True,
         readonly=True,
     )
+    purchase_order_id = fields.Many2one(
+        comodel_name="purchase.order",
+        string="Purchase Order",
+        readonly=True,
+        help="Draft order filled by this preview. Empty when the preview "
+        "creates a new purchase order.",
+    )
     company_id = fields.Many2one(
         related="dfe_document_id.company_id",
     )
@@ -42,7 +49,13 @@ class DfePurchaseWizard(models.TransientModel):
     )
     warning = fields.Char(compute="_compute_warning")
 
-    @api.depends("line_ids.product_id", "line_ids.name", "partner_id")
+    @api.depends(
+        "line_ids.product_id",
+        "line_ids.name",
+        "partner_id",
+        "purchase_order_id",
+        "purchase_order_id.order_line",
+    )
     def _compute_warning(self):
         for wizard in self:
             missing = wizard.line_ids.filtered(lambda line: not line.product_id)
@@ -54,6 +67,10 @@ class DfePurchaseWizard(models.TransientModel):
                 wizard.warning = _("Map a product for: %(names)s") % {
                     "names": ", ".join(missing.mapped("name"))
                 }
+            elif wizard.purchase_order_id.order_line:
+                wizard.warning = _(
+                    "Confirming replaces the current purchase order lines."
+                )
             else:
                 wizard.warning = False
 
@@ -182,12 +199,15 @@ class DfePurchaseWizard(models.TransientModel):
         }
 
     def action_confirm(self):
-        """Create one draft purchase order and open it.
+        """Create one draft purchase order, or fill the open draft, and open it.
 
         A second confirmation reopens the order already linked to the
-        document instead of creating another one.
+        document instead of creating another one. Filling an existing
+        draft writes the preview lines and does not create a vendor bill.
         """
         self.ensure_one()
+        if self.purchase_order_id:
+            return self._fill_purchase_order()
         document = self.dfe_document_id
         orders = document._open_purchase_orders()
         if orders:
@@ -198,6 +218,12 @@ class DfePurchaseWizard(models.TransientModel):
         cited = document._action_for_cited_purchase_orders()
         if cited:
             return cited
+        self._check_preview_ready()
+        order = self._create_purchase_order()
+        return document._action_open_purchase_orders(order)
+
+    def _check_preview_ready(self):
+        self.ensure_one()
         if not self.partner_id:
             raise UserError(
                 _("Match the supplier before generating the purchase order.")
@@ -210,7 +236,53 @@ class DfePurchaseWizard(models.TransientModel):
                 _("Map a product for: %(names)s")
                 % {"names": ", ".join(missing.mapped("name"))}
             )
-        order = self._create_purchase_order()
+
+    def _fill_purchase_order(self):
+        """Write the preview onto the draft order and leave the bill uncreated."""
+        self.ensure_one()
+        order = self.purchase_order_id
+        document = self.dfe_document_id
+        if order.state not in ("draft", "sent"):
+            raise UserError(
+                _("Fill the purchase order from the DF-e while it is still a draft.")
+            )
+        if order.partner_id != self.partner_id:
+            raise UserError(_("The DF-e supplier must match the purchase order."))
+        reason = document.with_env(self.env)._get_dfe_link_block_reason(order)
+        if reason and order.dfe_document_id != document:
+            raise UserError(reason)
+        self._check_preview_ready()
+        order.order_line.unlink()
+        order.write(
+            {
+                "fiscal_operation_id": self.fiscal_operation_id.id,
+                "dfe_document_id": document.id,
+                "partner_ref": document.document_number or document.access_key,
+                "origin": document.access_key,
+                "order_line": [
+                    Command.create(
+                        self._purchase_line_values(
+                            line,
+                            document.document_emission_date or fields.Datetime.now(),
+                        )
+                    )
+                    for line in self.line_ids
+                ],
+            }
+        )
+        for order_line, wizard_line, taxes in zip(
+            order.order_line,
+            self.line_ids,
+            self._purchase_line_taxes(),
+            strict=True,
+        ):
+            order_line.write(
+                {
+                    "price_unit": wizard_line.price_unit,
+                    "name": wizard_line.name,
+                }
+            )
+            order_line._apply_dfe_fiscal_taxes(taxes)
         return document._action_open_purchase_orders(order)
 
     def _create_purchase_order(self):
