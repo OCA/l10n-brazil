@@ -992,6 +992,7 @@ class TestDfePurchaseOrder(TransactionCase):
             second.with_context(lang="en_US").action_link_dfe(document)
         self.assertFalse(second.dfe_document_id)
 
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_filling_a_draft_writes_the_preview_and_does_not_create_a_bill(self):
         supplier = self._supplier()
         document = self._inbox(
@@ -1364,6 +1365,7 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(bill.invoice_line_ids.name, "SERVICO MOCK")
         self.assertFalse(order.dfe_line_warning)
 
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_generated_lines_keep_the_dfe_item_when_the_product_changes(self):
         supplier = self._supplier()
         first = self.env["product.product"].create(
@@ -1461,6 +1463,7 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(bill_lines[1].price_unit, 20.0)
         self.assertFalse(order.dfe_line_warning)
 
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_a_removed_generated_line_is_not_guessed_on_import(self):
         supplier = self._supplier()
         first = self.env["product.product"].create(
