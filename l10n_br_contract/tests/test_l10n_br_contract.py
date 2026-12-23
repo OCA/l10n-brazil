@@ -183,6 +183,8 @@ class TestL10nBrContract(TransactionCase):
         disabled_computes = {
             "_compute_price_unit_fiscal",
             "_compute_product_fiscal_fields",
+            "_compute_service_type_id",
+            "_compute_city_taxation_code_id",
             "_compute_fiscal_quantity",
             "_compute_fiscal_price",
             "_compute_fiscal_tax_ids",
