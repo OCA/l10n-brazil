@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
+"Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,6 +16,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "%(name)s still has %(count)s open divergences. Handle or ignore them before "
 "closing the local review."
@@ -24,6 +25,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "%(service)s increment applied. New lines: %(created)s. Updated lines: "
 "%(updated)s."
@@ -32,6 +34,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid ""
 "A discarded request cannot be transmitted again. Open a new request for the "
 "same service."
@@ -94,6 +97,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid "An ignored divergence must keep the reason."
 msgstr ""
 
@@ -118,6 +122,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid "Assessed and booked values cannot be edited."
 msgstr ""
 
@@ -171,6 +176,7 @@ msgstr ""
 
 #. module: l10n_br_assisted_assessment
 #: model:ir.actions.server,name:l10n_br_assisted_assessment.ir_cron_check_deadlines_ir_actions_server
+#: model:ir.cron,cron_name:l10n_br_assisted_assessment.ir_cron_check_deadlines
 msgid "Assisted Assessment: warn about and expire deadlines"
 msgstr ""
 
@@ -280,6 +286,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "Close the local review or adjust the assessment by %s. Without a "
 "manifestation the presented balance is presumed correct."
@@ -447,6 +454,7 @@ msgstr ""
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
 #: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_discard_form
 #: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_request_form
+#, python-format
 msgid "Discard Request"
 msgstr ""
 
@@ -498,6 +506,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid "Divergences can only be removed by reconciling again."
 msgstr ""
 
@@ -541,6 +550,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "Download both directions, or mark the missing one as absent, before closing "
 "the local review of %s."
@@ -549,6 +559,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "Download both directions, or mark the missing one as absent, before "
 "reconciling %s."
@@ -557,6 +568,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid "Download the assessment before reconciling %s."
 msgstr ""
 
@@ -581,6 +593,7 @@ msgstr ""
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
 #: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_form
 #: model_terms:ir.ui.view,arch_db:l10n_br_assisted_assessment.view_assessment_divergence_list
+#, python-format
 msgid "Edit Reason"
 msgstr ""
 
@@ -639,6 +652,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
 #: code:addons/l10n_br_assisted_assessment/wizards/divergence_ignore.py:0
+#, python-format
 msgid ""
 "Explain why this divergence is ignored before closing the local review "
 "without fixing it."
@@ -648,6 +662,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
 #: code:addons/l10n_br_assisted_assessment/wizards/request_discard.py:0
+#, python-format
 msgid "Explain why this request is discarded."
 msgstr ""
 
@@ -799,6 +814,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid "Ignore Divergence"
 msgstr ""
 
@@ -836,6 +852,17 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #: model:ir.model.fields.selection,name:l10n_br_assisted_assessment.selection__l10n_br_assisted_assessment_divergence__suggested_action__debit_note
 msgid "Issue debit note"
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_bookkeeping_line____last_update
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence____last_update
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_divergence_ignore____last_update
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_line____last_update
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period____last_update
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request____last_update
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request_discard____last_update
+msgid "Last Modified on"
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
@@ -897,6 +924,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid ""
 "Link the credit or debit note that adjusts this row, or explain the "
 "treatment in the notes, before marking the divergence as handled."
@@ -905,6 +933,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid ""
 "Link the fiscal document that registers this access key before marking the "
 "divergence as handled."
@@ -933,9 +962,15 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "Local review closed. This does not confirm the assessment at the tax "
 "administration."
+msgstr ""
+
+#. module: l10n_br_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__message_main_attachment_id
+msgid "Main Attachment"
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
@@ -988,6 +1023,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_line.py:0
+#, python-format
 msgid "New"
 msgstr ""
 
@@ -1024,6 +1060,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid ""
 "No transport module is installed for %s. Install the transport addon or "
 "import the payload manually."
@@ -1069,18 +1106,23 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid "Only an assessment manager can decide on a divergence."
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "Only an assessment manager can discard an open request."
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "Only an open request can be discarded."
 msgstr ""
 
@@ -1206,11 +1248,6 @@ msgid "Processing time estimated by the tax administration."
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
-#: model:ir.model.fields,field_description:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_period__rating_ids
-msgid "Ratings"
-msgstr ""
-
-#. module: l10n_br_assisted_assessment
 #: model:ir.model.fields,help:l10n_br_assisted_assessment.field_l10n_br_assisted_assessment_request__payload
 msgid "Raw payload downloaded from the tax administration."
 msgstr ""
@@ -1250,6 +1287,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid "Reconcile %s before closing the local review."
 msgstr ""
 
@@ -1295,6 +1333,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "Request %(request)s did not return data for this period. The answer covered "
 "%(periods)s."
@@ -1303,18 +1342,21 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid "Request %s did not return data for this period."
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "Request %s has no payload to apply."
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "Request %s has no signed URL to download from."
 msgstr ""
 
@@ -1398,6 +1440,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid "Review the assisted assessment of %s"
 msgstr ""
 
@@ -1409,6 +1452,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid "Review the increment applied after confirmation of %s"
 msgstr ""
 
@@ -1430,6 +1474,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid "Service %s does not produce assessment lines."
 msgstr ""
 
@@ -1504,12 +1549,14 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid "The assessment period %s is not in the YYYY-MM format."
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid ""
 "The daily quota of %(quota)s calls for the %(service)s endpoint has been "
 "used. Try again tomorrow."
@@ -1518,6 +1565,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "The deadline expired without closing the local review. Whether the tax "
 "credit is constituted is decided at the tax administration."
@@ -1526,18 +1574,21 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid "The fiscal document access key does not match the assessment line."
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid "The local review of %s is closed. A divergence can no longer be added."
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "The local review of %s is closed. The balance to recover can no longer be "
 "changed."
@@ -1546,6 +1597,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_divergence.py:0
+#, python-format
 msgid ""
 "The local review of %s is closed. This divergence can no longer be changed."
 msgstr ""
@@ -1553,12 +1605,14 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "The refreshed signed URL of %s is already expired. Try again later."
 msgstr ""
 
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "The tax administration changed %(name)s after confirmation. New lines: "
 "%(created)s. Updated lines: %(updated)s."
@@ -1567,6 +1621,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "The tax administration sent new %(service)s data after this assessment was "
 "confirmed."
@@ -1575,6 +1630,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "The tribute and the period of %s are already in use. Create another "
 "assessment instead of changing them."
@@ -1588,6 +1644,7 @@ msgstr ""
 #. module: l10n_br_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "There is already an open %(service)s request for %(tribute)s. Download or "
 "apply %(name)s before opening another one."
