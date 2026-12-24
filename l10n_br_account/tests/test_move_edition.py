@@ -767,6 +767,43 @@ class TestMoveEdition(TransactionCase):
         for line in tax_lines:
             self.assertEqual(line.amount_currency, tax_amounts[line.id])
 
+    def test_create_maps_fiscal_taxes_once(self):
+        """Creating an invoice line must map its fiscal taxes only once."""
+        self._setup_fiscal_user()
+        fiscal_operation = self.env.ref("l10n_br_fiscal.fo_venda")
+        operation_line = self.env.ref("l10n_br_fiscal.fo_venda_venda")
+        operation_line_class = type(self.env["l10n_br_fiscal.operation.line"])
+
+        with mock.patch.object(
+            operation_line_class,
+            "map_fiscal_taxes",
+            side_effect=operation_line_class.map_fiscal_taxes,
+            autospec=True,
+        ) as mocked:
+            move = self.env["account.move"].create(
+                {
+                    "move_type": "out_invoice",
+                    "partner_id": self.env.ref(
+                        "l10n_br_base.res_partner_cliente1_sp"
+                    ).id,
+                    "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+                    "fiscal_operation_id": fiscal_operation.id,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "product_id": self.product_id.id,
+                                "price_unit": 100.0,
+                                "fiscal_operation_id": fiscal_operation.id,
+                                "fiscal_operation_line_id": operation_line.id,
+                            }
+                        )
+                    ],
+                }
+            )
+
+        mocked.assert_called_once()
+        self.assertTrue(move.invoice_line_ids.tax_ids)
+
     def test_payment_term_on_saved_draft_without_operation_line(self):
         """Choosing a payment term on a saved invoice whose line has no
         operation line keeps the receivable at the invoice total."""
