@@ -4,7 +4,7 @@
 {
     "name": "Brazilian CBS Assisted Assessment Transport",
     "summary": "Receita Federal transport for the CBS assisted assessment APIs",
-    "version": "18.0.1.0.0",
+    "version": "16.0.1.0.0",
     "license": "AGPL-3",
     "author": "Escodoo, Odoo Community Association (OCA)",
     "maintainers": ["marcelsavegnago"],

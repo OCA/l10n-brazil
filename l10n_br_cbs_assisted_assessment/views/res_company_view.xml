@@ -30,11 +30,11 @@
                     />
                     <label
                         for="cbs_assessment_webhook_url"
-                        invisible="not cbs_assessment_use_webhook"
+                        attrs="{'invisible': [('cbs_assessment_use_webhook', '=', False)]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     />
                     <div
-                        invisible="not cbs_assessment_use_webhook"
+                        attrs="{'invisible': [('cbs_assessment_use_webhook', '=', False)]}"
                         groups="l10n_br_assisted_assessment.group_manager"
                     >
                         <field name="cbs_assessment_webhook_url" readonly="1" />
