@@ -17,3 +17,6 @@ from . import test_document_correction_message
 from . import test_search_filters
 from . import test_bill_matching_reference
 from . import test_dfe_utilization
+from . import test_imported_move_terms
+from . import test_document_line_name
+from . import test_fiscal_user_and_imported_dates
