@@ -1,11 +1,15 @@
 # generated from manifests external_dependencies
 brazilcep
+brazilfiscalreport
+cryptography
 email-validator
 erpbrasil-base>=2.4.2
 erpbrasil-base>=2.5.0
 erpbrasil.assinatura
+nfelib>=3.3.0
 num2words
 openupgradelib
 phonenumbers
+requests
 transitions
 xsdata
