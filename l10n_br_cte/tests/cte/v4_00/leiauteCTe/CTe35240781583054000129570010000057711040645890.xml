@@ -135,6 +135,7 @@
     </dest>
     <vPrest>
       <vTPrest>100.00</vTPrest>
+      <vTPrestLiq>100.00</vTPrestLiq>
       <vRec>100.00</vRec>
       <Comp>
         <xNome>Frete</xNome>
