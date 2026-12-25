@@ -1,6 +1,5 @@
 # Copyright 2026 Engenere (<https://engenere.one>).
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import base64
 from io import BytesIO
 
 from brazilfiscalreport.danfe import (
@@ -285,7 +284,7 @@ class DanfeProfile(models.Model):
         profile.ensure_one()
         footer_stamp_logo = None
         if profile.footer_stamp_logo:
-            footer_stamp_logo = BytesIO(base64.b64decode(profile.footer_stamp_logo))
+            footer_stamp_logo = BytesIO(profile.footer_stamp_logo.content)
         return DanfeConfig(
             logo=logo,
             margins=Margins(

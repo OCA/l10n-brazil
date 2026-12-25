@@ -118,8 +118,7 @@ def nfelib_soap_transmission_enabled(env):
     return (
         env["ir.config_parameter"]
         .sudo()
-        .get_param("l10n_br_nfe.nfelib_soap_transmission", "False")
-        == "True"
+        .get_bool("l10n_br_nfe.nfelib_soap_transmission")
     )
 
 
@@ -144,12 +143,10 @@ def nfelib_issuer_cnpj_cpf(record):
 
 
 def filter_processador_edoc_nfe(record):
-    if record.processador_edoc == PROCESSADOR_OCA and record.document_type_id.code in [
-        MODELO_FISCAL_NFE,
-        MODELO_FISCAL_NFCE,
-    ]:
-        return True
-    return False
+    return bool(
+        record.processador_edoc == PROCESSADOR_OCA
+        and record.document_type_id.code in [MODELO_FISCAL_NFE, MODELO_FISCAL_NFCE]
+    )
 
 
 def filter_imported_nfe(record):
@@ -386,7 +383,7 @@ class NFe(spec_models.StackedModel):
         default=lambda s: (
             s.env["ir.config_parameter"]
             .sudo()
-            .get_param("l10n_br_nfe.version.name", default="Odoo Brasil OCA v14")
+            .get_str("l10n_br_nfe.version.name", default="Odoo Brasil OCA v14")
         ),
     )
 
@@ -1089,9 +1086,7 @@ class NFe(spec_models.StackedModel):
         return None
 
     def _export_o2m_nfe40_det(self, relational_data, class_obj):
-        i = 0
-        for field_data in relational_data:
-            i += 1
+        for i, field_data in enumerate(relational_data, start=1):
             field_data.nItem = i
         return relational_data
 
@@ -1133,7 +1128,7 @@ class NFe(spec_models.StackedModel):
                 "nfe40_CNPJ": False,
                 "type": "delivery",
                 "parent_id": parent_partner_match.id,
-                "company_type": "person",
+                "is_company": False,
             }
             new_value.update(new_vals)
             # Store the delivery address on the stored partner_shipping_id
@@ -1256,7 +1251,7 @@ class NFe(spec_models.StackedModel):
         for rec in self.filtered(filter_processador_edoc_nfe):
             if rec.document_key and rec.document_date:
                 key_date_str = rec.document_key[2:6]
-                key_date = datetime.strptime(key_date_str, "%y%m")
+                key_date = datetime.strptime(key_date_str, "%y%m")  # noqa: DTZ007
 
                 # Converting the document_date to the user's timezone
                 # This is necessary because the NFe is printed
@@ -1545,7 +1540,7 @@ class NFe(spec_models.StackedModel):
             "uf": self.company_id.state_id.ibge_code,
             # the core certificate stores the PFX as a base64 Binary while
             # brazil_fiscal_client's requests_pkcs12 adapter expects raw bytes.
-            "pkcs12_data": base64.b64decode(certificate.content),
+            "pkcs12_data": certificate.content.content,
             "pkcs12_password": certificate.pkcs12_password,
             "wrap_response": True,
         }
@@ -1602,7 +1597,7 @@ class NFe(spec_models.StackedModel):
             certificate = self.company_id._get_br_certificate()
             signed_xml = edoc.sign_xml(
                 xml_file,
-                certificate.with_context(bin_size=False).content,
+                certificate.content.content,
                 certificate.pkcs12_password,
                 edoc.infNFe.Id,
             )
@@ -1734,18 +1729,16 @@ class NFe(spec_models.StackedModel):
         # sync: signed NF-e only in the request; async: in the saved enviNFe
         sent_xml = getattr(process, "envio_xml", None)
         local_digest = self._nfe_xml_digest(sent_xml)
-        if not local_digest and self.send_file_id.datas:
+        if not local_digest and self.send_file_id.raw:
             sent_xml = None
-            local_digest = self._nfe_xml_digest(
-                base64.b64decode(self.send_file_id.datas)
-            )
+            local_digest = self._nfe_xml_digest(self.send_file_id.raw.content)
         inf_prot = None
         try:
             consult = self._edoc_processor().consulta_documento(chave=key)
             response = consult.resposta
             if response.cStat in AUTORIZADO + DENEGADO and response.protNFe:
                 inf_prot = response.protNFe.infProt
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _logger.warning("NF-e %s: protocol query failed: %s", key, e)
         if (
             inf_prot
@@ -1862,7 +1855,7 @@ class NFe(spec_models.StackedModel):
         ):
             try:
                 self.make_pdf()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 # Não devemos interromper o fluxo
                 # E dar rollback em um documento
                 # autorizado, podendo perder dados.
@@ -1984,7 +1977,7 @@ class NFe(spec_models.StackedModel):
         """
         self.ensure_one()
 
-        if not self.send_file_id.datas:
+        if not self.send_file_id.raw:
             _logger.info(
                 "NF-e data not found when trying to assemble the "
                 "xml with the authorization protocol (nfeProc)"
@@ -1994,7 +1987,7 @@ class NFe(spec_models.StackedModel):
         processor = self._edoc_processor()
 
         # Extract the <NFe> tag from the `enviNFe` message, which represents the NF-e
-        nfe_send_xml = base64.b64decode(self.send_file_id.datas)
+        nfe_send_xml = self.send_file_id.raw.content
         tree_envi_nfe = etree.fromstring(nfe_send_xml)
         element_nfe = tree_envi_nfe.xpath("//nfe:NFe", namespaces=NFE_XML_NAMESPACE)[0]
         proc_nfe_xml = processor.monta_nfe_proc(
@@ -2225,7 +2218,7 @@ class NFe(spec_models.StackedModel):
         pdf_data = report._render_qweb_pdf(
             "main_template_danfe", self.fiscal_line_ids.document_id.ids
         )
-        attachment_data["datas"] = base64.b64encode(pdf_data[0])
+        attachment_data["raw"] = pdf_data[0]
         file_pdf = self.file_report_id
         self.file_report_id = False
         file_pdf.unlink()
@@ -2342,14 +2335,11 @@ class NFe(spec_models.StackedModel):
             )
 
     def _need_compute_nfe_tags(self):
-        if (
+        return bool(
             self.state_edoc in [SITUACAO_EDOC_EM_DIGITACAO, SITUACAO_EDOC_A_ENVIAR]
             and self.document_type_id.code in [MODELO_FISCAL_NFE, MODELO_FISCAL_NFCE]
             and self.issuer == DOCUMENT_ISSUER_COMPANY
-        ):
-            return True
-        else:
-            return False
+        )
 
     def _nfe_cancel(self):
         self.ensure_one()
@@ -2526,7 +2516,7 @@ class NFe(spec_models.StackedModel):
             xml_file = edoc.to_xml()
             signed_xml = edoc.sign_xml(
                 xml_file,
-                base64.b64decode(certificate.content),
+                certificate.content.content,
                 certificate.pkcs12_password,
                 edoc.infNFe.Id,
             )

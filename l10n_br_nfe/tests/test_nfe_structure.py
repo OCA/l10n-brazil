@@ -68,7 +68,7 @@ class NFeStructure(TransactionCase):
         return tree_txt, visited
 
     def test_inherited_fields(self):
-        assert "nfe40_CNPJ" in self.env["res.company"]._fields.keys()
+        assert "nfe40_CNPJ" in self.env["res.company"]._fields
 
     def test_concrete_spec(self):
         # this ensure basic SQL is set up
@@ -117,7 +117,7 @@ class NFeStructure(TransactionCase):
         # not stacked because optional
         nfe_model = self.env["l10n_br_fiscal.document"]
         # nfe40_cana is optional so its fields shoudn't be stacked
-        assert "nfe40_safra" not in nfe_model._fields.keys()
+        assert "nfe40_safra" not in nfe_model._fields
 
     def test_doc_stacking_points(self):
         doc_keys = [
@@ -138,7 +138,6 @@ class NFeStructure(TransactionCase):
             for k in self.env["l10n_br_fiscal.document"]
             .with_context(spec_schema="nfe", spec_version="40")
             ._get_stacking_points()
-            .keys()
         ]
         self.assertEqual(sorted(keys), sorted(doc_keys))
 
@@ -180,7 +179,6 @@ class NFeStructure(TransactionCase):
             for k in self.env["l10n_br_fiscal.document.line"]
             .with_context(spec_schema="nfe", spec_version="40")
             ._get_stacking_points()
-            .keys()
         ]
         self.assertEqual(sorted(keys), line_keys)
 

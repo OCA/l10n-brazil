@@ -93,7 +93,7 @@ class TestNFeCorrection(TestNFeExport):
 
     @staticmethod
     def _request_xml(event):
-        return etree.fromstring(event.file_request_id.raw)
+        return etree.fromstring(event.file_request_id.raw.content)
 
     # -- sequence ----------------------------------------------------------
 

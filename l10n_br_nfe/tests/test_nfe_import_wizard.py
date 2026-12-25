@@ -43,7 +43,7 @@ class NFeImportWizardTest(TransactionCase):
         self.wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
             {
                 "company_id": self.env.ref("base.main_company").id,
-                "file": base64.b64encode(xml),
+                "file": base64.b64encode(xml).decode(),
             }
         )
         self.wizard._onchange_file()
@@ -71,15 +71,17 @@ class NFeImportWizardTest(TransactionCase):
         ):
             self._prepare_wizard(xml.encode("utf-8"))
 
+        self._prepare_wizard(self.xml_1)
         mock_document = MagicMock(spec=["modelo_documento"])
         mock_document.modelo_documento = "65"
         with (
             patch.object(
                 DocumentImportWizard,
-                "_extract_binding_data",
+                "_document_key_from_binding",
                 return_value=mock_document,
+                create=True,
             ),
-            self.assertRaises(TypeError),
+            self.assertRaises(UserError),
         ):
             self.wizard._check_xml_data(self.wizard._parse_file())
 
@@ -176,7 +178,7 @@ class NFeImportWizardTest(TransactionCase):
         self._prepare_wizard(self.xml_1)
 
         self.wizard.partner_id = False
-        binding, edoc = self.wizard._create_edoc_from_file()
+        _binding, edoc = self.wizard._create_edoc_from_file()
         self.assertEqual(self.wizard.partner_id, edoc.partner_id)
 
         self.check_edoc(edoc)
@@ -185,12 +187,12 @@ class NFeImportWizardTest(TransactionCase):
         """Ver XML and Ver PDF must work on a document imported from a
         supplier XML, without an authorization event."""
         self._prepare_wizard(self.xml_1)
-        binding, edoc = self.wizard._create_edoc_from_file()
+        _binding, edoc = self.wizard._create_edoc_from_file()
 
         self.assertFalse(edoc.authorization_event_id)
         self.assertTrue(edoc.original_xml_file_id)
         self.assertEqual(
-            base64.b64decode(edoc.original_xml_file_id.datas),
+            edoc.original_xml_file_id.raw.content,
             self.xml_1,
         )
         state_edoc = edoc.state_edoc
@@ -201,7 +203,7 @@ class NFeImportWizardTest(TransactionCase):
         action = edoc.view_pdf()
         self.assertTrue(edoc.file_report_id)
         self.assertIn(str(edoc.file_report_id.id), action["url"])
-        self.assertTrue(base64.b64decode(edoc.file_report_id.datas).startswith(b"%PDF"))
+        self.assertTrue(edoc.file_report_id.raw.content.startswith(b"%PDF"))
 
         self.assertFalse(edoc.authorization_event_id)
         self.assertEqual(edoc.state_edoc, state_edoc)

@@ -363,7 +363,7 @@ class TestNFCeWorkflowContingency(TestNFeExport):
                     issuer="EMISSOR A TESTE",
                     country="BR",
                     subject="CERTIFICADO VALIDO TESTE",
-                ),
+                ).decode(),
                 "company_id": cls.nfce.company_id.id,
             }
         )

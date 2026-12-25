@@ -1,7 +1,6 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-import base64
 from unittest import mock
 
 from lxml import etree
@@ -84,7 +83,7 @@ class TestNFeDuplicate(TestNFeExport):
 
     def _assert_signed_proc(self):
         """The nfeProc joins the signed NF-e sent and the recovered protocol."""
-        proc = base64.b64decode(self.nfe.authorization_file_id.datas)
+        proc = self.nfe.authorization_file_id.raw.content
         tree = etree.fromstring(proc)
         self.assertEqual(etree.QName(tree).localname, "nfeProc")
         self.assertEqual(

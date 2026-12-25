@@ -11,7 +11,7 @@
     "maintainers": ["rvalyi", "renatonlima"],
     "website": "https://github.com/OCA/l10n-brazil",
     "development_status": "Beta",
-    "version": "19.0.2.1.1",
+    "version": "20.0.1.0.0",
     "depends": [
         "l10n_br_fiscal_edi",
         "l10n_br_fiscal_certificate",
@@ -24,7 +24,7 @@
         "data/res_partner_data.xml",
         # Security
         "security/nfe_security.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/danfe_profile_data.xml",
         # Views
         "views/danfe_profile_view.xml",

@@ -3,7 +3,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 
-import base64
 import logging
 from unittest import mock
 
@@ -127,8 +126,8 @@ class TestNFeWebServices(TestNFeExport):
         """The NF-e and NFC-e number invalidation clients present the company
         certificate on the TLS connection, like the transmission ones: without
         a real certificate the SEFAZ refuses the connection (HTTP 403)."""
-        self.env["ir.config_parameter"].sudo().set_param(
-            "l10n_br_nfe.nfelib_soap_transmission", "True"
+        self.env["ir.config_parameter"].sudo().set_bool(
+            "l10n_br_nfe.nfelib_soap_transmission", True
         )
         company = self.nfe_list[0]["nfe"].company_id
         module = "odoo.addons.l10n_br_nfe.models.invalidate_number"
@@ -146,9 +145,7 @@ class TestNFeWebServices(TestNFeExport):
             kwargs = client.call_args.kwargs
             # 18.0 keeps the PKCS#12 as a base64 Binary and decodes it before
             # handing it to the client (certificate.file/password are gone).
-            self.assertEqual(
-                kwargs["pkcs12_data"], base64.b64decode(company.certificate.content)
-            )
+            self.assertEqual(kwargs["pkcs12_data"], company.certificate.content.content)
             self.assertEqual(
                 kwargs["pkcs12_password"], company.certificate.pkcs12_password
             )

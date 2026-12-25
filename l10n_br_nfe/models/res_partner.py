@@ -276,6 +276,13 @@ class ResPartner(spec_models.SpecModel):
 
     @api.model
     def match_or_create_m2o(self, rec_dict, parent_dict, model=None):
+        spec_schema = self.env.context.get("spec_schema")
+        if spec_schema and spec_schema != "nfe":
+            # the CNPJ/CPF first matching below is NF-e specific: other schemas
+            # keep the generic spec_driven_model matching (by name, etc.),
+            # otherwise a partner without CNPJ/CPF is never matched and a
+            # duplicate is created on every import
+            return super().match_or_create_m2o(rec_dict, parent_dict, model=model)
         if model is not None and model != self:
             return False
 

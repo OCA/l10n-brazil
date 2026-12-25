@@ -1,7 +1,6 @@
 # Copyright (C) 2020  KMEE - www.kmee.com.br
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-import base64
 
 from erpbrasil.base.misc import punctuation_rm
 from erpbrasil.transmissao import TransmissaoSOAP
@@ -46,7 +45,7 @@ class InvalidateNumber(models.Model):
         common_params = {
             "ambiente": self.company_id.nfe_environment,
             "uf": self.company_id.state_id.ibge_code,
-            "pkcs12_data": base64.b64decode(certificate.content),
+            "pkcs12_data": certificate.content.content,
             "pkcs12_password": certificate.pkcs12_password,
             "wrap_response": True,
         }
