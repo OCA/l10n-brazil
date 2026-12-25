@@ -50,8 +50,10 @@ class TestTaxAuthorityDate(TransactionCase):
         )
 
     def test_naive_and_empty(self):
+        # the tax authority answers without offset in some cases: kept as is
+        naive = datetime(2026, 10, 2, 10, 15)  # noqa: DTZ001
         self.assertEqual(
-            tax_authority_date_to_utc(datetime(2026, 10, 2, 10, 15)),
+            tax_authority_date_to_utc(naive),
             "2026-10-02 10:15:00",
         )
         self.assertFalse(tax_authority_date_to_utc(False))

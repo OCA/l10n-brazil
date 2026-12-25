@@ -2,10 +2,8 @@
 # Copyright (C) 2014  KMEE - www.kmee.com.br
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-import base64
 import logging
 import os
-from datetime import datetime
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -234,8 +232,9 @@ class Event(models.Model):
             ano = self.invalidate_number_id.date.strftime("%Y")
             mes = self.invalidate_number_id.date.strftime("%m")
         else:
-            ano = str(datetime.now().year)
-            mes = datetime.now().strftime("%m")
+            now = fields.Datetime.context_timestamp(self, fields.Datetime.now())
+            ano = now.strftime("%Y")
+            mes = now.strftime("%m")
 
         save_dir = build_edoc_path(
             ambiente=self.environment,
@@ -317,7 +316,7 @@ class Event(models.Model):
                 "name": file_name,
                 "res_model": self._name,
                 "res_id": self.id,
-                "datas": base64.b64encode(file_bytes),
+                "raw": file_bytes,
                 "mimetype": "application/" + file_extension,
                 "type": "binary",
             }

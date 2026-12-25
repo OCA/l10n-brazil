@@ -47,9 +47,9 @@ CORRECTION_SEQUENCE_TAKEN_CODES = [*EVENTO_RECEBIDO, "573"]
 
 
 def filter_processador(record):
-    if record.document_electronic and record.processador_edoc == PROCESSADOR_NENHUM:
-        return True
-    return False
+    return bool(
+        record.document_electronic and record.processador_edoc == PROCESSADOR_NENHUM
+    )
 
 
 # Above this, a single run risks Odoo's 120s request timeout and, worse,
@@ -766,9 +766,7 @@ class Document(models.Model):
         Separates electronic vs non-electronic handling.
         """
         no_electronic = self.filtered(
-            lambda d: (
-                not d.document_electronic or not d.issuer == DOCUMENT_ISSUER_COMPANY
-            )
+            lambda d: not d.document_electronic or d.issuer != DOCUMENT_ISSUER_COMPANY
         )
         # Non-electronic/partner-issued docs go straight to Authorized:
         # there is nothing to transmit.
@@ -864,14 +862,14 @@ class Document(models.Model):
                 # Try to trigger the transition
                 try:
                     record._trigger_fsm(trigger)
-                except UserError as e:
+                except UserError:
                     # If transition fails (e.g. invalid source state), we might
                     # force it if the legacy code demands it (e.g. SEFAZ sync).
                     # In legacy code, _change_state often just wrote the field.
                     if force_change:
                         record.write({"state_edoc": state})
                     else:
-                        raise e
+                        raise
             else:
                 # If no transition defined, fallback to write
                 record.write({"state_edoc": state})
@@ -1040,7 +1038,7 @@ class Document(models.Model):
             try:
                 with self.env.cr.savepoint():
                     record._document_status()
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001
                 failed.append(f"{record.display_name}: {error}")
                 continue
             record.invalidate_recordset(["state_edoc"])
