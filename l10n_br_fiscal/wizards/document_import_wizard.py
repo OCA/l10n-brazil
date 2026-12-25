@@ -291,13 +291,7 @@ class DocumentImportWizard(models.TransientModel):
         (e.g. ``MIL`` -> ``MILHEIRO``, ``UNID`` -> ``Units``) resolve to
         the company's own UoM.
         """
-        codes = [code for code in codes if code]
-        if not codes:
-            return self.env["uom.uom"]
-        uom = self.env["uom.uom"].search([("code", "in", codes)], limit=1)
-        if not uom:
-            uom = self.env["uom.uom"].search([("alias_ids.code", "in", codes)], limit=1)
-        return uom
+        return self.env["uom.uom"]._match_by_fiscal_code(*codes)
 
     def _parse_file(self):
         return self._parse_file_data(self.file)
