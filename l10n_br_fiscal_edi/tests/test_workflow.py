@@ -124,6 +124,19 @@ class TestWorkflow(TransactionCase):
         with self.assertRaises(UserError):
             self.fiscal_document.action_document_send()
 
+    def test_confirm_without_difal_destination_rate(self):
+        line = self.env["l10n_br_fiscal.document.line"].create(
+            {
+                "document_id": self.fiscal_document.id,
+                "name": "Item",
+                "icms_sharing_percent": 100.0,
+            }
+        )
+        with self.assertRaises(UserError):
+            self._confirm_electronic()
+        line.icms_destination_percent = 20.5
+        self._confirm_electronic()
+
     def test_cancel_on_denied_is_idempotent(self):
         self.fiscal_document.document_electronic = True
         self.fiscal_document.state_edoc = DOCUMENT_STATE_DENIED
