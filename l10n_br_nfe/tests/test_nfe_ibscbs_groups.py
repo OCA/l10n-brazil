@@ -40,7 +40,7 @@ class TestNFeIBSCBSGroups(TransactionCase):
                 "partner_id": cls.partner.id,
                 "fiscal_operation_type": "out",
                 "document_type_id": cls.env.ref("l10n_br_fiscal.document_55").id,
-                "document_date": datetime(2026, 10, 13, 15, 0),
+                "document_date": datetime(2026, 10, 13, 15, 0),  # noqa: DTZ001
             }
         )
 

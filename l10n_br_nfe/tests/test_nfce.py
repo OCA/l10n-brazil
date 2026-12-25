@@ -1,7 +1,6 @@
 # Copyright 2023 KMEE (Felipe Zago Rodrigues <felipe.zago@kmee.com.br>)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
-from datetime import datetime
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
@@ -40,7 +39,7 @@ class TestNFCe(TestNFeExport):
             issuer="EMISSOR A TESTE",
             country="BR",
             subject="CERTIFICADO VALIDO TESTE",
-        )
+        ).decode()
         cls.document_id.company_id.certificate_id = cls.env[
             "certificate.certificate"
         ].create(
@@ -138,7 +137,7 @@ class TestNFCe(TestNFeExport):
         mock_autorizada = mock.MagicMock(spec=["protocolo"])
         mock_autorizada.protocolo.infProt.cStat = AUTORIZADO[0]
         mock_autorizada.protocolo.infProt.xMotivo = "TESTE AUTORIZADO"
-        mock_autorizada.protocolo.infProt.dhRecbto = datetime.now()
+        mock_autorizada.protocolo.infProt.dhRecbto = Datetime.now()
         mock_autorizada.processo_xml = b"dummy"
         mock_autorizada.resposta = mock.MagicMock()
         mock_autorizada.webservice = "dummy_service"
@@ -186,13 +185,20 @@ class TestNFCe(TestNFeExport):
         self.assertNotIn("type", params)
         # The route signature is barcode(barcode_type, value, **kwargs),
         # so the image is only generated when barcode_type is present.
-        image = report.barcode(
-            params["barcode_type"][0],
-            params["value"][0],
-            width=int(params["width"][0]),
-            height=int(params["height"][0]),
-        )
+        # Mock the reportlab drawing: the PNG backend (rl-renderPM or
+        # rlPyCairo) is not installed in every CI image.
+        with mock.patch(
+            "odoo.addons.base.models.ir_actions_report.createBarcodeDrawing"
+        ) as create_barcode:
+            create_barcode.return_value.asString.return_value = b"\x89PNG"
+            image = report.barcode(
+                params["barcode_type"][0],
+                params["value"][0],
+                width=int(params["width"][0]),
+                height=int(params["height"][0]),
+            )
         self.assertTrue(image.startswith(b"\x89PNG"))
+        self.assertEqual(create_barcode.call_args.args[0], "QR")
 
     def _render_danfce_text(self):
         report = self.env["ir.actions.report"]._get_report_from_name(
@@ -282,7 +288,6 @@ class TestNFCe(TestNFeExport):
         action_pdf = self.document_id.view_pdf()
         report_action = action_pdf["context"]["report_action"]
 
-        self.assertEqual(report_action["report_file"], "l10n_br_nfe.danfe_nfce")
         self.assertEqual(report_action["report_name"], "l10n_br_nfe.report_danfe_nfce")
         self.assertEqual(report_action["report_type"], "qweb-html")
 

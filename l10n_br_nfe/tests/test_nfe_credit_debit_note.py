@@ -175,7 +175,7 @@ class TestNFeCreditDebitNote(TransactionCase):
                 "must reference exactly one NF-e",
             )
         document = self._create_note(self.op_credit, "02", code="810001")
-        document.document_date = datetime(2029, 1, 2)
+        document.document_date = datetime(2029, 1, 2)  # noqa: DTZ001
         self.assertNoteError(document, "cannot reference documents")
         document.document_related_ids = [(5, 0, 0)]
         document._check_nfe_credit_debit_note()
@@ -191,9 +191,9 @@ class TestNFeCreditDebitNote(TransactionCase):
 
     def test_credit_note_zfm_from_2029(self):
         document = self._create_note(self.op_credit, "02", code="810001", references=0)
-        document.document_date = datetime(2028, 12, 31)
+        document.document_date = datetime(2028, 12, 31)  # noqa: DTZ001
         self.assertNoteError(document, "only be used from 2029")
-        document.document_date = datetime(2029, 1, 1, 12)
+        document.document_date = datetime(2029, 1, 1, 12)  # noqa: DTZ001
         document._check_nfe_credit_debit_note()
 
     def test_note_type_classification(self):
@@ -239,9 +239,9 @@ class TestNFeCreditDebitNote(TransactionCase):
         # exceptions 2 and 3: advance payment, IPI and, in 2026, PIS
         document = self._create_note(self.op_debit, "06", references=0)
         document.fiscal_line_ids.fiscal_tax_ids = ipi | pis
-        document.document_date = datetime(2026, 11, 3, 12)
+        document.document_date = datetime(2026, 11, 3, 12)  # noqa: DTZ001
         document._check_nfe_credit_debit_note()
-        document.document_date = datetime(2027, 1, 4, 12)
+        document.document_date = datetime(2027, 1, 4, 12)  # noqa: DTZ001
         self.assertNoteError(document, "remove PIS")
 
     def test_export_note_groups(self):

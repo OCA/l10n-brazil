@@ -371,7 +371,7 @@ class DocumentImportWizard(models.TransientModel):
         attachment = self.env["ir.attachment"].create(
             {
                 "name": f"NFe-Importada-{edoc.document_key}.xml",
-                "datas": self.file,
+                "raw": self.file,
                 "description": "XML NFe - Importada por XML",
                 "res_model": "l10n_br_fiscal.document",
                 "res_id": edoc.id,

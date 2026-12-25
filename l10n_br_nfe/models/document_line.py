@@ -57,7 +57,7 @@ ICMS_SUB_TAGS = [
     "ICMSPrevistoPagtoAntecip",
 ]
 
-ICMS_SELECTION = list(map(lambda tag: (f"nfe40_{tag}", tag), ICMS_SUB_TAGS))
+ICMS_SELECTION = [(f"nfe40_{tag}", tag) for tag in ICMS_SUB_TAGS]
 
 PIS_SUB_TAGS = [
     "PISAliq",
@@ -66,7 +66,7 @@ PIS_SUB_TAGS = [
     "PISOutr",
 ]
 
-PIS_SELECTION = list(map(lambda tag: (f"nfe40_{tag}", tag), PIS_SUB_TAGS))
+PIS_SELECTION = [(f"nfe40_{tag}", tag) for tag in PIS_SUB_TAGS]
 
 COFINS_SUB_TAGS = [
     "COFINSAliq",
@@ -75,7 +75,7 @@ COFINS_SUB_TAGS = [
     "COFINSOutr",
 ]
 
-COFINS_SELECTION = list(map(lambda tag: (f"nfe40_{tag}", tag), COFINS_SUB_TAGS))
+COFINS_SELECTION = [(f"nfe40_{tag}", tag) for tag in COFINS_SUB_TAGS]
 
 
 class NFeLine(spec_models.StackedModel):
@@ -487,7 +487,7 @@ class NFeLine(spec_models.StackedModel):
     @api.depends("icms_cst_id")
     def _compute_choice_icms(self):
         for record in self:
-            icms_choice = ""
+            icms_choice = False
             if record.icms_cst_id.code in ICMS_CST:
                 if record.icms_cst_id.code in ["40", "41", "50"]:
                     icms_choice = "nfe40_ICMS40"
@@ -625,7 +625,7 @@ class NFeLine(spec_models.StackedModel):
         icms_dict = self._export_fields_icms()
         sliced_icms_dict = {
             key: icms_dict.get(key)
-            for key in icms_binding.__dataclass_fields__.keys()
+            for key in icms_binding.__dataclass_fields__
             if icms_dict.get(key)
         }
         export_dict[icms_tag.upper()] = icms_binding(**sliced_icms_dict)

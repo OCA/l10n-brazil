@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_l10n_br_fiscal_import_products_wizard_user,l10n_br_nfe_import_xml_products_user,l10n_br_nfe.import_xml.products,l10n_br_nfe.group_user,r,
+access_l10n_br_fiscal_import_products_wizard_manager,l10n_br_nfe_import_xml_products_manager,l10n_br_nfe.import_xml.products,l10n_br_nfe.group_manager,crud,
+access_nfe_40_detpag_user,access_nfe_40_detpag_user,nfe.40.detpag,l10n_br_nfe.group_user,cr,
+access_l10n_br_nfe_autxml_user,NFe autXML for User,l10n_br_nfe.autxml,l10n_br_fiscal.group_user,cru,
+access_l10n_br_nfe_autxml_manager,NFe autXML for Manager,l10n_br_nfe.autxml,l10n_br_fiscal.group_manager,crud,
+access_l10n_br_nfe_recipient_manifestation_event_user,NFe recipient manifestation event user,l10n_br_nfe.md_event,l10n_br_nfe.group_user,cru,
+access_l10n_br_nfe_nfe_recipient_manifestation_event_manager,NFe recipient manifestation event manager,l10n_br_nfe.md_event,l10n_br_nfe.group_manager,crud,
+access_nfe_recipient_manifestation_event_wizard_user,NFe recipient manifestation event_wizard user,nfe_recipient_manifestation_event.wizard,l10n_br_nfe.group_user,cru,
+access_nfe_recipient_manifestation_event_wizard_manager,NFe recipient_manifestation event_wizard manager,nfe_recipient_manifestation_event.wizard,l10n_br_nfe.group_manager,crud,
+access_l10n_br_nfe_danfe_profile_user,DANFE Profile for User,l10n_br_nfe.danfe.profile,base.group_user,r,
+access_l10n_br_nfe_danfe_profile_manager,DANFE Profile for Manager,l10n_br_nfe.danfe.profile,l10n_br_fiscal.group_manager,crud,
+l10n_br_nfe_md_event_rule,NF-e Recipient Manifestation Event multi-company,l10n_br_nfe.md_event,,crud,"[('company_id', 'in', company_ids + [False])]"

@@ -19,9 +19,7 @@ NFELIB_SOAP_TRANSMISSION_PARAM = "l10n_br_nfe.nfelib_soap_transmission"
 
 def set_nfelib_soap_transmission(env, enabled):
     """Turn the nfelib SOAP transmission config parameter on or off."""
-    env["ir.config_parameter"].sudo().set_param(
-        NFELIB_SOAP_TRANSMISSION_PARAM, "True" if enabled else "False"
-    )
+    env["ir.config_parameter"].sudo().set_bool(NFELIB_SOAP_TRANSMISSION_PARAM, enabled)
 
 
 def load_soap_xml(relative_path):
@@ -193,8 +191,7 @@ class NFeEdocLegacyMixin:
         cls._nfelib_soap_transmission_before = (
             cls.env["ir.config_parameter"]  # pylint: disable=no-member
             .sudo()
-            .get_param(NFELIB_SOAP_TRANSMISSION_PARAM, "False")
-            == "True"
+            .get_bool(NFELIB_SOAP_TRANSMISSION_PARAM)
         )
         set_nfelib_soap_transmission(cls.env, False)
 

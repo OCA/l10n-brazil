@@ -1,7 +1,6 @@
 # Copyright 2024 Engenere.one
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-import base64
 from unittest.mock import patch
 
 from brazilfiscalreport.danfe import (
@@ -86,8 +85,8 @@ class TestDanfeGeneration(TransactionCase):
         self.assertEqual(
             printed_xmls,
             [
-                base64.b64decode(second.send_file_id.datas),
-                base64.b64decode(first.send_file_id.datas),
+                second.send_file_id.raw.content,
+                first.send_file_id.raw.content,
             ],
         )
 

@@ -1,6 +1,5 @@
 # Copyright 2024 Engenere.one
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import base64
 from io import BytesIO
 
 from brazilfiscalreport.danfe import Danfe, DanfeEtiqueta
@@ -44,11 +43,11 @@ class IrActionsReport(models.Model):
 
         nfe_xml = False
         if nfe.authorization_file_id:
-            nfe_xml = base64.b64decode(nfe.authorization_file_id.datas)
+            nfe_xml = nfe.authorization_file_id.raw.content
         elif nfe.send_file_id:
-            nfe_xml = base64.b64decode(nfe.send_file_id.datas)
+            nfe_xml = nfe.send_file_id.raw.content
         elif nfe.original_xml_file_id:
-            nfe_xml = base64.b64decode(nfe.original_xml_file_id.datas)
+            nfe_xml = nfe.original_xml_file_id.raw.content
 
         if not nfe_xml:
             raise UserError(self.env._("No xml file was found."))
@@ -58,7 +57,7 @@ class IrActionsReport(models.Model):
     def render_danfe_brazilfiscalreport(self, nfe, nfe_xml):
         logo = False
         if nfe.issuer == "company" and nfe.company_id.logo:
-            logo = base64.b64decode(nfe.company_id.logo)
+            logo = nfe.company_id.logo.content
 
         if logo:
             tmpLogo = BytesIO()
@@ -94,9 +93,9 @@ class IrActionsReport(models.Model):
 
         nfe_xml = False
         if nfe.authorization_file_id:
-            nfe_xml = base64.b64decode(nfe.authorization_file_id.datas)
+            nfe_xml = nfe.authorization_file_id.raw.content
         elif nfe.send_file_id:
-            nfe_xml = base64.b64decode(nfe.send_file_id.datas)
+            nfe_xml = nfe.send_file_id.raw.content
 
         if not nfe_xml:
             raise UserError(self.env._("No xml file was found."))

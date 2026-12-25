@@ -646,7 +646,6 @@ class TestNFeIBSCBSFiscalOperation(TransactionCase):
                 "document_id": cls.document.id,
                 "product_id": cls.product.id,
                 "fiscal_operation_id": cls.fiscal_operation.id,
-                "icms_cst_id": cls.env.ref("l10n_br_fiscal.cst_icms_00").id,
                 "quantity": 1.0,
                 "price_unit": 100.0,
             }

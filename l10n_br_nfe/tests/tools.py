@@ -78,7 +78,7 @@ def _ensure_fake_certificates(env):
                     "EMISSOR A TESTE",
                     "BR",
                     "CERTIFICADO VALIDO TESTE",
-                ),
+                ).decode(),
                 "company_id": company.id,
             }
         )
