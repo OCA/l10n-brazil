@@ -227,23 +227,14 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         return arch, view
 
     @api.depends(
-        "discount_value",
         "amount_tax_not_included",
         "amount_tax_withholding",
-        "price_unit",
-        "quantity",
-        "fiscal_operation_line_id",
-        "cfop_id",
         "icms_relief_value",
         "icms_relief_type",
-        "insurance_value",
-        "other_value",
-        "freight_value",
         "pis_value",
         "cofins_value",
         "icms_value",
         "ii_value",
-        "ii_customhouse_charges",
     )
     def _compute_fiscal_amounts(self):
         for record in self:
@@ -342,9 +333,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                 )
 
     @api.depends(
-        "partner_id",
         "fiscal_operation_line_id",
-        "product_id",
         "ncm_id",
         "nbs_id",
         "nbm_id",
@@ -468,7 +457,6 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         "icms_tax_id",
         "icmssn_tax_id",
         "icmsst_tax_id",
-        "fiscal_operation_line_id",
         "tax_icms_or_issqn",
     )
     def _compute_icms_cst_id(self):
@@ -486,12 +474,7 @@ class FiscalDocumentLineMixin(models.AbstractModel):
                 line.icms_cst_id = False
 
     @api.depends(
-        "partner_id",
         "fiscal_tax_ids",
-        "product_id",
-        "price_unit",
-        "quantity",
-        "uom_id",
         "fiscal_price",
         "fiscal_quantity",
         "uot_id",
@@ -501,14 +484,8 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         "ii_iof_value",
         "other_value",
         "freight_value",
-        "ncm_id",
-        "nbs_id",
-        "nbm_id",
-        "cest_id",
-        "fiscal_operation_line_id",
         "cfop_id",
         "icms_origin",
-        "ind_final",
         "icms_relief_id",
         "tax_classification_id",
     )
