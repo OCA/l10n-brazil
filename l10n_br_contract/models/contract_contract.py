@@ -107,7 +107,32 @@ class ContractContract(models.Model):
             ] = self.manual_customer_additional_data
         return invoice_vals
 
+    def _has_pis_cofins_after_sunset(self, date_ref=False):
+        """True when any contract line carries PIS/COFINS on or after the
+        tax reform's sunset date. date_ref is passed explicitly since
+        contract.contract has no document_date field for the mixin to fall
+        back on."""
+        self.ensure_one()
+        reference_date = date_ref or fields.Date.context_today(self)
+        return any(
+            line._has_pis_cofins_after_sunset(reference_date)
+            for line in self.contract_line_ids
+            if line.fiscal_operation_line_id
+        )
+
+    def _check_pis_cofins_sunset_block(self, date_ref=False):
+        """Block generating a recurring invoice from any contract carrying
+        PIS/COFINS taxes after the tax reform's sunset date, when the
+        company opts in (res.company.pis_cofins_sunset_block)."""
+        for contract in self:
+            if (
+                contract.company_id.pis_cofins_sunset_block
+                and contract._has_pis_cofins_after_sunset(date_ref)
+            ):
+                contract.company_id._raise_pis_cofins_sunset_block(contract)
+
     def _recurring_create_invoice(self, date_ref=False):
+        self._check_pis_cofins_sunset_block(date_ref)
         moves = super()._recurring_create_invoice(date_ref)
 
         for move in moves:

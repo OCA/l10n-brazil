@@ -5,13 +5,16 @@
 
 import logging
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import format_date
 
 from ..constants.fiscal import (
     CFOP_INDUSTRIALIZATION_FOR_THIRD_PARTY,
     COEFFICIENT_R,
     INDUSTRY_TYPE,
     INDUSTRY_TYPE_TRANSFORMATION,
+    PIS_COFINS_SUNSET_DATE,
     PROCESSADOR,
     PROCESSADOR_NENHUM,
     PROFIT_CALCULATION,
@@ -204,6 +207,11 @@ class ResCompany(models.Model):
         comodel_name="l10n_br_fiscal.tax.pis.cofins",
         string="PIS/COFINS",
         domain="[('piscofins_type', '=', 'company')]",
+    )
+
+    pis_cofins_sunset_block = fields.Boolean(
+        string="Block PIS/COFINS after the tax reform sunset date",
+        default=False,
     )
 
     tax_cofins_wh_id = fields.Many2one(
@@ -646,6 +654,22 @@ class ResCompany(models.Model):
                 coefficient_r_percent = record.payroll_amount / record.annual_revenue
             record.coefficient_r_percent = coefficient_r_percent
             record.coefficient_r = coefficient_r_percent >= COEFFICIENT_R
+
+    def _raise_pis_cofins_sunset_block(self, document):
+        """Shared error for documents blocked by pis_cofins_sunset_block."""
+        self.ensure_one()
+        raise UserError(
+            _(
+                "Cannot validate %(document)s: it has PIS/COFINS taxes dated on "
+                'or after %(date)s. Uncheck "%(setting)s" in the fiscal '
+                "settings to allow it.",
+                document=document.display_name,
+                date=format_date(self.env, PIS_COFINS_SUNSET_DATE),
+                setting=self._fields["pis_cofins_sunset_block"]._description_string(
+                    self.env
+                ),
+            )
+        )
 
     @api.onchange("tax_classification_id")
     def _onchange_tax_classification_id(self):
