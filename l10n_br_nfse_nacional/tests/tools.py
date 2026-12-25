@@ -1,7 +1,11 @@
 # Copyright 2026 Akretion - Raphaël Valyi <raphael.valyi@akretion.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+import base64
+
 from erpbrasil.assinatura import misc
+
+from odoo.tools import BinaryBytes
 
 from odoo.addons.l10n_br_base.tests.tools import load_fixture_files
 from odoo.addons.l10n_br_fiscal.tests.tools import load_fiscal_fixture_files
@@ -39,12 +43,16 @@ def _ensure_fake_certificates(env):
             {
                 "scope": "l10n_br",
                 "pkcs12_password": "123456",
-                "content": misc.create_fake_certificate_file(
-                    True,
-                    "123456",
-                    "EMISSOR A TESTE",
-                    "BR",
-                    "CERTIFICADO VALIDO TESTE",
+                "content": BinaryBytes(
+                    base64.b64decode(
+                        misc.create_fake_certificate_file(
+                            True,
+                            "123456",
+                            "EMISSOR A TESTE",
+                            "BR",
+                            "CERTIFICADO VALIDO TESTE",
+                        )
+                    )
                 ),
                 "company_id": company.id,
             }

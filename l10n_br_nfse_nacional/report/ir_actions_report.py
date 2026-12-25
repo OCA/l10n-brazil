@@ -1,7 +1,6 @@
 # Copyright 2026 KMEE INFORMATICA LTDA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-import base64
 from io import BytesIO
 
 from brazilfiscalreport.danfse import Danfse, DanfseConfig
@@ -51,7 +50,7 @@ class IrActionsReport(models.Model):
                     document.document_number or document.id,
                 )
             )
-        return base64.b64decode(attachment.datas)
+        return attachment.raw.content
 
     @api.model
     def _get_danfse_nacional_config(self, document):

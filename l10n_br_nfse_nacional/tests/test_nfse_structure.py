@@ -85,7 +85,6 @@ class NfseStructure(TransactionCase):
             for k in self.env["l10n_br_fiscal.document"]
             .with_context(spec_schema="nfse", spec_version="10")
             ._get_stacking_points()
-            .keys()
         ]
         self.assertEqual(sorted(keys), doc_keys)
 

@@ -33,8 +33,10 @@ NFSE_NACIONAL_REPLACE_MOTIVES = [
     ("04", "Exclusão retroativa de imunidade/isenção para NFS-e"),
     (
         "05",
-        "Rejeição de NFS-e pelo tomador ou pelo intermediário se responsável "
-        "pelo recolhimento do tributo",
+        (
+            "Rejeição de NFS-e pelo tomador ou pelo intermediário se responsável "
+            "pelo recolhimento do tributo"
+        ),
     ),
     ("99", "Outros"),
 ]

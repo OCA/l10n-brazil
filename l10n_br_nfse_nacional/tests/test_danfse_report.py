@@ -1,7 +1,6 @@
 # Copyright 2026 KMEE INFORMATICA LTDA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-import base64
 import importlib
 
 from odoo.exceptions import UserError
@@ -70,9 +69,7 @@ class TestDanfseReport(TransactionCase):
         self.doc.make_pdf()
         self.assertTrue(self.doc.file_report_id)
         self.assertEqual(self.doc.file_report_id.mimetype, "application/pdf")
-        self.assertTrue(
-            base64.b64decode(self.doc.file_report_id.datas).startswith(b"%PDF")
-        )
+        self.assertTrue(self.doc.file_report_id.raw.content.startswith(b"%PDF"))
 
     def test_view_pdf_returns_the_attachment(self):
         self._attach_authorized_xml()

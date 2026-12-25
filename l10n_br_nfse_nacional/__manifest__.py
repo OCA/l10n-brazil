@@ -1,7 +1,7 @@
 {
     "name": "NFS-e Nacional",
     "summary": "Brazilian Electronic Invoice for Services (National Standard)",
-    "version": "19.0.2.1.0",
+    "version": "20.0.1.0.0",
     "category": "Localisation",
     "license": "AGPL-3",
     "author": "Akretion, KMEE, Odoo Community Association (OCA)",

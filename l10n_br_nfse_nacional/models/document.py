@@ -8,8 +8,9 @@ import logging
 import os
 import re
 import tempfile
+from datetime import timezone
+from zoneinfo import ZoneInfo
 
-import pytz
 from nfelib import CommonMixin
 from nfelib.nfse.bindings.v1_0.dps_v1_01 import Dps
 from nfelib.nfse.bindings.v1_0.ped_reg_evento_v1_01 import PedRegEvento
@@ -49,7 +50,7 @@ from ..constants.nfse_nacional import (
 )
 from ..transport.adn_rest import AdnRestClient
 
-BRAZIL_TZ = pytz.timezone("America/Sao_Paulo")
+BRAZIL_TZ = ZoneInfo("America/Sao_Paulo")
 
 _logger = logging.getLogger(__name__)
 
@@ -496,7 +497,9 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
     def _compute_nfse10_dates(self):
         for rec in self:
             if rec.document_date:
-                local_dt = pytz.utc.localize(rec.document_date).astimezone(BRAZIL_TZ)
+                local_dt = rec.document_date.replace(tzinfo=timezone.utc).astimezone(
+                    BRAZIL_TZ
+                )
                 rec.nfse10_dhEmi = local_dt.isoformat(timespec="seconds")
                 rec.nfse10_dCompet = local_dt.strftime("%Y-%m-%d")
             else:
@@ -675,7 +678,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             certificate = record.company_id._get_br_certificate()
             signed_xml = edoc.sign_xml(
                 xml_file,
-                certificate.with_context(bin_size=False).content,
+                bytes(certificate.content),
                 certificate.pkcs12_password,
                 edoc.infDPS.Id,
             )
@@ -762,7 +765,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         certificate = self.company_id._get_br_certificate()
         signed_xml = edoc.sign_xml(
             edoc.to_xml(),
-            certificate.with_context(bin_size=False).content,
+            bytes(certificate.content),
             certificate.pkcs12_password,
             edoc.infDPS.Id,
         )
@@ -777,12 +780,12 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         self.ensure_one()
         base_url = ADN_BASE_URL[self.nfse_environment]
         pem = self._adn_mtls_pem()
-        tmp = tempfile.NamedTemporaryFile("wb", suffix=".pem", delete=False)
-        try:
+        with tempfile.NamedTemporaryFile("wb", suffix=".pem", delete=False) as tmp:
             os.chmod(tmp.name, 0o600)
             tmp.write(pem)
-            tmp.close()
-            client = AdnRestClient(base_url, tmp.name)
+            pem_path = tmp.name
+        try:
+            client = AdnRestClient(base_url, pem_path)
             try:
                 return call(client)
             except RequestException as exc:
@@ -795,7 +798,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                     )
                 ) from exc
         finally:
-            os.unlink(tmp.name)
+            os.unlink(pem_path)
 
     def _adn_mtls_pem(self):
         from cryptography.hazmat.primitives.serialization import (
@@ -806,7 +809,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         )
 
         certificate = self.company_id._get_br_certificate()
-        pfx = base64.b64decode(certificate.with_context(bin_size=False).content)
+        pfx = bytes(certificate.content)
         password = (certificate.pkcs12_password or "").encode() or None
         key, cert, _extra = pkcs12.load_key_and_certificates(pfx, password)
         pem = key.private_bytes(
@@ -912,7 +915,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         certificate = self.company_id._get_br_certificate()
         signed = CommonMixin.sign_xml(
             self._serialize_pedreg(ped),
-            certificate.with_context(bin_size=False).content,
+            bytes(certificate.content),
             certificate.pkcs12_password,
             ped.infPedReg.Id,
         )
@@ -932,7 +935,8 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
         self.ensure_one()
         cnpj = self.company_id.partner_id.cnpj_cpf_stripped or ""
         dt = (
-            pytz.utc.localize(fields.Datetime.now())
+            fields.Datetime.now()
+            .replace(tzinfo=timezone.utc)
             .astimezone(BRAZIL_TZ)
             .isoformat(timespec="seconds")
         )
@@ -1049,7 +1053,7 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
                 "name": f"DANFSe-{record.document_number or record.id}.pdf",
                 "res_model": record._name,
                 "res_id": record.id,
-                "datas": base64.b64encode(pdf),
+                "raw": pdf,
                 "mimetype": "application/pdf",
                 "type": "binary",
             }
