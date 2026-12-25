@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Akretion - Raphaël Valyi
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="rule_import_match_candidate_company" model="ir.rule">
+        <field name="name">Import match candidate: multi-company</field>
+        <field
+            name="model_id"
+            ref="model_l10n_br_fiscal_document_import_match_candidate"
+        />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
