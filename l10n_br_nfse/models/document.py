@@ -1,7 +1,6 @@
 # Copyright 2019 KMEE INFORMATICA LTDA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-import base64
 import logging
 
 from erpbrasil.base import misc
@@ -34,11 +33,10 @@ _logger = logging.getLogger(__name__)
 
 
 def filter_processador_edoc_nfse(record):
-    if record.processador_edoc == PROCESSADOR_OCA and record.document_type_id.code in [
-        MODELO_FISCAL_NFSE,
-    ]:
-        return True
-    return False
+    return (
+        record.processador_edoc == PROCESSADOR_OCA
+        and record.document_type_id.code == MODELO_FISCAL_NFSE
+    )
 
 
 class Document(models.Model):
@@ -238,7 +236,7 @@ class Document(models.Model):
             "name": filename,
             "res_model": self._name,
             "res_id": self.id,
-            "datas": base64.b64encode(pdf),
+            "raw": pdf,
             "mimetype": "application/pdf",
             "type": "binary",
         }

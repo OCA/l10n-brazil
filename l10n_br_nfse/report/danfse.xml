@@ -17,7 +17,6 @@
         <field name="model">l10n_br_fiscal.document</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">l10n_br_nfse.main_template_br_nfse_danfe</field>
-        <field name="report_file">l10n_br_nfse.main_template_br_nfse_danfe</field>
         <field name="paperformat_id" ref="paperformat_br_nfse_danfse" />
         <field
             name="print_report_name"

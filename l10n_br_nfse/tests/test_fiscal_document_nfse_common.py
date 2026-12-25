@@ -1,10 +1,13 @@
 # Copyright 2020 KMEE INFORMATICA LTDA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+import base64
+
 from erpbrasil.assinatura import misc
 
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
+from odoo.tools import BinaryBytes
 
 from odoo.addons.l10n_br_base.tests.tools import load_fixture_files
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -53,12 +56,16 @@ class TestFiscalDocumentNFSeCommon(TransactionCase):
                 {
                     "scope": "l10n_br",
                     "pkcs12_password": "123456",
-                    "content": misc.create_fake_certificate_file(
-                        True,
-                        "123456",
-                        "EMISSOR A TESTE",
-                        "BR",
-                        "CERTIFICADO VALIDO TESTE",
+                    "content": BinaryBytes(
+                        base64.b64decode(
+                            misc.create_fake_certificate_file(
+                                True,
+                                "123456",
+                                "EMISSOR A TESTE",
+                                "BR",
+                                "CERTIFICADO VALIDO TESTE",
+                            )
+                        )
                     ),
                     "company_id": cls.company.id,
                 }

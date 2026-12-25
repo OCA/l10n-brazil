@@ -4,7 +4,7 @@
 {
     "name": "NFS-e",
     "summary": "Root electronic invoice for service / NFS-e module",
-    "version": "19.0.2.1.0",
+    "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "author": "KMEE, Odoo Community Association (OCA)",
     "maintainers": ["mileo", "marcelsavegnago"],
@@ -21,7 +21,7 @@
         "l10n_br_fiscal_certificate",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/document_view.xml",
         "views/product_template_view.xml",
         "views/product_product_view.xml",
