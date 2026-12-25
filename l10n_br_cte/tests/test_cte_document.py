@@ -4,6 +4,7 @@
 from datetime import datetime
 from unittest import mock
 
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import EVENT_ENV_HML
@@ -147,3 +148,11 @@ class CTeDocumentTest(TransactionCase):
             processor.carta_correcao.call_args.kwargs["justificativa"],
             "compl;xObs;New remark text\\nide;cfop;6353",
         )
+
+    def test_a_line_without_icms_gets_a_clear_error_on_export(self):
+        cte = self.env.ref("l10n_br_cte.demo_cte_lc_modal_rodoviario")
+        cte.fiscal_line_ids.name = "Servico"
+        cte.fiscal_line_ids.icms_cst_id = False
+        self.assertFalse(cte.cte40_choice_icms)
+        with self.assertRaisesRegex(UserError, "requires ICMS on its line.*Servico"):
+            cte._export_fields_cte_40_timp([], None, {})
