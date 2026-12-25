@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
+"Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -35,11 +35,13 @@ msgstr ""
 
 #. module: l10n_br_cbs_assisted_assessment
 #: model:ir.actions.server,name:l10n_br_cbs_assisted_assessment.ir_cron_request_daily_ir_actions_server
+#: model:ir.cron,cron_name:l10n_br_cbs_assisted_assessment.ir_cron_request_daily
 msgid "CBS Assessment: open the daily requests"
 msgstr ""
 
 #. module: l10n_br_cbs_assisted_assessment
 #: model:ir.actions.server,name:l10n_br_cbs_assisted_assessment.ir_cron_poll_requests_ir_actions_server
+#: model:ir.cron,cron_name:l10n_br_cbs_assisted_assessment.ir_cron_poll_requests
 msgid "CBS Assessment: poll and download pending requests"
 msgstr ""
 
@@ -89,6 +91,7 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+#, python-format
 msgid ""
 "Configure the Receita Integra client id and secret of %s before requesting "
 "the assessment."
@@ -175,6 +178,7 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/res_company.py:0
+#, python-format
 msgid "Generate the webhook token of %s before requesting the assessment."
 msgstr ""
 
@@ -228,7 +232,14 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/tests/test_cbs_transport.py:0
+#, python-format
 msgid "Invalid business data"
+msgstr ""
+
+#. module: l10n_br_cbs_assisted_assessment
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment____last_update
+#: model:ir.model.fields,field_description:l10n_br_cbs_assisted_assessment.field_l10n_br_cbs_assisted_assessment_payment_line____last_update
+msgid "Last Modified on"
 msgstr ""
 
 #. module: l10n_br_cbs_assisted_assessment
@@ -256,6 +267,7 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/payment.py:0
+#, python-format
 msgid "New"
 msgstr ""
 
@@ -310,6 +322,7 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment.py:0
+#, python-format
 msgid ""
 "Payments and acquirer withholdings are served by the CBS assessment APIs. %s"
 " is not a CBS period."
@@ -359,24 +372,28 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+#, python-format
 msgid "Receita Integra token error %(code)s: %(body)s"
 msgstr ""
 
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "Request %s has no payload to apply."
 msgstr ""
 
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "Request %s has no ticket to fetch the download link with."
 msgstr ""
 
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "Request %s has no ticket to poll the status with."
 msgstr ""
 
@@ -435,12 +452,14 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "Service %s does not deliver assessment lines."
 msgstr ""
 
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+#, python-format
 msgid "Service %s is not served by the CBS assessment APIs."
 msgstr ""
 
@@ -462,6 +481,7 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+#, python-format
 msgid ""
 "The CNPJ of %s does not provide the 8 digit root the assessment endpoints "
 "require."
@@ -470,12 +490,15 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+#, python-format
 msgid "The assessment download failed with HTTP %(code)s: %(body)s"
 msgstr ""
 
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+#: code:addons/l10n_br_cbs_assisted_assessment/models/assisted_assessment_request.py:0
+#, python-format
 msgid "The downloaded file of %s is not valid JSON."
 msgstr ""
 
@@ -488,6 +511,8 @@ msgstr ""
 #. module: l10n_br_cbs_assisted_assessment
 #. odoo-python
 #: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+#: code:addons/l10n_br_cbs_assisted_assessment/models/receita_integra_rtc.py:0
+#, python-format
 msgid "The tax administration could not be reached: %s"
 msgstr ""
 
