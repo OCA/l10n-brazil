@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="nfe_document_form_inherit" model="ir.ui.view">
         <field name="name">l10n_br_nfe.document.form.inherit</field>
         <field name="model">l10n_br_fiscal.document</field>
-        <field name="priority">5</field>
+        <field name="priority" eval="5" />
         <field name="inherit_id" ref="l10n_br_fiscal_edi.document_form" />
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="before">
@@ -142,7 +142,7 @@
     <record id="nfe_document_edi_form_inherit" model="ir.ui.view">
         <field name="name">l10n_br_nfe_edi.document.form.inherit</field>
         <field name="model">l10n_br_fiscal.document</field>
-        <field name="priority">5</field>
+        <field name="priority" eval="5" />
         <field name="inherit_id" ref="l10n_br_fiscal_edi.document_form" />
         <field name="arch" type="xml">
             <page name="others" position="inside">

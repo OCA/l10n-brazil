@@ -1415,14 +1415,7 @@ class NFeLine(spec_models.StackedModel):
                 sub_tags=COFINS_SUB_TAGS,
             )
 
-        elif key == "nfe40_COFINSST":
-            self._import_tax_attrs(
-                key,
-                value,
-                new_value,
-            )
-
-        elif key == "nfe40_ICMSUFDest":
+        elif key == "nfe40_COFINSST" or key == "nfe40_ICMSUFDest":
             self._import_tax_attrs(
                 key,
                 value,

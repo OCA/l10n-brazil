@@ -49,7 +49,7 @@ class NFeStructure(TransactionCase):
         ):
             visited.add(n)
             path_items = path.split(".")
-            indent = "    ".join(["" for i in range(0, len(path_items))])
+            indent = "    ".join(["" for i in range(len(path_items))])
             if kind == "stacked":
                 line = "\n{}+ <{}>".format(indent, path.split(".")[-1])
             elif kind == "one2many":
