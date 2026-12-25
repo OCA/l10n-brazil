@@ -1,4 +1,4 @@
-<?xml version="1.0" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="paperformat_br_nfse_danfse" model="report.paperformat">
         <field name="name">Danfe NFS-e</field>
@@ -482,7 +482,7 @@
                     </td>
                     <td colspan="6">
                         <span class="nfse-lb">Natureza da operação</span>
-                        <span class="nfse-vl" t-if="doc.operation_nature">
+                        <span t-if="doc.operation_nature" class="nfse-vl">
                             <t t-out="doc.operation_nature" /> - <span
                             t-field="doc.operation_nature"
                         />
@@ -500,7 +500,7 @@
                     </td>
                     <td colspan="6">
                         <span class="nfse-lb">Regime especial de tributação</span>
-                        <span class="nfse-vl" t-if="doc.taxation_special_regime">
+                        <span t-if="doc.taxation_special_regime" class="nfse-vl">
                             <t t-out="doc.taxation_special_regime" /> - <span
                             t-field="doc.taxation_special_regime"
                         />
