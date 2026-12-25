@@ -257,8 +257,9 @@ class DanfeProfile(models.Model):
         )
         for profile in self:
             profile.company_ids = companies.filtered(
-                lambda company, profile=profile: company.danfe_profile_id
-                == profile._origin
+                lambda company, profile=profile: (
+                    company.danfe_profile_id == profile._origin
+                )
             )
 
     def _inverse_company_ids(self):

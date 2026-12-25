@@ -40,7 +40,7 @@ class TestNFeImportUnidentifiedPartner(TransactionCase):
             r"<transporta>.*?</transporta>",
             "<transporta><UF>SP</UF></transporta>",
             self.xml,
-            flags=re.S,
+            flags=re.DOTALL,
         )
         nfe = self._import(xml)
         self.assertTrue(nfe.id)

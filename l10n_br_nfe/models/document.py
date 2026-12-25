@@ -2556,9 +2556,11 @@ class NFe(spec_models.StackedModel):
         operation generates a financial amount, one installment due on issue.
         """
         for rec in self.filtered(
-            lambda d: d.document_type == MODELO_FISCAL_NFE
-            and not d.nfe40_detPag
-            and not d.nfe40_dup
+            lambda d: (
+                d.document_type == MODELO_FISCAL_NFE
+                and not d.nfe40_detPag
+                and not d.nfe40_dup
+            )
         ):
             values = {
                 "nfe40_detPag": [

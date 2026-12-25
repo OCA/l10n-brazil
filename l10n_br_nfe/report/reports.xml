@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="danfe_nfce_qweb_paperformat" model="report.paperformat">
         <field name="name">DANFE NFC-e qweb paper format</field>
