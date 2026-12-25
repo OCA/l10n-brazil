@@ -10,11 +10,24 @@ import nfelib
 from nfelib.nfe.bindings.v4_0.leiaute_nfe_v4_00 import TnfeProc
 
 from odoo import Command, api
+from odoo.orm.identifiers import NewId
 from odoo.tests.common import TransactionCase
 
 from ..models import spec_mixin
 
 tz_datetime = re.compile(r".*[-+]0[0-9]:00$")
+
+
+def new(self, values=None, origin=None, ref=None):
+    """Build an in-memory record of an abstract spec model.
+
+    BaseModel.new() refuses abstract models since Odoo 20.0, while the
+    generated spec models are all abstract: this is core new() without the
+    abstract check.
+    """
+    record = self.browse((NewId(origin and origin.id, ref),))
+    record._update_cache(values or {}, validate=False)
+    return record
 
 
 @api.model
@@ -55,7 +68,9 @@ def build_attrs_fake(self, node, create_m2o=False):
                         old_value = value
                         value = old_value[:19]
                         # TODO see python3/pysped/xml_sped/base.py#L692
-                    value = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S")
+                    # naive on purpose: Odoo Datetime fields keep naive UTC
+                    # and the XML values without offset are already UTC
+                    value = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S")  # noqa: DTZ007
             vals[key] = value
 
         else:
@@ -111,6 +126,7 @@ def match_or_create_m2o_fake(self, comodel, new_value, create_m2o=False):
     return comodel.new(new_value)._ids[0]
 
 
+spec_mixin.NfeSpecMixin.new = new
 spec_mixin.NfeSpecMixin.build_fake = build_fake
 spec_mixin.NfeSpecMixin.build_attrs_fake = build_attrs_fake
 spec_mixin.NfeSpecMixin.match_or_create_m2o_fake = match_or_create_m2o_fake
