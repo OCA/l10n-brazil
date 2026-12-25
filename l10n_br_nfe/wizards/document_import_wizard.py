@@ -292,22 +292,24 @@ class DocumentImportWizard(models.TransientModel):
                 line.fiscal_operation_id = self.fiscal_operation_id
                 line.price_unit = price_unit
                 line.uom_id = line.uot_id
-                if not line.uom_id:
-                    # When the product was created during this import its uom
-                    # was not resolved from the XML at line-creation time (the
-                    # line compute ran before the product's units were set), so
-                    # fall back to the unit the wizard matched from uCom/uTrib
-                    # and align the created product's units with it.
-                    wl = (
-                        wizard_lines_by_code.get(line.product_id.default_code)
-                        if line.product_id
-                        else None
-                    )
-                    if wl and wl.uom_internal:
-                        line.uom_id = wl.uom_internal
-                        if not wl.product_id:
-                            line.product_id.uom_id = wl.uom_internal
-                            line.product_id.uom_po_id = wl.uom_internal
+                # The wizard's matched unit (from uCom/uTrib) takes precedence
+                # over the uot_id fallback above, which for an existing
+                # product just reassigns its current uom and would otherwise
+                # silently keep a unit incompatible with the imported line.
+                wl = (
+                    wizard_lines_by_code.get(line.product_id.default_code)
+                    if line.product_id
+                    else None
+                )
+                if wl and wl.uom_internal:
+                    line.uom_id = wl.uom_internal
+                    if not wl.product_id:
+                        # Product was created during this import: align its
+                        # units with the XML. For a pre-existing product we
+                        # never overwrite its uom here, since it may already
+                        # have stock/other lines in its current unit.
+                        line.product_id.uom_id = wl.uom_internal
+                        line.product_id.uom_po_id = wl.uom_internal
 
             if not self.partner_id:
                 self.partner_id = edoc.partner_id
