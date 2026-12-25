@@ -140,6 +140,18 @@ https://github.com/OCA/l10n-brazil/blob/16.0/l10n_br_account_payment_order/model
 Configure as permissões de acesso dos usuários, as opções são CNAB
 **Usuário** e **Gerente**.
 
+**Split Payment do IBS/CBS (LC 214/2025):** com a opção **Informar Split
+Payment (IBS/CBS)** marcada na **Configuração CNAB** (campo do módulo
+l10n_br_account_payment_order) os dados da linha de pagamento são
+enviados ao BRCobranca como os atributos ``documento_fiscal``,
+``valor_ibs`` e ``valor_cbs``, que geram o registro opcional Segmento
+X-03 da Remessa de Cobrança; no retorno, os Segmentos X-03 e X-04
+preenchem os campos ``split_payment_*`` do **Evento do Retorno** e para
+que ocorra a Reconciliação os campos das **Contas Contábeis do CBS e
+IBS** devem ser informados na **Configuração CNAB**. A imagem do
+Boleto_CNAB_API precisa ter a versão da gem que implementa esses
+registros, veja https://github.com/OCA/l10n-brazil/issues/5146 .
+
 Usage
 =====
 
@@ -208,6 +220,13 @@ Known issues / Roadmap
 
 Changelog
 =========
+
+16.0.6.5.0 (2026-10-28)
+-----------------------
+
+- [IMP] Dados do Split Payment do IBS/CBS (LC 214/2025): Segmento X-03
+  na Remessa de Cobrança e Segmentos X-03/X-04 no Evento do retorno, a
+  partir da opção use_split_payment da Configuração do CNAB
 
 16.0.4.0.0 (2025-03-06)
 -----------------------
