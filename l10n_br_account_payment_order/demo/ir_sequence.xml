@@ -299,4 +299,21 @@
         <field eval="10" name="padding" />
     </record>
 
+    <record id="sequence_cnab_number_cresol_240" model="ir.sequence">
+        <field name="name">Sequencia Arquivo CNAB - Cresol 240</field>
+        <field name="code">Sequencia Arquivo CNAB - Cresol 240</field>
+        <field eval="1" name="number_next" />
+        <field eval="1" name="number_increment" />
+        <field eval="False" name="company_id" />
+    </record>
+
+    <record id="sequence_own_number_cresol_240" model="ir.sequence">
+        <field name="name">Nosso número - Cresol 240</field>
+        <field name="code">nosso.numero - Cresol 240</field>
+        <field eval="1" name="number_next" />
+        <field eval="1" name="number_increment" />
+        <field eval="False" name="company_id" />
+        <field eval="11" name="padding" />
+    </record>
+
 </odoo>

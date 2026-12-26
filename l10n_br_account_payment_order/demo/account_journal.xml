@@ -335,4 +335,23 @@
         <field name="journal_id" ref="cheque_journal" />
     </record>
 
+    <!-- Diario Cresol -->
+    <record id="cresol_journal" model="account.journal">
+        <field name="name">Banco Cresol</field>
+        <field name="type">bank</field>
+        <field name="code">BNC12</field>
+        <field name="bank_account_id" ref="main_company_bank_cresol" />
+        <field name="company_id" ref="base.main_company" />
+        <field name="edi_format_ids" eval="False" />
+    </record>
+
+    <record
+        id="cresol_journal_payment_method_cnab240"
+        model="account.payment.method.line"
+    >
+        <field name="name">Cresol CNAB 240</field>
+        <field name="payment_method_id" ref="payment_mode_type_cnab240" />
+        <field name="journal_id" ref="cresol_journal" />
+    </record>
+
 </odoo>

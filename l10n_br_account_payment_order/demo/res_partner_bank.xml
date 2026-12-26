@@ -512,4 +512,16 @@
         <field name="bank_name">Banco AILOS</field>
     </record>
 
+    <!-- Conta da empresa principal na Cresol (agência = código da cooperativa) -->
+    <record id="main_company_bank_cresol" model="res.partner.bank">
+        <field name="acc_number">4497</field>
+        <field name="acc_number_dig">0</field>
+        <field name="bra_number">2035</field>
+        <field name="bra_number_dig">0</field>
+        <field name="bank_id" ref="l10n_br_base.res_bank_133" />
+        <field name="company_id" ref="base.main_company" />
+        <field name="partner_id" ref="base.main_partner" />
+        <field name="bank_name">CRESOL CONFEDERAÇÃO</field>
+    </record>
+
 </odoo>
