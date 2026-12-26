@@ -804,6 +804,58 @@ class TestMoveEdition(TransactionCase):
         mocked.assert_called_once()
         self.assertTrue(move.invoice_line_ids.tax_ids)
 
+    def test_fiscal_line_proxies_written_once(self):
+        """The proxies of a new fiscal line are not written again, and they
+        follow the product and the quantity given to the fiscal line itself."""
+        self._setup_fiscal_user()
+        fiscal_line_class = type(self.env["l10n_br_fiscal.document.line"])
+        with mock.patch.object(
+            fiscal_line_class,
+            "write",
+            side_effect=fiscal_line_class.write,
+            autospec=True,
+        ) as mocked:
+            move = self.env["account.move"].create(
+                {
+                    "move_type": "out_invoice",
+                    "partner_id": self.env.ref(
+                        "l10n_br_base.res_partner_cliente1_sp"
+                    ).id,
+                    "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+                    "fiscal_operation_id": self.env.ref("l10n_br_fiscal.fo_venda").id,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "product_id": self.product_id.id,
+                                "quantity": 2,
+                                "price_unit": 100.0,
+                                "fiscal_operation_id": self.env.ref(
+                                    "l10n_br_fiscal.fo_venda"
+                                ).id,
+                                "fiscal_operation_line_id": self.env.ref(
+                                    "l10n_br_fiscal.fo_venda_venda"
+                                ).id,
+                            }
+                        )
+                    ],
+                }
+            )
+        written = {name for call in mocked.call_args_list for name in call.args[1]}
+        self.assertFalse(written & {"proxy_product_id", "proxy_quantity"})
+
+        line = move.invoice_line_ids
+        fiscal_line = line.fiscal_document_line_id
+        self.assertEqual(fiscal_line.product_id, line.product_id)
+        self.assertEqual(fiscal_line.quantity, 2)
+
+        product = self.env.ref("product.product_product_8")
+        fiscal_line.write({"product_id": product.id, "quantity": 4})
+        self.assertEqual(fiscal_line.proxy_product_id, product)
+        self.assertEqual(fiscal_line.proxy_quantity, 4)
+
+        line.write({"quantity": 3})
+        self.assertEqual(fiscal_line.quantity, 3)
+
     def test_payment_term_on_saved_draft_without_operation_line(self):
         """Choosing a payment term on a saved invoice whose line has no
         operation line keeps the receivable at the invoice total."""
