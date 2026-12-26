@@ -30,6 +30,7 @@ DICT_BRCOBRANCA_BANK = {
     "085": BankRecord("ailos", retorno=["240"], remessa=["240"]),
     "097": BankRecord("credisis", retorno=["400"], remessa=["400"]),
     "104": BankRecord("caixa", retorno=["240"], remessa=["240"]),
+    "133": BankRecord("cresol", retorno=[], remessa=["240"]),
     "136": BankRecord("unicred", retorno=["400"], remessa=["240", "400"]),
     "237": BankRecord("bradesco", retorno=["400"], remessa=["400"]),
     "341": BankRecord("itau", retorno=["400", "240"], remessa=["400", "240"]),
