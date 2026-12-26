@@ -44,9 +44,7 @@
             <t t-call="l10n_br_account.report_invoice_partner_fiscal_data" />
         </xpath>
         <xpath expr="//div[@id='informations']" position="inside">
-            <t t-call="l10n_br_fiscal.report_fiscal_operation">
-                <t t-set="doc" t-value="o" />
-            </t>
+            <t t-call="l10n_br_fiscal.report_fiscal_operation" doc="o" />
         </xpath>
         <xpath
             expr="//td[@name='account_invoice_line_name']/span[@t-field='line.label']"
@@ -84,9 +82,11 @@
             expr="//div[@id='total']//t[@t-call='account.document_tax_totals']"
             position="after"
         >
-            <t t-if="fiscal_totals" t-call="l10n_br_fiscal.report_fiscal_totals">
-                <t t-set="currency" t-value="o.currency_id" />
-            </t>
+            <t
+                t-if="fiscal_totals"
+                t-call="l10n_br_fiscal.report_fiscal_totals"
+                currency="o.currency_id"
+            />
         </xpath>
     </template>
 
@@ -94,8 +94,7 @@
         <t
             t-if="o.company_id._get_report_option('report_partner_fiscal_data')"
             t-call="l10n_br_fiscal.report_partner_fiscal_data"
-        >
-            <t t-set="partner" t-value="o.partner_id" />
-        </t>
+            partner="o.partner_id"
+        />
     </template>
 </odoo>
