@@ -7,4 +7,5 @@ erpbrasil.assinatura
 num2words
 openupgradelib
 phonenumbers
+transitions
 xsdata
