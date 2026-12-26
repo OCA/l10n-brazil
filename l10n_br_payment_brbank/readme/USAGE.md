@@ -36,6 +36,8 @@ protest, write off at the bank, or issue a new boleto.
 After the bank accepts:
 
 - Due date extension: the due date of the installment and of the invoice change.
+  A due date changed at the bank itself (its site or app) reaches the installment
+  and the invoice on the next check, with a message, when the bank returns it.
 - Rebate: a credit note without taxes and without a fiscal document is posted on
   the *Rebate Account* of the provider and reconciled with the installment. If
   Odoo cannot post it, the instruction stays accepted, the reason goes to the

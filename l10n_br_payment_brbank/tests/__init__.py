@@ -1,3 +1,4 @@
+from . import test_bank_due_date
 from . import test_installments
 from . import test_provider
 from . import test_instruction_invoice

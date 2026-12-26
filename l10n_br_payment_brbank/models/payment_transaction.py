@@ -7,6 +7,7 @@ import io
 import json
 import logging
 import re
+from datetime import timedelta
 from decimal import Decimal
 
 from brbank import Encargos, Endereco, Pessoa, StatusCanonico, Titulo, TituloRegistrado
@@ -47,6 +48,9 @@ REGISTERED_FIELDS = (
     ("txid", "txid"),
 )
 TECHNICAL_INFO_LIMIT = 4000
+# A bank may take a while to apply the new due date it accepted (the Inter speaks of
+# up to 30 minutes): until then the title still shows the old one.
+DUE_DATE_SETTLING = timedelta(hours=1)
 # Santander shows a boleto paid by Pix as written off, and brbank recognizes the
 # payment by a text its guide does not define. Until a real Pix confirms that
 # text, a write-off not commanded from Odoo goes to review instead of canceling.
@@ -625,7 +629,70 @@ class PaymentTransaction(models.Model):
                 registered.resposta_bruta, default=str, sort_keys=True
             )[:TECHNICAL_INFO_LIMIT]
         self.write(values)
+        # Before the status: a title paid after the old due date and within the new
+        # one owes no interest.
+        self._brbank_follow_bank_due_date(registered)
         self._brbank_apply_status(registered.status)
+
+    def _brbank_follow_bank_due_date(self, registered):
+        """Copy a due date changed at the bank (its site or app) to the installment.
+
+        The boleto the customer pays is the one of the bank: with the old date Odoo
+        would show the invoice as late and dun a customer who is on time.
+        """
+        self.ensure_one()
+        # Only the adapters whose answer brings it fill it (brbank 0.0.26 on).
+        new_date = getattr(registered, "vencimento", None)
+        old_date = self.due_date or self.move_line_id.date_maturity
+        if (
+            not new_date
+            or not old_date
+            or new_date == old_date
+            or self.state not in ("draft", "pending", "authorized")
+            or STATUS_TO_STATE.get(registered.status) not in ("authorized", "done")
+            or self._brbank_due_date_settling()
+        ):
+            return
+        # The stored PDF shows the old due date: the next print fetches it again.
+        self.write({"due_date": new_date, "boleto_pdf": False})
+        message = _(
+            "The due date of the boleto %(ref)s was changed at the bank: "
+            "%(old)s -> %(new)s.",
+            ref=self.reference,
+            old=format_date(self.env, old_date),
+            new=format_date(self.env, new_date),
+        )
+        installment = self.move_line_id
+        try:
+            with self.env.cr.savepoint():
+                if installment and not installment.reconciled:
+                    installment._brbank_set_due_date(new_date)
+        except UserError as error:
+            # Never stop here: the payment of this title may be in the same answer.
+            self._brbank_ask_a_person(
+                _(
+                    "%(message)s The installment kept the old date: %(error)s",
+                    message=message,
+                    error=error,
+                ),
+                _("Boleto with another due date at the bank: review"),
+            )
+            return
+        invoice = self._brbank_invoice()
+        if invoice:
+            invoice.message_post(body=message)
+
+    def _brbank_due_date_settling(self):
+        """The bank accepted a new due date moments ago and may still show the old."""
+        self.ensure_one()
+        since = fields.Datetime.now() - DUE_DATE_SETTLING
+        return bool(
+            self.brbank_instruction_ids.filtered(
+                lambda i: i.command == "prorrogacao"
+                and i.state == "done"
+                and i.write_date >= since
+            )
+        )
 
     def _brbank_apply_status(self, status):
         """Move the transaction to the state of a status read from the bank."""

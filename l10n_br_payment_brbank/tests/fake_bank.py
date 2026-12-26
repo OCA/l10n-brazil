@@ -19,6 +19,8 @@ from brbank import (
 from brbank.erros import NaoSuportado, Validacao
 
 BANK = {}
+# brbank 0.0.26 on: the due date the bank has for the title.
+RETURNS_DUE_DATE = "vencimento" in TituloRegistrado.model_fields
 
 
 def reset_bank():
@@ -67,10 +69,12 @@ class FakeAdapter(BankAdapter):
             return TituloRegistrado(
                 banco=self.banco, id_banco=id_banco, status=title["status"]
             )
+        due_date = {"vencimento": title["vencimento"]} if RETURNS_DUE_DATE else {}
         return TituloRegistrado(
             banco=self.banco,
             id_banco=id_banco,
             status=title["status"],
+            **due_date,
             seu_numero=title["seu_numero"],
             nosso_numero=f"NN{id_banco}",
             linha_digitavel=f"00190.00009 {id_banco}",
