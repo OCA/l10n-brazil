@@ -732,6 +732,30 @@ msgid ""
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__authorization_event_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__authorization_event_id
+msgid "Authorization Event"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__authorization_file_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__authorization_file_id
+msgid "Authorization File XML"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__authorization_date
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__authorization_date
+msgid "Authorization Protocol Date"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__authorization_protocol
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__authorization_protocol
+msgid "Authorization Protocol Number"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__autorizada
 msgid "Autorizada"
 msgstr ""
@@ -1048,6 +1072,36 @@ msgid "CST PIS ST"
 msgstr "CST PIS ST"
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cancel_event_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cancel_event_id
+msgid "Cancel Event"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cancel_file_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cancel_file_id
+msgid "Cancel File XML"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cancel_date
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cancel_date
+msgid "Cancel Protocol Date"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cancel_protocol_number
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cancel_protocol_number
+msgid "Cancel Protocol Protocol"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__cancel_reason
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__cancel_reason
+msgid "Cancel Reason"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields.selection,name:l10n_br_account.selection__account_invoice_report__state_edoc__cancelada
 msgid "Cancelada"
 msgstr ""
@@ -1125,6 +1179,18 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move_line__ind_final
 msgid "Consumidor final"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__correction_event_ids
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__correction_event_ids
+msgid "Correction Events"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__correction_reason
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__correction_reason
+msgid "Correction Reason"
 msgstr ""
 
 #. module: l10n_br_account
@@ -1261,6 +1327,12 @@ msgid "Document Lines"
 msgstr "Linhas de documentos"
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__file_report_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__file_report_id
+msgid "Document Report"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__document_serie_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__document_serie_id
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__document_serie_id
@@ -1315,6 +1387,12 @@ msgstr ""
 #. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_invoice_report__estimate_tax
 msgid "Estimated Taxes (IBPT)"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__event_ids
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__event_ids
+msgid "Events"
 msgstr ""
 
 #. module: l10n_br_account
@@ -2257,6 +2335,30 @@ msgid "Inutilizada"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__invalidate_event_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__invalidate_event_id
+msgid "Invalidate Event"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__invalidate_file_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__invalidate_file_id
+msgid "Invalidate File XML"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__invalidate_date
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__invalidate_date
+msgid "Invalidate Protocol Date"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__invalidate_protocol_number
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__invalidate_protocol_number
+msgid "Invalidate Protocol Number"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_l10n_br_fiscal_document_line__move_id
 msgid "Invoice"
 msgstr "Fatura"
@@ -2291,6 +2393,12 @@ msgstr ""
 #: model:ir.module.module,shortdesc:base.module_l10n_br_account
 #: model:ir.module.module,summary:base.module_l10n_br_account
 msgid "Invoicing and accounting entries for Brazil"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__is_edoc_printed
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__is_edoc_printed
+msgid "Is Printed?"
 msgstr ""
 
 #. module: l10n_br_account
@@ -2457,6 +2565,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__operation_name
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__operation_name
 msgid "Operation Name"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__original_xml_file_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__original_xml_file_id
+msgid "Original XML File"
 msgstr ""
 
 #. module: l10n_br_account
@@ -2712,6 +2826,12 @@ msgid "Rejeitada"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__send_file_id
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__send_file_id
+msgid "Send Document File XML"
+msgstr ""
+
+#. module: l10n_br_account
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__document_serie
 #: model:ir.model.fields,field_description:l10n_br_account.field_account_move__document_serie
 msgid "Serie Number"
@@ -2773,6 +2893,24 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_br_account.invoice_search
 msgid "State Tax Number"
 msgstr "Número da Inscrição Estadual"
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__status_code
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__status_code
+msgid "Status Code"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__status_description
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__status_description
+msgid "Status Description"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__status_name
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__status_name
+msgid "Status Name"
+msgstr ""
 
 #. module: l10n_br_account
 #: model:ir.model.fields,help:l10n_br_account.field_account_move_line__payment_term_number
@@ -3126,9 +3264,29 @@ msgid "Valor do IPI devolvido"
 msgstr ""
 
 #. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__document_version
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__document_version
+msgid "Version"
+msgstr ""
+
+#. module: l10n_br_account
 #. odoo-python
 #: code:addons/l10n_br_account/models/account_move.py:0
 msgid "Without a fiscal document: %s"
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,help:l10n_br_account.field_account_bank_statement_line__original_xml_file_id
+#: model:ir.model.fields,help:l10n_br_account.field_account_move__original_xml_file_id
+msgid ""
+"XML of a document issued by a third party, kept as received when the "
+"document is imported. It is not an authorization event."
+msgstr ""
+
+#. module: l10n_br_account
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_bank_statement_line__xml_error_message
+#: model:ir.model.fields,field_description:l10n_br_account.field_account_move__xml_error_message
+msgid "XML validation errors"
 msgstr ""
 
 #. module: l10n_br_account
