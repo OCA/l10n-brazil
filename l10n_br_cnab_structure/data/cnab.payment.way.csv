@@ -1,4 +1,5 @@
 id,code,description,batch_id/id,cnab_structure_id/id,clearinghouse_code
+cnab_cresol_240_pay_way_01,01,ENTRADA DE TÍTULO,cnab_cresol_240_cobranca,cnab_cresol_240,
 cnab_itau_240_pay_way_45,45,PIX TRANSFERÊNCIA,cnab_itau_240_pagamentos,cnab_itau_240,009
 cnab_itau_240_pay_way_41,41,TED – OUTRO TITULAR,cnab_itau_240_pagamentos,cnab_itau_240,
 cnab_itau_240_pay_way_60,60,CARTÃO SALÁRIO,,cnab_itau_240,

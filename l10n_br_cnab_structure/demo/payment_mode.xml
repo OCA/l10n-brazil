@@ -521,4 +521,18 @@
             eval="[(Command.link(ref('cnab_santander_240_pay_way_17')))]"
         />
     </record>
+
+    <!-- Cobrança Cresol 240 -->
+    <record
+        id="l10n_br_account_payment_order.payment_mode_cobranca_cresol240"
+        model="account.payment.mode"
+    >
+        <field name="cnab_structure_ok">True</field>
+        <field name="cnab_processor">oca_processor</field>
+        <field name="cnab_structure_id" ref="cnab_cresol_240" />
+        <field
+            name="cnab_payment_way_ids"
+            eval="[Command.set([ref('cnab_cresol_240_pay_way_01')])]"
+        />
+    </record>
 </odoo>
