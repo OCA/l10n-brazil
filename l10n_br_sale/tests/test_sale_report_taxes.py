@@ -68,7 +68,10 @@ class TestSaleReportTaxes(TransactionCase):
         line.name = "Custom description"
         page, text = self._render("sale.report_saleorder", self.order)
         code = line.product_id.default_code
-        self.assertIn(f"[{code}] Custom description", text)
+        # Odoo 20.0 prints line.label in the description column: the product
+        # display name followed by the line description.
+        self.assertIn(" ".join(line.label.split()), text)
+        self.assertIn(f"[{code}]", text)
         self.assertIn(f"CFOP {line.cfop_id.code}", text)
         self.assertTrue(page.xpath("//div[@name='l10n_br_partner_fiscal_data']"))
         self.assertIn("Document total", text)

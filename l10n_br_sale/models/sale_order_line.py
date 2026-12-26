@@ -57,6 +57,17 @@ class SaleOrderLine(models.Model):
         related="product_uom_id",
     )
 
+    # Odoo 20.0 warns when a field is both compute and related: the fiscal line
+    # mixin declares a computed currency_id while the sale order line keeps the
+    # currency of its order, so declare the related field only.
+    currency_id = fields.Many2one(
+        related="order_id.currency_id",
+        depends=["order_id.currency_id"],
+        store=True,
+        precompute=True,
+        compute=None,
+    )
+
     tax_framework = fields.Selection(
         related="order_id.company_id.tax_framework",
         string="Tax Framework",
@@ -238,7 +249,9 @@ class SaleOrderLine(models.Model):
         result = super()._compute_qty_delivered()
         for line in self:
             line.fiscal_qty_delivered = 0.0
-            if line.product_id.invoice_policy == "delivery":
+            # In 20.0 the invoice policy moved from the product to the line
+            # (core turns it into a computed/searchable field).
+            if line.invoice_policy == "delivery":
                 if line.uom_id == line.uot_id:
                     line.fiscal_qty_delivered = line.qty_delivered
 

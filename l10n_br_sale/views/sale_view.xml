@@ -36,17 +36,9 @@
         <field name="priority" eval="99" />
         <field name="arch" type="xml">
             <!-- order top form view extensions: -->
-            <xpath expr="//group[@name='sale_total']" position="attributes">
-                <attribute
-                    name="class"
-                >oe_subtotal_footer order-0 order-lg-1</attribute>
-            </xpath>
-            <xpath
-                expr="//group[@name='sale_total']/field[@name='tax_totals']"
-                position="attributes"
-            >
-                <attribute name="colspan">2</attribute>
-            </xpath>
+            <!-- In 20.0 the sale_total group already carries the
+                 oe_subtotal_footer flex column classes, so only the monetary
+                 totals are added here. -->
             <field name="tax_totals" position="before">
                 <field
                     name="amount_untaxed"
@@ -127,7 +119,11 @@
             <group name="sale_shipping" position="inside">
                 <field name="force_compute_delivery_costs_by_total" />
             </group>
-            <field name="show_update_fpos" position="before">
+            <!-- Odoo 20.0 dropped the show_update_fpos field of sale.order and
+                 made fiscal_position_id a computed field: the fiscal fields
+                 are added inside the sale_info group instead. -->
+            <group name="sale_info" position="inside">
+                <field name="company_country_id" invisible="1" />
                 <field
                     name="fiscal_operation_id"
                     invisible="company_country_id != %(base.br)d"
@@ -144,7 +140,7 @@
                     required="fiscal_operation_id"
                     readonly="state != 'draft'"
                 />
-            </field>
+            </group>
             <!-- order lines list view extensions: -->
             <xpath expr="//field[@name='order_line']" position="attributes">
                 <attribute
@@ -187,8 +183,10 @@
                     name="column_invisible"
                 >parent.fiscal_operation_id</attribute>
             </xpath>
+            <!-- Odoo 20.0 wraps price_unit in a column of the order lines list
+                 (so that modules can add fields next to the price). -->
             <xpath
-                expr="//field[@name='order_line']/list/field[@name='price_unit']"
+                expr="//field[@name='order_line']/list/column[@name='price_unit']"
                 position="after"
             >
                 <field
@@ -212,15 +210,9 @@
                     column_invisible="not parent.fiscal_operation_id"
                 />
             </xpath>
-            <xpath
-                expr="//field[@name='order_line']/list/field[@name='price_subtotal']"
-                position="after"
-            >
-                <field
-                    name="price_total"
-                    column_invisible="parent.fiscal_operation_id"
-                />
-            </xpath>
+            <!-- Odoo 20.0 already declares both price_subtotal and
+                 price_total columns in the order lines list, so the extra
+                 hidden price_total column of 19.0 is not needed anymore. -->
             <!-- order lines form view extensions:  -->
             <xpath expr="//field[@name='order_line']/form" position="inside">
                 <group name="fiscal_fields" invisible="1">
@@ -238,7 +230,7 @@
                 />
             </xpath>
             <xpath
-                expr="//field[@name='order_line']/form//field[@name='discount']"
+                expr="//field[@name='order_line']/form//div[@name='discount']/field[@name='discount']"
                 position="attributes"
             >
                 <attribute
@@ -314,7 +306,7 @@
                 <attribute name="invisible">parent.fiscal_operation_id</attribute>
             </xpath>
             <xpath
-                expr="//field[@name='order_line']/form/div[@groups='base.group_no_one' and field/@name='invoice_lines']"
+                expr="//field[@name='order_line']/form//field[@name='invoice_lines']"
                 position="attributes"
             >
                 <attribute name="invisible">parent.fiscal_operation_id</attribute>
@@ -347,7 +339,7 @@
                 <field name="fiscal_price" invisible="not parent.fiscal_operation_id" />
             </xpath>
             <xpath
-                expr="//field[@name='order_line']/form/field[@name='name']"
+                expr="//field[@name='order_line']/form//field[@name='name']"
                 position="after"
             >
                 <notebook invisible="display_type or not parent.fiscal_operation_id">
@@ -410,11 +402,19 @@
                 </notebook>
             </xpath>
             <!-- order bottom form view extensions: -->
-            <field name="note" position="attributes">
+            <!-- In 20.0 the note field moved inside the note_group group:
+                 the fiscal note fields are added as its siblings there. -->
+            <xpath
+                expr="//group[@name='note_group']/group/field[@name='note']"
+                position="attributes"
+            >
                 <attribute name="invisible">fiscal_operation_id</attribute>
-            </field>
-            <field name="note" position="after">
-                <group invisible="not fiscal_operation_id">
+            </xpath>
+            <xpath
+                expr="//group[@name='note_group']/group/field[@name='note']"
+                position="after"
+            >
+                <group invisible="not fiscal_operation_id" colspan="2">
                     <field name="copy_note" />
                     <field
                         name="note"
@@ -430,7 +430,7 @@
                         style="min-width: 590px;"
                     />
                 </group>
-            </field>
+            </xpath>
             <xpath expr="//group[@name='sale_total']" position="after">
                 <group style="width: 65%%" groups="l10n_br_sale.group_total_discount">
                     <label for="discount_rate" />

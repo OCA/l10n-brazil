@@ -2,11 +2,16 @@
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 from odoo import fields, models
+from odoo.tools import SQL
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     NFE_IND_PRES,
     NFE_IND_PRES_DEFAULT,
 )
+
+# fiscal dimensions of l10n_br_fiscal.report.mixin that need a join or another
+# table than the order line, hence built from the TableSQL below
+JOINED_DIMENSIONS = ("fiscal_operation_type", "cfop_destination", "partner_state_id")
 
 
 class SaleReport(models.Model):
@@ -24,32 +29,55 @@ class SaleReport(models.Model):
         digits="Account",
     )
 
-    def _fiscal_report_factor(self):
-        """Same currency conversion the core applies to price_total."""
-        return (
-            f"1 / {self._case_value_or_one('s.currency_rate')}"
-            f" * {self._case_value_or_one('account_currency_table.rate')}"
-        )
+    def _select_dict(self, table):
+        """Add the Brazilian fiscal columns to the sales analysis.
 
-    def _select_additional_fields(self):
-        res = super()._select_additional_fields()
-        factor = self._fiscal_report_factor()
-        res.update(self._fiscal_report_select("l", "partner", factor=factor))
-        res["ind_pres"] = "s.ind_pres"
+        Odoo 20.0 builds the report with the TableSQL API: the fiscal
+        dimensions and measures declared by ``l10n_br_fiscal.report.mixin``
+        are selected through the columns of the order line table instead of
+        the removed string SQL hooks (_select_additional_fields(), _from_sale()
+        and _group_by_sale()) of 19.0.
+        """
+        columns = super()._select_dict(table)
+        rate = SQL(
+            "%s / %s",
+            table.consolidation_rate,
+            self._case_value_or_one(table.order_id.currency_rate),
+        )
+        columns["ind_pres"] = table.order_id.ind_pres
         # price_total is already the fiscal total (IPI, ST, freight, insurance
         # and other costs included) net of the withholdings
-        res["total_with_taxes"] = (
-            f"SUM((l.price_total + COALESCE(l.amount_tax_withholding, 0)) * {factor})"
+        columns["total_with_taxes"] = SQL(
+            "SUM((%s + COALESCE(%s, 0)) * %s)",
+            table.price_total,
+            table.amount_tax_withholding,
+            rate,
         )
-        return res
+        for fname in self._fiscal_report_dimensions("l", "partner"):
+            if fname in JOINED_DIMENSIONS:
+                continue
+            columns[fname] = table[fname]
+        columns["fiscal_operation_type"] = (
+            table.fiscal_operation_id.fiscal_operation_type
+        )
+        columns["cfop_destination"] = table.cfop_id.destination
+        columns["partner_state_id"] = table.order_id.partner_id.state_id
+        for fname in self._fiscal_report_measures():
+            columns[fname] = SQL("SUM(COALESCE(%s, 0) * %s)", table[fname], rate)
+        return columns
 
-    def _from_sale(self):
-        return super()._from_sale() + self._fiscal_report_from("l")
-
-    def _group_by_sale(self):
-        res = super()._group_by_sale()
-        res += f"""
-            , s.ind_pres
-            , {self._fiscal_report_group_by("l", "partner")}
-        """
-        return res
+    def _groupby_list(self, table):
+        groupby_list = super()._groupby_list(table)
+        groupby_list.append(table.order_id.ind_pres)
+        for fname in self._fiscal_report_dimensions("l", "partner"):
+            if fname in JOINED_DIMENSIONS:
+                continue
+            groupby_list.append(table[fname])
+        groupby_list.extend(
+            [
+                table.fiscal_operation_id.fiscal_operation_type,
+                table.cfop_id.destination,
+                table.order_id.partner_id.state_id,
+            ]
+        )
+        return groupby_list

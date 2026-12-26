@@ -7,8 +7,10 @@
         priority="100"
     >
         <!-- Substituição do campo usado para Impostos no Brasil -->
+        <!-- In 20.0 the discount td has no more t-if attribute: it is named
+            td_product_discount, and the taxes td follows it. -->
         <xpath
-            expr="//td[@t-if='display_discount']/following-sibling::td[1]"
+            expr="//td[@name='td_product_discount']/following-sibling::td[1]"
             position="replace"
         >
             <!-- Pedido referente a uma Empresa Brasileira altera os impostos padrões para os do Brasil. -->
@@ -48,24 +50,28 @@
             >doc.partner_id.vat and not doc.company_id._get_report_option('report_partner_fiscal_data')</attribute>
         </xpath>
         <xpath expr="//t[@t-set='address']/p[last()]" position="after">
+            <!-- Since 20.0 the values of a t-call are passed as attributes of
+                 the t-call element: a t-set child no longer feeds the called
+                 template. -->
             <t
                 t-if="doc.company_id._get_report_option('report_partner_fiscal_data')"
                 t-call="l10n_br_fiscal.report_partner_fiscal_data"
-            >
-                <t t-set="partner" t-value="doc.partner_id" />
-            </t>
+                partner="doc.partner_id"
+            />
         </xpath>
         <xpath expr="//div[@id='informations']" position="inside">
             <t t-call="l10n_br_fiscal.report_fiscal_operation" />
         </xpath>
+        <!-- In 20.0 the product description cell prints line.label (the
+             line name became a plain Text description). -->
         <xpath
-            expr="//td[@name='td_product_name']/span[@t-field='line.name']"
+            expr="//td[@name='td_product_name']//span[@t-field='line.label']"
             position="before"
         >
             <t t-call="l10n_br_fiscal.report_line_product_code" />
         </xpath>
         <xpath
-            expr="//td[@name='td_product_name']/span[@t-field='line.name']"
+            expr="//td[@name='td_product_name']//span[@t-field='line.label']"
             position="after"
         >
             <t t-call="l10n_br_fiscal.report_line_fiscal_details" />
@@ -83,11 +89,16 @@
             expr="//div[@name='total']//t[@t-call='sale.document_tax_totals']"
             position="after"
         >
-            <t t-if="fiscal_totals" t-call="l10n_br_fiscal.report_fiscal_totals">
-                <t t-set="currency" t-value="doc.currency_id" />
-            </t>
+            <t
+                t-if="fiscal_totals"
+                t-call="l10n_br_fiscal.report_fiscal_totals"
+                currency="doc.currency_id"
+            />
         </xpath>
-        <xpath expr="//div[@name='total']//t[@t-set='tax_totals']" position="before">
+        <xpath
+            expr="//div[@name='so_total_summary']//t[@t-call='sale.document_tax_totals']"
+            position="before"
+        >
             <tr t-if="doc.amount_freight_value and not fiscal_totals">
                 <td name="td_amount_freight_label">
                     <strong>Freight</strong>

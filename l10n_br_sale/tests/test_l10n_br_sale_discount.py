@@ -109,13 +109,15 @@ class L10nBrSaleDiscount(TransactionCase):
           (user_discount_value, user_total_discount)
         - The ormcache on res.users._get_group_ids (used by has_group),
           which is a registry-level LRU cache keyed by user id
+        In Odoo 20.0 the registry no longer exposes clear_all_caches(): the
+        ormcaches are cleared from the current transaction.
         """
         for group in groups:
             self.user.group_ids |= group
         self.order_line.invalidate_recordset(
             ["user_discount_value", "user_total_discount"]
         )
-        self.env.registry.clear_all_caches()
+        self.env.transaction.invalidate_ormcache()
 
     def test_l10n_br_sale_discount_value(self):
         """User with group_discount_per_value: discount_value drives discount."""

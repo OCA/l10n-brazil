@@ -126,6 +126,7 @@ class SaleOrder(models.Model):
                 .with_company(self.company_id)
                 ._get_fiscal_position(self.partner_id, self.partner_shipping_id)
             )
+
         else:
             # Caso de uso onde o Pedido foi criado com a Operação Fiscal tanto
             # no Pedido quanto na Linha, os metodo default podem preencher porém
@@ -155,9 +156,9 @@ class SaleOrder(models.Model):
         lines_doc_type |= other_lines
         return lines_doc_type
 
-    def _create_invoices(self, grouped=False, final=False, date=None):
+    def _create_invoices(self, final=False, grouped=False):
         if not self.fiscal_operation_id:
-            return super()._create_invoices(grouped=grouped, final=final, date=date)
+            return super()._create_invoices(grouped=grouped, final=final)
         lines_with_fiscal_op_line = self.order_line.filtered(
             lambda ln: ln.fiscal_operation_line_id
         )
@@ -180,7 +181,7 @@ class SaleOrder(models.Model):
                 raise_if_nothing_to_invoice=False,
             )
             moves |= super(SaleOrder, order)._create_invoices(
-                grouped=grouped, final=final, date=date
+                grouped=grouped, final=final
             )
 
         if not moves and self.env.context.get("raise_if_nothing_to_invoice", True):
