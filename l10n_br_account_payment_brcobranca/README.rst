@@ -209,6 +209,13 @@ Known issues / Roadmap
 Changelog
 =========
 
+16.0.6.6.0 (2026-12-26)
+-----------------------
+
+- [ADD] Mapeamento do Banco Cresol (133) em DICT_BRCOBRANCA_BANK, para
+  permitir a geração de boleto/código de barras via BRCobranca para esse
+  banco.
+
 16.0.4.0.0 (2025-03-06)
 -----------------------
 
