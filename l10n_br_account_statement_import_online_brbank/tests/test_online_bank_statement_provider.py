@@ -19,7 +19,8 @@ from .fake_statement import FAKE_STATEMENT, STATE, FakeStatementAdapter
 PROVIDER_LOGGER = (
     "odoo.addons.account_statement_import_online.models.online_bank_statement_provider"
 )
-CPF = "52998224725"
+# Not in the demo data: l10n_br_base refuses a second partner with the same CPF.
+CPF = "12345678909"
 
 
 @tagged("post_install", "-at_install")
@@ -210,7 +211,7 @@ class TestStatementProvider(StatementCommon):
         day = date(2026, 10, 5)
         STATE["transactions"] = [
             make_transaction(day, "1", contrapartida_documento=CPF, complemento="Ana"),
-            make_transaction(day, "2", contrapartida_documento="***.982.247-**"),
+            make_transaction(day, "2", contrapartida_documento="***.456.789-**"),
             make_transaction(day, "3", contrapartida_documento="11144477735"),
         ]
         self._pull(day, date(2026, 10, 6))
