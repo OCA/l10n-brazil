@@ -70,9 +70,10 @@ If the journal already has statements imported from files (OFX, CNAB),
 pull only from the day after the last one: the transactions of a file
 have other import IDs, and would come in twice.
 
-A reconciliation model with *Auto-validate* settles invoices as soon as
-the transactions come in. Review these models before the first pull if
-someone must check every match.
+A reconciliation model that matches invoices with *Auto-validate*
+settles an invoice as soon as the transaction comes in, when the
+partner, the number of the invoice in the label and the amount match.
+Other matches are only suggested.
 
 Usage
 =====
