@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 """The statement adapter of the Inter, with the bank simulated over HTTP."""
 
+import json
 from datetime import date, datetime
 
 import httpx
@@ -39,7 +40,7 @@ class TestInterStatement(StatementCommon):
             return httpx.Response(200, json={"access_token": "t", "expires_in": 3600})
         self.paths.append(path)
         if path.endswith("/saldo"):
-            balances = {"2026-10-04": 10.0, "2026-10-05": 119.5}
+            balances = {"2026-10-04": 10.0, "2026-10-05": 109.5}
             day = request.url.params.get("dataSaldo")
             if not day:
                 # Only without the date the bank informs what is blocked.
@@ -67,6 +68,18 @@ class TestInterStatement(StatementCommon):
                         titulo="Investment",
                         descricao="CDB",
                     ),
+                    inter_transaction(
+                        dataInclusao="2026-10-05 17:34:05.663",
+                        tipoOperacao="D",
+                        valor="10.00",
+                        descricao="Supplier",
+                        detalhes={
+                            "endToEndId": "E00416968202610051734abcdefghijk",
+                            "nomeRecebedor": "Fictitious Supplier",
+                            "cpfCnpjRecebedor": "98016373000155",
+                            "nomeEmpresaRecebedor": "Fictitious Bank",
+                        },
+                    ),
                     inter_transaction(valor="200.0", descricao="Other Customer"),
                 ],
             },
@@ -86,12 +99,22 @@ class TestInterStatement(StatementCommon):
         provider._pull(since, until)
         provider._pull(since, until)
         lines = self._statement_lines()
-        self.assertEqual(sorted(lines.mapped("amount")), [-120.5, 30.0, 200.0])
+        self.assertEqual(sorted(lines.mapped("amount")), [-120.5, -10.0, 30.0, 200.0])
         self.assertEqual(set(lines.mapped("date")), {date(2026, 10, 5)})
         self.assertIn("Pix recebido - Customer Name", lines.mapped("payment_ref"))
+        self.assertEqual(
+            json.loads(lines.filtered(lambda x: x.amount == -10).transaction_details),
+            {
+                "id": "E00416968202610051734abcdefghijk",
+                "datetime": "2026-10-05 17:34:05",
+                "name": "Fictitious Supplier",
+                "vat": "98016373000155",
+                "bank": "Fictitious Bank",
+            },
+        )
         statement = lines.statement_id
         self.assertEqual(statement.balance_start, 10.0)
-        self.assertEqual(statement.balance_end_real, 119.5)
+        self.assertEqual(statement.balance_end_real, 109.5)
         self.assertRecordValues(
             provider,
             [
