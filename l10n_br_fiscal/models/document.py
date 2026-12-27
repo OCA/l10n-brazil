@@ -12,6 +12,7 @@ from odoo.exceptions import UserError, ValidationError
 from ..constants.fiscal import (
     COMMENT_TYPE_COMMERCIAL,
     COMMENT_TYPE_FISCAL,
+    DOCUMENT_EDOC_LOCKED_FIELDS,
     DOCUMENT_ISSUER_COMPANY,
     DOCUMENT_ISSUER_DICT,
     DOCUMENT_ISSUER_PARTNER,
@@ -33,6 +34,7 @@ from ..constants.fiscal import (
     PUBLIC_ENTIRY_TYPE,
     SITUACAO_EDOC_AUTORIZADA,
     SITUACAO_EDOC_DENEGADA,
+    SITUACAO_EDOC_DICT,
     SITUACAO_EDOC_INUTILIZADA,
     SITUACAO_FISCAL,
 )
@@ -93,21 +95,24 @@ class Document(models.Model):
 
     edoc_is_locked = fields.Boolean(
         compute="_compute_edoc_is_locked",
-        help="Technical field: True once the document leaves the draft "
-        "state, used to make identity fields readonly in the views.",
+        help="Technical field: True when fiscal header and line data must "
+        "stay immutable in the views and through ORM writes.",
     )
 
     @api.depends("state_edoc", "issuer")
     def _compute_edoc_is_locked(self):
         for doc in self:
             if doc.issuer == DOCUMENT_ISSUER_COMPANY:
-                # Company-issued docs lock as soon as they leave draft: the
-                # fiscal identity is committed once validated/sent.
-                doc.edoc_is_locked = doc.state_edoc != DOCUMENT_STATE_DRAFT
+                # A document waiting to be sent can still be corrected. Once
+                # transmitted, rejected, authorized or cancelled, its fiscal
+                # data is immutable unless the workflow returns it to draft.
+                doc.edoc_is_locked = doc.state_edoc not in (
+                    DOCUMENT_STATE_DRAFT,
+                    DOCUMENT_STATE_OPEN,
+                )
             else:
-                # Partner-issued docs (e.g. supplier bills) are just local
-                # records of a third-party document; keep them editable so
-                # the user can fix data entry, except once cancelled.
+                # Partner-issued documents are local records of a third-party
+                # document and remain editable except once cancelled.
                 doc.edoc_is_locked = doc.state_edoc == DOCUMENT_STATE_CANCEL
 
     state_fiscal = fields.Selection(
@@ -513,6 +518,44 @@ class Document(models.Model):
                 )
             )
         return serie
+
+    def _check_edoc_locked(self, locked_fields=()):
+        """Reject fiscal changes after transmission or cancellation.
+
+        ``locked_fields`` is empty when a caller protects a whole fiscal line
+        (create, write or unlink). The context bypass is reserved for workflow
+        callbacks that must persist protocol data on a transmitted document.
+        """
+        if self.env.context.get("skip_edoc_lock"):
+            return
+        locked = self.filtered("edoc_is_locked")
+        if not locked:
+            return
+        labels = ""
+        if locked_fields:
+            labels = ", ".join(
+                sorted(
+                    field["string"]
+                    for field in self.fields_get(list(locked_fields)).values()
+                )
+            )
+        for record in locked:
+            raise UserError(
+                _(
+                    "Fiscal document %(number)s is locked in status %(state)s. "
+                    "Its fiscal header and lines cannot be changed. Reset it "
+                    "to draft or use the proper SEFAZ event.%(fields)s",
+                    number=record.document_number or record.display_name,
+                    state=SITUACAO_EDOC_DICT.get(record.state_edoc, record.state_edoc),
+                    fields=_("\nFields: %s", labels) if labels else "",
+                )
+            )
+
+    def write(self, vals):
+        locked_fields = DOCUMENT_EDOC_LOCKED_FIELDS.intersection(vals)
+        if locked_fields:
+            self._check_edoc_locked(locked_fields)
+        return super().write(vals)
 
     def unlink(self):
         forbidden_states_unlink = [

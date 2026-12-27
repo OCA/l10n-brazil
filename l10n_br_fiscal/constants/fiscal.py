@@ -469,6 +469,37 @@ DOCUMENT_STATES = [
     (DOCUMENT_STATE_INVALIDATED, "Inutilizada"),
 ]
 
+# Fiscal identity fields that must stay immutable once a company document
+# has been transmitted or otherwise left the editable part of its workflow.
+# Internal workflow callbacks use the "skip_edoc_lock" context explicitly.
+DOCUMENT_EDOC_LOCKED_FIELDS = {
+    "issuer",
+    "document_type_id",
+    "document_serie_id",
+    "document_serie",
+    "document_number",
+    "document_key",
+    "document_date",
+    "date_in_out",
+    "rps_number",
+    "fiscal_operation_id",
+    "fiscal_operation_type",
+    "edoc_purpose",
+    "edoc_refund_debit_type",
+    "edoc_refund_credit_type",
+    "partner_id",
+    "partner_shipping_id",
+    "company_id",
+    "ind_final",
+    "ind_pres",
+    "fiscal_line_ids",
+    "document_related_ids",
+    # Shadowed fields used by the account.move delegation.
+    "proxy_company_id",
+    "proxy_partner_id",
+    "proxy_partner_shipping_id",
+}
+
 SITUACAO_FISCAL_REGULAR = "00"
 SITUACAO_FISCAL_REGULAR_EXTEMPORANEO = "01"
 SITUACAO_FISCAL_CANCELADO = "02"

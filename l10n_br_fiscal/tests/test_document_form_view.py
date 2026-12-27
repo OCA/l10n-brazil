@@ -56,6 +56,22 @@ class TestDocumentFormView(TransactionCase):
         with self._patch_form_views({"01": "l10n_br_fiscal.missing_form"}):
             self.assertFalse(self.document.get_formview_id())
 
+    def test_locked_fiscal_data_is_readonly_in_the_generic_form(self):
+        """Primary type forms inherit the lock from the generic form."""
+        arch = etree.fromstring(
+            self.document_model.get_view(self.generic_form.id, "form")["arch"]
+        )
+        self.assertTrue(arch.xpath("//field[@name='edoc_is_locked']"))
+        for xpath in (
+            "//group[@name='partner_info']",
+            "//group[@name='document_numbers']",
+            "//field[@name='fiscal_line_ids']",
+            "//field[@name='document_related_ids']",
+        ):
+            nodes = arch.xpath(xpath)
+            self.assertTrue(nodes, xpath)
+            self.assertIn("edoc_is_locked", nodes[0].get("attrs") or "")
+
     def test_list_of_several_document_types(self):
         """The list of the actions showing several document types opens each
         document with the form of its own type."""

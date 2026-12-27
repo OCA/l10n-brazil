@@ -115,6 +115,22 @@ class DocumentLine(models.Model):
         help="Number of the item (nItem) in the referenced document.",
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        document_ids = {
+            vals["document_id"] for vals in vals_list if vals.get("document_id")
+        }
+        self.env["l10n_br_fiscal.document"].browse(document_ids)._check_edoc_locked()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self.document_id._check_edoc_locked()
+        return super().write(vals)
+
+    def unlink(self):
+        self.document_id._check_edoc_locked()
+        return super().unlink()
+
     def _get_ref_document_related(self):
         """Return the related document referenced by the line: the one set
         on the line or, if the document has only one, that one."""
