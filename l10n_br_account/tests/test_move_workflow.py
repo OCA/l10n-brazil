@@ -68,6 +68,13 @@ class TestMoveWorkflow(AccountMoveBRCommon):
         document_number = document.document_number
         cfop = document.fiscal_line_ids.cfop_id
 
+        # ORM synchronization may rewrite an identical related value.
+        document.write(
+            {
+                "company_id": document.company_id.id,
+                "proxy_company_id": document.company_id.id,
+            }
+        )
         with self.assertRaises(UserError):
             move.write({"document_number": "999999"})
         with self.assertRaises(UserError):
