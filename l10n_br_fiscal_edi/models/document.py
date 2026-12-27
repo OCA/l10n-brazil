@@ -416,7 +416,10 @@ class Document(models.Model):
         return resolved
 
     def _trigger_fsm(self, trigger):
-        for doc in self:
+        # State callbacks legitimately write numbers, dates and protocol data
+        # after the document becomes locked. Keep that bypass inside the FSM;
+        # ordinary RPC and delegated account.move writes remain protected.
+        for doc in self.with_context(skip_edoc_lock=True):
             try:
                 config = doc.get_state_machine_config()
                 machine = FiscalDocumentStateMachine(
