@@ -64,12 +64,13 @@
                 </button>
             </div>
             <xpath expr="//widget[@name='web_ribbon'][1]" position="before">
-                <widget
-                    name="web_ribbon"
-                    title="Locked e-doc"
-                    bg_color="bg-warning"
+                <div
+                    class="alert alert-warning"
+                    role="alert"
                     attrs="{'invisible': [('edoc_locked_warning', '=', False)]}"
-                />
+                >
+                    <field name="edoc_locked_warning" readonly="1" />
+                </div>
             </xpath>
             <header position="inside">
                 <button
@@ -101,7 +102,6 @@
             </xpath>
             <field name="ref" position="after">
                 <field name="document_type" invisible="1" />
-                <field name="edoc_locked_warning" invisible="1" />
                 <field name="edoc_is_locked" invisible="1" />
                 <field name="state_edoc" invisible="1" />
                 <field

@@ -73,7 +73,12 @@ class TestMoveWorkflow(AccountMoveBRCommon):
         with self.assertRaises(UserError):
             move.invoice_line_ids.write({"price_unit": 1.0})
         with self.assertRaises(UserError):
-            document.fiscal_line_ids.create({"document_id": document.id})
+            document.fiscal_line_ids.create(
+                {
+                    "document_id": document.id,
+                    "fiscal_operation_id": document.fiscal_operation_id.id,
+                }
+            )
         with self.assertRaises(UserError):
             document.fiscal_line_ids.unlink()
 
@@ -84,7 +89,7 @@ class TestMoveWorkflow(AccountMoveBRCommon):
         self.assertEqual(document.fiscal_line_ids.cfop_id, cfop)
 
     def test_post_gate_disabled_allows_document_waiting_for_send(self):
-        self.assertFalse(self.company.edoc_require_send_before_post)
+        self.assertFalse(self.move_out_venda.company_id.edoc_require_send_before_post)
         self.move_out_venda.action_post()
         self.assertEqual(self.move_out_venda.state, "posted")
         self.assertEqual(self.move_out_venda.state_edoc, "a_enviar")
@@ -112,7 +117,7 @@ class TestMoveWorkflow(AccountMoveBRCommon):
         with self.assertRaises(UserError):
             move.with_user(user).action_post()
         self.assertEqual(move.state, "draft")
-        self.assertEqual(move.state_edoc, "a_enviar")
+        self.assertEqual(move.state_edoc, "em_digitacao")
 
         # The common test user is a Billing Administrator and may bypass it.
         move.action_post()
@@ -127,3 +132,7 @@ class TestMoveWorkflow(AccountMoveBRCommon):
         # in l10n_br_account cancels the linked account.move
         document_id._trigger_fsm("action_deny")
         self.assertEqual(self.move_out_venda.state, "cancel")
+        self.move_out_venda.button_draft()
+        self.assertEqual(self.move_out_venda.state, "draft")
+        self.assertEqual(document_id.state_edoc, "denegada")
+        self.assertTrue(document_id.edoc_is_locked)

@@ -625,8 +625,9 @@ class AccountMove(models.Model):
             raise UserError(
                 _(
                     "The following fiscal document(s) must be authorized by "
-                    "SEFAZ before posting: %(docs)s.\nUse the Send button "
-                    "first, or ask a Billing Administrator to post.",
+                    "SEFAZ before posting: %(docs)s.\nConfirm and send them "
+                    "from the Fiscal Document form first, or ask a Billing "
+                    "Administrator to post.",
                     docs=", ".join(blocking.mapped("display_name")),
                 )
             )
