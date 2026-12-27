@@ -519,7 +519,21 @@ class Document(models.Model):
             )
         return serie
 
-    def _check_edoc_locked(self, locked_fields=()):
+    def _get_edoc_changed_fields(self, locked_fields, vals):
+        """Return protected fields whose normalized value really changes."""
+        changed = set()
+        for name in locked_fields:
+            field = self._fields[name]
+            if field.type in ("one2many", "many2many"):
+                changed.add(name)
+                continue
+            current = field.convert_to_cache(self[name], self, validate=False)
+            new = field.convert_to_cache(vals[name], self, validate=False)
+            if current != new:
+                changed.add(name)
+        return changed
+
+    def _check_edoc_locked(self, locked_fields=(), vals=None):
         """Reject fiscal changes after transmission or cancellation.
 
         ``locked_fields`` is empty when a caller protects a whole fiscal line
@@ -528,18 +542,26 @@ class Document(models.Model):
         """
         if self.env.context.get("skip_edoc_lock"):
             return
-        locked = self.filtered("edoc_is_locked")
-        if not locked:
-            return
-        labels = ""
-        if locked_fields:
-            labels = ", ".join(
-                sorted(
-                    field["string"]
-                    for field in self.fields_get(list(locked_fields)).values()
+        for record in self.filtered("edoc_is_locked"):
+            if record.id != record._origin.id:
+                # Initialization writes on a new historical/imported document
+                # are not edits of an already transmitted record.
+                continue
+            changed_fields = set(locked_fields)
+            if locked_fields:
+                changed_fields = record._get_edoc_changed_fields(
+                    locked_fields, vals or {}
                 )
-            )
-        for record in locked:
+                if not changed_fields:
+                    continue
+            labels = ""
+            if changed_fields:
+                labels = ", ".join(
+                    sorted(
+                        field["string"]
+                        for field in record.fields_get(list(changed_fields)).values()
+                    )
+                )
             raise UserError(
                 _(
                     "Fiscal document %(number)s is locked in status %(state)s. "
@@ -554,7 +576,7 @@ class Document(models.Model):
     def write(self, vals):
         locked_fields = DOCUMENT_EDOC_LOCKED_FIELDS.intersection(vals)
         if locked_fields:
-            self._check_edoc_locked(locked_fields)
+            self._check_edoc_locked(locked_fields, vals=vals)
         return super().write(vals)
 
     def unlink(self):

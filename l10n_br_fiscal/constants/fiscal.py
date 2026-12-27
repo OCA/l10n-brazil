@@ -494,10 +494,6 @@ DOCUMENT_EDOC_LOCKED_FIELDS = {
     "ind_pres",
     "fiscal_line_ids",
     "document_related_ids",
-    # Shadowed fields used by the account.move delegation.
-    "proxy_company_id",
-    "proxy_partner_id",
-    "proxy_partner_shipping_id",
 }
 
 SITUACAO_FISCAL_REGULAR = "00"
