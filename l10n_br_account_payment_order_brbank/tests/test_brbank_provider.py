@@ -413,6 +413,7 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
         self.env["account.payment.api.batch"]._cron_api_check()
         self.assertEqual(line.state, "paid")
         self.assertEqual(line.authentication, "A0329DB0")
+        self.assertEqual(line._api_statement_codes(), {"A0329DB0", BOLETO})
         self.assertIn(line.payment_id.state, ("in_process", "paid"))
         self.assertEqual(order.state, "uploaded")
 
