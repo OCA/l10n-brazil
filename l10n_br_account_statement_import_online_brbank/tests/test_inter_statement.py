@@ -40,7 +40,19 @@ class TestInterStatement(StatementCommon):
         self.paths.append(path)
         if path.endswith("/saldo"):
             balances = {"2026-10-04": 10.0, "2026-10-05": 119.5}
-            day = request.url.params["dataSaldo"]
+            day = request.url.params.get("dataSaldo")
+            if not day:
+                # Only without the date the bank informs what is blocked.
+                return httpx.Response(
+                    200,
+                    json={
+                        "disponivel": 80.0,
+                        "bloqueadoCheque": 5.0,
+                        "bloqueadoJudicialmente": 34.5,
+                        "bloqueadoAdministrativo": 0,
+                        "limite": 1000,
+                    },
+                )
             return httpx.Response(200, json={"disponivel": balances[day]})
         return httpx.Response(
             200,
@@ -80,5 +92,16 @@ class TestInterStatement(StatementCommon):
         statement = lines.statement_id
         self.assertEqual(statement.balance_start, 10.0)
         self.assertEqual(statement.balance_end_real, 119.5)
-        # One statement and two balances per pull.
-        self.assertEqual(len(self.paths), 6)
+        self.assertRecordValues(
+            provider,
+            [
+                {
+                    "brbank_available_balance": 80.0,
+                    "brbank_blocked_balance": 39.5,
+                    "brbank_court_blocked_balance": 34.5,
+                    "brbank_credit_limit": 1000.0,
+                }
+            ],
+        )
+        # One statement, two balances and the current balance per pull.
+        self.assertEqual(len(self.paths), 8)

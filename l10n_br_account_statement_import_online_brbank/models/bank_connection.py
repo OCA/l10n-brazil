@@ -6,7 +6,7 @@ import base64
 import httpx
 from brbank import registro
 from brbank.erros import AdapterNaoEncontrado, ErroBrbank
-from brbank.extrato import TipoSaldo
+from brbank.extrato import CapacidadeExtrato, TipoSaldo
 
 from odoo import _, models
 from odoo.exceptions import UserError
@@ -86,11 +86,8 @@ class BankConnection(models.Model):
             )
         )
 
-    def _l10n_br_bank_statement_read(self, account, first_day, last_day):
-        """Transactions of the period, and the balances before and after it.
-
-        A balance the bank does not inform is None.
-        """
+    def _l10n_br_bank_statement_call(self, call):
+        """Result of the coroutine function ``call``, that receives the adapter."""
         self.ensure_one()
         if not self.active:
             raise UserError(_("The bank connection %s is archived.", self.name))
@@ -98,30 +95,18 @@ class BankConnection(models.Model):
         config = self._l10n_br_bank_statement_config(adapter_class)
         transport = self._l10n_br_bank_http_transport()
 
-        async def read():
+        async def run():
             kwargs = {}
             if transport is not None:
                 kwargs["client"] = httpx.AsyncClient(transport=transport)
             adapter = adapter_class(config, **kwargs)
-            transactions, balances = [], []
             try:
-                for since, until in adapter.dividir_periodo(first_day, last_day):
-                    cursor = None
-                    while True:
-                        page = await adapter.listar_lancamentos(
-                            account, since, until, cursor
-                        )
-                        transactions.extend(page.lancamentos)
-                        balances.extend(page.saldos)
-                        cursor = page.cursor_proximo
-                        if cursor is None:
-                            break
+                return await call(adapter)
             finally:
                 await adapter.aclose()
-            return transactions, balances
 
         try:
-            transactions, balances = run_in_dedicated_loop(read)
+            return run_in_dedicated_loop(run)
         except ErroBrbank as error:
             raise UserError(
                 _(
@@ -131,6 +116,29 @@ class BankConnection(models.Model):
                     error=error,
                 )
             ) from error
+
+    def _l10n_br_bank_statement_read(self, account, first_day, last_day):
+        """Transactions of the period, and the balances before and after it.
+
+        A balance the bank does not inform is None.
+        """
+
+        async def read(adapter):
+            transactions, balances = [], []
+            for since, until in adapter.dividir_periodo(first_day, last_day):
+                cursor = None
+                while True:
+                    page = await adapter.listar_lancamentos(
+                        account, since, until, cursor
+                    )
+                    transactions.extend(page.lancamentos)
+                    balances.extend(page.saldos)
+                    cursor = page.cursor_proximo
+                    if cursor is None:
+                        break
+            return transactions, balances
+
+        transactions, balances = self._l10n_br_bank_statement_call(read)
         self._l10n_br_bank_sync_report("statement", True)
         opening = [b.valor for b in balances if b.tipo is TipoSaldo.ANTERIOR]
         closing = [b.valor for b in balances if b.tipo is TipoSaldo.FINAL]
@@ -138,4 +146,16 @@ class BankConnection(models.Model):
             transactions,
             opening[0] if opening else None,
             closing[-1] if closing else None,
+        )
+
+    def _l10n_br_bank_statement_position(self, account):
+        """Current balance, with what is blocked and the credit limit.
+
+        None when the API of the bank does not inform it.
+        """
+        adapter_class = self._l10n_br_bank_statement_adapter_class()
+        if CapacidadeExtrato.POSICAO not in adapter_class.capacidades_extrato:
+            return None
+        return self._l10n_br_bank_statement_call(
+            lambda adapter: adapter.consultar_posicao(account)
         )

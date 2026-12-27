@@ -9,6 +9,7 @@ from brbank.extrato import (
     AdapterExtrato,
     CapacidadeExtrato,
     PaginaExtrato,
+    PosicaoConta,
     SaldoExtrato,
     TipoSaldo,
 )
@@ -29,6 +30,8 @@ def reset_state():
             "opening": None,
             "closing": None,
             "error": None,
+            "position": None,
+            "position_error": None,
         }
     )
 
@@ -66,7 +69,11 @@ class FakeStatementAdapter(AdapterExtrato):
     """Two transactions per page; the balances come with the first one."""
 
     banco = "fake_statement"
-    capacidades_extrato = CapacidadeExtrato.LANCAMENTOS | CapacidadeExtrato.SALDO
+    capacidades_extrato = (
+        CapacidadeExtrato.LANCAMENTOS
+        | CapacidadeExtrato.SALDO
+        | CapacidadeExtrato.POSICAO
+    )
 
     def __init__(self, config: FakeStatementConfig, *, client=None):
         STATE["configs"].append(config)
@@ -106,3 +113,8 @@ class FakeStatementAdapter(AdapterExtrato):
             saldos=tuple(balances),
             cursor_proximo=str(position + 2) if len(found) > position + 2 else None,
         )
+
+    async def consultar_posicao(self, conta):
+        if STATE["position_error"] is not None:
+            raise STATE["position_error"]
+        return STATE["position"] or PosicaoConta(disponivel=0)

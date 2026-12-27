@@ -16,3 +16,5 @@ Banks: Banco do Brasil, Inter, Itaú and Sicoob.
   match its transactions.
 - The partner comes from the CNPJ or CPF of the counterpart, when only one
   partner has it.
+- The provider shows the current balance, what is blocked and the credit limit, when
+  the API of the bank informs them (Inter, for now).

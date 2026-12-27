@@ -1,3 +1,7 @@
+.. image:: https://odoo-community.org/readme-banner-image
+   :target: https://odoo-community.org/get-involved?utm_source=readme
+   :alt: Odoo Community Association
+
 ================================================
 Online Bank Statements: Brazilian Banks (brbank)
 ================================================
@@ -13,7 +17,7 @@ Online Bank Statements: Brazilian Banks (brbank)
 .. |badge1| image:: https://img.shields.io/badge/maturity-Beta-yellow.png
     :target: https://odoo-community.org/page/development-status
     :alt: Beta
-.. |badge2| image:: https://img.shields.io/badge/licence-AGPL--3-blue.png
+.. |badge2| image:: https://img.shields.io/badge/license-AGPL--3-blue.png
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fl10n--brazil-lightgray.png?logo=github
@@ -47,6 +51,8 @@ Banks: Banco do Brasil, Inter, Itaú and Sicoob.
   they match its transactions.
 - The partner comes from the CNPJ or CPF of the counterpart, when only
   one partner has it.
+- The provider shows the current balance, what is blocked and the credit
+  limit, when the API of the bank informs them (Inter, for now).
 
 **Table of contents**
 

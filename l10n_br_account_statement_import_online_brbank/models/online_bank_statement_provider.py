@@ -37,6 +37,39 @@ class OnlineBankStatementProvider(models.Model):
         ondelete="restrict",
         help="Connection with the credentials of the bank API.",
     )
+    brbank_currency_id = fields.Many2one(
+        comodel_name="res.currency", compute="_compute_brbank_currency_id"
+    )
+    brbank_balance_date = fields.Datetime(string="Balance Date", readonly=True)
+    brbank_available_balance = fields.Monetary(
+        string="Available Balance",
+        currency_field="brbank_currency_id",
+        readonly=True,
+    )
+    brbank_blocked_balance = fields.Monetary(
+        string="Blocked Balance",
+        currency_field="brbank_currency_id",
+        readonly=True,
+        help="Everything the bank blocked in the account, by court order or not.",
+    )
+    brbank_court_blocked_balance = fields.Monetary(
+        string="Blocked by Court Order",
+        currency_field="brbank_currency_id",
+        readonly=True,
+    )
+    brbank_credit_limit = fields.Monetary(
+        string="Credit Limit",
+        currency_field="brbank_currency_id",
+        readonly=True,
+    )
+
+    @api.depends("journal_id")
+    def _compute_brbank_currency_id(self):
+        for provider in self:
+            journal = provider.journal_id
+            provider.brbank_currency_id = (
+                journal.currency_id or journal.company_id.currency_id
+            )
 
     @api.model
     def _get_available_services(self):
@@ -82,7 +115,31 @@ class OnlineBankStatementProvider(models.Model):
             debug_data += super(OnlineBankStatementProvider, provider)._pull(
                 date_since, date_until
             )
+            provider._brbank_update_position()
         return debug_data
+
+    def _brbank_update_position(self):
+        """Current balance of the account. A failure does not undo the pull."""
+        self.ensure_one()
+        try:
+            position = self.bank_connection_id.sudo()._l10n_br_bank_statement_position(
+                self._brbank_account()
+            )
+        except UserError as error:
+            _logger.warning(
+                "Balance of the journal %s not updated: %s", self.journal_id.id, error
+            )
+            return
+        if position is not None:
+            self.write(
+                {
+                    "brbank_balance_date": fields.Datetime.now(),
+                    "brbank_available_balance": position.disponivel,
+                    "brbank_blocked_balance": position.bloqueado or 0,
+                    "brbank_court_blocked_balance": position.bloqueado_judicial or 0,
+                    "brbank_credit_limit": position.limite or 0,
+                }
+            )
 
     def _log_provider_exception(
         self, exception, statement_date_since, statement_date_until

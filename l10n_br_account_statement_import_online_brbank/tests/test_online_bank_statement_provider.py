@@ -3,8 +3,10 @@
 
 from datetime import date, datetime
 from decimal import Decimal
+from unittest.mock import patch
 
 from brbank.erros import Indisponivel
+from brbank.extrato import CapacidadeExtrato, PosicaoConta
 from freezegun import freeze_time
 
 from odoo.exceptions import UserError, ValidationError
@@ -12,7 +14,7 @@ from odoo.tests import tagged
 from odoo.tools import mute_logger
 
 from .common import StatementCommon, make_transaction
-from .fake_statement import FAKE_STATEMENT, STATE
+from .fake_statement import FAKE_STATEMENT, STATE, FakeStatementAdapter
 
 PROVIDER_LOGGER = (
     "odoo.addons.account_statement_import_online.models.online_bank_statement_provider"
@@ -127,6 +129,45 @@ class TestStatementProvider(StatementCommon):
         statement = self._statement_lines().statement_id
         self.assertEqual(statement.balance_start, 0.0)
         self.assertEqual(statement.balance_end_real, 50.0)
+
+    def test_current_balance(self):
+        STATE["position"] = PosicaoConta(
+            disponivel="850.10",
+            bloqueado="150.00",
+            bloqueado_judicial="100.00",
+            limite="1000",
+        )
+        self._pull(date(2026, 10, 5), date(2026, 10, 6))
+        self.assertRecordValues(
+            self.provider,
+            [
+                {
+                    "brbank_balance_date": datetime(2026, 10, 20, 15),
+                    "brbank_available_balance": 850.10,
+                    "brbank_blocked_balance": 150.0,
+                    "brbank_court_blocked_balance": 100.0,
+                    "brbank_credit_limit": 1000.0,
+                    "brbank_currency_id": self.company.currency_id.id,
+                }
+            ],
+        )
+
+    @mute_logger(
+        "odoo.addons.l10n_br_account_statement_import_online_brbank.models"
+        ".online_bank_statement_provider"
+    )
+    def test_statement_without_the_current_balance(self):
+        STATE["transactions"] = [make_transaction(date(2026, 10, 5), "50")]
+        STATE["position_error"] = Indisponivel("balance down")
+        self._pull(date(2026, 10, 5), date(2026, 10, 6))
+        self.assertEqual(len(self._statement_lines()), 1)
+        self.assertFalse(self.provider.brbank_balance_date)
+
+    def test_bank_without_current_balance(self):
+        capabilities = CapacidadeExtrato.LANCAMENTOS | CapacidadeExtrato.SALDO
+        with patch.object(FakeStatementAdapter, "capacidades_extrato", capabilities):
+            self._pull(date(2026, 10, 5), date(2026, 10, 6))
+        self.assertFalse(self.provider.brbank_balance_date)
 
     def test_scheduled_pull(self):
         STATE["transactions"] = [make_transaction(date(2026, 10, 19), "50")]

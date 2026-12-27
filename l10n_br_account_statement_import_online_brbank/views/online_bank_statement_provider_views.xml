@@ -18,6 +18,27 @@
                         options="{'no_create': True}"
                         required="service == 'brbank'"
                     />
+                    <field name="brbank_currency_id" invisible="1" />
+                    <field
+                        name="brbank_balance_date"
+                        invisible="not brbank_balance_date"
+                    />
+                    <field
+                        name="brbank_available_balance"
+                        invisible="not brbank_balance_date"
+                    />
+                    <field
+                        name="brbank_blocked_balance"
+                        invisible="not brbank_balance_date"
+                    />
+                    <field
+                        name="brbank_court_blocked_balance"
+                        invisible="not brbank_court_blocked_balance"
+                    />
+                    <field
+                        name="brbank_credit_limit"
+                        invisible="not brbank_balance_date"
+                    />
                 </group>
             </xpath>
         </field>
