@@ -20,11 +20,36 @@ class AccountMoveLine(models.Model):
             and CapacidadePagamento.PIX_QRCODE in mode._brbank_capabilities()
         ):
             return False
-        return super()._is_payment_schedule_instrument_missing()
+        return super()._is_payment_schedule_instrument_missing() or bool(
+            self.filtered_domain(self._get_brbank_missing_data_domain())
+        )
+
+    @api.model
+    def _get_brbank_missing_data_domain(self):
+        """A mode without a domain pays any kind: the item needs some data."""
+        return [
+            ("payment_mode_id.api_provider", "=", "brbank"),
+            ("payment_mode_id.payment_mode_domain", "=", False),
+            "|",
+            ("payment_pix_check", "=", "mismatch"),
+            *["&"] * 5,
+            ("payment_barcode", "=", False),
+            ("payment_pix_copy_paste", "=", False),
+            ("partner_pix_id", "=", False),
+            ("partner_id.pix_key_ids", "=", False),
+            ("partner_bank_id", "=", False),
+            # Without the explicit filter, the search counts archived accounts.
+            ("partner_id.bank_ids", "not any", [("active", "=", True)]),
+        ]
 
     @api.model
     def _get_payment_schedule_missing_instrument_domain(self):
-        missing = super()._get_payment_schedule_missing_instrument_domain()
+        missing = expression.OR(
+            [
+                super()._get_payment_schedule_missing_instrument_domain(),
+                self._get_brbank_missing_data_domain(),
+            ]
+        )
         modes = (
             self.env["account.payment.mode"]
             .sudo()

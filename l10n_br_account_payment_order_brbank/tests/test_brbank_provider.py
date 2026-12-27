@@ -285,6 +285,12 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
                 "TRANSFERENCIA",
             ),
             ("sicoob", {"pix_copy_paste": brcode(key=OTHER_CNPJ)}, "PIX_QRCODE"),
+            # No TED in the API of the bank: the bank account goes by Pix.
+            (
+                "inter",
+                {"partner_bank_id": self.supplier_bank.id, "partner_pix_id": False},
+                "PIX",
+            ),
         ]
         for adapter, values, kind in cases:
             payline = self._order(self._mode(adapter), **values).payment_line_ids
@@ -298,10 +304,6 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
             ("bradesco", {"pix_copy_paste": code}),
             ("bb", {"pix_copy_paste": code}),
             ("sicoob", {"barcode": GUIA}),
-            (
-                "inter",
-                {"partner_bank_id": self.supplier_bank.id, "partner_pix_id": False},
-            ),
         ):
             order = self._order(self._mode(adapter), **values)
             with self.assertRaisesRegex(UserError, "Nothing was sent"):
@@ -656,7 +658,7 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
         no_qr = self._schedule_item(no_qr_mode)
         mismatch = self._schedule_item(qr_mode)
         item.payment_pix_copy_paste = code
-        no_qr.payment_pix_copy_paste = code
+        no_qr.payment_pix_copy_paste = brcode(url="pix.example.com/qr/v2/def")
         mismatch.payment_pix_copy_paste = brcode(key=OTHER_CNPJ)
         states = {item: "to_schedule", no_qr: "missing_instrument"}
         states[mismatch] = "missing_instrument"
@@ -674,6 +676,43 @@ class TestBrbankProvider(AccountTestInvoicingCommon):
         order.draft2open()
         order._api_send_to_bank()
         self.assertEqual(self.bank.sent[0].pagamentos[0].brcode, code)
+
+    def _assert_schedule_state(self, line, state):
+        line.invalidate_recordset()
+        self.assertEqual(line.payment_schedule_state, state)
+        found = self.env["account.move.line"].search(
+            [("id", "=", line.id), ("payment_schedule_state", "=", state)]
+        )
+        self.assertEqual(found, line, f"search and compute disagree on {state}")
+
+    def test_schedule_mode_of_any_kind_needs_some_data(self):
+        """One mode by bank: what each item has tells how it is paid."""
+        self._use_fake()
+        self.supplier.pix_key_ids.unlink()
+        self.supplier_bank.unlink()
+        item = self._schedule_item(self._mode("inter"))
+        self._assert_schedule_state(item, "missing_instrument")
+        item.payment_barcode = BOLETO
+        self._assert_schedule_state(item, "to_schedule")
+        item.write(
+            {
+                "payment_barcode": False,
+                "payment_pix_copy_paste": brcode(url="pix.example.com/qr/v2/abc"),
+            }
+        )
+        self._assert_schedule_state(item, "to_schedule")
+        item.payment_pix_copy_paste = brcode(key=OTHER_CNPJ)
+        self._assert_schedule_state(item, "missing_instrument")
+        item.payment_pix_copy_paste = False
+        self._assert_schedule_state(item, "missing_instrument")
+        self.env["res.partner.pix"].create(
+            {
+                "partner_id": self.supplier.id,
+                "key_type": "email",
+                "key": "pix@example.com",
+            }
+        )
+        self._assert_schedule_state(item, "to_schedule")
 
     # Real adapters ---------------------------------------------------------------
 
