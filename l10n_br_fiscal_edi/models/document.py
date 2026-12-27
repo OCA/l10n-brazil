@@ -904,16 +904,20 @@ class Document(models.Model):
             return super().action_document_cancel()
 
     def _edoc_needs_sefaz_action(self):
-        """A company electronic doc needs a SEFAZ round-trip to cancel or
-        reset once it has been authorized or is awaiting a protocol
-        (sending). Such docs must not be silently cancelled/reset by the
-        driving account.move flow.
+        """Whether the move must leave the document's fiscal state unchanged.
+
+        Company electronic documents need a SEFAZ round-trip once authorized
+        or awaiting a protocol. Denied and invalidated documents are terminal
+        and cannot return to draft either. Such documents keep their real
+        fiscal state while the accounting move is cancelled or reset.
         """
         self.ensure_one()
         if self.document_electronic and self.issuer == DOCUMENT_ISSUER_COMPANY:
             return self.state_edoc in (
                 DOCUMENT_STATE_SENDING,
                 DOCUMENT_STATE_AUTHORIZED,
+                DOCUMENT_STATE_DENIED,
+                DOCUMENT_STATE_INVALIDATED,
             )
         return super()._edoc_needs_sefaz_action()
 
