@@ -14,9 +14,11 @@ from odoo.tools import frozendict
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_COMPANY,
     DOCUMENT_ISSUER_PARTNER,
+    DOCUMENT_STATE_OPEN,
     FISCAL_IN_OUT_ALL,
     FISCAL_OUT,
     MODELO_FISCAL_NFE,
+    SITUACAO_EDOC_AUTORIZADA,
 )
 
 from .constants import (
@@ -560,9 +562,13 @@ class AccountMove(models.Model):
         e-doc operations (correction, number invalidation) still require
         the fiscal document view.
         """
-        docs = self.fiscal_document_ids.filtered(lambda d: d.document_type_id)
-        if hasattr(docs, "action_document_send"):
-            docs.action_document_send()
+        docs = self.fiscal_document_ids.filtered(
+            lambda doc: doc.document_type_id
+            and doc.document_electronic
+            and doc.issuer == DOCUMENT_ISSUER_COMPANY
+            and doc.state_edoc == DOCUMENT_STATE_OPEN
+        )
+        docs.action_document_send()
 
     def action_document_cancel(self):
         for move in self.filtered(lambda d: d.document_type_id):
@@ -613,7 +619,7 @@ class AccountMove(models.Model):
                 continue
             # "authorized" is the terminal OK state; anything else means the
             # e-doc still needs to be sent / is not cleared by SEFAZ.
-            if doc.state_edoc != "autorizada":
+            if doc.state_edoc != SITUACAO_EDOC_AUTORIZADA:
                 blocking |= doc
         if blocking:
             raise UserError(

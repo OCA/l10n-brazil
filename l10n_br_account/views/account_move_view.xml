@@ -102,49 +102,50 @@
             <field name="ref" position="after">
                 <field name="document_type" invisible="1" />
                 <field name="edoc_locked_warning" invisible="1" />
+                <field name="edoc_is_locked" invisible="1" />
                 <field name="state_edoc" invisible="1" />
                 <field
                     name="document_type_id"
-                    attrs="{ 'invisible': [ ('move_type', 'not in', ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')), ], 'readonly': [('state', '!=', 'draft')] }"
+                    attrs="{ 'invisible': [ ('move_type', 'not in', ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')), ], 'readonly': ['|', ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)] }"
                 />
                 <field
                     name="fiscal_operation_id"
-                    attrs="{'invisible': [('document_type_id', '=', False)], 'required': [('document_type_id', '!=', False)], 'readonly': [('state', '!=', 'draft')]}"
+                    attrs="{'invisible': [('document_type_id', '=', False)], 'required': [('document_type_id', '!=', False)], 'readonly': ['|', ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)]}"
                     domain="[('state', '=', 'approved'), ('fiscal_operation_type', '=', fiscal_operation_type)]"
                 />
                 <field
                     name="edoc_refund_credit_type"
-                    attrs="{'invisible': [('edoc_purpose', '!=', '5')], 'required': [('edoc_purpose', '=', '5')], 'readonly': [('state', '!=', 'draft')]}"
+                    attrs="{'invisible': [('edoc_purpose', '!=', '5')], 'required': [('edoc_purpose', '=', '5')], 'readonly': ['|', ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)]}"
                 />
                 <field
                     name="edoc_refund_debit_type"
-                    attrs="{'invisible': [('edoc_purpose', '!=', '6')], 'required': [('edoc_purpose', '=', '6')], 'readonly': [('state', '!=', 'draft')]}"
+                    attrs="{'invisible': [('edoc_purpose', '!=', '6')], 'required': [('edoc_purpose', '=', '6')], 'readonly': ['|', ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)]}"
                 />
                 <field
                     name="ind_final"
-                    attrs="{'invisible': [('document_type_id', '=', False)], 'required': [('document_type_id', '!=', False)], 'readonly': [('state', '!=', 'draft')]}"
+                    attrs="{'invisible': [('document_type_id', '=', False)], 'required': [('document_type_id', '!=', False)], 'readonly': ['|', ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)]}"
                 />
                 <field
                     name="issuer"
-                    attrs="{'invisible': [('document_type_id', '=', False)], 'readonly': [('state', '!=', 'draft')]}"
+                    attrs="{'invisible': [('document_type_id', '=', False)], 'readonly': ['|', ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)]}"
                 />
                 <field
                     name="document_serie_id"
-                    attrs="{'invisible': ['|', ('document_type_id', '=', False), ('issuer', '=', 'partner')], 'required': [('issuer', '=', 'company'), ('document_type_id', '!=', False)], 'readonly': [('state', '!=', 'draft')]}"
+                    attrs="{'invisible': ['|', ('document_type_id', '=', False), ('issuer', '=', 'partner')], 'required': [('issuer', '=', 'company'), ('document_type_id', '!=', False)], 'readonly': ['|', ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)]}"
                 />
                 <field
                     name="document_serie"
-                    attrs="{'invisible': ['|', ('document_type_id', '=', False), ('issuer', '=', 'company')], 'required': [('issuer', '=', 'partner'), ('document_type_id', '!=', False), ('state', '=', 'draft')], 'readonly': [('state', '!=', 'draft')]}"
+                    attrs="{'invisible': ['|', ('document_type_id', '=', False), ('issuer', '=', 'company')], 'required': [('issuer', '=', 'partner'), ('document_type_id', '!=', False), ('state', '=', 'draft')], 'readonly': ['|', ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)]}"
                 />
                 <field
                     name="document_number"
                     readonly="0"
                     force_save="1"
-                    attrs="{'invisible': ['|', ('document_type_id', '=', False), ('issuer', '=', 'company')], 'required': [('issuer', '=', 'partner'), ('document_type_id', '!=', False), ('state', '=', 'draft')], 'readonly': [('state', '!=', 'draft')]}"
+                    attrs="{'invisible': ['|', ('document_type_id', '=', False), ('issuer', '=', 'company')], 'required': [('issuer', '=', 'partner'), ('document_type_id', '!=', False), ('state', '=', 'draft')], 'readonly': ['|', ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)]}"
                 />
                 <field
                     name="document_key"
-                    attrs="{'invisible': [('document_electronic', '=', False)], 'readonly': ['|', ('issuer', '=', 'company'), ('state', '!=', 'draft')]}"
+                    attrs="{'invisible': [('document_electronic', '=', False)], 'readonly': ['|', '|', ('issuer', '=', 'company'), ('state', '!=', 'draft'), ('edoc_is_locked', '=', True)]}"
                 />
             </field>
             <field name="amount_residual" position="after">
