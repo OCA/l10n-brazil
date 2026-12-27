@@ -6,8 +6,8 @@ import logging
 from contextlib import contextmanager
 
 from odoo import _, api, fields, models
-from odoo.fields import Command
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.tools import float_compare, frozendict
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
@@ -59,6 +59,11 @@ class AccountMoveLine(models.Model):
         compute="_compute_discounts",
         store=True,
     )
+
+    # The taxes come from the fiscal line. Computing them before the invoice
+    # line is created runs the tax mapping on a copy of the fiscal line that
+    # is thrown away, and the creation of the fiscal line runs it again.
+    tax_ids = fields.Many2many(precompute=False)
 
     payment_term_number = fields.Char(
         help="Stores the installment number in the format 'current-total'. "
