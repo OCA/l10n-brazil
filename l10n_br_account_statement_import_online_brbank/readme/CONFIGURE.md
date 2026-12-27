@@ -13,5 +13,6 @@ from the day after the last one: the transactions of a file have other import
 IDs, and would come in twice.
 
 A reconciliation model that matches invoices with *Auto-validate* settles an
-invoice as soon as the transaction comes in, when the partner, the number of the
-invoice in the label and the amount match. Other matches are only suggested.
+invoice as soon as the transaction comes in, when the partner and the amount
+match, even without the number of the invoice in the label. To review the
+matches before they settle anything, turn *Auto-validate* off.
