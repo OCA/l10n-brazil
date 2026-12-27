@@ -70,7 +70,10 @@ class TestDocumentFormView(TransactionCase):
         ):
             nodes = arch.xpath(xpath)
             self.assertTrue(nodes, xpath)
-            self.assertIn("edoc_is_locked", nodes[0].get("attrs") or "")
+            self.assertIn(
+                "edoc_is_locked",
+                nodes[0].get("attrs") or nodes[0].get("modifiers") or "",
+            )
 
     def test_list_of_several_document_types(self):
         """The list of the actions showing several document types opens each
