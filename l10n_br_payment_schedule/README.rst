@@ -1,3 +1,7 @@
+.. image:: https://odoo-community.org/readme-banner-image
+   :target: https://odoo-community.org/get-involved?utm_source=readme
+   :alt: Odoo Community Association
+
 ========================
 L10n Br Payment Schedule
 ========================
@@ -13,7 +17,7 @@ L10n Br Payment Schedule
 .. |badge1| image:: https://img.shields.io/badge/maturity-Beta-yellow.png
     :target: https://odoo-community.org/page/development-status
     :alt: Beta
-.. |badge2| image:: https://img.shields.io/badge/licence-AGPL--3-blue.png
+.. |badge2| image:: https://img.shields.io/badge/license-AGPL--3-blue.png
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fl10n--brazil-lightgray.png?logo=github
@@ -62,12 +66,18 @@ Usage
 =====
 
 1. Set the payment mode of the vendor bills (boleto, Pix transfer or TED
-   in *Payment Mode Domain*).
-2. In *Invoicing > Vendors > Payment Schedule*, items without their
+   in *Payment Mode Domain*; without a domain, the mode pays any of
+   them).
+2. In the *Payables* tab of the bill, *Read Boleto or Pix* sets the code
+   of the installment, in draft or posted. *Paid By* tells what goes to
+   the bank: identified Pix (the copy and paste code), boleto, guia, Pix
+   key or bank account. Reading a code replaces the other one, and the
+   same code is refused in two open bills.
+3. In *Invoicing > Vendors > Payment Schedule*, items without their
    instrument show as *Missing Instrument*. Click the barcode button of
    the item and paste or scan the barcode, the digitable line or the Pix
    copy and paste code, then *Apply*.
-3. The *Pix Receiver* column tells whether the key was checked against
+4. The *Pix Receiver* column tells whether the key was checked against
    the document of the partner or must be checked at the bank.
 
 Known issues / Roadmap

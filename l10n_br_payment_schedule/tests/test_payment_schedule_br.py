@@ -4,10 +4,11 @@
 from datetime import timedelta
 
 from brbank.instrumento import crc16_ccitt, linha_digitavel_do_codigo
+from lxml import etree
 
 from odoo import fields
 from odoo.exceptions import ValidationError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.base.tests.common import DISABLED_MAIL_CONTEXT
@@ -57,7 +58,7 @@ class TestPaymentScheduleBr(AccountTestInvoicingCommon):
                     "payment_mode_domain": kind,
                 }
             )
-            for kind in ("boleto", "pix_transfer", "ted")
+            for kind in ("boleto", "pix_transfer", "ted", False)
         }
 
     def _item(self, kind, amount=15.0):
@@ -199,3 +200,117 @@ class TestPaymentScheduleBr(AccountTestInvoicingCommon):
         self.assertEqual(line.partner_pix_id, reader.pix_key_id)
         self.assertEqual(line.payment_pix_check, "checked")
         self._assert_state(line, "to_schedule")
+
+    # Bill ----------------------------------------------------------------------
+
+    def _bank_account(self):
+        return self.env["res.partner.bank"].create(
+            {
+                "partner_id": self.partner_a.id,
+                "acc_number": "60840",
+                "acc_number_dig": "8",
+                "bra_number": "1607",
+                "bank_id": self.env["res.bank"]
+                .create({"name": "Test Bank", "code_bc": "999"})
+                .id,
+                "transactional_acc_type": "checking",
+            }
+        )
+
+    def _pix_key(self):
+        return self.env["res.partner.pix"].create(
+            {
+                "partner_id": self.partner_a.id,
+                "key_type": "cnpj_cpf",
+                "key": CNPJ_PARTNER,
+            }
+        )
+
+    def test_instrument_follows_the_data(self):
+        line = self._item(False)
+        self.assertFalse(line.payment_instrument)
+        self._bank_account()
+        line.invalidate_recordset()
+        self.assertEqual(line.payment_instrument, "bank_account")
+        self._pix_key()
+        line.invalidate_recordset()
+        self.assertEqual(line.payment_instrument, "pix_key")
+        line.payment_barcode = GUIA
+        self.assertEqual(line.payment_instrument, "guia")
+        line.payment_barcode = BOLETO
+        self.assertEqual(line.payment_instrument, "boleto")
+        line.write(
+            {"payment_barcode": False, "payment_pix_copy_paste": brcode(CNPJ_PARTNER)}
+        )
+        self.assertEqual(line.payment_instrument, "pix_code")
+        line.payment_pix_copy_paste = brcode(CNPJ_OTHER)
+        self.assertEqual(line.payment_pix_check, "mismatch")
+
+    def test_instrument_follows_the_kind_of_the_mode(self):
+        self._bank_account()
+        self._pix_key()
+        boleto = self._item("boleto")
+        self.assertFalse(boleto.payment_instrument, "the barcode is missing")
+        boleto.payment_barcode = BOLETO
+        self.assertEqual(boleto.payment_instrument, "boleto")
+        self.assertEqual(self._item("ted").payment_instrument, "bank_account")
+
+    def test_same_code_in_two_open_bills(self):
+        for name, code in (
+            ("payment_barcode", BOLETO),
+            ("payment_pix_copy_paste", brcode(url="pix.example.com/qr/v2/abc")),
+        ):
+            first = self._item(False)
+            second = self._item(False)
+            first[name] = code
+            with self.assertRaisesRegex(ValidationError, first.move_id.name):
+                second[name] = code
+            first.move_id.button_draft()
+            first.move_id.button_cancel()
+            second[name] = code
+            self.assertEqual(second[name], code)
+        static = brcode(CNPJ_PARTNER)
+        lines = self._item(False) | self._item(False)
+        lines.payment_pix_copy_paste = static
+        self.assertEqual(lines.mapped("payment_pix_copy_paste"), [static] * 2)
+
+    def test_reader_keeps_one_code(self):
+        line = self._item(False)
+        self._reader(line, BOLETO).action_apply()
+        self._reader(line, brcode(CNPJ_PARTNER)).action_apply()
+        self.assertEqual(line.payment_instrument, "pix_code")
+        self.assertFalse(line.payment_barcode)
+        self._reader(line, BOLETO).action_apply()
+        self.assertEqual(line.payment_instrument, "boleto")
+        self.assertFalse(line.payment_pix_copy_paste)
+
+    def test_who_enters_the_bill_reads_the_code(self):
+        user = new_test_user(
+            self.env,
+            login="bill clerk",
+            groups="account.group_account_invoice",
+            company_id=self.company_data["company"].id,
+        )
+        line = self._item(False)
+        line.move_id.button_draft()
+        bill = line.move_id.with_user(user)
+        arch = etree.fromstring(bill.get_view(view_type="form")["arch"])
+        names = arch.xpath(
+            "//page[@name='payable_move_line_tab']"
+            "/field[@name='due_line_ids']/list/field/@name"
+        )
+        self.assertIn("payment_instrument", names)
+        for code, instrument in ((BOLETO, "boleto"), (GUIA, "guia")):
+            self.env.invalidate_all()  # nothing computed by the superuser
+            bill.web_read({"due_line_ids": {"fields": dict.fromkeys(names, {})}})
+            action = bill.due_line_ids.action_payment_instrument_reader()
+            reader = (
+                self.env[action["res_model"]]
+                .with_user(user)
+                .with_context(**action["context"])
+                .create({"text": code})
+            )
+            reader.action_apply()
+            self.assertEqual(bill.due_line_ids.payment_instrument, instrument)
+            if bill.state == "draft":
+                bill.action_post()

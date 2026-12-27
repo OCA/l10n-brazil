@@ -145,10 +145,10 @@ class PaymentInstrumentReader(models.TransientModel):
             raise UserError(self.error or _("Read a code first."))
         kind, reading = self._read_code()
         if kind == "pix":
-            vals = {"payment_pix_copy_paste": reading.payload}
+            vals = {"payment_pix_copy_paste": reading.payload, "payment_barcode": False}
             if self.pix_key_id:
                 vals["partner_pix_id"] = self.pix_key_id.id
         else:
-            vals = {"payment_barcode": reading}
+            vals = {"payment_barcode": reading, "payment_pix_copy_paste": False}
         self.move_line_id.write(vals)
         return {"type": "ir.actions.act_window_close"}

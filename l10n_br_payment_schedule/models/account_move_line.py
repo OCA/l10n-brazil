@@ -17,6 +17,14 @@ from odoo.osv import expression
 
 # CPF, or CNPJ (numeric or alphanumeric), once the punctuation is removed.
 DOCUMENT_KEY = re.compile(r"\d{11}|[0-9A-Z]{12}\d{2}")
+# A payment mode without a domain pays any of them.
+INSTRUMENTS_BY_DOMAIN = {
+    False: ("pix_code", "boleto", "guia", "pix_key", "bank_account"),
+    "boleto": ("boleto", "guia"),
+    "pix_transfer": ("pix_code", "pix_key", "bank_account"),
+    "ted": ("bank_account",),
+    "doc": ("bank_account",),
+}
 
 
 def _document(value):
@@ -66,6 +74,22 @@ class AccountMoveLine(models.Model):
         help="Checked: the Pix key is the CNPJ or CPF of the partner. To check at "
         "the bank: other key types and dynamic QR codes, whose receiver only the "
         "bank can confirm.",
+    )
+    # Shown in the bill to who cannot read the payment lines.
+    payment_schedule_state = fields.Selection(compute_sudo=True)
+    payment_schedule_order_id = fields.Many2one(compute_sudo=True)
+    payment_instrument = fields.Selection(
+        selection=[
+            ("pix_code", "Identified Pix"),
+            ("boleto", "Boleto"),
+            ("guia", "Guia"),
+            ("pix_key", "Pix Key"),
+            ("bank_account", "Bank Account"),
+        ],
+        string="Paid By",
+        compute="_compute_payment_instrument",
+        compute_sudo=True,
+        help="What goes to the bank for this item. Empty: the data is missing.",
     )
 
     @api.model
@@ -134,6 +158,51 @@ class AccountMoveLine(models.Model):
                     partner = _document(line.partner_id.commercial_partner_id.vat)
                     check = "checked" if key == partner else "mismatch"
             line.payment_pix_check = check
+
+    @api.constrains("payment_barcode", "payment_pix_copy_paste")
+    def _check_payment_code_once(self):
+        """A boleto, a guia or an identified Pix is paid once. The static code of
+        a supplier has no identifier and may come in several bills."""
+        for name in ("payment_barcode", "payment_pix_copy_paste"):
+            for line in self.filtered(name):
+                if name == "payment_pix_copy_paste":
+                    brcode = ler_brcode(line[name])
+                    if not (brcode.dinamico or brcode.txid):
+                        continue
+                other = self.search(
+                    [
+                        (name, "=", line[name]),
+                        ("id", "!=", line.id),
+                        ("reconciled", "=", False),
+                        ("parent_state", "!=", "cancel"),
+                    ],
+                    limit=1,
+                )
+                if other:
+                    raise ValidationError(
+                        _("This code is already in %s.", other.move_id.display_name)
+                    )
+
+    @api.depends(
+        "payment_mode_id",
+        "payment_barcode_type",
+        "payment_pix_check",
+        "partner_pix_id",
+        "partner_bank_id",
+    )
+    def _compute_payment_instrument(self):
+        for line in self:
+            partner = line.partner_id
+            data = {
+                "pix_code": line.payment_pix_copy_paste,
+                line.payment_barcode_type: line.payment_barcode,
+                "pix_key": line.partner_pix_id or partner.pix_key_ids,
+                "bank_account": line.partner_bank_id or partner.bank_ids,
+            }
+            kinds = INSTRUMENTS_BY_DOMAIN.get(line.payment_mode_id.payment_mode_domain)
+            line.payment_instrument = next(
+                (kind for kind in kinds or () if data.get(kind)), False
+            )
 
     def _has_payment_transactional_bank_account(self):
         self.ensure_one()

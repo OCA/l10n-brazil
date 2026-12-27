@@ -19,6 +19,7 @@
         "security/ir.model.access.csv",
         "wizards/payment_instrument_reader_views.xml",
         "views/account_move_line_views.xml",
+        "views/account_move_views.xml",
     ],
     "pre_init_hook": "pre_init_hook",
 }
