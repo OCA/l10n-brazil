@@ -1,3 +1,7 @@
+.. image:: https://odoo-community.org/readme-banner-image
+   :target: https://odoo-community.org/get-involved?utm_source=readme
+   :alt: Odoo Community Association
+
 ====================================
 L10n Br Account Payment Order Brbank
 ====================================
@@ -13,7 +17,7 @@ L10n Br Account Payment Order Brbank
 .. |badge1| image:: https://img.shields.io/badge/maturity-Beta-yellow.png
     :target: https://odoo-community.org/page/development-status
     :alt: Beta
-.. |badge2| image:: https://img.shields.io/badge/licence-AGPL--3-blue.png
+.. |badge2| image:: https://img.shields.io/badge/license-AGPL--3-blue.png
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fl10n--brazil-lightgray.png?logo=github
@@ -38,7 +42,8 @@ Each payment line goes in a bank batch of its kind:
 - **Boleto** and **guia** (utility bills and taxes with a barcode): from
   the barcode or the digitable line of the line;
 - **Pix**: to the Pix key of the line, or to the bank account of the
-  supplier;
+  supplier when the bank has no TED in its API or the mode is of Pix
+  transfer;
 - **Pix copy and paste**: from the code of the line, also copied from
   the payment schedule;
 - **TED**: to the bank account of the supplier.

@@ -116,9 +116,12 @@ def _kind(payline):
     barcode = _barcode(payline)
     if barcode:
         return TipoPagamento.GUIA if barcode[0] == "8" else TipoPagamento.BOLETO
+    mode = payline.order_id.payment_mode_id
+    # Without TED in the API of the bank, the bank account goes by Pix.
     if (
         payline.partner_pix_id
-        or payline.order_id.payment_mode_id.payment_mode_domain == "pix_transfer"
+        or mode.payment_mode_domain == "pix_transfer"
+        or CapacidadePagamento.TRANSFERENCIA not in mode._brbank_capabilities()
     ):
         return TipoPagamento.PIX
     return TipoPagamento.TRANSFERENCIA

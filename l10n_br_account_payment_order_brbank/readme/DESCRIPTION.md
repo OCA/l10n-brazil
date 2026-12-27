@@ -7,7 +7,8 @@ Each payment line goes in a bank batch of its kind:
 
 - **Boleto** and **guia** (utility bills and taxes with a barcode): from the
   barcode or the digitable line of the line;
-- **Pix**: to the Pix key of the line, or to the bank account of the supplier;
+- **Pix**: to the Pix key of the line, or to the bank account of the supplier when
+  the bank has no TED in its API or the mode is of Pix transfer;
 - **Pix copy and paste**: from the code of the line, also copied from the payment
   schedule;
 - **TED**: to the bank account of the supplier.
