@@ -267,6 +267,15 @@ class OnlineBankStatementProvider(models.Model):
             label.append(transaction.complemento)
         partner = self._brbank_partner(transaction.contrapartida_documento)
         midnight = datetime.combine(transaction.data, time.min)
+        # Keys read by the receipt of account_payment_order_api. As JSON text, the
+        # way Enterprise keeps the field.
+        details = {
+            "id": transaction.identificador,
+            "datetime": transaction.momento and str(transaction.momento),
+            "name": transaction.contrapartida_nome,
+            "vat": transaction.contrapartida_documento,
+            "bank": transaction.contrapartida_banco,
+        }
         return {
             "date": self._provider_tz_to_utc(midnight),
             "amount": float(transaction.valor_assinado),
@@ -277,6 +286,10 @@ class OnlineBankStatementProvider(models.Model):
             "unique_import_id": import_id,
             "raw_data": json.dumps(
                 transaction.resposta_bruta, ensure_ascii=False, default=str
+            ),
+            "transaction_details": json.dumps(
+                {key: value for key, value in details.items() if value},
+                ensure_ascii=False,
             ),
         }
 
