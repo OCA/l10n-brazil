@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="online_bank_statement_provider_form" model="ir.ui.view">
+        <field name="name">online.bank.statement.provider.form.brbank</field>
+        <field name="model">online.bank.statement.provider</field>
+        <field
+            name="inherit_id"
+            ref="account_statement_import_online.online_bank_statement_provider_form"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main']" position="inside">
+                <group name="brbank" string="Bank API" invisible="service != 'brbank'">
+                    <field
+                        name="bank_connection_id"
+                        groups="account.group_account_manager,l10n_br_bank_connection.group_bank_connection_admin"
+                        options="{'no_create': True}"
+                        required="service == 'brbank'"
+                    />
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

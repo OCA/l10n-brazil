@@ -1,0 +1,84 @@
+# Copyright 2026 KMEE
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+"""The statement adapter of the Inter, with the bank simulated over HTTP."""
+
+from datetime import date, datetime
+
+import httpx
+from freezegun import freeze_time
+
+from odoo.tests import tagged
+
+from .common import StatementCommon
+
+
+def inter_transaction(**values):
+    return dict(
+        {
+            "idTransacao": "abc",
+            "dataInclusao": "2026-10-05 10:00:00.000",
+            "dataTransacao": "2026-10-05",
+            "tipoTransacao": "PIX",
+            "tipoOperacao": "C",
+            "valor": "30.0",
+            "titulo": "Pix recebido",
+            "descricao": "Customer Name",
+            "numeroDocumento": "001",
+            "detalhes": {},
+        },
+        **values,
+    )
+
+
+@tagged("post_install", "-at_install")
+@freeze_time("2026-10-20 15:00:00", ignore=["asyncio"])
+class TestInterStatement(StatementCommon):
+    def _bank(self, request):
+        path = request.url.path
+        if path.endswith("/token"):
+            return httpx.Response(200, json={"access_token": "t", "expires_in": 3600})
+        self.paths.append(path)
+        if path.endswith("/saldo"):
+            balances = {"2026-10-04": 10.0, "2026-10-05": 119.5}
+            day = request.url.params["dataSaldo"]
+            return httpx.Response(200, json={"disponivel": balances[day]})
+        return httpx.Response(
+            200,
+            json={
+                "ultimaPagina": True,
+                "transacoes": [
+                    inter_transaction(),
+                    inter_transaction(
+                        tipoTransacao="INVESTIMENTO",
+                        tipoOperacao="D",
+                        valor="120.50",
+                        titulo="Investment",
+                        descricao="CDB",
+                    ),
+                    inter_transaction(valor="200.0", descricao="Other Customer"),
+                ],
+            },
+        )
+
+    def test_pull(self):
+        self.paths = []
+        connection = self._create_connection(
+            adapter="inter",
+            company_id=self.company.id,
+            extra_config='{"requisicoes_por_segundo": 1000}',
+        )
+        provider = self._create_provider(connection).with_context(
+            brbank_http_transport=httpx.MockTransport(self._bank)
+        )
+        since, until = datetime(2026, 10, 5, 3), datetime(2026, 10, 5, 20)
+        provider._pull(since, until)
+        provider._pull(since, until)
+        lines = self._statement_lines()
+        self.assertEqual(sorted(lines.mapped("amount")), [-120.5, 30.0, 200.0])
+        self.assertEqual(set(lines.mapped("date")), {date(2026, 10, 5)})
+        self.assertIn("Pix recebido - Customer Name", lines.mapped("payment_ref"))
+        statement = lines.statement_id
+        self.assertEqual(statement.balance_start, 10.0)
+        self.assertEqual(statement.balance_end_real, 119.5)
+        # One statement and two balances per pull.
+        self.assertEqual(len(self.paths), 6)
