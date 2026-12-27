@@ -15,6 +15,8 @@ Issuing:
   progress") stays pending, takes no instruction and is not shown to the
   customer, until the reconciliation cron reads it as registered.
 - The portal also offers the boleto PDF when the bank provides one.
+- The *Boleto* button of the invoice and *Boleto PDF* of the transaction open the
+  PDF in a new tab of the browser, without downloading it.
 
 Following up, in the transaction:
 
