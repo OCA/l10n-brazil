@@ -15,9 +15,10 @@
                     type="object"
                     icon="fa-barcode"
                     title="Read Boleto or Pix"
-                    invisible="payment_schedule_state in ('in_progress', 'done')"
+                    invisible="payment_schedule_state in ('draft_order', 'in_progress', 'done')"
                 />
-                <field name="payment_barcode_type" optional="show" />
+                <field name="payment_instrument" />
+                <field name="payment_barcode_type" column_invisible="1" />
                 <field name="payment_barcode" optional="hide" />
                 <field name="payment_digitable_line" optional="hide" />
                 <field

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="invoice_form_payment_instrument" model="ir.ui.view">
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="l10n_br_account_due_list.invoice_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//page[@name='payable_move_line_tab']/field[@name='due_line_ids']"
+                position="inside"
+            >
+                <list no_open="1">
+                    <field name="currency_id" column_invisible="1" />
+                    <field name="payment_schedule_state" column_invisible="1" />
+                    <field name="date_maturity" />
+                    <field name="amount_residual_currency" />
+                    <field name="payment_instrument" />
+                    <field
+                        name="payment_pix_check"
+                        widget="badge"
+                        decoration-success="payment_pix_check == 'checked'"
+                        decoration-warning="payment_pix_check == 'to_check'"
+                        decoration-danger="payment_pix_check == 'mismatch'"
+                    />
+                    <button
+                        name="action_payment_instrument_reader"
+                        type="object"
+                        icon="fa-barcode"
+                        string="Read Boleto or Pix"
+                        invisible="payment_schedule_state in ('draft_order', 'in_progress', 'done')"
+                    />
+                </list>
+            </xpath>
+        </field>
+    </record>
+</odoo>
