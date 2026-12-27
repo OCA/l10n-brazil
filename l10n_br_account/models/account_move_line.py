@@ -49,6 +49,11 @@ class AccountMoveLine(models.Model):
         store=True,
     )
 
+    # The taxes come from the fiscal line. Computing them before the invoice
+    # line is created runs the tax mapping on a copy of the fiscal line that
+    # is thrown away, and the creation of the fiscal line runs it again.
+    tax_ids = fields.Many2many(precompute=False)
+
     payment_term_number = fields.Char(
         help="Stores the installment number in the format 'current-total'. "
         "For example, '1-3' for the first of three installments, '2-3' for the second,"
