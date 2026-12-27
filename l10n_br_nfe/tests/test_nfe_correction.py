@@ -389,6 +389,8 @@ class TestNFeCorrection(TestNFeExport):
     def test_nfce_does_not_accept_correction_letter(self):
         nfe = self._authorized_nfe()
         nfce = self.env.ref("l10n_br_fiscal.document_65")
-        nfe.document_type_id = nfce
+        # Test-only mutation of an authorized document to reach the NFC-e
+        # correction guard; production writes stay locked.
+        nfe.with_context(skip_edoc_lock=True).document_type_id = nfce
         with self.assertRaises(UserError):
             nfe.action_document_correction()
