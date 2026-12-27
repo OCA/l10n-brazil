@@ -72,7 +72,7 @@ class AccountMove(models.Model):
             )
         return {
             "type": "ir.actions.act_url",
-            "url": f"/web/content/{attachment.id}?download=true",
+            "url": f"/web/content/{attachment.id}",
             "target": "new",
         }
 

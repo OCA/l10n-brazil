@@ -126,6 +126,8 @@ class TestBrbankTransaction(BrbankTransactionCase):
         self.assertTrue(tx.boleto_pdf)
         action = tx.action_brbank_download_pdf()
         self.assertIn(f"/web/content/payment.transaction/{tx.id}/", action["url"])
+        self.assertNotIn("download", action["url"], "the browser shows the PDF")
+        self.assertEqual(action["target"], "new")
 
     def test_pdf_drawn_when_the_bank_has_none(self):
         tx = self._standalone_tx()
@@ -237,6 +239,8 @@ class TestBrbankTransaction(BrbankTransactionCase):
         )
         self.assertEqual(len(attachment), 1)
         self.assertIn(f"/web/content/{attachment.id}", action["url"])
+        self.assertNotIn("download", action["url"], "the browser shows the PDF")
+        self.assertEqual(action["target"], "new")
         self.assertTrue(base64.b64decode(attachment.datas).startswith(b"%PDF"))
         invoice.action_brbank_print_boletos()
         self.assertEqual(

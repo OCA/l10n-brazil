@@ -1187,7 +1187,7 @@ class PaymentTransaction(models.Model):
             "type": "ir.actions.act_url",
             "url": (
                 f"/web/content/payment.transaction/{self.id}/boleto_pdf/"
-                f"boleto-{self.id}.pdf?download=true"
+                f"boleto-{self.id}.pdf"
             ),
             "target": "new",
         }
