@@ -10,16 +10,34 @@
         <field name="inherit_id" ref="l10n_br_purchase.l10n_br_purchase_order_form" />
         <field name="arch" type="xml">
             <field name="fiscal_operation_id" position="after">
-                <field name="dfe_document_id" readonly="1" />
+                <field name="dfe_document_id" invisible="1" />
+                <field name="dfe_document_ids" invisible="1" />
+                <field name="dfe_linked_count" invisible="1" />
+                <field
+                    name="dfe_document_display"
+                    readonly="1"
+                    invisible="not dfe_document_ids"
+                />
+                <field
+                    name="dfe_access_key"
+                    readonly="1"
+                    widget="CopyClipboardChar"
+                    class="text-nowrap"
+                    invisible="dfe_linked_count != 1"
+                />
             </field>
             <xpath expr="//sheet" position="before">
                 <field name="dfe_eligible_count" invisible="1" />
                 <field name="dfe_preselected_id" invisible="1" />
                 <field name="dfe_preselected_currency_id" invisible="1" />
+                <field name="dfe_show_link" invisible="1" />
+                <field name="dfe_show_fill" invisible="1" />
+                <field name="dfe_show_unlink" invisible="1" />
+                <field name="dfe_show_import_all" invisible="1" />
                 <div
                     class="alert alert-info d-flex align-items-center flex-wrap gap-2 mb-0"
                     role="status"
-                    invisible="dfe_eligible_count == 0 or not partner_id or state == 'cancel' or invoice_status == 'invoiced'"
+                    invisible="(dfe_eligible_count == 0 and not dfe_show_unlink) or not partner_id or state == 'cancel' or invoice_status == 'invoiced'"
                 >
                     <span
                         invisible="dfe_eligible_count != 1"
@@ -34,9 +52,6 @@
                         <field name="dfe_preselected_number" nolabel="1" />
                         <field name="dfe_preselected_date" nolabel="1" />
                         <field name="dfe_preselected_amount" nolabel="1" />
-                        <span invisible="state in ('purchase', 'done')">
-                            Confirm the purchase order to import this vendor bill.
-                        </span>
                         <button
                             name="action_pdf_preselected_dfe_bill"
                             type="object"
@@ -44,6 +59,22 @@
                             class="btn btn-secondary"
                             icon="fa-file-pdf-o"
                             groups="purchase.group_purchase_user"
+                        />
+                        <button
+                            name="action_link_preselected_dfe"
+                            type="object"
+                            string="Link DF-e"
+                            class="btn btn-secondary"
+                            groups="purchase.group_purchase_user"
+                            invisible="not dfe_show_link"
+                        />
+                        <button
+                            name="action_fill_preselected_dfe"
+                            type="object"
+                            string="Fill from DF-e"
+                            class="btn btn-secondary"
+                            groups="purchase.group_purchase_user"
+                            invisible="not dfe_show_fill"
                         />
                         <button
                             name="action_import_preselected_dfe_bill"
@@ -67,11 +98,28 @@
                         <button
                             name="action_view_dfe_candidates"
                             type="object"
-                            string="Choose DF-e"
+                            string="DF-es"
                             class="btn btn-primary"
                             groups="purchase.group_purchase_user"
                         />
+                        <button
+                            name="action_import_eligible_dfe_bills"
+                            type="object"
+                            string="Import DF-e"
+                            class="btn btn-primary"
+                            groups="purchase.group_purchase_user"
+                            invisible="not dfe_show_import_all"
+                        />
                     </span>
+                    <button
+                        name="action_unlink_dfe"
+                        type="object"
+                        string="Unlink DF-e"
+                        class="btn btn-secondary"
+                        groups="purchase.group_purchase_user"
+                        invisible="not dfe_show_unlink"
+                        confirm="This unlinks the DF-e from the purchase order. Continue?"
+                    />
                 </div>
                 <div
                     class="alert alert-warning mb-0"
@@ -126,19 +174,30 @@
                 delete="false"
                 edit="false"
                 decoration-info="dfe_is_preselected"
+                decoration-success="dfe_filled"
             >
-                <field name="fiscal_type" />
-                <field name="serie" />
-                <field name="document_number" string="Number" />
-                <field name="document_emission_date" string="Date" />
-                <field name="document_amount" string="Amount" />
-                <field name="currency_id" column_invisible="1" />
                 <button
                     name="action_preview_pdf_for_purchase"
                     type="object"
                     string="PDF"
                     icon="fa-file-pdf-o"
                     groups="purchase.group_purchase_user"
+                />
+                <button
+                    name="action_link_dfe_for_purchase"
+                    type="object"
+                    string="Link DF-e"
+                    icon="fa-link"
+                    groups="purchase.group_purchase_user"
+                    invisible="not dfe_show_link"
+                />
+                <button
+                    name="action_fill_purchase_order_from_dfe"
+                    type="object"
+                    string="Fill from DF-e"
+                    icon="fa-pencil"
+                    groups="purchase.group_purchase_user"
+                    invisible="not dfe_show_fill"
                 />
                 <button
                     name="action_import_vendor_bill_for_purchase"
@@ -148,10 +207,31 @@
                     groups="purchase.group_purchase_user"
                     invisible="dfe_bill_block_reason or not dfe_show_import_bill"
                 />
+                <field name="fiscal_type" />
+                <field name="serie" />
+                <field name="document_number" string="Number" />
+                <field name="document_emission_date" string="Date" />
+                <field name="document_amount" string="Amount" />
+                <field name="currency_id" column_invisible="1" />
                 <field name="utilization" />
-                <field name="dfe_bill_block_reason" string="Reason" />
+                <field name="dfe_filled" column_invisible="1" />
+                <field name="dfe_filled_label" string="Filled" />
+                <field name="dfe_candidate_reason" string="Reason" />
+                <field name="dfe_bill_block_reason" column_invisible="1" />
                 <field name="dfe_is_preselected" column_invisible="1" />
                 <field name="dfe_show_import_bill" column_invisible="1" />
+                <field name="dfe_show_link" column_invisible="1" />
+                <field name="dfe_show_fill" column_invisible="1" />
+                <field name="dfe_show_unlink" column_invisible="1" />
+                <button
+                    name="action_unlink_dfe_for_purchase"
+                    type="object"
+                    string="Unlink DF-e"
+                    icon="fa-unlink"
+                    groups="purchase.group_purchase_user"
+                    invisible="not dfe_show_unlink"
+                    confirm="This unlinks the DF-e from the purchase order. Continue?"
+                />
             </list>
         </field>
     </record>

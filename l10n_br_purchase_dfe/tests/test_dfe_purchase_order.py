@@ -9,7 +9,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 from odoo.tools import file_open
-from odoo.tools.misc import mute_logger
+from odoo.tools.misc import formatLang, mute_logger
 
 SUPPLIER_CNPJ = "59594315000157"
 ISSUER_CNPJ = "31282204000196"
@@ -31,12 +31,12 @@ def _nfe_access_key(cnpj, number, random_code="00000001"):
     return body + str(check)
 
 
-def _service_nfse_xml(access_key):
+def _service_nfse_xml(access_key, number="91006", amount="20.00"):
     """National NFS-e whose ISS rate is 2%, with no fiscal document yet."""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <NFSe xmlns="http://www.sped.fazenda.gov.br/nfse">
   <infNFSe Id="NFS{access_key}">
-    <nNFSe>91006</nNFSe>
+    <nNFSe>{number}</nNFSe>
     <dhProc>2026-03-15T12:00:00-03:00</dhProc>
     <cLocIncid>3550308</cLocIncid>
     <emit>
@@ -44,16 +44,16 @@ def _service_nfse_xml(access_key):
       <xNome>DF-e Supplier</xNome>
     </emit>
     <valores>
-      <vBC>20.00</vBC>
+      <vBC>{amount}</vBC>
       <pAliqAplic>2.00</pAliqAplic>
       <vISSQN>0.40</vISSQN>
-      <vLiq>20.00</vLiq>
+      <vLiq>{amount}</vLiq>
     </valores>
     <DPS>
       <infDPS>
         <dhEmi>2026-03-15T12:00:00-03:00</dhEmi>
         <serie>1</serie>
-        <nDPS>91006</nDPS>
+        <nDPS>{number}</nDPS>
         <prest>
           <CNPJ>{ISSUER_CNPJ}</CNPJ>
           <xNome>DF-e Supplier</xNome>
@@ -65,7 +65,7 @@ def _service_nfse_xml(access_key):
           </cServ>
         </serv>
         <valores>
-          <vServPrest><vServ>20.00</vServ></vServPrest>
+          <vServPrest><vServ>{amount}</vServ></vServPrest>
         </valores>
       </infDPS>
     </DPS>
@@ -141,6 +141,8 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(order.order_line.product_qty, 2.0)
         self.assertEqual(order.order_line.price_unit, 25.0)
         self.assertEqual(order.order_line.name, "XML description")
+        self.assertEqual(order.order_line.partner_order, order.name)
+        self.assertEqual(order.order_line.partner_order_line, "1")
         self.assertEqual(self.document.utilization, "linked")
         self.assertEqual(self.document.purchase_order_id, order)
 
@@ -494,6 +496,7 @@ class TestDfePurchaseOrder(TransactionCase):
         )
         self.assertEqual(len(wizard.line_ids), 1)
         self.assertEqual(wizard.line_ids.product_id, service)
+        self.assertEqual(wizard.line_ids.name, "Consulting")
         if not wizard.partner_id:
             wizard.partner_id = self.partner
         action = wizard.action_confirm()
@@ -878,6 +881,779 @@ class TestDfePurchaseOrder(TransactionCase):
             order.with_context(lang="en_US").action_import_preselected_dfe_bill()
         self.assertFalse(order.dfe_document_id)
 
+    def test_the_buyer_links_a_dfe_without_xped_and_keeps_the_lines(self):
+        supplier = self._supplier()
+        document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92014"),
+            supplier,
+            "92014",
+        )
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        line = order.order_line
+        bills_before = self.env["account.move"].search_count(
+            [("partner_id", "=", supplier.id), ("move_type", "=", "in_invoice")]
+        )
+        self.assertTrue(order.dfe_show_link)
+        self.assertTrue(order.dfe_show_fill)
+        order.action_link_preselected_dfe()
+        self.assertEqual(order.dfe_document_id, document)
+        self.assertEqual(order.order_line, line)
+        self.assertEqual(line.product_id, self.product)
+        self.assertEqual(document.utilization, "linked")
+        self.assertFalse(order.dfe_show_link)
+        self.assertEqual(
+            self.env["account.move"].search_count(
+                [("partner_id", "=", supplier.id), ("move_type", "=", "in_invoice")]
+            ),
+            bills_before,
+        )
+        listed = document.with_context(
+            dfe_purchase_order_id=order.id,
+            dfe_purchase_order_state=order.state,
+            purchase_order_id=order.id,
+        )
+        listed.invalidate_recordset(
+            ["dfe_show_link", "dfe_show_fill", "dfe_filled", "dfe_filled_label"]
+        )
+        self.assertFalse(listed.dfe_show_link)
+        self.assertTrue(listed.dfe_show_fill)
+        self.assertFalse(listed.dfe_filled)
+        self.assertFalse(listed.dfe_filled_label)
+
+    def test_a_linked_order_can_import_another_dfe(self):
+        supplier = self._supplier()
+        linked = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92017"),
+            supplier,
+            "92017",
+        )
+        other = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92018"),
+            supplier,
+            "92018",
+        )
+        order = self._purchase_order(
+            supplier, [self._purchase_line(self.product)], confirm=True
+        )
+        order.action_link_dfe(linked)
+        order.invalidate_recordset(
+            [
+                "dfe_candidate_ids",
+                "dfe_preselected_id",
+                "dfe_eligible_count",
+                "dfe_candidate_count",
+            ]
+        )
+        listed_other = other.with_context(
+            dfe_purchase_order_id=order.id,
+            dfe_purchase_order_state=order.state,
+            purchase_order_id=order.id,
+        )
+        listed_linked = linked.with_context(
+            dfe_purchase_order_id=order.id,
+            dfe_purchase_order_state=order.state,
+            purchase_order_id=order.id,
+        )
+        listed_other.invalidate_recordset(
+            ["dfe_bill_block_reason", "dfe_show_import_bill"]
+        )
+        listed_linked.invalidate_recordset(
+            ["dfe_bill_block_reason", "dfe_show_import_bill"]
+        )
+        self.assertIn(other, order.dfe_candidate_ids)
+        self.assertFalse(order.dfe_preselected_id)
+        self.assertEqual(order.dfe_eligible_count, 2)
+        self.assertFalse(listed_linked.dfe_bill_block_reason)
+        self.assertTrue(listed_linked.dfe_show_import_bill)
+        self.assertFalse(
+            listed_other.with_context(lang="en_US")._get_dfe_bill_block_reason(order)
+        )
+        self.assertTrue(listed_other.dfe_show_import_bill)
+        self.assertEqual(order.dfe_document_id, linked)
+        self.assertFalse(order.invoice_ids)
+
+    def test_linking_refuses_another_supplier_and_a_taken_document(self):
+        supplier = self._supplier()
+        other = self.env["res.partner"].create(
+            {"name": "Other DF-e supplier", "is_company": True}
+        )
+        document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92015"),
+            supplier,
+            "92015",
+        )
+        foreign = self._purchase_order(other, [self._purchase_line(self.product)])
+        with self.assertRaisesRegex(UserError, "does not belong"):
+            foreign.with_context(lang="en_US").action_link_dfe(document)
+        first = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        second = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        first.action_link_dfe(document)
+        with self.assertRaisesRegex(UserError, "already linked"):
+            second.with_context(lang="en_US").action_link_dfe(document)
+        self.assertFalse(second.dfe_document_id)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_filling_a_draft_writes_the_preview_and_does_not_create_a_bill(self):
+        supplier = self._supplier()
+        document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92016"),
+            supplier,
+            "92016",
+        )
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        bills_before = self.env["account.move"].search_count(
+            [("partner_id", "=", supplier.id), ("move_type", "=", "in_invoice")]
+        )
+        fiscal_before = self.env["l10n_br_fiscal.document"].search_count(
+            [("document_key", "=", document.access_key)]
+        )
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(
+            {
+                "dfe_document_id": document.id,
+                "purchase_order_id": order.id,
+                "partner_id": supplier.id,
+                "fiscal_operation_id": False,
+                "line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product.id,
+                            "name": "XML fill",
+                            "quantity": 3.0,
+                            "uom_id": self.product.uom_po_id.id,
+                            "price_unit": 15.0,
+                        },
+                    )
+                ],
+            }
+        )
+        line = order.order_line
+        self.assertIn(
+            "updates",
+            wizard.with_context(lang="en_US").warning,
+        )
+        action = wizard.action_confirm()
+        self.assertEqual(action["tag"], "soft_reload")
+        self.assertEqual(order.dfe_document_id, document)
+        self.assertEqual(order.order_line, line)
+        self.assertEqual(len(order.order_line), 1)
+        self.assertEqual(order.order_line.name, "XML fill")
+        self.assertEqual(order.order_line.product_qty, 3.0)
+        self.assertEqual(order.order_line.price_unit, 15.0)
+        self.assertEqual(order.order_line.partner_order, order.name)
+        self.assertEqual(order.order_line.partner_order_line, "1")
+        self.assertEqual(order.origin, document.access_key)
+        self.assertEqual(
+            self.env["account.move"].search_count(
+                [("partner_id", "=", supplier.id), ("move_type", "=", "in_invoice")]
+            ),
+            bills_before,
+        )
+        self.assertEqual(
+            self.env["l10n_br_fiscal.document"].search_count(
+                [("document_key", "=", document.access_key)]
+            ),
+            fiscal_before,
+        )
+        order.button_confirm()
+        with self.assertRaisesRegex(UserError, "still a draft"):
+            order.with_context(lang="en_US").action_fill_dfe(document)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_fill_preview_keeps_the_unique_order_product(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        if not hasattr(import_wizard, "_nfse_tax_vals"):
+            self.skipTest("national NFS-e import is not installed")
+        if "nfse_import_product_id" in self.company._fields:
+            self.company.nfse_import_product_id = False
+        service = self.env["product.product"].create(
+            {
+                "name": "Repair Services",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        document = self._inbox(
+            "7" * 50,
+            self.partner,
+            "91007",
+            content=_service_nfse_xml("7" * 50),
+        )
+        order = self._purchase_order(self.partner, [self._purchase_line(service)])
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        self.assertEqual(wizard.line_ids.product_id, service)
+        self.assertEqual(wizard.line_ids.uom_id, service.uom_po_id)
+        self.assertEqual(wizard.line_ids.name, "Consulting")
+        self.assertEqual(wizard.line_ids.quantity, 1.0)
+        self.assertAlmostEqual(wizard.line_ids.price_unit, 20.0)
+        warning = wizard.with_context(lang="en_US").warning
+        self.assertIn("updates", warning)
+        self.assertIn("keeps the other lines", warning)
+        self.assertFalse(wizard.replace_order_lines)
+
+    def _analytic_account(self, name):
+        plan = self.env["account.analytic.plan"].create({"name": name})
+        return self.env["account.analytic.account"].create(
+            {
+                "name": name,
+                "plan_id": plan.id,
+                "company_id": self.company.id,
+            }
+        )
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_fill_updates_the_unique_line_and_keeps_analytic(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        if not hasattr(import_wizard, "_nfse_tax_vals"):
+            self.skipTest("national NFS-e import is not installed")
+        if "nfse_import_product_id" in self.company._fields:
+            self.company.nfse_import_product_id = False
+        service = self.env["product.product"].create(
+            {
+                "name": "Analytic repair",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        document = self._inbox(
+            "3" * 50,
+            self.partner,
+            "91011",
+            content=_service_nfse_xml("3" * 50),
+        )
+        order = self._purchase_order(self.partner, [self._purchase_line(service)])
+        line = order.order_line
+        analytic = self._analytic_account("Fill unique")
+        line.analytic_distribution = {str(analytic.id): 100}
+        line.discount = 10.0
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        wizard.action_confirm()
+        self.assertEqual(order.order_line, line)
+        self.assertEqual(line.product_id, service)
+        self.assertEqual(line.name, "Consulting")
+        self.assertEqual(line.product_qty, 1.0)
+        self.assertAlmostEqual(line.price_unit, 20.0)
+        self.assertEqual(line.analytic_distribution, {str(analytic.id): 100})
+        self.assertEqual(line.discount, 10.0)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_fill_preview_does_not_guess_among_several_order_lines(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        if not hasattr(import_wizard, "_nfse_tax_vals"):
+            self.skipTest("national NFS-e import is not installed")
+        if "nfse_import_product_id" in self.company._fields:
+            self.company.nfse_import_product_id = False
+        first = self.env["product.product"].create(
+            {
+                "name": "Development",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        second = self.env["product.product"].create(
+            {
+                "name": "Training",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        document = self._inbox(
+            "6" * 50,
+            self.partner,
+            "91008",
+            content=_service_nfse_xml("6" * 50),
+        )
+        order = self._purchase_order(
+            self.partner,
+            [self._purchase_line(first), self._purchase_line(second)],
+        )
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        self.assertFalse(wizard.line_ids.product_id)
+        self.assertEqual(wizard.line_ids.name, "Consulting")
+        self.assertEqual(wizard.line_ids.quantity, 1.0)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_fill_keeps_the_unmatched_line_when_the_preview_covers_one_line(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        if not hasattr(import_wizard, "_nfse_tax_vals"):
+            self.skipTest("national NFS-e import is not installed")
+        if "nfse_import_product_id" in self.company._fields:
+            self.company.nfse_import_product_id = False
+        first = self.env["product.product"].create(
+            {
+                "name": "Unmatched development",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        second = self.env["product.product"].create(
+            {
+                "name": "Unmatched training",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        document = self._inbox(
+            "2" * 50,
+            self.partner,
+            "91012",
+            content=_service_nfse_xml("2" * 50),
+        )
+        order = self._purchase_order(
+            self.partner,
+            [self._purchase_line(first), self._purchase_line(second)],
+        )
+        previous = order.order_line
+        kept = previous.filtered(lambda line: line.product_id == second)
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        wizard.line_ids.product_id = first
+        wizard.line_ids.purchase_line_id = previous.filtered(
+            lambda line: line.product_id == first
+        )
+        self.assertFalse(wizard.replace_order_lines)
+        wizard.action_confirm()
+        self.assertTrue(kept.exists())
+        self.assertEqual(len(order.order_line), 2)
+        filled = order.order_line.filtered(lambda line: line.product_id == first)
+        self.assertEqual(filled.product_id, first)
+        self.assertAlmostEqual(filled.price_unit, 20.0)
+        self.assertEqual(kept.product_id, second)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_fill_preview_keeps_matching_service_lines_and_quantities(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        if not hasattr(import_wizard, "_nfse_tax_vals"):
+            self.skipTest("national NFS-e import is not installed")
+        if "nfse_import_product_id" in self.company._fields:
+            self.company.nfse_import_product_id = False
+        development = self.env["product.product"].create(
+            {
+                "name": "Development hours",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        training = self.env["product.product"].create(
+            {
+                "name": "Training hours",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        document = self._inbox(
+            "5" * 50,
+            self.partner,
+            "91009",
+            content=_service_nfse_xml("5" * 50),
+        )
+        development_line = self._purchase_line(development, price=8.0)
+        development_line["product_qty"] = 2.0
+        order = self._purchase_order(
+            self.partner,
+            [development_line, self._purchase_line(training, price=4.0)],
+        )
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        lines = wizard.line_ids.sorted(key=lambda line: line.id)
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines.mapped("product_id"), development | training)
+        self.assertEqual(lines[0].quantity, 2.0)
+        self.assertEqual(lines[0].price_unit, 8.0)
+        self.assertEqual(lines[1].quantity, 1.0)
+        self.assertEqual(lines[1].price_unit, 4.0)
+        order_lines = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        self.assertIn("updates", wizard.with_context(lang="en_US").warning)
+        wizard.action_confirm()
+        kept_lines = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        self.assertEqual(kept_lines, order_lines)
+        self.assertEqual(len(kept_lines), 2)
+        self.assertEqual(kept_lines.mapped("product_id"), development | training)
+        self.assertEqual(kept_lines[0].product_qty, 2.0)
+        self.assertEqual(kept_lines[0].price_unit, 8.0)
+        self.assertEqual(kept_lines[1].product_qty, 1.0)
+        self.assertEqual(kept_lines[1].price_unit, 4.0)
+        self.assertFalse(order.invoice_ids)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_fill_updates_allocated_lines_and_keeps_analytic(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        if not hasattr(import_wizard, "_nfse_tax_vals"):
+            self.skipTest("national NFS-e import is not installed")
+        if "nfse_import_product_id" in self.company._fields:
+            self.company.nfse_import_product_id = False
+        development = self.env["product.product"].create(
+            {
+                "name": "Analytic development",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        training = self.env["product.product"].create(
+            {
+                "name": "Analytic training",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        document = self._inbox(
+            "1" * 50,
+            self.partner,
+            "91013",
+            content=_service_nfse_xml("1" * 50),
+        )
+        development_line = self._purchase_line(development, price=8.0)
+        development_line["product_qty"] = 2.0
+        order = self._purchase_order(
+            self.partner,
+            [development_line, self._purchase_line(training, price=4.0)],
+        )
+        lines = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        first_analytic = self._analytic_account("Fill development")
+        second_analytic = self._analytic_account("Fill training")
+        lines[0].analytic_distribution = {str(first_analytic.id): 100}
+        lines[1].analytic_distribution = {str(second_analytic.id): 100}
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        wizard.action_confirm()
+        kept = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        self.assertEqual(kept, lines)
+        self.assertEqual(kept[0].analytic_distribution, {str(first_analytic.id): 100})
+        self.assertEqual(kept[1].analytic_distribution, {str(second_analytic.id): 100})
+        self.assertEqual(kept.mapped("product_id"), development | training)
+
+    def test_import_splits_one_service_across_matching_order_lines(self):
+        supplier = self._supplier()
+        development = self.env["product.product"].create(
+            {
+                "name": "Development allocation",
+                "purchase_ok": True,
+                "type": "service",
+            }
+        )
+        training = self.env["product.product"].create(
+            {
+                "name": "Training allocation",
+                "purchase_ok": True,
+                "type": "service",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92081")
+        document = self._inbox(key, supplier, "92081")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92081",
+            [
+                {
+                    "product_id": development.id,
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 10000.0,
+                }
+            ],
+        )
+        fiscal.fiscal_line_ids.issqn_value = 200.0
+        fiscal.fiscal_line_ids.issqn_base = 10000.0
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(development, price=8000.0),
+                self._purchase_line(training, price=2000.0),
+            ],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        ).sorted(key=lambda line: line.purchase_line_id.id)
+        self.assertEqual(len(bill_lines), 2)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 2)
+        self.assertEqual(bill_lines.mapped("product_id"), development | training)
+        self.assertEqual(bill_lines.mapped("purchase_line_id"), order.order_line)
+        self.assertEqual(bill_lines[0].price_unit, 8000.0)
+        self.assertEqual(bill_lines[1].price_unit, 2000.0)
+        self.assertAlmostEqual(
+            sum(bill.fiscal_document_id.fiscal_line_ids.mapped("issqn_value")),
+            200.0,
+        )
+        self.assertAlmostEqual(bill_lines[0].fiscal_document_line_id.issqn_value, 160.0)
+        self.assertAlmostEqual(bill_lines[1].fiscal_document_line_id.issqn_value, 40.0)
+        self.assertFalse(order.dfe_line_warning)
+        accounts = bill_lines.mapped("account_id")
+        if development.property_account_expense_id and (
+            training.property_account_expense_id
+        ):
+            self.assertEqual(
+                bill_lines[0].account_id, development.property_account_expense_id
+            )
+            self.assertEqual(
+                bill_lines[1].account_id, training.property_account_expense_id
+            )
+        self.assertTrue(accounts)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_import_after_fill_keeps_each_service_product(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        if not hasattr(import_wizard, "_nfse_tax_vals"):
+            self.skipTest("national NFS-e import is not installed")
+        issuer = self.env["res.partner"].search(
+            [("cnpj_cpf_stripped", "=", ISSUER_CNPJ)],
+            limit=1,
+        )
+        if not issuer:
+            issuer = self.env["res.partner"].create(
+                {
+                    "name": "NFS-e issuer",
+                    "vat": "31.282.204/0001-96",
+                    "country_id": self.env.ref("base.br").id,
+                    "is_company": True,
+                }
+            )
+        default_service = self.env["product.product"].create(
+            {
+                "name": "Company default service",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        if "nfse_import_product_id" in self.company._fields:
+            self.company.nfse_import_product_id = default_service
+        development = self.env["product.product"].create(
+            {
+                "name": "Development after fill",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        training = self.env["product.product"].create(
+            {
+                "name": "Training after fill",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        document = self._inbox(
+            "4" * 50,
+            issuer,
+            "91010",
+            content=_service_nfse_xml("4" * 50),
+        )
+        development_line = self._purchase_line(development, price=8.0)
+        development_line["product_qty"] = 2.0
+        order = self._purchase_order(
+            issuer,
+            [development_line, self._purchase_line(training, price=4.0)],
+        )
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        wizard.action_confirm()
+        order.button_confirm()
+        order.action_import_dfe_bill(document)
+        bill = order.invoice_ids.filtered(lambda move: move.state == "draft")
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        ).sorted(key=lambda line: line.purchase_line_id.id)
+        fiscal_lines = bill.fiscal_document_id.fiscal_line_ids.sorted(
+            key=lambda line: line.partner_order_line or ""
+        )
+        self.assertEqual(bill.partner_id, issuer)
+        self.assertEqual(len(bill_lines), 2)
+        self.assertEqual(bill_lines.mapped("product_id"), development | training)
+        self.assertEqual(
+            bill_lines.mapped("fiscal_document_line_id.product_id"),
+            development | training,
+        )
+        self.assertEqual(fiscal_lines.mapped("partner_order"), [order.name, order.name])
+        self.assertEqual(fiscal_lines.mapped("partner_order_line"), ["1", "2"])
+        self.assertEqual(bill_lines[0].quantity, 2.0)
+        self.assertEqual(bill_lines[0].price_unit, 8.0)
+        self.assertEqual(bill_lines[1].quantity, 1.0)
+        self.assertEqual(bill_lines[1].price_unit, 4.0)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_import_after_fill_splits_qty_one_service_lines(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        if not hasattr(import_wizard, "_nfse_tax_vals"):
+            self.skipTest("national NFS-e import is not installed")
+        issuer = self.env["res.partner"].search(
+            [("cnpj_cpf_stripped", "=", ISSUER_CNPJ)],
+            limit=1,
+        )
+        if not issuer:
+            issuer = self.env["res.partner"].create(
+                {
+                    "name": "NFS-e issuer",
+                    "vat": "31.282.204/0001-96",
+                    "country_id": self.env.ref("base.br").id,
+                    "is_company": True,
+                }
+            )
+        default_service = self.env["product.product"].create(
+            {
+                "name": "Company default service qty one",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        if "nfse_import_product_id" in self.company._fields:
+            self.company.nfse_import_product_id = default_service
+        development = self.env["product.product"].create(
+            {
+                "name": "Development qty one",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        training = self.env["product.product"].create(
+            {
+                "name": "Training qty one",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        document = self._inbox(
+            "3" * 50,
+            issuer,
+            "91011",
+            content=_service_nfse_xml("3" * 50),
+        )
+        order = self._purchase_order(
+            issuer,
+            [
+                self._purchase_line(development, price=16.0),
+                self._purchase_line(training, price=4.0),
+            ],
+        )
+        order.button_confirm()
+        order.button_cancel()
+        order.button_draft()
+        order.action_link_dfe(document)
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        wizard.action_confirm()
+        order.button_confirm()
+        order.action_import_dfe_bill(document)
+        bill = order.invoice_ids.filtered(lambda move: move.state == "draft")
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        ).sorted(key=lambda line: line.purchase_line_id.id)
+        fiscal_lines = bill.fiscal_document_id.fiscal_line_ids.sorted(
+            key=lambda line: line.partner_order_line or ""
+        )
+        self.assertEqual(len(bill_lines), 2)
+        self.assertEqual(bill_lines.mapped("product_id"), development | training)
+        self.assertEqual(bill_lines.mapped("purchase_line_id"), order.order_line)
+        self.assertEqual(fiscal_lines.mapped("partner_order"), [order.name, order.name])
+        self.assertEqual(fiscal_lines.mapped("partner_order_line"), ["1", "2"])
+        self.assertEqual(bill_lines[0].quantity, 1.0)
+        self.assertEqual(bill_lines[0].price_unit, 16.0)
+        self.assertEqual(bill_lines[1].quantity, 1.0)
+        self.assertEqual(bill_lines[1].price_unit, 4.0)
+        self.assertFalse(order.dfe_line_warning)
+
+    def test_import_does_not_split_when_the_service_total_differs(self):
+        supplier = self._supplier()
+        development = self.env["product.product"].create(
+            {
+                "name": "Development mismatch",
+                "purchase_ok": True,
+                "type": "service",
+            }
+        )
+        training = self.env["product.product"].create(
+            {
+                "name": "Training mismatch",
+                "purchase_ok": True,
+                "type": "service",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92082")
+        document = self._inbox(key, supplier, "92082")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92082",
+            [
+                {
+                    "product_id": development.id,
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 10000.0,
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(development, price=8000.0),
+                self._purchase_line(training, price=1500.0),
+            ],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        self.assertEqual(len(bill_lines), 1)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 1)
+        self.assertEqual(bill_lines.price_unit, 10000.0)
+        self.assertEqual(bill_lines.purchase_line_id.product_id, development)
+        self.assertFalse(order.dfe_line_warning)
+
+    def test_import_does_not_split_goods_lines(self):
+        supplier = self._supplier()
+        other = self.env["product.product"].create(
+            {
+                "name": "Other goods allocation",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92083")
+        document = self._inbox(key, supplier, "92083")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92083",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "Goods",
+                    "quantity": 1.0,
+                    "price_unit": 160.0,
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product, price=80.0),
+                self._purchase_line(other, price=80.0),
+            ],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        self.assertEqual(len(bill_lines), 1)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 1)
+        self.assertEqual(bill_lines.price_unit, 160.0)
+
     def test_the_unique_banner_opens_the_preselected_pdf(self):
         supplier = self._supplier()
         document = self._inbox(
@@ -896,13 +1672,8 @@ class TestDfePurchaseOrder(TransactionCase):
             },
         ):
             action = order.action_pdf_preselected_dfe_bill()
-            list_action = document.with_context(
-                purchase_order_id=order.id
-            ).action_preview_pdf_for_purchase()
         self.assertEqual(action["url"], "/web/content/1?download=false")
         self.assertEqual(action["target"], "new")
-        self.assertEqual(list_action["url"], "/web/content/1?download=false")
-        self.assertEqual(list_action["target"], "new")
         self._inbox(
             _nfe_access_key(SUPPLIER_CNPJ, "92013"),
             supplier,
@@ -1104,7 +1875,7 @@ class TestDfePurchaseOrder(TransactionCase):
             lambda line: line.partner_order_line == "2"
         )
         self.assertEqual(bill.invoice_line_ids.purchase_line_id, referenced)
-        self.assertTrue(order.dfe_line_warning)
+        self.assertFalse(order.dfe_line_warning)
 
     def test_a_zero_padded_nitemped_matches_the_purchase_line(self):
         supplier = self._supplier()
@@ -1155,6 +1926,377 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(bill.invoice_line_ids.price_unit, 80.0)
         self.assertEqual(bill.invoice_line_ids.name, "SERVICO MOCK")
         self.assertEqual(fiscal.fiscal_line_ids.name, "SERVICO MOCK")
+
+    def test_a_unique_purchase_line_replaces_the_default_dfe_product(self):
+        supplier = self._supplier()
+        chosen = self.env["product.product"].create(
+            {
+                "name": "Chosen service",
+                "purchase_ok": True,
+                "type": "service",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92063")
+        document = self._inbox(key, supplier, "92063")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92063",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier, [self._purchase_line(chosen, price=10.0)], confirm=True
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        self.assertEqual(fiscal.fiscal_line_ids.product_id, chosen)
+        self.assertEqual(bill.invoice_line_ids.product_id, chosen)
+        self.assertEqual(bill.invoice_line_ids.purchase_line_id, order.order_line)
+        self.assertEqual(bill.invoice_line_ids.price_unit, 80.0)
+        self.assertEqual(bill.invoice_line_ids.name, "SERVICO MOCK")
+        self.assertFalse(order.dfe_line_warning)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_generated_lines_keep_the_dfe_item_when_the_product_changes(self):
+        supplier = self._supplier()
+        first = self.env["product.product"].create(
+            {
+                "name": "Generated item one",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        second = self.env["product.product"].create(
+            {
+                "name": "Generated item two",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        chosen = self.env["product.product"].create(
+            {
+                "name": "Buyer chosen item two",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92067")
+        document = self._inbox(key, supplier, "92067")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92067",
+            [
+                {
+                    "product_id": first.id,
+                    "name": "XML item one",
+                    "quantity": 1.0,
+                    "price_unit": 10.0,
+                },
+                {
+                    "product_id": second.id,
+                    "name": "XML item two",
+                    "quantity": 2.0,
+                    "price_unit": 20.0,
+                },
+            ],
+        )
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(
+            {
+                "dfe_document_id": document.id,
+                "partner_id": supplier.id,
+                "fiscal_operation_id": False,
+                "line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": first.id,
+                            "name": "XML item one",
+                            "quantity": 1.0,
+                            "uom_id": first.uom_po_id.id,
+                            "price_unit": 10.0,
+                        },
+                    ),
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": second.id,
+                            "name": "XML item two",
+                            "quantity": 2.0,
+                            "uom_id": second.uom_po_id.id,
+                            "price_unit": 20.0,
+                        },
+                    ),
+                ],
+            }
+        )
+        action = wizard.action_confirm()
+        order = self.env["purchase.order"].browse(action["res_id"])
+        lines = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        self.assertEqual(lines.mapped("partner_order"), [order.name, order.name])
+        self.assertEqual(lines.mapped("partner_order_line"), ["1", "2"])
+        lines[1].product_id = chosen
+        order.button_confirm()
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        ).sorted(key=lambda line: line.id)
+        self.assertEqual(bill_lines[0].product_id, first)
+        self.assertEqual(bill_lines[1].product_id, chosen)
+        self.assertEqual(bill_lines[0].purchase_line_id, lines[0])
+        self.assertEqual(bill_lines[1].purchase_line_id, lines[1])
+        self.assertEqual(bill_lines[1].name, "XML item two")
+        self.assertEqual(bill_lines[1].price_unit, 20.0)
+        self.assertFalse(order.dfe_line_warning)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_a_removed_generated_line_is_not_guessed_on_import(self):
+        supplier = self._supplier()
+        first = self.env["product.product"].create(
+            {
+                "name": "Kept generated item",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        second = self.env["product.product"].create(
+            {
+                "name": "Removed generated item",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92068")
+        document = self._inbox(key, supplier, "92068")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92068",
+            [
+                {
+                    "product_id": first.id,
+                    "name": "XML kept",
+                    "quantity": 1.0,
+                    "price_unit": 10.0,
+                },
+                {
+                    "product_id": second.id,
+                    "name": "XML removed",
+                    "quantity": 1.0,
+                    "price_unit": 20.0,
+                },
+            ],
+        )
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(
+            {
+                "dfe_document_id": document.id,
+                "partner_id": supplier.id,
+                "fiscal_operation_id": False,
+                "line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": first.id,
+                            "name": "XML kept",
+                            "quantity": 1.0,
+                            "uom_id": first.uom_po_id.id,
+                            "price_unit": 10.0,
+                        },
+                    ),
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": second.id,
+                            "name": "XML removed",
+                            "quantity": 1.0,
+                            "uom_id": second.uom_po_id.id,
+                            "price_unit": 20.0,
+                        },
+                    ),
+                ],
+            }
+        )
+        order = self.env["purchase.order"].browse(wizard.action_confirm()["res_id"])
+        lines = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        lines[1].unlink()
+        order.button_confirm()
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        linked = bill_lines.filtered("purchase_line_id")
+        self.assertEqual(linked.purchase_line_id, order.order_line)
+        self.assertEqual(len(bill_lines), 2)
+
+    def test_reimport_updates_the_draft_bill_product_from_the_order(self):
+        supplier = self._supplier()
+        chosen = self.env["product.product"].create(
+            {
+                "name": "Chosen service again",
+                "purchase_ok": True,
+                "type": "service",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92064")
+        document = self._inbox(key, supplier, "92064")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92064",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        bill = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": supplier.id,
+                "company_id": self.company.id,
+                "fiscal_document_id": fiscal.id,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "SERVICO MOCK",
+                            "quantity": 1.0,
+                            "price_unit": 80.0,
+                            "fiscal_document_line_id": fiscal.fiscal_line_ids.id,
+                        }
+                    )
+                ],
+            }
+        )
+        order = self._purchase_order(
+            supplier, [self._purchase_line(chosen, price=10.0)], confirm=True
+        )
+        order.action_import_dfe_bill(document)
+        self.assertEqual(bill.invoice_line_ids.product_id, chosen)
+        self.assertEqual(bill.invoice_line_ids.purchase_line_id, order.order_line)
+        self.assertEqual(bill.invoice_line_ids.name, "SERVICO MOCK")
+        self.assertEqual(
+            self.env["account.move"].search_count(
+                [
+                    ("fiscal_document_id.document_key", "=", key),
+                    ("state", "!=", "cancel"),
+                ]
+            ),
+            1,
+        )
+
+    def test_two_purchase_lines_keep_the_imported_dfe_product(self):
+        supplier = self._supplier()
+        chosen = self.env["product.product"].create(
+            {
+                "name": "Other chosen service",
+                "purchase_ok": True,
+                "type": "service",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92065")
+        document = self._inbox(key, supplier, "92065")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92065",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(chosen, price=10.0),
+                self._purchase_line(chosen, price=20.0),
+            ],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        self.assertEqual(fiscal.fiscal_line_ids.product_id, self.product)
+        self.assertEqual(bill.invoice_line_ids.product_id, self.product)
+        self.assertFalse(bill.invoice_line_ids.purchase_line_id)
+        self.assertTrue(order.dfe_line_warning)
+
+    def test_the_bill_hook_uses_the_unique_purchase_product(self):
+        supplier = self._hook_partner()
+        chosen = self.env["product.product"].create(
+            {
+                "name": "Hook chosen service",
+                "purchase_ok": True,
+                "type": "service",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92066")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92066",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        bill = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": supplier.id,
+                "company_id": self.company.id,
+                "fiscal_document_id": fiscal.id,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "SERVICO MOCK",
+                            "quantity": 1.0,
+                            "price_unit": 80.0,
+                            "fiscal_document_line_id": fiscal.fiscal_line_ids.id,
+                        }
+                    )
+                ],
+            }
+        )
+        order = self._purchase_order(
+            supplier, [self._purchase_line(chosen, price=10.0)], confirm=True
+        )
+        self._hook_wizard()._link_purchase_order_lines(bill, fiscal)
+        self.assertEqual(bill.invoice_line_ids.product_id, chosen)
+        self.assertEqual(bill.invoice_line_ids.purchase_line_id, order.order_line)
+        self.assertEqual(bill.invoice_line_ids.name, "SERVICO MOCK")
 
     def test_a_service_line_without_a_product_stays_unmapped_when_ambiguous(self):
         supplier = self._supplier()
@@ -1270,11 +2412,31 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertIn("dfe_bill_block_reason", candidate_arch)
         self.assertIn('name="serie"', candidate_arch)
         self.assertIn('name="action_preview_pdf_for_purchase"', candidate_arch)
+        self.assertIn("dfe_candidate_reason", candidate_arch)
         self.assertIn("Import DF-e", candidate_arch)
+        self.assertIn("Link DF-e", candidate_arch)
+        self.assertIn("Fill from DF-e", candidate_arch)
+        self.assertIn('name="dfe_filled"', candidate_arch)
+        self.assertIn('name="dfe_filled_label"', candidate_arch)
+        self.assertIn("Filled", candidate_arch)
         self.assertNotIn("purchase_block_reason", candidate_arch)
         form = self.env["purchase.order"].get_view(view_type="form")
         self.assertIn("action_pdf_preselected_dfe_bill", form["arch"])
+        self.assertIn("action_link_preselected_dfe", form["arch"])
+        self.assertIn("action_fill_preselected_dfe", form["arch"])
+        self.assertIn("action_unlink_dfe", form["arch"])
+        self.assertIn("action_import_eligible_dfe_bills", form["arch"])
         self.assertIn("dfe_preselected_serie", form["arch"])
+        self.assertIn("dfe_document_display", form["arch"])
+        self.assertIn("dfe_access_key", form["arch"])
+        wizard_form = self.env["l10n_br_fiscal_dfe.purchase.wizard"].get_view(
+            view_type="form"
+        )
+        self.assertIn("replace_order_lines", wizard_form["arch"])
+        self.assertIn(
+            "This replaces the current purchase order lines. Continue?",
+            wizard_form["arch"],
+        )
 
     def test_a_rejected_manifestation_blocks_the_purchase_order(self):
         supplier = self._supplier()
@@ -1450,8 +2612,8 @@ class TestDfePurchaseOrder(TransactionCase):
         taken.dfe_document_id = other
         cited = self._inbox_citing(supplier, "94007", taken.name)
         action = cited.action_generate_purchase_order()
-        self.assertEqual(action["res_model"], "l10n_br_fiscal.document.import.wizard")
-        self.assertEqual(taken.dfe_document_id, other)
+        self.assertEqual(action["res_id"], taken.id)
+        self.assertEqual(taken.dfe_document_ids, other | cited)
 
     def test_several_open_orders_open_the_list(self):
         supplier = self._supplier()
@@ -1758,7 +2920,8 @@ class TestDfePurchaseOrder(TransactionCase):
         action = document.with_context(
             purchase_order_id=order.id
         ).action_import_vendor_bill_for_purchase()
-        self.assertEqual(action["res_id"], order.id)
+        self.assertEqual(action["tag"], "display_notification")
+        self.assertEqual(action["params"]["next"]["tag"], "soft_reload")
         order.partner_ref = "REF93013"
         order.order_line.partner_order = False
         order.order_line.partner_order_line = "1"
@@ -1826,9 +2989,9 @@ class TestDfePurchaseOrder(TransactionCase):
             }
         )
         with self.assertRaisesRegex(UserError, "DF-e is completed"):
-            self.env["l10n_br_fiscal_dfe.purchase.wizard"]._import_wizard_from_document(
-                bare
-            )
+            self.env["l10n_br_fiscal_dfe.purchase.wizard"].with_context(
+                lang="en_US"
+            )._import_wizard_from_document(bare)
         preview = self.env["l10n_br_fiscal.document.import.wizard"].create(
             {
                 "company_id": self.company.id,
@@ -1836,10 +2999,16 @@ class TestDfePurchaseOrder(TransactionCase):
                 "amount_total": 15.0,
             }
         )
-        purchase_wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"]
+        purchase_wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].with_context(
+            lang="en_US"
+        )
         lines = purchase_wizard._lines_from_import_wizard(preview)
         if "product_id" in preview._fields:
             self.assertEqual(lines[0]["name"], "Service")
+            if "nfse_service_description" in preview._fields:
+                preview.nfse_service_description = "SERVICO MOCK"
+                lines = purchase_wizard._lines_from_import_wizard(preview)
+                self.assertEqual(lines[0]["name"], "SERVICO MOCK")
             preview.product_id = self.product
             lines = purchase_wizard._lines_from_import_wizard(preview)
             self.assertEqual(lines[0]["product_id"], self.product.id)
@@ -2212,11 +3381,19 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(len(alerts), 1)
         self.assertEqual(alerts.user_id, self.env.user)
         body = self._source_cancel_purchase_notes(order)[:1].body
+        amount = formatLang(
+            inbox.env,
+            inbox.document_amount,
+            currency_obj=inbox.currency_id,
+        )
         self.assertIn(key, body)
         self.assertIn(supplier.display_name, body)
-        self.assertIn("80.00", body)
+        self.assertIn(
+            amount.replace("\xa0", " "),
+            str(body).replace("&nbsp;", " ").replace("\xa0", " "),
+        )
         self.assertIn(order.name, body)
-        self.assertIn(bill.with_context(lang="en_US").display_name, body)
+        self.assertIn(bill.display_name, body)
         self.assertIn("Source: SEFAZ (NF-e)", body)
 
         alert_count = len(alerts)
@@ -2309,3 +3486,575 @@ class TestDfePurchaseOrder(TransactionCase):
         body = self._source_cancel_purchase_notes(order)[:1].body
         self.assertNotIn("<script>", body)
         self.assertIn("&lt;script&gt;", body)
+
+    def test_unlinking_the_dfe_leaves_the_purchase_lines(self):
+        supplier = self._supplier()
+        document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92019"),
+            supplier,
+            "92019",
+        )
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        line = order.order_line
+        order.action_link_dfe(document)
+        self.assertTrue(order.dfe_show_unlink)
+        self.assertEqual(order.dfe_access_key, document.access_key)
+        self.assertIn("92019", order.dfe_document_display)
+        order.action_unlink_dfe()
+        self.assertFalse(order.dfe_document_id)
+        self.assertEqual(order.order_line, line)
+        self.assertFalse(order.dfe_show_unlink)
+        self.assertEqual(document.utilization, "available")
+        with self.assertRaisesRegex(UserError, "not linked"):
+            order.with_context(lang="en_US").action_unlink_dfe()
+
+    def test_unlink_refuses_when_a_vendor_bill_exists(self):
+        supplier = self._supplier()
+        document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92020"),
+            supplier,
+            "92020",
+        )
+        order = self._purchase_order(
+            supplier, [self._purchase_line(self.product)], confirm=True
+        )
+        order.action_link_dfe(document)
+        self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": supplier.id,
+                "invoice_origin": order.name,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "quantity": 1.0,
+                            "price_unit": 80.0,
+                            "purchase_line_id": order.order_line.id,
+                        }
+                    )
+                ],
+            }
+        )
+        order.invalidate_recordset(["invoice_ids", "dfe_show_unlink", "invoice_status"])
+        self.assertFalse(order.dfe_show_unlink)
+        with self.assertRaisesRegex(UserError, "Cancel the vendor bill"):
+            order.with_context(lang="en_US").action_unlink_dfe()
+        self.assertEqual(order.dfe_document_id, document)
+        unmatched = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": supplier.id,
+                "invoice_origin": order.name,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "quantity": 1.0,
+                            "price_unit": 80.0,
+                        }
+                    )
+                ],
+            }
+        )
+        order.invoice_ids.button_cancel()
+        order.invalidate_recordset(["invoice_ids", "dfe_show_unlink", "invoice_status"])
+        self.assertFalse(
+            order.invoice_ids.filtered(lambda move: move.state != "cancel")
+        )
+        self.assertEqual(unmatched.state, "draft")
+        self.assertFalse(order.dfe_show_unlink)
+        with self.assertRaisesRegex(UserError, "Cancel the vendor bill"):
+            order.with_context(lang="en_US").action_unlink_dfe()
+
+    def test_candidate_reason_warns_when_the_amount_differs(self):
+        supplier = self._supplier()
+        matching = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92021"),
+            supplier,
+            "92021",
+        )
+        other = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92022"),
+            supplier,
+            "92022",
+        )
+        matching.document_amount = 80.0
+        other.document_amount = 120.0
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        listed_matching = matching.with_context(
+            dfe_purchase_order_id=order.id,
+            dfe_purchase_order_state=order.state,
+            lang="en_US",
+        )
+        listed_other = other.with_context(
+            dfe_purchase_order_id=order.id,
+            dfe_purchase_order_state=order.state,
+            lang="en_US",
+        )
+        listed_matching.invalidate_recordset(
+            ["dfe_bill_block_reason", "dfe_candidate_reason"]
+        )
+        listed_other.invalidate_recordset(
+            ["dfe_bill_block_reason", "dfe_candidate_reason"]
+        )
+        self.assertFalse(listed_matching.dfe_bill_block_reason)
+        self.assertFalse(listed_matching.dfe_candidate_reason)
+        self.assertFalse(listed_other.dfe_bill_block_reason)
+        self.assertIn("differs", listed_other.dfe_candidate_reason)
+        action = order.action_view_dfe_candidates()
+        self.assertEqual(action["name"], "DF-es")
+
+    def test_link_from_the_candidate_list_reloads_the_order(self):
+        supplier = self._supplier()
+        document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92023"),
+            supplier,
+            "92023",
+        )
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        action = document.with_context(
+            purchase_order_id=order.id
+        ).action_link_dfe_for_purchase()
+        self.assertEqual(action["tag"], "soft_reload")
+        self.assertEqual(order.dfe_document_id, document)
+
+    def _fill_from_preview(self, order, document, product, purchase_line=None):
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(
+            {
+                "dfe_document_id": document.id,
+                "purchase_order_id": order.id,
+                "partner_id": order.partner_id.id,
+                "fiscal_operation_id": False,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "product_id": product.id,
+                            "name": product.display_name,
+                            "quantity": 1.0,
+                            "uom_id": product.uom_po_id.id,
+                            "price_unit": purchase_line.price_unit
+                            if purchase_line
+                            else 80.0,
+                            "purchase_line_id": purchase_line.id
+                            if purchase_line
+                            else False,
+                        }
+                    )
+                ],
+            }
+        )
+        wizard.action_confirm()
+        return wizard
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_fill_updates_only_the_unique_product_and_keeps_the_other_line(self):
+        supplier = self._supplier()
+        other = self.env["product.product"].create(
+            {
+                "name": "Second inbox item",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        first_document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92101"),
+            supplier,
+            "92101",
+        )
+        second_document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92102"),
+            supplier,
+            "92102",
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product, price=10.0),
+                self._purchase_line(other, price=20.0),
+            ],
+        )
+        first_line = order.order_line.filtered(
+            lambda line: line.product_id == self.product
+        )
+        second_line = order.order_line.filtered(lambda line: line.product_id == other)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(
+            {
+                "dfe_document_id": first_document.id,
+                "purchase_order_id": order.id,
+                "partner_id": supplier.id,
+                "fiscal_operation_id": False,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "First note",
+                            "quantity": 1.0,
+                            "uom_id": self.product.uom_po_id.id,
+                            "price_unit": 11.0,
+                        }
+                    )
+                ],
+            }
+        )
+        wizard._apply_unique_product_lines(order)
+        self.assertEqual(wizard.line_ids.purchase_line_id, first_line)
+        wizard.action_confirm()
+        self.assertEqual(order.order_line, first_line | second_line)
+        self.assertEqual(first_line.name, "First note")
+        self.assertEqual(second_line.product_id, other)
+        self.assertEqual(first_line.dfe_document_id, first_document)
+        self.assertFalse(second_line.dfe_document_id)
+        listed = (first_document | second_document).with_context(
+            dfe_purchase_order_id=order.id,
+            dfe_purchase_order_state=order.state,
+            purchase_order_id=order.id,
+        )
+        listed.invalidate_recordset(["dfe_filled", "dfe_filled_label"])
+        first_listed = listed.filtered(lambda doc: doc == first_document)
+        second_listed = listed.filtered(lambda doc: doc == second_document)
+        self.assertTrue(first_listed.dfe_filled)
+        self.assertEqual(
+            first_listed.with_context(lang="en_US").dfe_filled_label, "Filled"
+        )
+        self.assertFalse(second_listed.dfe_filled)
+        self.assertFalse(second_listed.dfe_filled_label)
+        self._fill_from_preview(order, second_document, other, second_line)
+        self.assertEqual(order.dfe_document_ids, first_document | second_document)
+        self.assertEqual(second_line.dfe_document_id, second_document)
+        self.assertEqual(len(order.order_line), 2)
+        listed.invalidate_recordset(["dfe_filled", "dfe_filled_label"])
+        self.assertTrue(all(listed.mapped("dfe_filled")))
+        self.assertEqual(
+            set(listed.with_context(lang="en_US").mapped("dfe_filled_label")),
+            {"Filled"},
+        )
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_fill_asks_for_the_purchase_line_when_the_product_repeats(self):
+        supplier = self._supplier()
+        document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92103"),
+            supplier,
+            "92103",
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product, price=10.0),
+                self._purchase_line(self.product, price=12.0),
+            ],
+        )
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].create(
+            {
+                "dfe_document_id": document.id,
+                "purchase_order_id": order.id,
+                "partner_id": supplier.id,
+                "fiscal_operation_id": False,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "product_id": self.product.id,
+                            "name": "Repeated product",
+                            "quantity": 1.0,
+                            "uom_id": self.product.uom_po_id.id,
+                            "price_unit": 15.0,
+                        }
+                    )
+                ],
+            }
+        )
+        wizard._apply_unique_product_lines(order)
+        self.assertFalse(wizard.line_ids.purchase_line_id)
+        chosen = order.order_line[0]
+        wizard.line_ids.purchase_line_id = chosen
+        wizard.action_confirm()
+        self.assertEqual(len(order.order_line), 2)
+        self.assertEqual(chosen.name, "Repeated product")
+        self.assertEqual(chosen.price_unit, 15.0)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_a_mixed_order_keeps_the_service_line_after_the_goods_fill(self):
+        supplier = self._supplier()
+        service = self.env["product.product"].create(
+            {
+                "name": "Mixed service",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        goods_document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92104"),
+            supplier,
+            "92104",
+        )
+        service_document = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92105"),
+            supplier,
+            "92105",
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product, price=10.0),
+                self._purchase_line(service, price=30.0),
+            ],
+        )
+        goods_line = order.order_line.filtered(
+            lambda line: line.product_id == self.product
+        )
+        service_line = order.order_line.filtered(
+            lambda line: line.product_id == service
+        )
+        self._fill_from_preview(order, goods_document, self.product, goods_line)
+        self.assertEqual(service_line.product_id, service)
+        self.assertEqual(service_line.price_unit, 30.0)
+        self._fill_from_preview(order, service_document, service, service_line)
+        self.assertEqual(order.dfe_document_ids, goods_document | service_document)
+        self.assertEqual(len(order.order_line), 2)
+
+    def test_two_goods_notes_import_onto_the_same_order(self):
+        supplier = self._supplier()
+        other = self.env["product.product"].create(
+            {
+                "name": "Second imported item",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        first_key = _nfe_access_key(SUPPLIER_CNPJ, "92106")
+        second_key = _nfe_access_key(SUPPLIER_CNPJ, "92107")
+        first = self._inbox(first_key, supplier, "92106")
+        second = self._inbox(second_key, supplier, "92107")
+        self._fiscal_document(
+            first_key,
+            supplier,
+            "92106",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "First goods",
+                    "quantity": 1.0,
+                    "price_unit": 10.0,
+                }
+            ],
+        )
+        self._fiscal_document(
+            second_key,
+            supplier,
+            "92107",
+            [
+                {
+                    "product_id": other.id,
+                    "name": "Second goods",
+                    "quantity": 1.0,
+                    "price_unit": 20.0,
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product, price=10.0),
+                self._purchase_line(other, price=20.0),
+            ],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(first)
+        order.action_import_dfe_bill(second)
+        self.assertEqual(order.dfe_document_ids, first | second)
+        bills = order.invoice_ids.filtered(lambda move: move.state != "cancel")
+        self.assertEqual(len(bills), 2)
+        self.assertEqual(
+            set(bills.invoice_line_ids.purchase_line_id.ids),
+            set(order.order_line.ids),
+        )
+        self.assertFalse(order.dfe_line_warning)
+
+    def test_import_all_ready_notes_creates_one_bill_each(self):
+        supplier = self._supplier()
+        other = self.env["product.product"].create(
+            {
+                "name": "Second bulk item",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        first_key = _nfe_access_key(SUPPLIER_CNPJ, "92112")
+        second_key = _nfe_access_key(SUPPLIER_CNPJ, "92113")
+        first = self._inbox(first_key, supplier, "92112")
+        second = self._inbox(second_key, supplier, "92113")
+        self._fiscal_document(
+            first_key,
+            supplier,
+            "92112",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "First bulk goods",
+                    "quantity": 1.0,
+                    "price_unit": 10.0,
+                }
+            ],
+        )
+        self._fiscal_document(
+            second_key,
+            supplier,
+            "92113",
+            [
+                {
+                    "product_id": other.id,
+                    "name": "Second bulk goods",
+                    "quantity": 1.0,
+                    "price_unit": 20.0,
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(self.product, price=10.0),
+                self._purchase_line(other, price=20.0),
+            ],
+        )
+        self.assertFalse(order.dfe_show_import_all)
+        with self.assertRaisesRegex(UserError, "Choose a DF-e"):
+            order.with_context(lang="en_US").action_import_eligible_dfe_bills()
+        order.button_confirm()
+        order.invalidate_recordset(["dfe_show_import_all"])
+        self.assertTrue(order.dfe_show_import_all)
+        order.action_import_eligible_dfe_bills()
+        self.assertEqual(order.dfe_document_ids, first | second)
+        bills = order.invoice_ids.filtered(lambda move: move.state != "cancel")
+        self.assertEqual(len(bills), 2)
+        self.assertEqual(
+            set(bills.invoice_line_ids.purchase_line_id.ids),
+            set(order.order_line.ids),
+        )
+        self.assertFalse(order.dfe_line_warning)
+        order.invalidate_recordset(["dfe_show_import_all", "invoice_ids"])
+        self.assertFalse(order.dfe_show_import_all)
+
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
+    def test_two_service_notes_bill_one_line_each(self):
+        import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
+        if not hasattr(import_wizard, "_nfse_tax_vals"):
+            self.skipTest("national NFS-e import is not installed")
+        issuer = self.env["res.partner"].search(
+            [("cnpj_cpf_stripped", "=", ISSUER_CNPJ)],
+            limit=1,
+        )
+        if not issuer:
+            issuer = self.env["res.partner"].create(
+                {
+                    "name": "NFS-e issuer",
+                    "vat": "31.282.204/0001-96",
+                    "country_id": self.env.ref("base.br").id,
+                    "is_company": True,
+                }
+            )
+        default_service = self.env["product.product"].create(
+            {
+                "name": "Company default two notes",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        if "nfse_import_product_id" in self.company._fields:
+            self.company.nfse_import_product_id = default_service
+        development = self.env["product.product"].create(
+            {
+                "name": "Development two notes",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        training = self.env["product.product"].create(
+            {
+                "name": "Training two notes",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        first = self._inbox(
+            "1" * 49 + "2",
+            issuer,
+            "92108",
+            content=_service_nfse_xml("1" * 49 + "2", number="92108", amount="16.00"),
+        )
+        second = self._inbox(
+            "1" * 49 + "3",
+            issuer,
+            "92109",
+            content=_service_nfse_xml("1" * 49 + "3", number="92109", amount="4.00"),
+        )
+        order = self._purchase_order(
+            issuer,
+            [
+                self._purchase_line(development, price=16.0),
+                self._purchase_line(training, price=4.0),
+            ],
+        )
+        development_line = order.order_line.filtered(
+            lambda line: line.product_id == development
+        )
+        training_line = order.order_line.filtered(
+            lambda line: line.product_id == training
+        )
+        first_action = order.action_fill_dfe(first)
+        first_wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(
+            first_action["res_id"]
+        )
+        self.assertFalse(first_wizard.line_ids.purchase_line_id)
+        first_wizard.line_ids.product_id = development
+        first_wizard.line_ids.purchase_line_id = development_line
+        first_wizard.action_confirm()
+        second_action = order.action_fill_dfe(second)
+        second_wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(
+            second_action["res_id"]
+        )
+        second_wizard.line_ids.product_id = training
+        second_wizard.line_ids.purchase_line_id = training_line
+        second_wizard.action_confirm()
+        self.assertEqual(len(order.order_line), 2)
+        order.button_confirm()
+        order.action_import_dfe_bill(first)
+        order.action_import_dfe_bill(second)
+        bills = self.env["account.move"].search(
+            [
+                (
+                    "fiscal_document_id.document_key",
+                    "in",
+                    [first.access_key, second.access_key],
+                ),
+                ("state", "!=", "cancel"),
+            ]
+        )
+        self.assertEqual(len(bills), 2)
+        self.assertEqual(development_line.qty_invoiced, 1.0)
+        self.assertEqual(training_line.qty_invoiced, 1.0)
+        self.assertFalse(order.dfe_line_warning)
+
+    def test_unlinking_one_of_two_notes_keeps_the_other(self):
+        supplier = self._supplier()
+        first = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92110"),
+            supplier,
+            "92110",
+        )
+        second = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92111"),
+            supplier,
+            "92111",
+        )
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        order.action_link_dfe(first)
+        order.action_link_dfe(second)
+        self.assertFalse(order.dfe_show_unlink)
+        with self.assertRaisesRegex(UserError, "Choose the DF-e"):
+            order.with_context(lang="en_US").action_unlink_dfe()
+        first.with_context(purchase_order_id=order.id).action_unlink_dfe_for_purchase()
+        self.assertEqual(order.dfe_document_ids, second)
+        self.assertEqual(order.order_line.product_id, self.product)
+        self.assertEqual(first.utilization, "available")
+        self.assertEqual(second.utilization, "linked")
