@@ -80,6 +80,13 @@ msgid "(-) Withholdings (%s)"
 msgstr ""
 
 #. module: l10n_br_fiscal
+#. odoo-python
+#: code:addons/l10n_br_fiscal/wizards/document_import_wizard.py:0
+#, python-format
+msgid "- %(name)s (XML code: %(code)s)"
+msgstr ""
+
+#. module: l10n_br_fiscal
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__contract_line__icms_relief_type__0
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document_line__icms_relief_type__0
 #: model:ir.model.fields.selection,name:l10n_br_fiscal.selection__l10n_br_fiscal_document_line_mixin__icms_relief_type__0
@@ -11121,6 +11128,21 @@ msgstr ""
 #: code:addons/l10n_br_fiscal/models/document.py:0
 #, python-format
 msgid "The fiscal operation {} has no return Fiscal Operation defined"
+msgstr ""
+
+#. module: l10n_br_fiscal
+#. odoo-python
+#: code:addons/l10n_br_fiscal/wizards/document_import_wizard.py:0
+#, python-format
+msgid ""
+"The following products from the XML were not found in the catalog and "
+"must be mapped before importing:\n"
+"\n"
+"%(items)s\n"
+"\n"
+"Select an existing product in the \"Product\" column of the list above "
+"for each item, or enable \"Create unmapped products\" so they are created "
+"automatically during import."
 msgstr ""
 
 #. module: l10n_br_fiscal
