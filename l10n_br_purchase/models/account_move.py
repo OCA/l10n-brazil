@@ -35,11 +35,13 @@ class AccountMove(models.Model):
         existing_targets = lines.mapped("purchase_line_id")
         line_targets = []
         for line in lines.filtered(
-            lambda line: line.display_type == "product"
-            and not line.purchase_line_id
-            and line.product_id
-            and line.partner_order
-            and line.partner_order_line
+            lambda line: (
+                line.display_type == "product"
+                and not line.purchase_line_id
+                and line.product_id
+                and line.partner_order
+                and line.partner_order_line
+            )
         ):
             target = self._match_imported_purchase_line(line)
             if target:
@@ -96,4 +98,4 @@ class AccountMove(models.Model):
             position = int(str(reference or "").strip())
         except (TypeError, ValueError):
             return 0
-        return position if position > 0 else 0
+        return max(0, position)
