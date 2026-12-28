@@ -276,6 +276,81 @@ class TestImportExistingBill(AccountMoveBRCommon):
         self.assertEqual(len(bill._importable_invoice_lines()), 1)
         self.assertEqual(bill.document_key, self._key(11))
 
+    def test_matched_bill_line_keeps_its_account_and_analytic(self):
+        bill = self._vendor_bill(number="842", serie="1")
+        line = bill._importable_invoice_lines()
+        line_id = line.id
+        account = line.account_id
+        analytic = False
+        analytic_installed = self.env["ir.module.module"].search(
+            [("name", "=", "analytic"), ("state", "=", "installed")]
+        )
+        if "analytic_distribution" in line._fields and analytic_installed:
+            analytic_account = self.env["account.analytic.account"].create(
+                {
+                    "name": "Bill analytic",
+                    "plan_id": self.env["account.analytic.plan"].search([], limit=1).id,
+                }
+            )
+            if analytic_account.plan_id:
+                analytic = {str(analytic_account.id): 100.0}
+                line.analytic_distribution = analytic
+        specs = self._line_specs(bill, price_delta=0.0)
+        wizard = self._wizard(bill, number="842", serie="1", key=self._key(12))
+        self._apply(wizard, specs)
+        product_lines = bill._importable_invoice_lines()
+        self.assertEqual(product_lines.id, line_id)
+        self.assertEqual(product_lines.account_id, account)
+        if analytic:
+            self.assertEqual(product_lines.analytic_distribution, analytic)
+
+    def test_an_extra_bill_line_leaves_when_the_xml_does_not_cover_it(self):
+        bill = self._vendor_bill(
+            number="843",
+            serie="1",
+            products=[self.product_a, self.product_b],
+        )
+        kept = bill._importable_invoice_lines().filtered(
+            lambda line: line.product_id == self.product_a
+        )
+        extra = bill._importable_invoice_lines() - kept
+        extra_id = extra.id
+        specs = [
+            {
+                "product": self.product_a,
+                "quantity": kept.quantity,
+                "price": kept.price_unit,
+            }
+        ]
+        wizard = self._wizard(bill, number="843", serie="1", key=self._key(13))
+        wizard.confirm_divergence = True
+        self._apply(wizard, specs)
+        product_lines = bill._importable_invoice_lines()
+        self.assertEqual(product_lines.id, kept.id)
+        self.assertFalse(self.env["account.move.line"].browse(extra_id).exists())
+
+    def test_a_missing_xml_line_is_created_on_the_draft_bill(self):
+        bill = self._vendor_bill(number="844", serie="1")
+        kept = bill._importable_invoice_lines()
+        specs = [
+            {
+                "product": self.product_a,
+                "quantity": kept.quantity,
+                "price": kept.price_unit,
+            },
+            {"product": self.product_b, "quantity": 3.0, "price": 12.0},
+        ]
+        wizard = self._wizard(bill, number="844", serie="1", key=self._key(14))
+        wizard.confirm_divergence = True
+        self._apply(wizard, specs)
+        product_lines = bill._importable_invoice_lines()
+        self.assertEqual(len(product_lines), 2)
+        self.assertIn(kept.id, product_lines.ids)
+        self.assertEqual(
+            set(product_lines.mapped("product_id")),
+            {self.product_a, self.product_b},
+        )
+
     def test_shell_lines_are_replaced_by_the_imported_document(self):
         bill = self._vendor_bill(
             number="841",
@@ -283,6 +358,7 @@ class TestImportExistingBill(AccountMoveBRCommon):
             products=[self.product_a, self.product_a],
         )
         original_ids = set(bill._importable_invoice_lines().fiscal_document_line_id.ids)
+        original_line_ids = set(bill._importable_invoice_lines().ids)
         self.assertEqual(len(original_ids), 2)
         specs = self._line_specs(bill)
         wizard = self._wizard(bill, number="841", serie="1", key=self._key(6))
@@ -290,6 +366,7 @@ class TestImportExistingBill(AccountMoveBRCommon):
         product_lines = bill._importable_invoice_lines()
         self.assertEqual(len(product_lines), 2)
         self.assertTrue(bill.imported_document)
+        self.assertEqual(set(product_lines.ids), original_line_ids)
         self.assertFalse(set(product_lines.fiscal_document_line_id.ids) & original_ids)
         self.assertEqual(
             product_lines.fiscal_document_line_id.document_id,
