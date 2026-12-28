@@ -8,7 +8,7 @@ from dateutil.relativedelta import relativedelta
 from lxml import etree
 
 from odoo import fields
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.tests import Form, TransactionCase, tagged
 
@@ -446,12 +446,76 @@ class TestL10nBrContract(TransactionCase):
         contract_form.partner_id = self.partner
         contract = contract_form.save()
 
-        with Form(contract) as contract_form:
+        with self.assertRaises(ValidationError), Form(contract) as contract_form:
             with contract_form.contract_line_ids.new() as line:
                 line.product_id = self.env.ref("product.expense_product")
 
-        with self.assertRaises(UserError):
+    def test_contract_fiscal_operation_fills_the_existing_lines(self):
+        contract = self._create_contract_with_line(
+            self.product_goods, line_recurrence=False, fiscal_operation=self.fo_venda
+        )
+        contract.fiscal_operation_id = False
+        contract.contract_line_ids.fiscal_operation_id = False
+        contract.contract_line_ids.fiscal_operation_line_id = False
+        with Form(contract) as contract_form:
+            contract_form.fiscal_operation_id = self.fo_venda
+        line = contract.contract_line_ids
+        self.assertEqual(line.fiscal_operation_id, self.fo_venda)
+        self.assertTrue(line.fiscal_operation_line_id)
+
+    def _drop_fiscal_operation_line(self, contract):
+        """Contract from before the check: the database already has it."""
+        contract.contract_recalculate_taxes_before_invoice = False
+        lines = contract.contract_line_ids
+        lines.flush_recordset()
+        self.env.cr.execute(
+            "UPDATE contract_line SET fiscal_operation_line_id = NULL WHERE id IN %s",
+            (tuple(lines.ids),),
+        )
+        lines.invalidate_recordset()
+
+    def test_manual_invoice_names_the_contract_and_the_line(self):
+        contract = self._create_contract_with_line(
+            self.product_goods, price_unit=10.0, fiscal_operation=self.fo_venda
+        )
+        self._drop_fiscal_operation_line(contract)
+        with self.assertRaisesRegex(UserError, contract.name):
             contract.recurring_create_invoice()
+
+    def test_cron_skips_contract_without_fiscal_operation_line(self):
+        contracts = self.env["contract.contract"]
+        for _index in range(2):
+            contracts |= self._create_contract_with_line(
+                self.product_goods, price_unit=10.0, fiscal_operation=self.fo_venda
+            )
+        good, bad = contracts
+        self._drop_fiscal_operation_line(bad)
+        date_ref = max(contracts.mapped("recurring_next_date"))
+        next_date = bad.recurring_next_date
+        for _run in range(2):
+            self.env["contract.contract"].cron_recurring_create_invoice(date_ref)
+        self.assertTrue(good._get_related_invoices())
+        self.assertFalse(bad._get_related_invoices())
+        self.assertEqual(bad.recurring_next_date, next_date)
+        self.assertEqual(len(bad.activity_ids), 1)
+        self.assertFalse(good.activity_ids)
+
+    def test_batch_with_and_without_fiscal_operation(self):
+        fiscal = self._create_contract_with_line(
+            self.product_goods, price_unit=10.0, fiscal_operation=self.fo_venda
+        )
+        non_fiscal = self._create_contract_with_line(
+            self.product_goods, price_unit=20.0, fiscal_operation=self.fo_venda
+        )
+        non_fiscal.fiscal_operation_id = False
+        non_fiscal.contract_line_ids.fiscal_operation_id = False
+        contracts = fiscal | non_fiscal
+        contracts._recurring_create_invoice(
+            max(contracts.mapped("recurring_next_date"))
+        )
+        self.assertTrue(fiscal._get_related_invoices().document_type_id)
+        self.assertEqual(len(non_fiscal._get_related_invoices()), 1)
+        self.assertFalse(non_fiscal._get_related_invoices().document_type_id)
 
     def test_created_fiscal_documents(self):
         """

@@ -1663,9 +1663,19 @@ msgstr "Impostos"
 
 #. module: l10n_br_contract
 #. odoo-python
+#: code:addons/l10n_br_contract/models/contract_line.py:0
+msgid ""
+"The contract %(contract)s has a fiscal operation, but no fiscal operation line "
+"was found for: %(lines)s."
+msgstr ""
+"O contrato %(contract)s tem operação fiscal, mas não foi encontrada linha de "
+"operação fiscal para: %(lines)s."
+
+#. module: l10n_br_contract
+#. odoo-python
 #: code:addons/l10n_br_contract/models/contract_contract.py:0
-msgid "The contract has no fiscal operation defined!"
-msgstr "O contrato não tem operação fiscal definida!"
+msgid "Contract not invoiced: fiscal operation missing"
+msgstr "Contrato não faturado: falta a operação fiscal"
 
 #. module: l10n_br_contract
 #: model:ir.model.fields,help:l10n_br_contract.field_contract_contract__insurance_endorsement
