@@ -547,3 +547,24 @@ class NFeImportTest(TransactionCase):
         self.assertEqual(
             line.icmsfcpst_tax_id, self.env.ref("l10n_br_fiscal.tax_icmsfcp_st_nt")
         )
+
+    def test_import_in_nfe_empty_transporta(self):
+        """Some issuers emit a self-closing <transporta/> tag, with no
+        CNPJ/CPF/xNome at all, instead of omitting the <transporta> element
+        when there is no carrier. There is nothing to create a partner from,
+        so the import must not fail on the mandatory partner name and must
+        simply leave the carrier unset."""
+        xml = re.sub(
+            r"<transporta>.*?</transporta>",
+            "<transporta/>",
+            self._sample_nfe_xml(),
+            count=1,
+            flags=re.S,
+        )
+        binding = TnfeProc.from_xml(xml)
+        nfe = (
+            self.env["l10n_br_fiscal.document"]
+            .with_context(allow_product_creation=True)
+            .import_binding_nfe(binding, edoc_type="in", dry_run=False)
+        )
+        self.assertFalse(nfe.nfe40_transporta)
