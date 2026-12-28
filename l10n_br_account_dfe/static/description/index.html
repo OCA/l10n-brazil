@@ -412,8 +412,11 @@ lista não grava nada. Fatura já importada ou fora de rascunho esconde a
 faixa e o botão.</p>
 <p><strong>Import DF-e</strong> preenche a fatura que está aberta. Não cria outra
 fatura. Completar o rascunho usa a importação que aplica o XML numa
-fatura já existente. Sem XML completo, cancelada, denegada ou já usada
-em outra fatura, a importação é recusada.</p>
+fatura já existente. A linha casada permanece e recebe quantidade,
+preço, descrição e impostos do XML. A conta, o analítico e o vínculo com
+o pedido ficam. Linha da fatura sem par sai. Linha do XML sem par entra.
+Sem XML completo, cancelada, denegada ou já usada em outra fatura, a
+importação é recusada.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h2><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h2>

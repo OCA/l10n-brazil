@@ -256,11 +256,19 @@ class TestVendorBillDfe(TransactionCase):
         document = self._inbox(key, "98109", content=xml)
         bill = self._bill(number="98109", serie="1", price=140.0)
         bill_id = bill.id
+        line_id = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        ).id
         bill.action_import_dfe_document(document)
         bill.invalidate_recordset()
         self.assertEqual(bill.id, bill_id)
         self.assertTrue(bill.imported_document)
-        self.assertTrue(bill.invoice_line_ids)
+        self.assertEqual(
+            bill.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product"
+            ).id,
+            line_id,
+        )
         self.assertEqual((bill.document_key or "").replace(" ", ""), key)
         self.assertEqual(
             self.env["account.move"].search_count(
