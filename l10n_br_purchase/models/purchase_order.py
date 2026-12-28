@@ -61,6 +61,15 @@ class PurchaseOrder(models.Model):
         if view_type == "form" and self.env.company.country_id.code == "BR":
             arch = self.env["purchase.order.line"].inject_fiscal_fields(arch)
 
+        # The Brazilian footer already shows the document totals computed by the
+        # fiscal engine. The native widget recomputes them with its own rules and
+        # adds the price included taxes (ICMS, PIS, COFINS, IBS, CBS) on top of a
+        # subtotal that already carries them, so it must not be displayed.
+        for tax_totals_node in arch.xpath(
+            "//field[@name='tax_totals'][@widget='account-tax-totals-field']"
+        ):
+            tax_totals_node.set("invisible", "1")
+
         if view_type == "form" and (
             self.env.user.has_group("l10n_br_purchase.group_line_fiscal_detail")
             or self.env.context.get("force_line_fiscal_detail")

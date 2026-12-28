@@ -1,6 +1,8 @@
 # Copyright (C) 2026 - TODAY Akretion
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+from lxml import etree
+
 from odoo.tests import Form, TransactionCase, tagged
 
 from odoo.addons.l10n_br_purchase.tests.tools import load_purchase_fixture_files
@@ -133,6 +135,42 @@ class TestPurchaseOrderEdition(TransactionCase):
             line.ipi_base,
             2,
             msg="ICMS base should not integrate the IPI on a resale purchase.",
+        )
+
+    def test_fiscal_footer_on_edition(self):
+        """The PO form shows the fiscal footer, not the native tax_totals widget.
+
+        The native widget adds the taxes already included in the price (ICMS,
+        PIS, COFINS, IBS, CBS) on top of the subtotal, so it is hidden for
+        Brazilian companies: the footer shows the amounts computed by the
+        fiscal engine instead, already while the order is being edited.
+        """
+        arch = self.env["purchase.order"].get_view(view_type="form")["arch"]
+        tax_totals_node = etree.fromstring(arch).xpath("//field[@name='tax_totals']")[0]
+        self.assertEqual(
+            tax_totals_node.get("invisible"),
+            "1",
+            "The native tax_totals widget must be hidden for Brazilian companies.",
+        )
+
+        order_form = self._open_purchase_order_form()
+        order_form.partner_id = self.partner
+        with order_form.order_line.new() as line_form:
+            line_form.product_id = self.product
+            line_form.product_qty = 10.0
+
+        # 10 units at 100.00: the total adds only the IPI of 5% (50.00), the
+        # ICMS/PIS/COFINS (180.00, 6.50, 30.00) are already inside the price.
+        self.assertAlmostEqual(order_form.amount_price_gross, 1000.0, 2)
+        self.assertAlmostEqual(order_form.amount_untaxed, 1000.0, 2)
+        self.assertAlmostEqual(order_form.amount_tax, 50.0, 2)
+        self.assertAlmostEqual(order_form.amount_total, 1050.0, 2)
+        self.assertAlmostEqual(order_form.amount_financial_total, 1050.0, 2)
+        self.assertAlmostEqual(
+            order_form.amount_untaxed + order_form.amount_tax,
+            order_form.amount_total,
+            2,
+            msg="untaxed + tax should equal the total in the footer.",
         )
 
     def test_fiscal_purchase_order_tax_totals_on_edition(self):

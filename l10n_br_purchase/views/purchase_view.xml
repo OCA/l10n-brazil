@@ -204,15 +204,24 @@
                 />
             </xpath>
             <xpath expr="//field[@name='tax_totals']" position="before">
+                <!-- tax_totals is hidden for brazilian companies (see _get_view) -->
+                <field
+                    name="amount_untaxed"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    invisible="active_company_country_id != %(base.br)d"
+                />
                 <field
                     name="amount_price_gross"
                     widget="monetary"
                     options="{'currency_field': 'currency_id'}"
+                    invisible="not fiscal_operation_id"
                 />
                 <field
                     name="amount_discount_value"
                     widget="monetary"
                     options="{'currency_field': 'currency_id'}"
+                    invisible="not fiscal_operation_id"
                 />
             </xpath>
             <xpath expr="//field[@name='tax_totals']" position="after">
@@ -238,9 +247,34 @@
                     invisible="not fiscal_operation_id"
                 />
                 <field
+                    name="amount_tax_withholding"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    invisible="not fiscal_operation_id"
+                />
+                <field
+                    name="amount_tax"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    invisible="active_company_country_id != %(base.br)d"
+                />
+                <div
+                    class="oe_subtotal_footer_separator oe_inline o_td_label"
+                    invisible="active_company_country_id != %(base.br)d"
+                >
+                    <label for="amount_total" />
+                </div>
+                <field
+                    name="amount_total"
+                    nolabel="1"
+                    class="oe_subtotal_footer_separator"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    invisible="active_company_country_id != %(base.br)d"
+                />
+                <field
                     name="amount_financial_total"
                     widget="monetary"
-                    string="Total"
                     options="{'currency_field': 'currency_id'}"
                     invisible="not fiscal_operation_id"
                 />
