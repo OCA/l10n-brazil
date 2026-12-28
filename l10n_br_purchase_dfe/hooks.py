@@ -1,0 +1,98 @@
+# Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+
+"""Give purchase users the fiscal schema rights used by XML import.
+
+``l10n_br_nfe``, ``l10n_br_cte`` and ``l10n_br_mdfe`` are optional and may
+be installed later. Creating the fiscal document writes the authorized
+XML download partners of those modules, and the NF-e payment detail
+``nfe.40.detpag`` is created while the vendor bill is imported.
+"""
+
+# Fiscal User is the group that currently holds create on these models.
+# Purchase XML import creates the same rows and must not require that group.
+_AUTXML_MODELS = (
+    "l10n_br_nfe.autxml",
+    "l10n_br_cte.autxml",
+    "l10n_br_mdfe.autxml",
+)
+
+
+def _upsert_purchase_user_access(access_model, group, model, values):
+    current = access_model.search(
+        [
+            ("model_id", "=", model.id),
+            ("group_id", "=", group.id),
+        ],
+        limit=1,
+    )
+    if current:
+        current.write(values)
+    else:
+        access_model.create(values)
+
+
+def _ensure_purchase_user_nfe_schema_access(env, group, nfe_group, access_model):
+    """Mirror NFe User access on ``nfe.40.*`` models for purchase users."""
+    nfe_access = access_model.search(
+        [
+            ("group_id", "=", nfe_group.id),
+            ("model_id.model", "=like", "nfe.40.%"),
+        ]
+    )
+    for source in nfe_access:
+        values = {
+            "name": f"{source.model_id.model}.purchase.user",
+            "model_id": source.model_id.id,
+            "group_id": group.id,
+            "perm_read": source.perm_read,
+            "perm_write": source.perm_write,
+            "perm_create": source.perm_create,
+            "perm_unlink": source.perm_unlink,
+        }
+        _upsert_purchase_user_access(access_model, group, source.model_id, values)
+
+
+def _ensure_purchase_user_autxml_access(env, group, access_model):
+    """Grant Fiscal User autXML rights used when a fiscal document is created."""
+    fiscal_group = env.ref("l10n_br_fiscal.group_user", raise_if_not_found=False)
+    if not fiscal_group:
+        return
+    for model_name in _AUTXML_MODELS:
+        if model_name not in env:
+            continue
+        source = access_model.search(
+            [
+                ("group_id", "=", fiscal_group.id),
+                ("model_id.model", "=", model_name),
+            ],
+            limit=1,
+        )
+        if not source:
+            continue
+        values = {
+            "name": f"{model_name}.purchase.user",
+            "model_id": source.model_id.id,
+            "group_id": group.id,
+            "perm_read": source.perm_read,
+            "perm_write": source.perm_write,
+            "perm_create": source.perm_create,
+            "perm_unlink": source.perm_unlink,
+        }
+        _upsert_purchase_user_access(access_model, group, source.model_id, values)
+
+
+def ensure_purchase_user_nfe_access(env):
+    """Grant purchase users the NF-e schema and autXML rights of XML import."""
+    group = env.ref("purchase.group_purchase_user", raise_if_not_found=False)
+    if not group:
+        return
+    access_model = env["ir.model.access"].sudo()
+    nfe_group = env.ref("l10n_br_nfe.group_user", raise_if_not_found=False)
+    if nfe_group:
+        _ensure_purchase_user_nfe_schema_access(env, group, nfe_group, access_model)
+    _ensure_purchase_user_autxml_access(env, group, access_model)
+
+
+def post_init_hook(env):
+    ensure_purchase_user_nfe_access(env)
