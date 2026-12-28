@@ -32,6 +32,8 @@
                 <field name="dfe_preselected_currency_id" invisible="1" />
                 <field name="dfe_show_link" invisible="1" />
                 <field name="dfe_show_fill" invisible="1" />
+                <field name="dfe_show_fill_linked" invisible="1" />
+                <field name="dfe_banner_filled" invisible="1" />
                 <field name="dfe_show_unlink" invisible="1" />
                 <field name="dfe_show_import_all" invisible="1" />
                 <div
@@ -72,9 +74,17 @@
                             name="action_fill_preselected_dfe"
                             type="object"
                             string="Fill from DF-e"
+                            class="btn btn-primary"
+                            groups="purchase.group_purchase_user"
+                            invisible="not dfe_show_fill or dfe_banner_filled"
+                        />
+                        <button
+                            name="action_fill_preselected_dfe"
+                            type="object"
+                            string="Fill from DF-e"
                             class="btn btn-secondary"
                             groups="purchase.group_purchase_user"
-                            invisible="not dfe_show_fill"
+                            invisible="not dfe_show_fill or not dfe_banner_filled"
                         />
                         <button
                             name="action_import_preselected_dfe_bill"
@@ -112,6 +122,22 @@
                         />
                     </span>
                     <button
+                        name="action_fill_linked_dfe"
+                        type="object"
+                        string="Fill from DF-e"
+                        class="btn btn-primary"
+                        groups="purchase.group_purchase_user"
+                        invisible="not dfe_show_fill_linked or dfe_banner_filled"
+                    />
+                    <button
+                        name="action_fill_linked_dfe"
+                        type="object"
+                        string="Fill from DF-e"
+                        class="btn btn-secondary"
+                        groups="purchase.group_purchase_user"
+                        invisible="not dfe_show_fill_linked or not dfe_banner_filled"
+                    />
+                    <button
                         name="action_unlink_dfe"
                         type="object"
                         string="Unlink DF-e"
@@ -122,11 +148,11 @@
                     />
                 </div>
                 <div
-                    class="alert alert-warning mb-0"
+                    class="alert alert-warning mb-0 text-wrap"
                     role="status"
                     invisible="not dfe_line_warning"
                 >
-                    <field name="dfe_line_warning" nolabel="1" />
+                    <field name="dfe_line_warning" readonly="1" nolabel="1" />
                 </div>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">

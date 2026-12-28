@@ -363,7 +363,8 @@ class DocumentImportWizard(models.TransientModel):
             lambda line: line.display_type not in ("line_section", "line_note")
             and not line.purchase_line_id
         )
-        purchase_lines = order.order_line.filtered(order._open_product_line)
+        document = order._dfe_document_for_fiscal(move.fiscal_document_id)
+        purchase_lines = order._dfe_open_lines_for_document(document)
         if len(invoice_lines) != 1 or len(purchase_lines) != 1:
             return
         invoice_line = invoice_lines

@@ -86,9 +86,19 @@ class PurchaseOrder(models.Model):
         compute="_compute_dfe_candidates",
         help="True when this draft order can be filled from the only eligible DF-e.",
     )
-    dfe_line_warning = fields.Char(
-        help="Vendor bill lines left without a matching purchase line "
-        "after the last import.",
+    dfe_show_fill_linked = fields.Boolean(
+        compute="_compute_dfe_candidates",
+        help="True when this draft order can be filled from the only linked "
+        "DF-e and the unique-document banner is not already showing Fill.",
+    )
+    dfe_banner_filled = fields.Boolean(
+        compute="_compute_dfe_candidates",
+        help="True when a line of this order was filled from the DF-e that "
+        "the form banner would fill.",
+    )
+    dfe_line_warning = fields.Text(
+        readonly=True,
+        help="Vendor bill lines left without a matching purchase line.",
     )
     dfe_access_key = fields.Char(
         related="dfe_document_id.access_key",
@@ -104,8 +114,9 @@ class PurchaseOrder(models.Model):
     )
     dfe_show_import_all = fields.Boolean(
         compute="_compute_dfe_candidates",
-        help="True when this confirmed order can import more than one DF-e, "
-        "each as its own vendor bill.",
+        help="True when this confirmed order can import DF-e notes from the "
+        "banner. Linked notes are imported first. With none linked, every "
+        "ready note of the supplier is imported, each as its own vendor bill.",
     )
 
     @api.depends("dfe_document_ids")
@@ -157,6 +168,7 @@ class PurchaseOrder(models.Model):
         "dfe_document_ids",
         "invoice_ids.state",
         "invoice_status",
+        "order_line.dfe_document_id",
     )
     def _compute_dfe_candidates(self):
         for order in self:
@@ -195,10 +207,9 @@ class PurchaseOrder(models.Model):
             order.dfe_preselected_currency_id = order.currency_id
             order.dfe_show_link = False
             order.dfe_show_fill = False
-            order.dfe_show_import_all = (
-                order.state in ("purchase", "done")
-                and len(order._dfe_notes_without_bill(eligible)) > 1
-            )
+            order.dfe_show_fill_linked = False
+            order.dfe_banner_filled = False
+            order.dfe_show_import_all = order._dfe_show_banner_import(eligible)
             order.dfe_show_unlink = bool(
                 order.dfe_linked_count == 1
                 and order.state != "cancel"
@@ -225,6 +236,27 @@ class PurchaseOrder(models.Model):
                     and preselected._has_complete_xml()
                     and (not link_reason or already_linked)
                 )
+            linked = (
+                order.dfe_document_ids[:1] if order.dfe_linked_count == 1 else False
+            )
+            order.dfe_show_fill_linked = bool(
+                not order.dfe_show_fill
+                and linked
+                and order.state in ("draft", "sent")
+                and linked._has_complete_xml()
+            )
+            fill_document = False
+            if order.dfe_show_fill:
+                fill_document = preselected
+            elif order.dfe_show_fill_linked:
+                fill_document = linked
+            order.dfe_banner_filled = bool(
+                fill_document
+                and order.order_line.filtered(
+                    lambda line, document=fill_document: line.dfe_document_id
+                    == document
+                )
+            )
 
     def _supplier_digits(self):
         self.ensure_one()
@@ -428,6 +460,13 @@ class PurchaseOrder(models.Model):
             raise UserError(_("Choose a DF-e document to fill this purchase order."))
         return self.action_fill_dfe(self.dfe_preselected_id)
 
+    def action_fill_linked_dfe(self):
+        """Fill this draft order from the only linked inbox document."""
+        self.ensure_one()
+        if len(self.dfe_document_ids) != 1:
+            raise UserError(_("Choose a DF-e document to fill this purchase order."))
+        return self.action_fill_dfe(self.dfe_document_ids)
+
     def action_import_dfe_bill(self, document):
         """Import the vendor bill of an inbox document onto this order.
 
@@ -438,15 +477,58 @@ class PurchaseOrder(models.Model):
         return self._dfe_import_notification(move)
 
     def action_import_eligible_dfe_bills(self):
-        """Import every ready DF-e of this order, one vendor bill each."""
+        """Import the banner DF-e notes, one vendor bill each.
+
+        Linked notes win. With none linked, every ready note of this
+        supplier is imported.
+        """
         self.ensure_one()
-        documents = self._dfe_documents_ready_to_import()
-        if len(documents) < 2:
+        documents = self._dfe_banner_import_documents()
+        if self.dfe_document_ids:
+            if not documents:
+                raise UserError(_("Choose a DF-e document to import the vendor bill."))
+        elif len(documents) < 2:
             raise UserError(_("Choose a DF-e document to import the vendor bill."))
         moves = self.env["account.move"]
         for document in documents:
             moves |= self._import_dfe_bill(document)
         return self._dfe_import_notification(moves)
+
+    def _dfe_show_banner_import(self, eligible):
+        """True when the multi-note banner should offer Import DF-e."""
+        self.ensure_one()
+        if self.state not in ("purchase", "done"):
+            return False
+        if self.dfe_document_ids:
+            return bool(self._dfe_linked_notes_ready_to_import()) and len(eligible) > 1
+        return len(self._dfe_notes_without_bill(eligible)) > 1
+
+    def _dfe_banner_import_documents(self):
+        """Notes the banner Import DF-e should bill.
+
+        A linked note is the import target. Other eligible notes of the
+        same supplier stay on the DF-e list. With none linked, every
+        ready note is imported.
+        """
+        self.ensure_one()
+        if self.dfe_document_ids:
+            return self._dfe_linked_notes_ready_to_import()
+        return self._dfe_documents_ready_to_import()
+
+    def _dfe_linked_notes_ready_to_import(self):
+        """Linked notes of this order that still have no vendor bill."""
+        self.ensure_one()
+        if self.state not in ("purchase", "done"):
+            return self.env["l10n_br_fiscal_dfe.document"]
+        documents = self.dfe_document_ids.with_context(
+            dfe_purchase_order_id=self.id,
+            dfe_purchase_order_state=self.state,
+        )
+        documents.invalidate_recordset(["dfe_bill_block_reason"])
+        eligible = documents.filtered(
+            lambda document: not document.dfe_bill_block_reason
+        )
+        return self._dfe_notes_without_bill(eligible)
 
     def _dfe_documents_ready_to_import(self):
         """Eligible notes of this supplier that still have no vendor bill."""
@@ -695,7 +777,9 @@ class PurchaseOrder(models.Model):
                 purchase_lines,
                 self._dfe_document_for_fiscal(fiscal_document),
             )
-            open_lines = purchase_lines.filtered(self._open_product_line)
+            open_lines = self._dfe_open_lines_for_document(
+                self._dfe_document_for_fiscal(fiscal_document)
+            )
             if not target and len(invoice_lines) == 1 and len(open_lines) == 1:
                 target = open_lines
             if not target or invoice_line.product_id == target.product_id:
@@ -742,9 +826,15 @@ class PurchaseOrder(models.Model):
         if len(invoice_lines) != 1:
             return
         billed_here = invoice_lines.purchase_line_id
+        document = self._dfe_document_for_fiscal(fiscal_document)
         purchase_lines = self.order_line.filtered(
             lambda line: self._dfe_allocation_line(line, billed_here)
             and line.product_id.type == "service"
+            and (
+                not document
+                or not line.dfe_document_id
+                or line.dfe_document_id == document
+            )
         ).sorted(key=lambda line: (line.sequence, line.id))
         if len(purchase_lines) < 2:
             return
@@ -900,7 +990,14 @@ class PurchaseOrder(models.Model):
         targets = self._xped_purchase_lines(xped, item, document)
         if xped and item and len(targets) == 1:
             return targets
-        open_lines = purchase_lines.filtered(self._open_product_line)
+        open_lines = purchase_lines.filtered(
+            lambda line: self._open_product_line(line)
+            and (
+                not document
+                or not line.dfe_document_id
+                or line.dfe_document_id == document
+            )
+        )
         if (
             len(fiscal_lines) == 1
             and fiscal_line in fiscal_lines
@@ -1014,7 +1111,8 @@ class PurchaseOrder(models.Model):
         judged by the order name and the item position is left as the
         purchase module decided. Amount is not used. An ambiguous pair,
         including the last remaining pair of the same product, stays
-        unlinked. A line already invoiced is ignored.
+        unlinked. A line already invoiced is ignored. A line filled
+        from another note stays reserved for that note.
         """
         self.ensure_one()
         document = self._dfe_document_for_fiscal(move.fiscal_document_id)
@@ -1023,7 +1121,7 @@ class PurchaseOrder(models.Model):
             lambda line: line.display_type not in ("line_section", "line_note")
             and not line.purchase_line_id
         )
-        purchase_lines = self.order_line.filtered(self._open_product_line)
+        purchase_lines = self._dfe_open_lines_for_document(document)
         purchase_lines -= move.invoice_line_ids.purchase_line_id
         matched_purchase = self.env["purchase.order.line"]
         matched_invoice = self.env["account.move.line"]
@@ -1053,9 +1151,17 @@ class PurchaseOrder(models.Model):
             if product and len(same_invoice) == 1 and len(same_purchase) == 1:
                 same_invoice.purchase_line_id = same_purchase
                 matched_purchase |= same_purchase
-        unmatched = (invoice_lines - matched_invoice).filtered(
-            lambda line: not line.purchase_line_id
-        )
+        self._refresh_dfe_line_warning()
+
+    def _refresh_dfe_line_warning(self):
+        """Warn about every open bill line that still has no purchase line."""
+        self.ensure_one()
+        unmatched = self.env["account.move.line"]
+        for move in self._dfe_open_vendor_bills():
+            unmatched |= move.invoice_line_ids.filtered(
+                lambda line: line.display_type not in ("line_section", "line_note")
+                and not line.purchase_line_id
+            )
         if unmatched:
             self.dfe_line_warning = _(
                 "Vendor bill lines without a matching purchase line: %(names)s"
@@ -1145,6 +1251,10 @@ class PurchaseOrder(models.Model):
             lambda line: not line.display_type and line.product_id and matches(line)
         )
         if document:
+            lines = lines.filtered(
+                lambda line: not line.dfe_document_id
+                or line.dfe_document_id == document
+            )
             stamped = lines.filtered(lambda line: line.dfe_document_id == document)
             if stamped:
                 return stamped
@@ -1178,6 +1288,20 @@ class PurchaseOrder(models.Model):
         if line.qty_invoiced and line.qty_to_invoice <= 0:
             return False
         return True
+
+    def _dfe_open_lines_for_document(self, document=None):
+        """Open purchase lines this DF-e may still bill.
+
+        A line filled from another note stays reserved for that note.
+        Unique product and the single open line do not take it.
+        """
+        self.ensure_one()
+        lines = self.order_line.filtered(self._open_product_line)
+        if not document:
+            return lines
+        return lines.filtered(
+            lambda line: not line.dfe_document_id or line.dfe_document_id == document
+        )
 
     def _dfe_allocation_line(self, line, billed_here):
         """Open service line, or a line already billed on this draft."""

@@ -901,6 +901,9 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(line.product_id, self.product)
         self.assertEqual(document.utilization, "linked")
         self.assertFalse(order.dfe_show_link)
+        self.assertTrue(order.dfe_show_fill)
+        self.assertFalse(order.dfe_show_fill_linked)
+        self.assertFalse(order.dfe_banner_filled)
         self.assertEqual(
             self.env["account.move"].search_count(
                 [("partner_id", "=", supplier.id), ("move_type", "=", "in_invoice")]
@@ -1833,6 +1836,67 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertFalse(bill.invoice_line_ids.purchase_line_id)
         self.assertTrue(order.dfe_line_warning)
 
+    def test_a_line_filled_from_one_note_is_not_billed_by_another(self):
+        supplier = self._supplier()
+        first_key = _nfe_access_key(SUPPLIER_CNPJ, "92120")
+        second_key = _nfe_access_key(SUPPLIER_CNPJ, "92121")
+        first = self._inbox(first_key, supplier, "92120")
+        second = self._inbox(second_key, supplier, "92121")
+        self._fiscal_document(
+            first_key,
+            supplier,
+            "92120",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "PRODUTO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        self._fiscal_document(
+            second_key,
+            supplier,
+            "92121",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier, [self._purchase_line(self.product, price=80.0)]
+        )
+        order.dfe_document_ids = first | second
+        order.order_line.write(
+            {
+                "dfe_document_id": second.id,
+                "partner_order": order.name,
+                "partner_order_line": "1",
+            }
+        )
+        order.button_confirm()
+        order.action_import_dfe_bill(first)
+        first_bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", first_key)], limit=1
+        )
+        self.assertFalse(first_bill.invoice_line_ids.purchase_line_id)
+        self.assertFalse(order.order_line.qty_invoiced)
+        self.assertIn("PRODUTO MOCK", order.dfe_line_warning)
+        order.action_import_dfe_bill(second)
+        second_bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", second_key)], limit=1
+        )
+        self.assertEqual(
+            second_bill.invoice_line_ids.purchase_line_id, order.order_line
+        )
+        self.assertIn("PRODUTO MOCK", order.dfe_line_warning)
+        self.assertNotIn("SERVICO MOCK", order.dfe_line_warning)
+
     def test_xped_links_only_the_referenced_line(self):
         supplier = self._supplier()
         other = self.env["product.product"].create(
@@ -2424,11 +2488,21 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertIn("action_pdf_preselected_dfe_bill", form["arch"])
         self.assertIn("action_link_preselected_dfe", form["arch"])
         self.assertIn("action_fill_preselected_dfe", form["arch"])
+        self.assertIn("action_fill_linked_dfe", form["arch"])
+        self.assertIn("dfe_show_fill_linked", form["arch"])
+        self.assertIn("dfe_banner_filled", form["arch"])
+        self.assertIn("btn-primary", form["arch"])
         self.assertIn("action_unlink_dfe", form["arch"])
         self.assertIn("action_import_eligible_dfe_bills", form["arch"])
         self.assertIn("dfe_preselected_serie", form["arch"])
         self.assertIn("dfe_document_display", form["arch"])
         self.assertIn("dfe_access_key", form["arch"])
+        self.assertIn('name="dfe_line_warning"', form["arch"])
+        self.assertRegex(
+            form["arch"],
+            r'<field[^>]*name="dfe_line_warning"[^>]*readonly="1"'
+            r'|<field[^>]*readonly="1"[^>]*name="dfe_line_warning"',
+        )
         wizard_form = self.env["l10n_br_fiscal_dfe.purchase.wizard"].get_view(
             view_type="form"
         )
@@ -3504,6 +3578,7 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertFalse(order.dfe_document_id)
         self.assertEqual(order.order_line, line)
         self.assertFalse(order.dfe_show_unlink)
+        self.assertFalse(order.dfe_show_fill_linked)
         self.assertEqual(document.utilization, "available")
         with self.assertRaisesRegex(UserError, "not linked"):
             order.with_context(lang="en_US").action_unlink_dfe()
@@ -3935,6 +4010,73 @@ class TestDfePurchaseOrder(TransactionCase):
         order.invalidate_recordset(["dfe_show_import_all", "invoice_ids"])
         self.assertFalse(order.dfe_show_import_all)
 
+    def test_banner_import_bills_only_the_linked_note(self):
+        supplier = self._supplier()
+        other = self.env["product.product"].create(
+            {
+                "name": "Unlinked banner item",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        first_key = _nfe_access_key(SUPPLIER_CNPJ, "92114")
+        second_key = _nfe_access_key(SUPPLIER_CNPJ, "92115")
+        first = self._inbox(first_key, supplier, "92114")
+        second = self._inbox(second_key, supplier, "92115")
+        self._fiscal_document(
+            first_key,
+            supplier,
+            "92114",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "Linked banner goods",
+                    "quantity": 1.0,
+                    "price_unit": 10.0,
+                }
+            ],
+        )
+        self._fiscal_document(
+            second_key,
+            supplier,
+            "92115",
+            [
+                {
+                    "product_id": other.id,
+                    "name": "Unlinked banner goods",
+                    "quantity": 1.0,
+                    "price_unit": 20.0,
+                }
+            ],
+        )
+        order = self._purchase_order(
+            supplier, [self._purchase_line(self.product, price=10.0)]
+        )
+        order.action_link_dfe(first)
+        order.button_confirm()
+        order.invalidate_recordset(["dfe_show_import_all", "dfe_eligible_count"])
+        self.assertEqual(order.dfe_eligible_count, 2)
+        self.assertTrue(order.dfe_show_import_all)
+        order.action_import_eligible_dfe_bills()
+        self.assertEqual(order.dfe_document_ids, first)
+        bills = self.env["account.move"].search(
+            [
+                (
+                    "fiscal_document_id.document_key",
+                    "in",
+                    [first.access_key, second.access_key],
+                ),
+                ("state", "!=", "cancel"),
+            ]
+        )
+        self.assertEqual(len(bills), 1)
+        self.assertEqual(bills.fiscal_document_id.document_key, first.access_key)
+        self.assertEqual(bills.invoice_line_ids.purchase_line_id, order.order_line)
+        self.assertFalse(order.dfe_line_warning)
+        self.assertEqual(second.utilization, "available")
+        order.invalidate_recordset(["dfe_show_import_all"])
+        self.assertFalse(order.dfe_show_import_all)
+
     @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_two_service_notes_bill_one_line_each(self):
         import_wizard = self.env["l10n_br_fiscal.document.import.wizard"]
@@ -4058,3 +4200,35 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(order.order_line.product_id, self.product)
         self.assertEqual(first.utilization, "available")
         self.assertEqual(second.utilization, "linked")
+        self.assertTrue(order.dfe_show_unlink)
+        self.assertTrue(order.dfe_show_fill_linked)
+        self.assertFalse(order.dfe_show_fill)
+        self.assertFalse(order.dfe_banner_filled)
+
+    def test_the_banner_fills_the_only_linked_dfe_when_several_are_eligible(self):
+        supplier = self._supplier()
+        linked = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92112"),
+            supplier,
+            "92112",
+        )
+        self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92113"),
+            supplier,
+            "92113",
+        )
+        order = self._purchase_order(supplier, [self._purchase_line(self.product)])
+        self.assertFalse(order.dfe_show_fill)
+        self.assertFalse(order.dfe_show_fill_linked)
+        order.action_link_dfe(linked)
+        self.assertEqual(order.dfe_eligible_count, 2)
+        self.assertTrue(order.dfe_show_unlink)
+        self.assertFalse(order.dfe_show_fill)
+        self.assertTrue(order.dfe_show_fill_linked)
+        self.assertFalse(order.dfe_banner_filled)
+        order.order_line.dfe_document_id = linked
+        order.invalidate_recordset(["dfe_banner_filled"])
+        self.assertTrue(order.dfe_banner_filled)
+        order.button_confirm()
+        order.invalidate_recordset(["dfe_show_fill_linked", "dfe_banner_filled"])
+        self.assertFalse(order.dfe_show_fill_linked)

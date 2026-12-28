@@ -22,16 +22,20 @@ documento, a faixa traz tipo, série, número, data, valor, **PDF**,
 **Link DF-e** e, no rascunho, **Fill from DF-e**. **Import DF-e**
 aparece depois de confirmar o pedido. Com vários, a faixa informa a
 quantidade e **DF-es** abre a lista. Quando mais de uma nota ainda
-não tem fatura, **Import DF-e** fica ao lado e cria uma fatura em
-rascunho para cada nota. **PDF** abre o DANFE ou o DANFSE em outra
+não tem fatura, **Import DF-e** fica ao lado. Se o pedido já tem
+nota vinculada, o botão importa só as notas vinculadas que ainda
+não têm fatura. Sem vínculo, cria uma fatura em rascunho para cada
+nota elegível. **PDF** abre o DANFE ou o DANFSE em outra
 aba. O mesmo pedido pode receber várias notas do
 fornecedor. Cada **Link DF-e**, **Fill from DF-e** e **Import DF-e**
 acrescenta a nota e não solta as anteriores. Quando só uma nota está
 vinculada e ainda não tem fatura, **Unlink DF-e** solta essa nota e
-mantém as linhas. Com várias notas, o unlink fica na lista, na linha
-já ligada. As notas vinculadas aparecem no pedido pelo tipo e o
-número; com uma só, a chave também aparece, sem abrir o formulário
-da caixa.
+mantém as linhas. No rascunho, **Fill from DF-e** também fica na
+faixa: o botão é o principal enquanto a nota ainda não preencheu
+linha e fica cinza depois, como o unlink. Com várias notas, o unlink
+fica na lista, na linha já ligada. As notas vinculadas aparecem no
+pedido pelo tipo e o número; com uma só, a chave também aparece, sem
+abrir o formulário da caixa.
 
 **Link DF-e** só grava a nota no pedido. As linhas permanecem como o
 comprador lançou, e a fatura não é criada. O `xPed` não é exigido
@@ -75,9 +79,12 @@ gravada na linha gerada pela DF-e, ou uma única linha dos dois lados.
 Nesse caso a fatura usa o produto da linha do pedido, inclusive quando
 a NFS-e já tinha recebido o produto padrão da empresa. O preço e a
 descrição do XML permanecem. Duas linhas no pedido, sem essa marca,
-não escolhem o produto. Valor parecido não casa. Linha da fatura sem
-par fica sem vínculo, e o pedido avisa essas linhas. As linhas do
-pedido que outra nota ainda vai cobrir não entram nesse aviso.
+não escolhem o produto. Valor parecido não casa. A linha preenchida
+por uma nota fica reservada para essa nota; outra nota do mesmo
+produto não a toma. Linha da fatura sem par fica sem vínculo, e o
+pedido avisa essas linhas, com o texto inteiro e sem edição. As
+linhas do pedido que outra nota ainda vai cobrir não entram nesse
+aviso.
 
 Quando a nota tem um único serviço e o pedido tem várias linhas de
 serviço cujos valores somam o valor da nota, a fatura ganha uma linha

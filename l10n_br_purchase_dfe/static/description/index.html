@@ -420,15 +420,19 @@ faixa traz tipo, série, número, data, valor, <strong>PDF</strong>, <strong>Lin
 no rascunho, <strong>Fill from DF-e</strong>. <strong>Import DF-e</strong> aparece depois de
 confirmar o pedido. Com vários, a faixa informa a quantidade e <strong>DF-es</strong>
 abre a lista. Quando mais de uma nota ainda não tem fatura, <strong>Import
-DF-e</strong> fica ao lado e cria uma fatura em rascunho para cada nota.
-<strong>PDF</strong> abre o DANFE ou o DANFSE em outra aba. O mesmo pedido pode
-receber várias notas do fornecedor. Cada <strong>Link DF-e</strong>, <strong>Fill from
-DF-e</strong> e <strong>Import DF-e</strong> acrescenta a nota e não solta as anteriores.
-Quando só uma nota está vinculada e ainda não tem fatura, <strong>Unlink
-DF-e</strong> solta essa nota e mantém as linhas. Com várias notas, o unlink
-fica na lista, na linha já ligada. As notas vinculadas aparecem no
-pedido pelo tipo e o número; com uma só, a chave também aparece, sem
-abrir o formulário da caixa.</p>
+DF-e</strong> fica ao lado. Se o pedido já tem nota vinculada, o botão importa
+só as notas vinculadas que ainda não têm fatura. Sem vínculo, cria uma
+fatura em rascunho para cada nota elegível. <strong>PDF</strong> abre o DANFE ou o
+DANFSE em outra aba. O mesmo pedido pode receber várias notas do
+fornecedor. Cada <strong>Link DF-e</strong>, <strong>Fill from DF-e</strong> e <strong>Import DF-e</strong>
+acrescenta a nota e não solta as anteriores. Quando só uma nota está
+vinculada e ainda não tem fatura, <strong>Unlink DF-e</strong> solta essa nota e
+mantém as linhas. No rascunho, <strong>Fill from DF-e</strong> também fica na faixa:
+o botão é o principal enquanto a nota ainda não preencheu linha e fica
+cinza depois, como o unlink. Com várias notas, o unlink fica na lista,
+na linha já ligada. As notas vinculadas aparecem no pedido pelo tipo e o
+número; com uma só, a chave também aparece, sem abrir o formulário da
+caixa.</p>
 <p><strong>Link DF-e</strong> só grava a nota no pedido. As linhas permanecem como o
 comprador lançou, e a fatura não é criada. O <tt class="docutils literal">xPed</tt> não é exigido
 nesse clique. <strong>Fill from DF-e</strong> abre a prévia e, na confirmação, grava
@@ -467,9 +471,11 @@ gravada na linha gerada pela DF-e, ou uma única linha dos dois lados.
 Nesse caso a fatura usa o produto da linha do pedido, inclusive quando a
 NFS-e já tinha recebido o produto padrão da empresa. O preço e a
 descrição do XML permanecem. Duas linhas no pedido, sem essa marca, não
-escolhem o produto. Valor parecido não casa. Linha da fatura sem par
-fica sem vínculo, e o pedido avisa essas linhas. As linhas do pedido que
-outra nota ainda vai cobrir não entram nesse aviso.</p>
+escolhem o produto. Valor parecido não casa. A linha preenchida por uma
+nota fica reservada para essa nota; outra nota do mesmo produto não a
+toma. Linha da fatura sem par fica sem vínculo, e o pedido avisa essas
+linhas, com o texto inteiro e sem edição. As linhas do pedido que outra
+nota ainda vai cobrir não entram nesse aviso.</p>
 <p>Quando a nota tem um único serviço e o pedido tem várias linhas de
 serviço cujos valores somam o valor da nota, a fatura ganha uma linha
 para cada linha do pedido. Cada linha usa o produto e a quantidade do

@@ -487,6 +487,17 @@ class TestDfePurchaseCoverage(TransactionCase):
         order.invalidate_recordset(["dfe_preselected_id", "dfe_candidate_ids"])
         with self.assertRaisesRegex(UserError, "Choose a DF-e document to fill"):
             order.with_context(lang="en_US").action_fill_preselected_dfe()
+        with self.assertRaisesRegex(UserError, "Choose a DF-e document to fill"):
+            order.with_context(lang="en_US").action_fill_linked_dfe()
+        order.action_link_dfe(document)
+        extra_fill = self._inbox(
+            _nfe_access_key(SUPPLIER_CNPJ, "92231"),
+            supplier,
+            "92231",
+        )
+        order.action_link_dfe(extra_fill)
+        with self.assertRaisesRegex(UserError, "Choose a DF-e document to fill"):
+            order.with_context(lang="en_US").action_fill_linked_dfe()
         with self.assertRaisesRegex(UserError, "completed"):
             order.with_context(lang="en_US").action_fill_dfe(incomplete)
         foreign = self._purchase_order(other, [self._purchase_line(self.product)])
