@@ -276,10 +276,18 @@ class DocumentImportWizard(models.TransientModel):
         """
         if not move or not fiscal_document:
             return move
+        linked = self.env["purchase.order"]
+        if "purchase_line_id" in move.invoice_line_ids._fields:
+            linked = move.invoice_line_ids.purchase_line_id.order_id
+        if len(linked) == 1:
+            linked._apply_dfe_purchase_products(move)
+            linked._split_dfe_allocation(move)
+            linked._link_dfe_bill_lines(move)
+            return move
         cited = self._purchase_orders_cited_by_document(move, fiscal_document)
         if len(cited) == 1:
             cited._apply_dfe_purchase_products(move)
-            cited._split_dfe_service_allocation(move)
+            cited._split_dfe_allocation(move)
             cited._link_dfe_bill_lines(move)
             return move
         if cited:
@@ -287,7 +295,7 @@ class DocumentImportWizard(models.TransientModel):
         order = self._sole_open_purchase_order(move)
         if order:
             order._apply_dfe_purchase_products(move)
-            order._split_dfe_service_allocation(move)
+            order._split_dfe_allocation(move)
             order._link_dfe_bill_lines(move)
             self._link_single_open_service_line(move, order)
         return move

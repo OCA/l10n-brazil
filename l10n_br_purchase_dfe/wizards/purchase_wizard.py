@@ -286,49 +286,81 @@ class DfePurchaseWizard(models.TransientModel):
             preview.uom_id = same_order.product_uom or same_order.product_id.uom_po_id
             used |= same_order
 
-    def _apply_service_allocation(self, order):
-        """Preview the order service lines when they add up to the XML service.
+    def _create_allocation_preview_line(self, order_line):
+        """Replace one preview slot with the purchase line it covers."""
+        quantity = order_line.product_qty
+        self.env["l10n_br_fiscal_dfe.purchase.wizard.line"].create(
+            {
+                "wizard_id": self.id,
+                "product_id": order_line.product_id.id,
+                "name": order_line.name or order_line.product_id.display_name,
+                "quantity": quantity,
+                "uom_id": (
+                    order_line.product_uom or order_line.product_id.uom_po_id
+                ).id,
+                "price_unit": order_line.price_subtotal / quantity,
+                "purchase_line_id": order_line.id,
+            }
+        )
 
-        The NFS-e has one service and no quantity. When the draft already
-        splits that service across several lines and the line amounts add
-        up to the note, the preview keeps each order line: product,
-        quantity and the unit price that preserves the line total.
-        A different total leaves the single XML line in the preview.
-        """
-        self.ensure_one()
+    def _apply_single_dfe_allocation(self, order):
+        """Preview the order lines that cover the single XML line."""
+        preview = self.line_ids[0]
+        # An NFS-e preview can arrive without a product. The previous
+        # service split still applies when the order service amounts add up.
+        kind = order._dfe_line_kind(preview.product_id) or "service"
         used = self.line_ids.mapped("purchase_line_id")
         order_lines = order.order_line.filtered(
             lambda line: not line.display_type
             and line.product_id
-            and line.product_id.type == "service"
+            and order._dfe_line_kind(line.product_id) == kind
             and line not in used
         ).sorted(key=lambda line: (line.sequence, line.id))
-        if len(self.line_ids) != 1 or len(order_lines) < 2:
+        if len(order_lines) < 2:
             return
         if any(not line.product_qty for line in order_lines):
             return
-        preview = self.line_ids[0]
         xml_amount = (preview.quantity or 0.0) * (preview.price_unit or 0.0)
         purchase_total = sum(order_lines.mapped("price_subtotal"))
         precision = order.currency_id.decimal_places or 2
         if float_compare(purchase_total, xml_amount, precision_digits=precision):
             return
+        if kind == "goods" and not order._dfe_quantities_match(
+            order_lines, preview.quantity
+        ):
+            return
         preview.unlink()
         for order_line in order_lines:
-            quantity = order_line.product_qty
-            self.env["l10n_br_fiscal_dfe.purchase.wizard.line"].create(
-                {
-                    "wizard_id": self.id,
-                    "product_id": order_line.product_id.id,
-                    "name": order_line.name or order_line.product_id.display_name,
-                    "quantity": quantity,
-                    "uom_id": (
-                        order_line.product_uom or order_line.product_id.uom_po_id
-                    ).id,
-                    "price_unit": order_line.price_subtotal / quantity,
-                    "purchase_line_id": order_line.id,
-                }
-            )
+            self._create_allocation_preview_line(order_line)
+
+    def _apply_goods_group_allocation(self, order):
+        """Preview the purchase lines of each matching goods group."""
+        if len(self.line_ids) < 2:
+            return
+        order_lines = order._dfe_open_lines_for_document(self.dfe_document_id).filtered(
+            lambda line: order._dfe_line_kind(line.product_id) == "goods"
+        )
+        packed = order._dfe_goods_allocation_map(self.line_ids, order_lines)
+        if not order._dfe_goods_groups_need_allocation(self.line_ids, packed):
+            return
+        self.line_ids.unlink()
+        for order_line, _xml_line in packed:
+            self._create_allocation_preview_line(order_line)
+
+    def _apply_dfe_allocation(self, order):
+        """Preview the order lines when they already cover the XML lines.
+
+        One item stays on the existing split: service lines match on
+        amount, goods lines also need the quantities to add up. Several
+        goods lines follow the same rule, grouped by product, when each
+        purchase line fits in one XML line. A different total or
+        quantity leaves the XML lines in the preview.
+        """
+        self.ensure_one()
+        if len(self.line_ids) == 1:
+            self._apply_single_dfe_allocation(order)
+            return
+        self._apply_goods_group_allocation(order)
 
     def action_confirm(self):
         """Create one draft purchase order, or fill the open draft, and open it.
@@ -568,10 +600,15 @@ class DfePurchaseWizard(models.TransientModel):
 
         A fiscal line already imported keeps the taxes written on it.
         Generating the order before that document exists reads the same
-        rates from the complete XML. An empty set leaves the operation
+        rates from the complete XML. When the preview keeps the purchase
+        lines of a matching goods group, each line receives the taxes of
+        the note line that covers it. An empty set leaves the operation
         taxes in place.
         """
         self.ensure_one()
+        allocated = self._allocated_preview_taxes()
+        if allocated:
+            return allocated
         fiscal_lines = self.dfe_document_id.fiscal_document_id.fiscal_line_ids
         fiscal_ready = bool(fiscal_lines) and len(fiscal_lines) == len(self.line_ids)
         parsed = (
@@ -603,6 +640,86 @@ class DfePurchaseWizard(models.TransientModel):
         if len(parsed) != len(self.line_ids):
             return []
         return parsed
+
+    def _parsed_xml_taxes(self):
+        """Tax recordsets of the note lines, in document order."""
+        self.ensure_one()
+        try:
+            wizard = self._import_wizard_from_document(self.dfe_document_id)
+            return wizard._dfe_purchase_line_taxes()
+        except UserError:
+            return []
+
+    def _allocation_source_lines(self):
+        """Note lines used to pack the purchase lines.
+
+        The second value is true when those lines were created only for
+        the tax mapping and must be removed afterwards.
+        """
+        fiscal_lines = self.dfe_document_id.fiscal_document_id.fiscal_line_ids
+        if fiscal_lines:
+            return fiscal_lines, False
+        values = self._lines_from_fiscal_document(self.dfe_document_id)
+        if not values:
+            try:
+                import_wizard = self._import_wizard_from_document(self.dfe_document_id)
+            except UserError:
+                return self.env["l10n_br_fiscal_dfe.purchase.wizard.line"], False
+            values = self._lines_from_import_wizard(import_wizard)
+        created = self.env["l10n_br_fiscal_dfe.purchase.wizard.line"]
+        for line_values in values:
+            created |= self.env["l10n_br_fiscal_dfe.purchase.wizard.line"].create(
+                dict(line_values, wizard_id=self.id)
+            )
+        return created, True
+
+    def _source_line_taxes(self, source_lines, ephemeral):
+        """Taxes of each note line, from the fiscal document or the XML."""
+        parsed = self._parsed_xml_taxes()
+        taxes = []
+        for index, line in enumerate(source_lines):
+            if not ephemeral and line.fiscal_tax_ids:
+                taxes.append(line.fiscal_tax_ids)
+            elif index < len(parsed):
+                taxes.append(parsed[index])
+            else:
+                return []
+        return taxes
+
+    def _allocated_preview_taxes(self):
+        """Taxes of each kept purchase line, taken from the covering note line."""
+        preview = self.line_ids
+        order = self.purchase_order_id
+        if (
+            not order
+            or len(preview) < 2
+            or any(not line.purchase_line_id for line in preview)
+        ):
+            return []
+        source_lines, ephemeral = self._allocation_source_lines()
+        try:
+            if not source_lines or len(source_lines) == len(preview):
+                return []
+            source_taxes = self._source_line_taxes(source_lines, ephemeral)
+            if len(source_taxes) != len(source_lines):
+                return []
+            packed = order._dfe_goods_allocation_map(
+                source_lines, preview.mapped("purchase_line_id")
+            )
+            if len(packed) != len(preview):
+                return []
+            taxes_by_purchase = {}
+            index_by_source = {
+                line.id: index for index, line in enumerate(source_lines)
+            }
+            for purchase_line, source_line in packed:
+                taxes_by_purchase[purchase_line.id] = source_taxes[
+                    index_by_source[source_line.id]
+                ]
+            return [taxes_by_purchase[line.purchase_line_id.id] for line in preview]
+        finally:
+            if ephemeral:
+                source_lines.unlink()
 
     def _purchase_order_values(self):
         self.ensure_one()

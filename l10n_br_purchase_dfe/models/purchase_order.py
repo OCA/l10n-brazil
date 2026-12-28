@@ -443,7 +443,7 @@ class PurchaseOrder(models.Model):
         wizard._apply_unique_order_line(self)
         wizard._apply_xped_order_lines(self)
         wizard._apply_unique_product_lines(self)
-        wizard._apply_service_allocation(self)
+        wizard._apply_dfe_allocation(self)
         return {
             "name": _("Fill Purchase Order"),
             "type": "ir.actions.act_window",
@@ -692,7 +692,7 @@ class PurchaseOrder(models.Model):
             if fiscal and fiscal.name != name:
                 fiscal.name = name
         self._apply_dfe_purchase_products(move)
-        self._split_dfe_service_allocation(move)
+        self._split_dfe_allocation(move)
         return move
 
     def _complete_dfe_fiscal_lines(self, fiscal_document):
@@ -798,56 +798,199 @@ class PurchaseOrder(models.Model):
             if restore:
                 invoice_line.write(restore)
 
-    def _split_dfe_service_allocation(self, move):
-        """Split one service DF-e line across the order service lines.
+    def _dfe_line_kind(self, product):
+        """``service`` or ``goods`` for a product that can join an allocation."""
+        if not product:
+            return False
+        return "service" if product.type == "service" else "goods"
 
-        The XML keeps one service. The buyer may have allocated that
-        service on several purchase lines so each expense account
-        receives its share. The split runs only when the open service
-        lines add up to the XML line. Goods on the same order stay
-        out. A line already billed on this same draft stays in the
-        split, because the import can attach the single XML line to
-        the first purchase line before the allocation runs. A
-        different total stays one bill line. Goods are not split
-        this way. Each bill line keeps its own fiscal line, because
-        the bill line reads quantity, price and taxes from that
-        fiscal line. The stored tax amounts follow the same share,
-        and the last line takes the remainder.
+    def _dfe_quantities_match(self, purchase_lines, quantity):
+        """True when the purchase quantities add up to the XML quantity."""
+        precision = self.env["decimal.precision"].precision_get(
+            "Product Unit of Measure"
+        )
+        purchase_qty = sum(purchase_lines.mapped("product_qty"))
+        return not float_compare(
+            purchase_qty, quantity or 0.0, precision_digits=precision
+        )
+
+    def _dfe_line_amount(self, line):
+        """Amount of a fiscal line or of a fill preview line."""
+        if "price_gross" in line._fields and line.price_gross:
+            return line.price_gross
+        quantity = line.quantity if "quantity" in line._fields else line.product_qty
+        return (quantity or 0.0) * (line.price_unit or 0.0)
+
+    def _dfe_uom_precision(self):
+        return self.env["decimal.precision"].precision_get("Product Unit of Measure")
+
+    def _dfe_pack_purchase_lines_onto_xml(self, xml_lines, purchase_lines):
+        """Assign whole purchase lines to XML lines of the same product.
+
+        The purchase lines keep their own quantity. A purchase line that
+        would spill into the next XML line is not packed.
         """
-        self.ensure_one()
+        precision = self._dfe_uom_precision()
+        xml_lines = xml_lines.sorted("id")
+        purchase_lines = purchase_lines.sorted(
+            key=lambda line: (line.sequence, line.id)
+        )
+        if not xml_lines or not purchase_lines:
+            return []
+        packed = []
+        index = 0
+        remaining = xml_lines[0].quantity or 0.0
+        last_index = len(xml_lines) - 1
+        for purchase_line in purchase_lines:
+            while (
+                index < last_index
+                and float_compare(remaining, 0.0, precision_digits=precision) <= 0
+            ):
+                index += 1
+                remaining = xml_lines[index].quantity or 0.0
+            quantity = purchase_line.product_qty
+            if float_compare(quantity, remaining, precision_digits=precision) > 0:
+                return []
+            packed.append((purchase_line, xml_lines[index]))
+            remaining -= quantity
+        if index != last_index:
+            return []
+        if float_compare(remaining, 0.0, precision_digits=precision):
+            return []
+        return packed
+
+    def _dfe_goods_allocation_map(self, xml_lines, purchase_lines):
+        """Packed purchase lines when every goods product group matches."""
+        if not xml_lines or not purchase_lines:
+            return []
+        if any(not line.product_id for line in xml_lines) or any(
+            not line.product_id for line in purchase_lines
+        ):
+            return []
+        if any(self._dfe_line_kind(line.product_id) != "goods" for line in xml_lines):
+            return []
+        if any(
+            self._dfe_line_kind(line.product_id) != "goods" for line in purchase_lines
+        ):
+            return []
+        xml_products = xml_lines.mapped("product_id")
+        purchase_products = purchase_lines.mapped("product_id")
+        if set(xml_products.ids) != set(purchase_products.ids):
+            return []
+        packed = []
+        precision = self.currency_id.decimal_places or 2
+        for product in xml_products:
+            xml_group = xml_lines.filtered(
+                lambda line, product=product: line.product_id == product
+            )
+            purchase_group = purchase_lines.filtered(
+                lambda line, product=product: line.product_id == product
+            )
+            xml_qty = sum(xml_group.mapped("quantity"))
+            if not self._dfe_quantities_match(purchase_group, xml_qty):
+                return []
+            xml_amount = sum(self._dfe_line_amount(line) for line in xml_group)
+            purchase_amount = sum(purchase_group.mapped("price_subtotal"))
+            if float_compare(purchase_amount, xml_amount, precision_digits=precision):
+                return []
+            group_packed = self._dfe_pack_purchase_lines_onto_xml(
+                xml_group, purchase_group
+            )
+            if not group_packed:
+                return []
+            packed.extend(group_packed)
+        packed.sort(key=lambda pair: (pair[0].sequence, pair[0].id))
+        return packed
+
+    def _dfe_goods_groups_need_allocation(self, xml_lines, packed):
+        """True when the packed purchase lines should replace the XML lines."""
+        if not packed:
+            return False
+        if len(packed) != len(xml_lines):
+            return True
+        product_ids = xml_lines.mapped("product_id").ids
+        return len(xml_lines) != len(product_ids)
+
+    def _dfe_allocation_targets(self, move):
+        """Purchase lines, bill lines and XML amount when a split applies."""
+        empty = (
+            self.env["purchase.order.line"],
+            self.env["account.move.line"],
+            self.env["l10n_br_fiscal.document.line"],
+            0.0,
+        )
         if not move or move.state != "draft":
-            return
+            return empty
         fiscal_document = move.fiscal_document_id
         if not fiscal_document or len(fiscal_document.fiscal_line_ids) != 1:
-            return
+            return empty
         invoice_lines = move.invoice_line_ids.filtered(
             lambda line: line.display_type not in ("line_section", "line_note")
         )
-        if len(invoice_lines) != 1:
-            return
         billed_here = invoice_lines.purchase_line_id
         document = self._dfe_document_for_fiscal(fiscal_document)
+        fiscal_line = fiscal_document.fiscal_line_ids
+        kind = self._dfe_line_kind(fiscal_line.product_id)
+        if not kind:
+            return empty
         purchase_lines = self.order_line.filtered(
             lambda line: self._dfe_allocation_line(line, billed_here)
-            and line.product_id.type == "service"
+            and self._dfe_line_kind(line.product_id) == kind
             and (
                 not document
                 or not line.dfe_document_id
                 or line.dfe_document_id == document
             )
         ).sorted(key=lambda line: (line.sequence, line.id))
-        if len(purchase_lines) < 2:
-            return
-        if any(not line.product_qty for line in purchase_lines):
-            return
-        fiscal_line = fiscal_document.fiscal_line_ids
+        if len(purchase_lines) < 2 or any(
+            not line.product_qty for line in purchase_lines
+        ):
+            return empty
         xml_amount = fiscal_line.price_gross or (
             (fiscal_line.quantity or 0.0) * (fiscal_line.price_unit or 0.0)
         )
         purchase_total = sum(purchase_lines.mapped("price_subtotal"))
         precision = self.currency_id.decimal_places or 2
         if float_compare(purchase_total, xml_amount, precision_digits=precision):
+            return empty
+        if kind == "goods" and not self._dfe_quantities_match(
+            purchase_lines, fiscal_line.quantity
+        ):
+            return empty
+        if len(invoice_lines) != 1:
+            allocated_here = invoice_lines.filtered(
+                lambda line: line.purchase_line_id in purchase_lines
+            )
+            if len(invoice_lines) != len(purchase_lines) or len(allocated_here) != len(
+                purchase_lines
+            ):
+                return empty
+        return purchase_lines, invoice_lines, fiscal_line, xml_amount
+
+    def _split_dfe_allocation(self, move):
+        """Split one DF-e line across the order lines it already covers.
+
+        The XML keeps one item. The buyer may have that item on several
+        purchase lines. Service lines split when their amounts add up to
+        the note. Goods lines split when both the quantities and the
+        amounts add up. Several goods lines follow the same rule, grouped
+        by product, when each purchase line fits in one XML line. A line
+        already billed on this same draft stays in the split, because
+        the import can attach the XML line to a purchase line before the
+        allocation runs. A different total or quantity stays on the XML
+        lines. Each bill line keeps its own fiscal line, because the
+        bill line reads quantity, price and taxes from that fiscal line.
+        The stored tax amounts follow the same share, and the last line
+        takes the remainder.
+        """
+        self.ensure_one()
+        purchase_lines, invoice_lines, fiscal_line, xml_amount = (
+            self._dfe_allocation_targets(move)
+        )
+        if not purchase_lines:
+            self._split_dfe_goods_groups(move)
             return
+        fiscal_document = fiscal_line.document_id
         snapshot = self._dfe_allocation_snapshot(fiscal_line)
         allocated = dict.fromkeys(snapshot, 0.0)
         fiscal_lines = fiscal_line
@@ -868,6 +1011,21 @@ class PurchaseOrder(models.Model):
             )
             for name, value in amounts.items():
                 allocated[name] = allocated.get(name, 0.0) + value
+        if len(invoice_lines) == len(purchase_lines):
+            for purchase_line, target in zip(purchase_lines, fiscal_lines, strict=True):
+                invoice_line = invoice_lines.filtered(
+                    lambda line, purchase_line=purchase_line: (
+                        line.purchase_line_id == purchase_line
+                    )
+                )
+                if len(invoice_line) != 1:
+                    return
+                self._write_dfe_allocation_invoice_line(
+                    invoice_line, purchase_line, target
+                )
+            return
+        if len(invoice_lines) != 1:
+            return
         invoice_line = invoice_lines
         self._write_dfe_allocation_invoice_line(
             invoice_line, purchase_lines[0], fiscal_lines[0]
@@ -888,6 +1046,124 @@ class PurchaseOrder(models.Model):
                 }
             )
             self._write_dfe_allocation_invoice_line(created, purchase_line, target)
+
+    def _dfe_goods_group_purchase_lines(self, move):
+        """Open goods lines this draft bill may still allocate."""
+        invoice_lines = move.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        billed_here = invoice_lines.purchase_line_id
+        document = self._dfe_document_for_fiscal(move.fiscal_document_id)
+        purchase_lines = self.order_line.filtered(
+            lambda line: self._dfe_allocation_line(line, billed_here)
+            and self._dfe_line_kind(line.product_id) == "goods"
+            and (
+                not document
+                or not line.dfe_document_id
+                or line.dfe_document_id == document
+            )
+        ).sorted(key=lambda line: (line.sequence, line.id))
+        return invoice_lines, purchase_lines
+
+    def _spread_dfe_goods_fiscal_lines(self, packed, fiscal_document):
+        """Split each XML line across the purchase lines packed onto it."""
+        mapping = {}
+        grouped = {}
+        for purchase_line, xml_line in packed:
+            grouped.setdefault(xml_line.id, []).append(purchase_line)
+        for xml_id, purchase_lines in grouped.items():
+            xml_line = fiscal_document.fiscal_line_ids.browse(xml_id)
+            snapshot = self._dfe_allocation_snapshot(xml_line)
+            xml_amount = self._dfe_line_amount(xml_line)
+            allocated = dict.fromkeys(snapshot, 0.0)
+            fiscal_lines = xml_line
+            for _purchase_line in purchase_lines[1:]:
+                fiscal_lines |= xml_line.copy({"document_id": fiscal_document.id})
+            last_index = len(purchase_lines) - 1
+            for index, purchase_line in enumerate(purchase_lines):
+                target = fiscal_lines[index]
+                ratio = purchase_line.price_subtotal / xml_amount if xml_amount else 0.0
+                amounts = self._dfe_allocation_amounts(
+                    snapshot,
+                    allocated,
+                    ratio,
+                    remainder=index == last_index,
+                )
+                self._write_dfe_allocation_line(
+                    target, purchase_line, amounts, position=index + 1
+                )
+                for name, value in amounts.items():
+                    allocated[name] = allocated.get(name, 0.0) + value
+                mapping[purchase_line.id] = target
+        return mapping
+
+    def _rewrite_dfe_goods_bill_lines(self, move, invoice_lines, packed, mapping):
+        """Write the packed purchase lines onto the draft bill."""
+        purchase_ids = {purchase_line.id for purchase_line, _xml in packed}
+        linked = invoice_lines.filtered("purchase_line_id")
+        if (
+            len(invoice_lines) == len(packed)
+            and len(linked) == len(packed)
+            and set(linked.purchase_line_id.ids) == purchase_ids
+        ):
+            for purchase_line, _xml in packed:
+                invoice_line = invoice_lines.filtered(
+                    lambda line, purchase_line=purchase_line: (
+                        line.purchase_line_id == purchase_line
+                    )
+                )
+                if len(invoice_line) != 1:
+                    return
+                self._write_dfe_allocation_invoice_line(
+                    invoice_line, purchase_line, mapping[purchase_line.id]
+                )
+            return
+        if invoice_lines:
+            invoice_lines.with_context(check_move_validity=False).write(
+                {"fiscal_document_line_id": False}
+            )
+            invoice_lines.with_context(check_move_validity=False).unlink()
+        for purchase_line, _xml in packed:
+            created = self.env["account.move.line"].create(
+                {
+                    "move_id": move.id,
+                    "display_type": "product",
+                    "fiscal_document_line_id": mapping[purchase_line.id].id,
+                    "product_id": purchase_line.product_id.id,
+                    "name": purchase_line.name or purchase_line.product_id.display_name,
+                    "quantity": purchase_line.product_qty,
+                    "price_unit": self._dfe_allocation_price(purchase_line),
+                    "purchase_line_id": purchase_line.id,
+                }
+            )
+            self._write_dfe_allocation_invoice_line(
+                created, purchase_line, mapping[purchase_line.id]
+            )
+
+    def _split_dfe_goods_groups(self, move):
+        """Rewrite the bill to the purchase lines of each matching goods group.
+
+        Several goods lines on the note can cover several purchase lines
+        of the same products. The group matches when quantity and amount
+        add up, and each purchase line fits in one XML line. The bill
+        then follows the purchase lines.
+        """
+        self.ensure_one()
+        if not move or move.state != "draft":
+            return
+        fiscal_document = move.fiscal_document_id
+        if not fiscal_document or len(fiscal_document.fiscal_line_ids) < 2:
+            return
+        invoice_lines, purchase_lines = self._dfe_goods_group_purchase_lines(move)
+        packed = self._dfe_goods_allocation_map(
+            fiscal_document.fiscal_line_ids, purchase_lines
+        )
+        if not self._dfe_goods_groups_need_allocation(
+            fiscal_document.fiscal_line_ids, packed
+        ):
+            return
+        mapping = self._spread_dfe_goods_fiscal_lines(packed, fiscal_document)
+        self._rewrite_dfe_goods_bill_lines(move, invoice_lines, packed, mapping)
 
     def _dfe_allocation_price(self, purchase_line):
         """Unit price that keeps the purchase line total at its quantity."""

@@ -842,7 +842,7 @@ class TestDfePurchaseCoverage(TransactionCase):
             order,
             [self._preview_line(first, name="Service XML", price=20.0)],
         )
-        wizard._apply_service_allocation(order)
+        wizard._apply_dfe_allocation(order)
         self.assertEqual(len(wizard.line_ids), 1)
         mismatch = self._purchase_order(
             supplier,
@@ -856,7 +856,7 @@ class TestDfePurchaseCoverage(TransactionCase):
             mismatch,
             [self._preview_line(first, name="Service XML", price=99.0)],
         )
-        other._apply_service_allocation(mismatch)
+        other._apply_dfe_allocation(mismatch)
         self.assertEqual(len(other.line_ids), 1)
 
     def test_purchase_order_helpers_cover_the_remaining_branches(self):
@@ -880,7 +880,7 @@ class TestDfePurchaseCoverage(TransactionCase):
         self.assertFalse(order._dfe_open_vendor_bills(document))
         self.assertFalse(order._dfe_document_for_fiscal(False))
         order._apply_dfe_purchase_products(False)
-        order._split_dfe_service_allocation(False)
+        order._split_dfe_allocation(False)
         line = order.order_line
         line.product_qty = 0.0
         self.assertEqual(order._dfe_allocation_price(line), line.price_unit)

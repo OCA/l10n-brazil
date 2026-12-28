@@ -94,18 +94,20 @@ nesse clique. **Fill from DF-e** abre a prévia e, na confirmação, grava
 quantidade, preço e impostos nas linhas daquela nota, sem criar fatura.
 Se o rascunho já tiver linhas, a prévia avisa. A linha casa sozinha
 quando o ``xPed`` e o ``nItemPed`` citam o pedido, ou quando o produto é
-único nos dois lados. Quando a nota tem um único serviço e as linhas de
-serviço ainda livres somam o valor da nota, a prévia mantém essas
-linhas, com a quantidade do pedido e o preço unitário que preserva o
-total de cada linha, mesmo que o pedido também tenha mercadoria. Se o
-produto se repetir, ou a NFS-e trouxer o produto padrão da empresa
-contra linhas de serviço distintas, o comprador escolhe a linha do
-pedido na prévia. A confirmação atualiza só as linhas casadas e mantém o
-produto, a distribuição analítica e o desconto. As outras linhas do
-rascunho ficam. Linha da prévia sem par entra como linha nova. Cada
-linha gerada ou preenchida pela DF-e guarda o pedido, o item daquela
-nota e a nota de origem. Se o XML já trouxe ``xPed`` e ``nItemPed``,
-esses valores permanecem.
+único nos dois lados. Quando a nota tem um único item e as linhas ainda
+livres do mesmo tipo cobrem a nota, a prévia mantém essas linhas, com a
+quantidade do pedido e o preço unitário que preserva o total de cada
+linha. No serviço basta o valor somar; na mercadoria a quantidade também
+precisa somar. Várias linhas de mercadoria seguem a mesma regra,
+agrupadas pelo produto, quando cada linha do pedido cabe em uma linha da
+nota. Se o produto se repetir, ou a NFS-e trouxer o produto padrão da
+empresa contra linhas de serviço distintas, o comprador escolhe a linha
+do pedido na prévia. A confirmação atualiza só as linhas casadas e
+mantém o produto, a distribuição analítica e o desconto. As outras
+linhas do rascunho ficam. Linha da prévia sem par entra como linha nova.
+Cada linha gerada ou preenchida pela DF-e guarda o pedido, o item
+daquela nota e a nota de origem. Se o XML já trouxe ``xPed`` e
+``nItemPed``, esses valores permanecem.
 
 O botão **DF-e**, ao lado das faturas, abre a lista completa. Bloqueadas
 aparecem com o motivo e sem o botão de importar. Abrir a lista não grava
@@ -134,13 +136,21 @@ toma. Linha da fatura sem par fica sem vínculo, e o pedido avisa essas
 linhas, com o texto inteiro e sem edição. As linhas do pedido que outra
 nota ainda vai cobrir não entram nesse aviso.
 
-Quando a nota tem um único serviço e o pedido tem várias linhas de
-serviço cujos valores somam o valor da nota, a fatura ganha uma linha
-para cada linha do pedido. Cada linha usa o produto e a quantidade do
-pedido, e o preço unitário preserva o total da linha. A linha fica
-ligada ao pedido e lança na conta de despesa do produto. Os impostos da
-nota são rateados na mesma proporção. Se a soma não fecha, a fatura
-continua com a linha única do XML. Mercadoria não é rateada dessa forma.
+Quando a nota tem um único item e o pedido tem várias linhas do mesmo
+tipo que cobrem essa nota, a fatura ganha uma linha para cada linha do
+pedido. No serviço, as linhas entram quando os valores somam o valor da
+nota. Na mercadoria, entram quando a quantidade e o valor também somam
+os da nota. Várias linhas de mercadoria seguem a mesma regra, agrupadas
+pelo produto: a fatura segue as linhas do pedido quando a quantidade e o
+valor de cada produto fecham e cada linha do pedido cabe em uma linha da
+nota. Cada linha usa o produto e a quantidade do pedido, e o preço
+unitário preserva o total da linha. A linha fica ligada ao pedido e
+lança na conta de despesa do produto. Os impostos da nota são rateados
+na mesma proporção. Se a fatura em rascunho já tiver essas linhas, a
+importação as mantém e grava o rateio nelas. Se a soma não fecha, a
+fatura continua com as linhas do XML. No rascunho, o preenchimento
+também mantém essas linhas do pedido, em vez de acrescentar as linhas da
+nota.
 
 Um segundo clique reabre o mesmo pedido. Cancelar o pedido devolve a
 utilização para **Available**.

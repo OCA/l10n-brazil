@@ -1614,7 +1614,7 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(bill_lines.purchase_line_id.product_id, development)
         self.assertFalse(order.dfe_line_warning)
 
-    def test_import_does_not_split_goods_lines(self):
+    def test_import_does_not_split_goods_when_the_quantity_differs(self):
         supplier = self._supplier()
         other = self.env["product.product"].create(
             {
@@ -1656,6 +1656,439 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(len(bill_lines), 1)
         self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 1)
         self.assertEqual(bill_lines.price_unit, 160.0)
+
+    def test_import_splits_one_goods_line_across_matching_order_lines(self):
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods allocation",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        wireless = self.env["product.product"].create(
+            {
+                "name": "Wireless goods allocation",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        gamer = self.env["product.product"].create(
+            {
+                "name": "Gamer goods allocation",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92093")
+        document = self._inbox(key, supplier, "92093")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92093",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 4.0,
+                    "price_unit": 50.0,
+                }
+            ],
+        )
+        fiscal.fiscal_line_ids.icms_value = 36.0
+        wireless_line = self._purchase_line(wireless, price=50.0)
+        wireless_line["product_qty"] = 2.0
+        gamer_line = self._purchase_line(gamer, price=50.0)
+        gamer_line["product_qty"] = 2.0
+        order = self._purchase_order(
+            supplier,
+            [wireless_line, gamer_line],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        ).sorted(key=lambda line: line.purchase_line_id.id)
+        self.assertEqual(len(bill_lines), 2)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 2)
+        self.assertEqual(bill_lines.mapped("product_id"), wireless | gamer)
+        self.assertEqual(bill_lines.mapped("purchase_line_id"), order.order_line)
+        self.assertEqual(bill_lines.mapped("quantity"), [2.0, 2.0])
+        self.assertEqual(bill_lines.mapped("price_unit"), [50.0, 50.0])
+        self.assertAlmostEqual(
+            sum(bill.fiscal_document_id.fiscal_line_ids.mapped("icms_value")),
+            36.0,
+        )
+        self.assertFalse(order.dfe_line_warning)
+
+    def test_import_does_not_split_goods_when_the_total_differs(self):
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods mismatch",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        wireless = self.env["product.product"].create(
+            {
+                "name": "Wireless goods mismatch",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        gamer = self.env["product.product"].create(
+            {
+                "name": "Gamer goods mismatch",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92094")
+        document = self._inbox(key, supplier, "92094")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92094",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 4.0,
+                    "price_unit": 50.0,
+                }
+            ],
+        )
+        wireless_line = self._purchase_line(wireless, price=50.0)
+        wireless_line["product_qty"] = 2.0
+        gamer_line = self._purchase_line(gamer, price=40.0)
+        gamer_line["product_qty"] = 2.0
+        order = self._purchase_order(
+            supplier,
+            [wireless_line, gamer_line],
+            confirm=True,
+        )
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        self.assertEqual(len(bill_lines), 1)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 1)
+        self.assertEqual(bill_lines.product_id, optical)
+        self.assertFalse(bill_lines.purchase_line_id)
+        self.assertTrue(order.dfe_line_warning)
+
+    def test_fill_keeps_matching_goods_lines(self):
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods fill",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        wireless = self.env["product.product"].create(
+            {
+                "name": "Wireless goods fill",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        gamer = self.env["product.product"].create(
+            {
+                "name": "Gamer goods fill",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92095")
+        document = self._inbox(key, supplier, "92095")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92095",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 4.0,
+                    "price_unit": 50.0,
+                }
+            ],
+        )
+        wireless_line = self._purchase_line(wireless, price=50.0)
+        wireless_line["product_qty"] = 2.0
+        gamer_line = self._purchase_line(gamer, price=50.0)
+        gamer_line["product_qty"] = 2.0
+        order = self._purchase_order(supplier, [wireless_line, gamer_line])
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        lines = wizard.line_ids.sorted(key=lambda line: line.purchase_line_id.id)
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines.mapped("product_id"), wireless | gamer)
+        self.assertEqual(lines.mapped("quantity"), [2.0, 2.0])
+        wizard.action_confirm()
+        kept = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        self.assertEqual(len(kept), 2)
+        self.assertEqual(kept.mapped("product_id"), wireless | gamer)
+        self.assertEqual(kept.mapped("product_qty"), [2.0, 2.0])
+        self.assertFalse(order.invoice_ids)
+
+    def _goods_group_order(self, supplier, product, count=4, price=50.0):
+        lines = []
+        for _index in range(count):
+            line = self._purchase_line(product, price=price)
+            line["product_qty"] = 1.0
+            lines.append(line)
+        return self._purchase_order(supplier, lines, confirm=True)
+
+    def test_import_splits_matching_goods_groups(self):
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods group",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92096")
+        document = self._inbox(key, supplier, "92096")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92096",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 2.0,
+                    "price_unit": 50.0,
+                },
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 2.0,
+                    "price_unit": 50.0,
+                },
+            ],
+        )
+        fiscal.fiscal_line_ids[0].icms_value = 18.0
+        fiscal.fiscal_line_ids[1].icms_value = 18.0
+        order = self._goods_group_order(supplier, optical)
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        ).sorted(key=lambda line: line.purchase_line_id.id)
+        self.assertEqual(len(bill_lines), 4)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 4)
+        self.assertEqual(set(bill_lines.mapped("product_id")), {optical})
+        self.assertEqual(bill_lines.mapped("purchase_line_id"), order.order_line)
+        self.assertEqual(bill_lines.mapped("quantity"), [1.0, 1.0, 1.0, 1.0])
+        self.assertEqual(bill_lines.mapped("price_unit"), [50.0, 50.0, 50.0, 50.0])
+        self.assertAlmostEqual(
+            sum(bill.fiscal_document_id.fiscal_line_ids.mapped("icms_value")),
+            36.0,
+        )
+        self.assertFalse(order.dfe_line_warning)
+
+    def test_import_does_not_split_goods_groups_when_the_quantity_differs(self):
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods group mismatch",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92097")
+        document = self._inbox(key, supplier, "92097")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92097",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 1.0,
+                    "price_unit": 50.0,
+                },
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 1.0,
+                    "price_unit": 50.0,
+                },
+            ],
+        )
+        order = self._goods_group_order(supplier, optical)
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        self.assertEqual(len(bill_lines), 2)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 2)
+        self.assertFalse(bill_lines.purchase_line_id)
+        self.assertTrue(order.dfe_line_warning)
+
+    def test_import_does_not_split_goods_groups_when_a_line_spans_xml_lines(self):
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods group span",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92098")
+        document = self._inbox(key, supplier, "92098")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92098",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 3.0,
+                    "price_unit": 50.0,
+                },
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 1.0,
+                    "price_unit": 50.0,
+                },
+            ],
+        )
+        first = self._purchase_line(optical, price=50.0)
+        first["product_qty"] = 2.0
+        second = self._purchase_line(optical, price=50.0)
+        second["product_qty"] = 2.0
+        order = self._purchase_order(supplier, [first, second], confirm=True)
+        order.action_import_dfe_bill(document)
+        bill = self.env["account.move"].search(
+            [("fiscal_document_id.document_key", "=", key)], limit=1
+        )
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type not in ("line_section", "line_note")
+        )
+        self.assertEqual(len(bill_lines), 2)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 2)
+        self.assertFalse(bill_lines.purchase_line_id)
+        self.assertTrue(order.dfe_line_warning)
+
+    def test_fill_keeps_matching_goods_groups(self):
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods group fill",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92099")
+        document = self._inbox(key, supplier, "92099")
+        self._fiscal_document(
+            key,
+            supplier,
+            "92099",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 2.0,
+                    "price_unit": 50.0,
+                },
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 2.0,
+                    "price_unit": 50.0,
+                },
+            ],
+        )
+        lines = []
+        for _index in range(4):
+            line = self._purchase_line(optical, price=50.0)
+            line["product_qty"] = 1.0
+            lines.append(line)
+        order = self._purchase_order(supplier, lines)
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        lines = wizard.line_ids.sorted(key=lambda line: line.purchase_line_id.id)
+        self.assertEqual(len(lines), 4)
+        self.assertEqual(set(lines.mapped("product_id")), {optical})
+        self.assertEqual(lines.mapped("quantity"), [1.0, 1.0, 1.0, 1.0])
+        wizard.action_confirm()
+        kept = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        self.assertEqual(len(kept), 4)
+        self.assertEqual(set(kept.mapped("product_id")), {optical})
+        self.assertEqual(kept.mapped("product_qty"), [1.0, 1.0, 1.0, 1.0])
+        self.assertFalse(order.invoice_ids)
+
+    def test_fill_writes_the_note_taxes_on_matching_goods_groups(self):
+        icms = self.env.ref("l10n_br_fiscal.tax_icms_18", raise_if_not_found=False)
+        pis = self.env.ref("l10n_br_fiscal.tax_pis_0_65", raise_if_not_found=False)
+        if not icms or not pis:
+            self.skipTest("fiscal tax data is not installed")
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods group tax",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        key = _nfe_access_key(SUPPLIER_CNPJ, "92100")
+        document = self._inbox(key, supplier, "92100")
+        fiscal = self._fiscal_document(
+            key,
+            supplier,
+            "92100",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 2.0,
+                    "price_unit": 50.0,
+                },
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 2.0,
+                    "price_unit": 50.0,
+                },
+            ],
+        )
+        fiscal.fiscal_line_ids.write({"fiscal_tax_ids": [Command.set(icms.ids)]})
+        lines = []
+        for _index in range(4):
+            line = self._purchase_line(optical, price=50.0)
+            line["product_qty"] = 1.0
+            lines.append(line)
+        order = self._purchase_order(supplier, lines)
+        order.order_line.write({"fiscal_tax_ids": [Command.set(pis.ids)]})
+        action = order.action_fill_dfe(document)
+        wizard = self.env["l10n_br_fiscal_dfe.purchase.wizard"].browse(action["res_id"])
+        wizard.action_confirm()
+        kept = order.order_line.sorted(key=lambda line: (line.sequence, line.id))
+        self.assertEqual(len(kept), 4)
+        for line in kept:
+            self.assertEqual(line.fiscal_tax_ids, icms)
+        self.assertFalse(order.invoice_ids)
 
     def test_the_unique_banner_opens_the_preselected_pdf(self):
         supplier = self._supplier()
@@ -4232,3 +4665,214 @@ class TestDfePurchaseOrder(TransactionCase):
         order.button_confirm()
         order.invalidate_recordset(["dfe_show_fill_linked", "dfe_banner_filled"])
         self.assertFalse(order.dfe_show_fill_linked)
+
+    def test_import_on_the_purchase_bill_keeps_the_invoice_line(self):
+        supplier = self._supplier()
+        self.product.purchase_method = "purchase"
+        order = self._purchase_order(
+            supplier,
+            [self._purchase_line(self.product, price=80.0)],
+            confirm=True,
+        )
+        order.action_create_invoice()
+        bill = order.invoice_ids
+        bill_line = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        )
+        line_id = bill_line.id
+        fiscal = self._fiscal_document(
+            _nfe_access_key(SUPPLIER_CNPJ, "94090"),
+            supplier,
+            "94090",
+            [
+                {
+                    "product_id": self.product.id,
+                    "name": "XML item",
+                    "quantity": 1.0,
+                    "price_unit": 80.0,
+                }
+            ],
+        )
+        bill._apply_imported_fiscal_document(fiscal)
+        bill.invalidate_recordset()
+        product_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        )
+        self.assertEqual(product_lines.id, line_id)
+        self.assertEqual(product_lines.purchase_line_id, order.order_line)
+        self.assertEqual(product_lines.product_id, self.product)
+        self.assertEqual(product_lines.name, "XML item")
+
+    def test_import_keeps_the_allocated_service_lines_of_the_purchase_bill(self):
+        supplier = self._supplier()
+        development = self.env["product.product"].create(
+            {
+                "name": "Development allocation",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        training = self.env["product.product"].create(
+            {
+                "name": "Training allocation",
+                "type": "service",
+                "purchase_ok": True,
+            }
+        )
+        order = self._purchase_order(
+            supplier,
+            [
+                self._purchase_line(development, price=8000.0),
+                self._purchase_line(training, price=2000.0),
+            ],
+            confirm=True,
+        )
+        order.action_create_invoice()
+        bill = order.invoice_ids
+        original_ids = set(
+            bill.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product"
+            ).ids
+        )
+        fiscal = self._fiscal_document(
+            _nfe_access_key(SUPPLIER_CNPJ, "94091"),
+            supplier,
+            "94091",
+            [
+                {
+                    "product_id": development.id,
+                    "name": "SERVICO MOCK",
+                    "quantity": 1.0,
+                    "price_unit": 10000.0,
+                }
+            ],
+        )
+        bill._apply_imported_fiscal_document(fiscal, confirm_divergence=True)
+        bill.invalidate_recordset()
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        )
+        self.assertEqual(set(bill_lines.ids), original_ids)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 2)
+        self.assertEqual(
+            set(bill_lines.mapped("purchase_line_id")),
+            set(order.order_line),
+        )
+
+    def test_import_keeps_the_allocated_goods_lines_of_the_purchase_bill(self):
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods bill",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        wireless = self.env["product.product"].create(
+            {
+                "name": "Wireless goods bill",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        gamer = self.env["product.product"].create(
+            {
+                "name": "Gamer goods bill",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        wireless.purchase_method = "purchase"
+        gamer.purchase_method = "purchase"
+        wireless_line = self._purchase_line(wireless, price=50.0)
+        wireless_line["product_qty"] = 2.0
+        gamer_line = self._purchase_line(gamer, price=50.0)
+        gamer_line["product_qty"] = 2.0
+        order = self._purchase_order(
+            supplier,
+            [wireless_line, gamer_line],
+            confirm=True,
+        )
+        order.action_create_invoice()
+        bill = order.invoice_ids
+        original_ids = set(
+            bill.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product"
+            ).ids
+        )
+        fiscal = self._fiscal_document(
+            _nfe_access_key(SUPPLIER_CNPJ, "94092"),
+            supplier,
+            "94092",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 4.0,
+                    "price_unit": 50.0,
+                }
+            ],
+        )
+        bill._apply_imported_fiscal_document(fiscal, confirm_divergence=True)
+        bill.invalidate_recordset()
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        )
+        self.assertEqual(set(bill_lines.ids), original_ids)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 2)
+        self.assertEqual(
+            set(bill_lines.mapped("purchase_line_id")),
+            set(order.order_line),
+        )
+        self.assertEqual(set(bill_lines.mapped("product_id")), {wireless, gamer})
+
+    def test_import_keeps_the_allocated_goods_group_lines_of_the_purchase_bill(self):
+        supplier = self._supplier()
+        optical = self.env["product.product"].create(
+            {
+                "name": "Optical goods group bill",
+                "purchase_ok": True,
+                "type": "consu",
+            }
+        )
+        optical.purchase_method = "purchase"
+        order = self._goods_group_order(supplier, optical)
+        order.action_create_invoice()
+        bill = order.invoice_ids
+        original_ids = set(
+            bill.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product"
+            ).ids
+        )
+        fiscal = self._fiscal_document(
+            _nfe_access_key(SUPPLIER_CNPJ, "94093"),
+            supplier,
+            "94093",
+            [
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 2.0,
+                    "price_unit": 50.0,
+                },
+                {
+                    "product_id": optical.id,
+                    "name": "Optical mouse",
+                    "quantity": 2.0,
+                    "price_unit": 50.0,
+                },
+            ],
+        )
+        bill._apply_imported_fiscal_document(fiscal, confirm_divergence=True)
+        bill.invalidate_recordset()
+        bill_lines = bill.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        )
+        self.assertEqual(set(bill_lines.ids), original_ids)
+        self.assertEqual(len(bill.fiscal_document_id.fiscal_line_ids), 4)
+        self.assertEqual(
+            set(bill_lines.mapped("purchase_line_id")),
+            set(order.order_line),
+        )
+        self.assertEqual(set(bill_lines.mapped("product_id")), {optical})
+        self.assertEqual(set(bill_lines.mapped("quantity")), {1.0})
