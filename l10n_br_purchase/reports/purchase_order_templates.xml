@@ -21,20 +21,19 @@
                     t-field="o.partner_id"
                     t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}'
                 />
-                <t t-call="l10n_br_fiscal.report_partner_fiscal_data">
-                    <t t-set="partner" t-value="o.partner_id" />
-                </t>
+                <t
+                    t-call="l10n_br_fiscal.report_partner_fiscal_data"
+                    partner="o.partner_id"
+                />
             </t>
         </xpath>
         <xpath expr="//div[@id='informations']" position="inside">
-            <t t-call="l10n_br_fiscal.report_fiscal_operation">
-                <t t-set="doc" t-value="o" />
-            </t>
+            <t t-call="l10n_br_fiscal.report_fiscal_operation" doc="o" />
         </xpath>
-        <xpath expr="//td[@id='product']/span[@t-field='line.name']" position="before">
+        <xpath expr="//td[@id='product']/span[@t-field='line.label']" position="before">
             <t t-call="l10n_br_fiscal.report_line_product_code" />
         </xpath>
-        <xpath expr="//td[@id='product']/span[@t-field='line.name']" position="after">
+        <xpath expr="//td[@id='product']/span[@t-field='line.label']" position="after">
             <t t-call="l10n_br_fiscal.report_line_fiscal_details" />
         </xpath>
         <xpath expr="//span[contains(@t-out, 'line.tax_ids')]" position="attributes">
@@ -59,9 +58,11 @@
             expr="//div[@id='total']//t[@t-call='purchase.document_tax_totals']"
             position="after"
         >
-            <t t-if="fiscal_totals" t-call="l10n_br_fiscal.report_fiscal_totals">
-                <t t-set="currency" t-value="o.currency_id" />
-            </t>
+            <t
+                t-if="fiscal_totals"
+                t-call="l10n_br_fiscal.report_fiscal_totals"
+                currency="o.currency_id"
+            />
         </xpath>
     </template>
 </odoo>

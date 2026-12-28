@@ -41,9 +41,14 @@ class PurchaseOrderLine(models.Model):
         related="product_qty",
     )
 
-    uom_id = fields.Many2one(
-        string="Mixin UOM",
-        related="product_uom_id",
+    # Odoo 20.0 warns when a field is both compute and related: the fiscal line
+    # mixin declares a computed currency_id while the purchase order line keeps
+    # the currency of its order, so declare the related field only.
+    currency_id = fields.Many2one(
+        related="order_id.currency_id",
+        depends=["order_id.currency_id"],
+        string="Currency",
+        compute=None,
     )
 
     tax_framework = fields.Selection(

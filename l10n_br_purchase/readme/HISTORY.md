@@ -1,3 +1,7 @@
+## 20.0.1.0.0 (2026-12-28)
+
+- \[MIG\] Migração para a versão 20.
+
 ## 14.0.1.0.0 (2022-06-02)
 
 - Module migration.

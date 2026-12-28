@@ -80,10 +80,10 @@
                 <attribute name="required">not display_type</attribute>
                 <attribute
                     name="context"
-                >{ 'partner_id':parent.partner_id, 'quantity':product_qty, 'uom':product_uom_id, 'company_id': parent.company_id }</attribute>
+                >{ 'partner_id':parent.partner_id, 'quantity':product_qty, 'uom':uom_id, 'company_id': parent.company_id }</attribute>
             </xpath>
             <xpath
-                expr="//field[@name='order_line']/form//field[@name='product_uom_id']"
+                expr="//field[@name='order_line']/form//field[@name='uom_id']"
                 position="attributes"
             >
                 <attribute

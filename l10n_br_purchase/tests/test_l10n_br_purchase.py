@@ -672,7 +672,7 @@ class L10nBrPurchaseBaseTest(TransactionCase):
         """Executable spec of the fiscal fields injection contract: the fiscal
         drivers (operation, tax ids) are injected into the order line views,
         while the C4 census "dead" fiscal computes are pruned out of them."""
-        arch, models = self.po_products._get_view()
+        arch, _view = self.po_products._get_view()
         injected = {el.get("name") for el in arch.findall(".//field")}
         self.assertIn(
             "fiscal_operation_id",
@@ -722,7 +722,7 @@ class L10nBrPurchaseBaseTest(TransactionCase):
             }
         )
         view = self.env.ref("purchase.purchase_order_form")
-        self.env.registry.clear_cache("templates")
+        self.env.transaction.invalidate_ormcache("templates")
 
         def get_order_line_list(user):
             view_data = (
