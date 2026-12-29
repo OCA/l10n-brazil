@@ -36,7 +36,7 @@ class TestNfseNoCorrectionLetter(TransactionCase):
         self.doc.state_edoc = "autorizada"
 
     def test_the_button_is_hidden(self):
-        view = self.env.ref("l10n_br_fiscal.document_form")
+        view = self.env.ref("l10n_br_nfse.nfse_document_form_inherit")
         node = view._get_combined_arch().xpath(
             "//button[@name='action_document_correction']"
         )
@@ -61,7 +61,7 @@ class TestNfseNoCorrectionLetter(TransactionCase):
                     </data>""",
             }
         )
-        view = self.env.ref("l10n_br_fiscal.document_form")
+        view = self.env.ref("l10n_br_nfse.nfse_document_form_inherit")
         node = view._get_combined_arch().xpath(
             "//button[@name='action_document_correction']"
         )
