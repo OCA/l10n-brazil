@@ -170,6 +170,11 @@ class DocumentLine(models.Model):
             ibs_percent = float(gibscbs.gIBSUF.pIBSUF) if gibscbs.gIBSUF.pIBSUF else 0.0
             ibs_value = float(gibscbs.gIBSUF.vIBSUF) if gibscbs.gIBSUF.vIBSUF else 0.0
             ibs_reduction = self._get_imported_rate_reduction(gibscbs.gIBSUF)
+        # From 2027 on the IBS has a municipal part (LC 214/2025 art. 344) and
+        # the line keeps a single IBS: the state plus the municipal one
+        if gibscbs.gIBSMun:
+            ibs_percent = round(ibs_percent + float(gibscbs.gIBSMun.pIBSMun or 0.0), 4)
+            ibs_value = round(ibs_value + float(gibscbs.gIBSMun.vIBSMun or 0.0), 2)
         cbs_percent = cbs_value = cbs_reduction = 0.0
         if gibscbs.gCBS:
             cbs_percent = float(gibscbs.gCBS.pCBS) if gibscbs.gCBS.pCBS else 0.0

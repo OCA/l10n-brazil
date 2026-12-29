@@ -172,7 +172,7 @@ class TestNFeIBSCBS(TransactionCase):
         # each parent gets its own reduction
         self.assertEqual(result.gIBSCBS.gIBSUF.gRed.pRedAliq, "60.0000")
         self.assertEqual(result.gIBSCBS.gCBS.gRed.pRedAliq, "30.0000")
-        # gIBSMun has no pAliqEfet, it is zeroed out whatever pRedAliq
+        # the municipal rate of a 2026 document is zero, so is its pAliqEfet
         self.assertEqual(result.gIBSCBS.gIBSMun.gRed.pRedAliq, "60.0000")
         self.assertEqual(result.gIBSCBS.gIBSMun.gRed.pAliqEfet, "0.0000")
 
@@ -375,6 +375,57 @@ class TestNFeIBSCBS(TransactionCase):
         self.assertEqual(result.gIBSCBS.gIBSMun.gRed.pAliqEfet, "0.0200")
         self.assertEqual(result.gIBSCBS.gIBSUF.vIBSUF, "1.50")
         self.assertEqual(result.gIBSCBS.gIBSMun.vIBSMun, "1.50")
+
+    def test_export_ibscbs_gred_in_2026(self):
+        """Test a reduced IBS keeps the municipal part zeroed in 2026"""
+        line = self._create_ibs_line(
+            ibs_value=3.00, ibs_base=7508.40, ibs_reduction=60.0
+        )
+
+        result = self._export_ibscbs(line)
+        self.assertEqual(result.gIBSCBS.gIBSUF.gRed.pAliqEfet, "0.0400")
+        self.assertEqual(result.gIBSCBS.gIBSMun.gRed.pRedAliq, "60.0000")
+        self.assertEqual(result.gIBSCBS.gIBSMun.gRed.pAliqEfet, "0.0000")
+        self.assertEqual(result.gIBSCBS.gIBSUF.vIBSUF, "3.00")
+        self.assertEqual(result.gIBSCBS.gIBSMun.vIBSMun, "0.00")
+
+    def test_ibscbstot_follows_the_emission_date(self):
+        """Test moving a draft to 2027 updates the totals already computed"""
+        self._create_ibs_line(ibs_value=10.0, ibs_base=10000.0)
+        self.assertEqual(self.document.nfe40_vIBSMun, 0.0)
+
+        self.document.document_date = "2027-03-10 12:00:00"
+        self.assertEqual(self.document.nfe40_vIBSMun, 5.0)
+        self.assertEqual(self.document.nfe40_vIBSUF, 5.0)
+
+    def test_ibscbstot_split_skips_lines_without_gibscbs(self):
+        """Test a credit transfer item does not add to the municipal total"""
+        self.document.document_date = "2027-03-10 12:00:00"
+        self._create_ibs_line(ibs_value=1.0, ibs_base=1000.0)
+        transfer = self._create_line(
+            tax_classification_id=self.env.ref(
+                "l10n_br_fiscal.tax_classification_800002"
+            ).id
+        )
+        transfer.write({"ibs_value": 10.0})
+
+        self.assertEqual(self.document.nfe40_vIBS, 1.0)
+        self.assertEqual(self.document.nfe40_vIBSUF, 0.5)
+        self.assertEqual(self.document.nfe40_vIBSMun, 0.5)
+
+    def test_import_ibscbs_split_in_2027(self):
+        """Test importing a 2027 item adds the municipal IBS back"""
+        self.document.document_date = "2027-03-10 12:00:00"
+        line = self._create_ibs_line(ibs_value=7.51, ibs_base=7508.40)
+        ibscbs = self._export_ibscbs(line)
+
+        vals = {}
+        self.env["l10n_br_fiscal.document.line"]._add_imported_ibscbs_vals(ibscbs, vals)
+        self.assertEqual(vals["ibs_percent"], 0.1)
+        self.assertEqual(vals["ibs_value"], 7.51)
+        self.assertEqual(vals["ibs_base"], 7508.40)
+        tax = self.env["l10n_br_fiscal.tax"].browse(vals["ibs_tax_id"])
+        self.assertEqual(tax.percent_amount, 0.1)
 
     def test_compute_nfe40_ibscbstot_fields_empty(self):
         """Test _compute_nfe40_IBSCBSTot_fields with no lines"""
