@@ -1784,6 +1784,7 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertFalse(bill_lines.purchase_line_id)
         self.assertTrue(order.dfe_line_warning)
 
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_fill_keeps_matching_goods_lines(self):
         supplier = self._supplier()
         optical = self.env["product.product"].create(
@@ -1990,6 +1991,7 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertFalse(bill_lines.purchase_line_id)
         self.assertTrue(order.dfe_line_warning)
 
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_fill_keeps_matching_goods_groups(self):
         supplier = self._supplier()
         optical = self.env["product.product"].create(
@@ -2039,6 +2041,7 @@ class TestDfePurchaseOrder(TransactionCase):
         self.assertEqual(kept.mapped("product_qty"), [1.0, 1.0, 1.0, 1.0])
         self.assertFalse(order.invoice_ids)
 
+    @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_fill_writes_the_note_taxes_on_matching_goods_groups(self):
         icms = self.env.ref("l10n_br_fiscal.tax_icms_18", raise_if_not_found=False)
         pis = self.env.ref("l10n_br_fiscal.tax_pis_0_65", raise_if_not_found=False)
