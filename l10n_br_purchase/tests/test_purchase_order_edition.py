@@ -1,7 +1,7 @@
 # Copyright (C) 2026 - TODAY Akretion
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo.tests import Form, TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, new_test_user, tagged, users
 
 from odoo.addons.l10n_br_fiscal.tests.tools import load_fiscal_fixture_files
 
@@ -38,6 +38,12 @@ class TestPurchaseOrderEdition(TransactionCase):
         # Physical product with NCM 7326.90.90 so ICMS and IPI are mapped.
         cls.product = cls.env.ref("product.product_product_7")
         cls.product.standard_price = 100.0
+        new_test_user(
+            cls.env,
+            login="l10n_br_purchase_edition_user",
+            groups="purchase.group_purchase_user",
+            company_id=cls.company.id,
+        )
         # Ensure the company has a warehouse when stock is installed.
         if "stock.warehouse" in cls.env:
             if not cls.env["stock.warehouse"].search(
@@ -226,3 +232,21 @@ class TestPurchaseOrderEdition(TransactionCase):
             msg="Widget total should match the stored total after edition.",
         )
         self._assert_widget_icms_matches_line(purchase_order)
+
+    @users("l10n_br_purchase_edition_user")
+    def test_fiscal_purchase_order_tax_totals_on_edition_purchase_user(self):
+        self.assertFalse(
+            self.env.user.has_group("l10n_br_fiscal.group_user"),
+            "The purchase user must not receive Fiscal User rights.",
+        )
+        self.test_fiscal_purchase_order_tax_totals_on_edition()
+        # The goods product leaves these catalogs empty, so the edition
+        # above does not read them. The buyer still opens them on the line.
+        for model_name in (
+            "l10n_br_fiscal.service.type",
+            "l10n_br_fiscal.nbs",
+            "l10n_br_fiscal.cest",
+            "l10n_br_fiscal.cst",
+        ):
+            with self.subTest(model=model_name):
+                self.env[model_name].name_search("", limit=1)
