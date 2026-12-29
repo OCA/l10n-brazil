@@ -160,6 +160,11 @@ msgid "DF-e Type"
 msgstr ""
 
 #. module: l10n_br_purchase_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list
+msgid "Date"
+msgstr ""
+
+#. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_document__dfe_bill_block_reason
 msgid "Dfe Bill Block Reason"
 msgstr ""
@@ -167,11 +172,6 @@ msgstr ""
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard__dfe_document_id
 msgid "Dfe Document"
-msgstr ""
-
-#. module: l10n_br_purchase_dfe
-#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list
-msgid "Date"
 msgstr ""
 
 #. module: l10n_br_purchase_dfe
@@ -240,6 +240,12 @@ msgid "ID"
 msgstr ""
 
 #. module: l10n_br_purchase_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list
+#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.purchase_order_form_dfe
+msgid "Import DF-e"
+msgstr ""
+
+#. module: l10n_br_purchase_dfe
 #: model:ir.model,name:l10n_br_purchase_dfe.model_l10n_br_fiscal_document_import_wizard
 msgid "Import Document Wizard"
 msgstr ""
@@ -247,18 +253,6 @@ msgstr ""
 #. module: l10n_br_purchase_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.document_import_wizard_form_purchase
 msgid "Import Purchase Order"
-msgstr ""
-
-#. module: l10n_br_purchase_dfe
-#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list
-#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.purchase_order_form_dfe
-msgid "Import DF-e"
-msgstr ""
-
-#. module: l10n_br_purchase_dfe
-#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list
-#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.purchase_order_form_dfe
-msgid "Import Vendor Bill"
 msgstr ""
 
 #. module: l10n_br_purchase_dfe
@@ -401,11 +395,6 @@ msgid "Purchase Block Reason"
 msgstr ""
 
 #. module: l10n_br_purchase_dfe
-#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list
-msgid "Reason"
-msgstr ""
-
-#. module: l10n_br_purchase_dfe
 #. odoo-python
 #: code:addons/l10n_br_purchase_dfe/models/dfe_document.py:0
 #: model:ir.model,name:l10n_br_purchase_dfe.model_purchase_order
@@ -445,6 +434,11 @@ msgstr ""
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields,field_description:l10n_br_purchase_dfe.field_l10n_br_fiscal_dfe_purchase_wizard_line__quantity
 msgid "Quantity"
+msgstr ""
+
+#. module: l10n_br_purchase_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_purchase_candidate_list
+msgid "Reason"
 msgstr ""
 
 #. module: l10n_br_purchase_dfe
