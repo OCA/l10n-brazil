@@ -154,6 +154,16 @@ class DfeDocument(models.Model):
             }
         return False
 
+    def action_preview_pdf_for_purchase(self):
+        """Open this document PDF from the purchase candidate list."""
+        self.ensure_one()
+        order = self.env["purchase.order"].browse(
+            self.env.context.get("purchase_order_id")
+        )
+        if order:
+            return order._preview_dfe_pdf(self)
+        return self.make_pdf()
+
     def action_import_vendor_bill_for_purchase(self):
         """Import this document as the vendor bill of the purchase order."""
         self.ensure_one()
