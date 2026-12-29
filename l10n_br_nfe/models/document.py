@@ -1216,8 +1216,27 @@ class NFe(spec_models.StackedModel):
             # module l10n_br_account_nfe
             # stacked m2o
             vals.update(new_value)
+        elif comodel._name == "res.partner" and not self._has_partner_identity(
+            new_value
+        ):
+            # Some issuers emit an empty self-closing tag (e.g. <transporta/>
+            # with no CNPJ/CPF/xNome at all) instead of omitting the element.
+            # There is no data to create or match a partner from, so leave
+            # the many2one unset rather than failing on the mandatory name.
+            return
         else:
             super()._build_many2one(comodel, vals, new_value, key, value, path)
+
+    @api.model
+    def _has_partner_identity(self, new_value):
+        """Whether new_value carries any data a res.partner could be built from."""
+        return bool(
+            new_value.get("nfe40_CNPJ")
+            or new_value.get("nfe40_CPF")
+            or new_value.get("nfe40_xNome")
+            or new_value.get("name")
+            or new_value.get("legal_name")
+        )
 
     ################################
     # Business Model Methods
