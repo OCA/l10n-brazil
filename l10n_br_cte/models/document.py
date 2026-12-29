@@ -892,8 +892,8 @@ class CTe(spec_models.StackedModel):
         """Date that decides the yearly rule of the CT-e: the local issue date.
 
         Uses the same timezone as the exported dhEmi (context_timestamp), so a
-        CT-e issued at 22:00 of 2026-12-31 in Sao Paulo (2027-01-01 in UTC)
-        follows the 2026 rule. The server clock is only a fallback for drafts
+        CT-e issued at 22:00 of 2027-02-28 in Sao Paulo (2027-03-01 in UTC)
+        follows the February rule. The server clock is only a fallback for drafts
         without an issue date.
         """
         self.ensure_one()
@@ -928,7 +928,7 @@ class CTe(spec_models.StackedModel):
     )
     @api.depends_context("tz")
     def _compute_cte40_vprest_totals(self):
-        """vTPrest without IBS/CBS; vTotDFe adds them from 2027 (NT 2026.004 v1.01)."""
+        """vTPrest without IBS/CBS; vTotDFe adds them from 2027-03-01 (NT 2027.001)."""
         for record in self:
             currency = record.brl_currency_id or record.currency_id
             net_amount = (

@@ -106,5 +106,5 @@ CTE_CST = [
     ("01", "01 - Simples Nacional"),
 ]
 
-# NT CT-e 2026.004 v1.01: vTotDFe adds IBS and CBS from this issue date (dhEmi) on
-CTE_IBSCBS_IN_VTOTDFE_DATE = date(2027, 1, 1)
+# NT CT-e 2027.001: vTotDFe adds IBS and CBS from this issue date (dhEmi) on
+CTE_IBSCBS_IN_VTOTDFE_DATE = date(2027, 3, 1)
