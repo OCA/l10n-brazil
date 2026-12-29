@@ -71,8 +71,8 @@ class PurchaseOrder(models.Model):
         """Grant XML import rights when optional modules are already installed.
 
         ``post_init_hook`` runs only when this module is installed. NF-e,
-        CT-e, MDF-e and invoice commission can arrive later, so the same
-        grant runs once the registry is complete.
+        CT-e, MDF-e, invoice commission and payment orders can arrive
+        later, so the same grant runs once the registry is complete.
         """
         res = super()._register_hook()
         ensure_purchase_user_nfe_access(self.env)

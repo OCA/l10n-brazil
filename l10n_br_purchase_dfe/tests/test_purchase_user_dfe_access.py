@@ -204,6 +204,11 @@ class TestPurchaseUserDfeAccess(TransactionCase):
         if "commission" in env:
             env["commission"].check_access("read")
 
+    def test_purchase_user_can_read_payment_lines(self):
+        if "account.payment.line" not in self.env:
+            self.skipTest("account_payment_order is not installed")
+        self._purchase_env()["account.payment.line"].check_access("read")
+
     @mute_logger("odoo.addons.l10n_br_fiscal.wizards.document_import_wizard")
     def test_purchase_user_can_import_the_vendor_bill_from_the_xml(self):
         nfe = self.env["ir.module.module"].search(

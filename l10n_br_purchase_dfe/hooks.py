@@ -9,6 +9,8 @@ XML download partners of those modules, and the NF-e payment detail
 ``nfe.40.detpag`` is created while the vendor bill is imported.
 ``account_commission_oca`` is also optional. The vendor bill form then
 reads invoice line agents and the commission assigned to them.
+``account_payment_order`` is optional too. The same form reads payment
+lines when that module is installed.
 """
 
 # Fiscal User is the group that currently holds create on these models.
@@ -25,6 +27,10 @@ _INVOICE_COMMISSION_MODELS = (
     "commission",
     "commission.section",
 )
+
+# The vendor bill Form reads payment lines when payment orders are installed.
+# Accounting / Read-only already holds that read right.
+_PAYMENT_ORDER_MODELS = ("account.payment.line",)
 
 
 def _upsert_purchase_user_access(access_model, group, model, values):
@@ -100,6 +106,13 @@ def _ensure_purchase_user_commission_access(env, group, access_model):
         _copy_group_access(env, group, invoice_group, model_name, access_model)
 
 
+def _ensure_purchase_user_payment_access(env, group, access_model):
+    """Grant the read right used when the vendor bill form shows payment lines."""
+    readonly_group = env.ref("account.group_account_readonly", raise_if_not_found=False)
+    for model_name in _PAYMENT_ORDER_MODELS:
+        _copy_group_access(env, group, readonly_group, model_name, access_model)
+
+
 def ensure_purchase_user_nfe_access(env):
     """Grant purchase users the optional rights used by XML import."""
     group = env.ref("purchase.group_purchase_user", raise_if_not_found=False)
@@ -111,6 +124,7 @@ def ensure_purchase_user_nfe_access(env):
         _ensure_purchase_user_nfe_schema_access(env, group, nfe_group, access_model)
     _ensure_purchase_user_autxml_access(env, group, access_model)
     _ensure_purchase_user_commission_access(env, group, access_model)
+    _ensure_purchase_user_payment_access(env, group, access_model)
 
 
 def post_init_hook(env):
