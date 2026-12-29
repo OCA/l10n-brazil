@@ -68,11 +68,11 @@ class PurchaseOrder(models.Model):
     )
 
     def _register_hook(self):
-        """Grant XML import rights when NF-e, CT-e or MDF-e is already installed.
+        """Grant XML import rights when optional modules are already installed.
 
-        ``post_init_hook`` runs only when this module is installed. Those
-        modules can arrive later, so the same grant runs once the registry
-        is complete.
+        ``post_init_hook`` runs only when this module is installed. NF-e,
+        CT-e, MDF-e and invoice commission can arrive later, so the same
+        grant runs once the registry is complete.
         """
         res = super()._register_hook()
         ensure_purchase_user_nfe_access(self.env)
