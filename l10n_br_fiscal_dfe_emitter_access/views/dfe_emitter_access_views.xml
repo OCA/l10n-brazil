@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+    License AGPL-3 or later (http://www.gnu.org/licenses/agpl)
+-->
+<odoo>
+    <record id="view_dfe_emitter_access_group_list" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal_dfe.emitter.access.group.list</field>
+        <field name="model">l10n_br_fiscal_dfe.emitter.access.group</field>
+        <field name="arch" type="xml">
+            <list string="DF-e Access Groups">
+                <field name="name" />
+                <field name="user_ids" widget="many2many_tags" />
+                <field name="group_ids" widget="many2many_tags" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dfe_emitter_access_group_form" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal_dfe.emitter.access.group.form</field>
+        <field name="model">l10n_br_fiscal_dfe.emitter.access.group</field>
+        <field name="arch" type="xml">
+            <form string="DF-e Access Group">
+                <sheet>
+                    <group>
+                        <field name="name" />
+                        <field
+                            name="user_ids"
+                            widget="many2many_tags"
+                            options="{'no_create': True}"
+                        />
+                        <field
+                            name="group_ids"
+                            widget="many2many_tags"
+                            options="{'no_create': True}"
+                        />
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="partner_id" />
+                            <field name="vat" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dfe_emitter_access_group_search" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal_dfe.emitter.access.group.search</field>
+        <field name="model">l10n_br_fiscal_dfe.emitter.access.group</field>
+        <field name="arch" type="xml">
+            <search string="DF-e Access Groups">
+                <field name="name" />
+                <field name="user_ids" />
+                <field name="group_ids" />
+                <field name="line_ids" />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dfe_emitter_access" model="ir.actions.act_window">
+        <field name="name">DF-e Access Groups</field>
+        <field name="res_model">l10n_br_fiscal_dfe.emitter.access.group</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dfe_emitter_access_group_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Allow users or user groups to see DF-e documents from specific
+                issuers
+            </p>
+            <p>
+                Issuers that are not listed on any group stay visible to every
+                user of the allowed companies. An issuer listed on a group is
+                visible only to the users listed on that group and to members
+                of the selected user groups.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_dfe_emitter_access"
+        name="DF-e Access Groups"
+        action="action_dfe_emitter_access"
+        parent="l10n_br_fiscal.configuration_menu"
+        groups="l10n_br_fiscal.group_manager"
+        sequence="20"
+    />
+</odoo>
