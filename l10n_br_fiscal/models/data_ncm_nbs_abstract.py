@@ -160,10 +160,8 @@ class DataNcmNbsAbstract(models.AbstractModel):
         today = fields.date.today()
         data_max = today - timedelta(days=config_date)
 
-        all_records = self.env[self._name].search([])
-
-        not_estimated = all_records.filtered(
-            lambda r: r.product_tmpl_qty > 0 and not r.tax_estimate_ids
+        not_estimated = self.env[self._name].search(
+            [("product_tmpl_ids", "!=", False), ("tax_estimate_ids", "=", False)]
         )
 
         query = f"""
