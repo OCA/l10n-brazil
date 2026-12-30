@@ -19,6 +19,11 @@ msgid "<span class=\"o_stat_text\">Invoice</span>"
 msgstr ""
 
 #. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "Acknowledgement"
+msgstr ""
+
+#. module: l10n_br_nfe_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.nfe_dfe_document_tree
 msgid "Amount"
 msgstr ""
@@ -59,6 +64,11 @@ msgstr ""
 #. module: l10n_br_nfe_dfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe_dfe.selection__l10n_br_fiscal_dfe_document__manifestation_status__confirmado
 msgid "Confirmada operação"
+msgstr ""
+
+#. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "Confirmation"
 msgstr ""
 
 #. module: l10n_br_nfe_dfe
@@ -203,6 +213,11 @@ msgid "Next Query"
 msgstr ""
 
 #. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "No Manifestation"
+msgstr ""
+
+#. module: l10n_br_nfe_dfe
 #. odoo-python
 #: code:addons/l10n_br_nfe_dfe/models/dfe_document.py:0
 msgid "No complete DF-e found."
@@ -211,6 +226,11 @@ msgstr ""
 #. module: l10n_br_nfe_dfe
 #: model:ir.model.fields.selection,name:l10n_br_nfe_dfe.selection__l10n_br_fiscal_dfe_document__manifestation_status__nao_realizado
 msgid "Não realizado"
+msgstr ""
+
+#. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "Operation Not Performed"
 msgstr ""
 
 #. module: l10n_br_nfe_dfe
@@ -263,6 +283,11 @@ msgstr ""
 #. module: l10n_br_nfe_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.nfe_dfe_document_tree
 msgid "Type"
+msgstr ""
+
+#. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "Unknown Operation"
 msgstr ""
 
 #. module: l10n_br_nfe_dfe
