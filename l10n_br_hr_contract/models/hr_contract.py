@@ -89,20 +89,6 @@ class HrContract(models.Model):
         related="resignation_cause_id.code",
     )
 
-    @api.onchange("job_id")
-    def set_job_in_employee(self):
-        """
-        Definir o campo função no funcionário.
-        Caso o funcionário venha a ter um segundo contrato, popular o campo
-        no employee. Caso tenha uma alteração contratual, popular o campo
-        """
-        for record in self:
-            if record.employee_id:
-                if not record.job_id == record.employee_id.job_id:
-                    record.employee_id.with_context(alteracaocontratual=True).write(
-                        {"job_id": record.job_id.id}
-                    )
-
     @api.model_create_multi
     def create(self, vals_list):
         res = super().create(vals_list)
@@ -111,3 +97,23 @@ class HrContract(models.Model):
                 employee = self.env["hr.employee"].browse(vals.get("employee_id"))
                 employee.department_id = vals.get("department_id")
         return res
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "job_id" in vals:
+            self._sync_employee_job()
+        return res
+
+    def _sync_employee_job(self):
+        """
+        Alteração contratual: levar o novo cargo do contrato em andamento para o
+        funcionário. O core só faz isso quando o contrato passa a "open".
+        """
+        for record in self:
+            if (
+                record.state == "open"
+                and record.employee_id
+                and record.job_id
+                and record.job_id != record.employee_id.job_id
+            ):
+                record.employee_id.sudo().write({"job_id": record.job_id.id})
