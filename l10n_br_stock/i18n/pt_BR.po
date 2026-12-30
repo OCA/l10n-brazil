@@ -76,21 +76,7 @@ msgstr "Transferência"
 msgid "Used in fiscal documents"
 msgstr "Usado nos documentos fiscais"
 
-#~ msgid "CNPJ/CPF"
-#~ msgstr "CNPJ/CPF"
 
 #, python-format
-#~ msgid "Loading l10n_br_stock warehouse external ids..."
-#~ msgstr "Carregando l10n_br_stock ids externos do armazém..."
 
-#~ msgid "Display Name"
-#~ msgstr "Nome Exibido"
 
-#~ msgid "Inscr. Estadual"
-#~ msgstr "Inscr. Estadual"
-
-#~ msgid "Inscrição Estadual"
-#~ msgstr "Inscrição Estadual"
-
-#~ msgid "Razão Social"
-#~ msgstr "Razão Social"
