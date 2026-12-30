@@ -587,9 +587,17 @@ class Tax(models.Model):
                     difal_icms_base / (1 - ((icms_dest_perc + icmsfcp_perc) / 100))
                 )
 
-            # Difal - Value (Conv. ICMS 236/2021, cl. 2, par. 1)
-            difal_value = currency.round(
-                difal_icms_base * ((icms_dest_perc - icms_origin_perc) / 100)
+            # Difal - Value (NT 2020.005, rule NA15-10; Conv. ICMS 236/2021,
+            # cl. 2): the destination ICMS on the possibly grossed up base,
+            # less the interstate ICMS on the operation base. The subtrahend
+            # is the ICMS base times the interstate rate, not the computed
+            # ICMS value (which differs under a reduction or relief). The
+            # result is split by the destination share below; a negative
+            # result is reported as 0.00.
+            difal_value = max(
+                difal_icms_base * (icms_dest_perc / 100)
+                - tax_dict.get("base", 0.0) * (icms_origin_perc / 100),
+                0.00,
             )
 
             # Without a destination internal rule there is no DIFAL to charge
@@ -609,12 +617,12 @@ class Tax(models.Model):
                 else:
                     tax_dict.update(ICMS_DIFAL_PARTITION[2016])
 
-            difal_share_origin = tax_dict.get("difal_origin_perc")
-
             difal_share_dest = tax_dict.get("difal_dest_perc")
 
-            difal_origin_value = currency.round(difal_value * difal_share_origin / 100)
             difal_dest_value = currency.round(difal_value * difal_share_dest / 100)
+            difal_origin_value = currency.round(
+                max(difal_value - difal_dest_value, 0.00)
+            )
 
             tax_dict.update(
                 {
