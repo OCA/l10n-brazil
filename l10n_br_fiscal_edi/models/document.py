@@ -576,6 +576,7 @@ class Document(models.Model):
 
     def _before_document_validate(self):
         self._document_date()
+        self.fiscal_line_ids._refresh_replaced_taxes()
         self._document_number()
         self._copy_operation_comments()
         self._document_comment()

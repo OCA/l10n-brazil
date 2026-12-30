@@ -387,10 +387,7 @@ class TestInvoiceRefund(AccountMoveBRCommon):
         refund.edoc_refund_credit_type = "04"
         self.assertEqual(refund.fiscal_document_id.edoc_refund_credit_type, "04")
 
-    def test_refund_keeps_tax_of_the_invoice_date(self):
-        """The return of an invoice older than the replacement of a tax."""
-        old_tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
-        old_tax.replaced_on = "2020-01-01"
+    def _create_invoice_with_replaced_tax(self, document_date=False):
         operation = self.env.ref("l10n_br_fiscal.fo_venda")
         (operation | operation.return_fiscal_operation_id).line_ids.write(
             {
@@ -399,14 +396,14 @@ class TestInvoiceRefund(AccountMoveBRCommon):
                 ).id
             }
         )
-        invoice = self.env["account.move"].create(
+        return self.env["account.move"].create(
             {
                 "move_type": "out_invoice",
                 "partner_id": self.env.ref("l10n_br_base.res_partner_cliente1_sp").id,
                 "journal_id": self.refund_journal.id,
                 "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
                 "document_serie_id": self.empresa_lc_document_55_serie_1.id,
-                "document_date": "2019-12-15",
+                "document_date": document_date,
                 "fiscal_operation_id": operation.id,
                 "invoice_line_ids": [
                     (
@@ -424,6 +421,12 @@ class TestInvoiceRefund(AccountMoveBRCommon):
                 ],
             }
         )
+
+    def test_refund_keeps_tax_of_the_invoice_date(self):
+        """The return of an invoice older than the replacement of a tax."""
+        old_tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        old_tax.replaced_on = "2020-01-01"
+        invoice = self._create_invoice_with_replaced_tax("2019-12-15")
         self.assertEqual(invoice.invoice_line_ids.cbs_tax_id, old_tax)
         invoice.action_post()
         reversal = (
@@ -434,3 +437,19 @@ class TestInvoiceRefund(AccountMoveBRCommon):
         )
         refund = self.env["account.move"].browse(reversal["res_id"])
         self.assertEqual(refund.invoice_line_ids.cbs_tax_id, old_tax)
+
+    def test_draft_confirmed_after_the_replacement(self):
+        """The date of the document is only set on the confirmation."""
+        old_tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        old_tax.replaced_on = "2099-01-01"
+        invoice = self._create_invoice_with_replaced_tax()
+        line = invoice.invoice_line_ids
+        self.assertEqual(line.cbs_tax_id, old_tax)
+        total = invoice.amount_total
+        old_tax.replaced_on = "2020-01-01"
+        invoice.action_post()
+        self.assertEqual(line.cbs_tax_id, old_tax.replaced_by_id)
+        self.assertAlmostEqual(line.cbs_value, line.cbs_base * 0.104, 2)
+        cbs_items = invoice.line_ids.filtered(lambda item: "CBS" in (item.name or ""))
+        self.assertAlmostEqual(abs(sum(cbs_items.mapped("balance"))), line.cbs_value, 2)
+        self.assertEqual(invoice.amount_total, total)

@@ -543,6 +543,7 @@ class Document(models.Model):
     def action_document_confirm(self):
         """Open the fiscal document, changing its state to 'open'"""
         self._check_document_split()
+        self.fiscal_line_ids._refresh_replaced_taxes()
         self.write({"state_edoc": DOCUMENT_STATE_OPEN})
 
     def action_document_back2draft(self):

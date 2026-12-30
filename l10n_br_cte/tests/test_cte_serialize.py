@@ -66,13 +66,13 @@ class TestCTeSerialize(TransactionCase):
         for line in cte.fiscal_line_ids:
             line.price_unit = 100
         cte.fiscal_line_ids.cfop_id = cte.env.ref("l10n_br_fiscal.cfop_5352")
-        # the demo data may be loaded after the rate of 2027 is in force
-        cte.fiscal_line_ids.cbs_tax_id = cte.env.ref("l10n_br_fiscal.tax_cbs_0_9")
 
         cte.action_document_confirm()
         cte.document_date = datetime.strptime(
             "2020-01-01T11:00:00", "%Y-%m-%dT%H:%M:%S"
         )
+        # the CTe was confirmed with the rate of today
+        cte.fiscal_line_ids.cbs_tax_id = cte.env.ref("l10n_br_fiscal.tax_cbs_0_9")
         cte.cte40_cCT = "57000111"
 
         if cte.cte40_modal == "01":
