@@ -30,7 +30,7 @@ LAYOUT_VERSIONS = {
 
 MAX_REGISTER_NAME = 40
 
-EDITABLE_ON_DRAFT = "{'readonly': [('state', 'not in', ['draft'])]}"
+EDITABLE_ON_DRAFT = "state not in ('draft',)"
 
 
 class SpedMixin(models.AbstractModel):
@@ -261,7 +261,7 @@ class SpedMixin(models.AbstractModel):
             elif field.type in ("one2many", "many2many", "text", "html"):
                 field_tag = E.field(
                     name=fname,
-                    attrs=EDITABLE_ON_DRAFT,
+                    readonly=EDITABLE_ON_DRAFT,
                     context="{'default_declaration_id': declaration_id}",
                 )
                 if field.type == "one2many":
@@ -321,7 +321,7 @@ class SpedMixin(models.AbstractModel):
             elif fname.isupper():
                 # alternate between left and right inner groups
                 target = left_group if toggle else right_group
-                target.append(E.field(name=fname, attrs=EDITABLE_ON_DRAFT))
+                target.append(E.field(name=fname, readonly=EDITABLE_ON_DRAFT))
                 toggle = not toggle
 
         # Assemble the sheet: header group first, then wide fields below
@@ -347,11 +347,7 @@ class SpedMixin(models.AbstractModel):
         group.append(
             E.field(
                 name="declaration_id",
-                attrs=(
-                    "{'readonly': "
-                    "[('state', 'not in', ['draft']), "
-                    "('declaration_id', '!=', False)]}"
-                ),
+                readonly="state not in ('draft',) and declaration_id",
                 invisible="1" if inline else "0",
             )
         )
