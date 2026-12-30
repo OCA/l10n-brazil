@@ -70,6 +70,14 @@ invoice report and on the payment page. Nothing else changes.
 A Pix key must exist on the bank account, otherwise Odoo falls back to
 the next available QR method and reports why.
 
+Changelog
+=========
+
+20.0.1.0.0 (2026-12-30)
+-----------------------
+
+- [MIG] Migração para a versão 20.
+
 Bug Tracker
 ===========
 

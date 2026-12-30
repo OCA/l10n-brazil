@@ -20,7 +20,7 @@ class TestPixQrCodeEmv(TransactionCase):
         )
         cls.bank_account = cls.env["res.partner.bank"].create(
             {
-                "acc_number": "12345-6",
+                "account_number": "12345-6",
                 "partner_id": cls.partner.id,
             }
         )
@@ -127,7 +127,7 @@ class TestPixQrCodeEmv(TransactionCase):
             }
         )
         account = self.env["res.partner.bank"].create(
-            {"acc_number": "US-1", "partner_id": foreign.id}
+            {"account_number": "US-1", "partner_id": foreign.id}
         )
         self.assertEqual(account._get_merchant_account_info(), (None, None))
         self.assertEqual(account._get_merchant_category_code(), "0000")
@@ -138,7 +138,7 @@ class TestPixQrCodeEmv(TransactionCase):
         )
         self.assertEqual(vals[5], (54, 745.1))
         self.assertIn(
-            "Missing Proxy Value",
+            "Missing Identifier Value",
             account._check_for_qr_code_errors(
                 "emv_qr", 745.10, self.brl, self.debtor, None, None
             ),

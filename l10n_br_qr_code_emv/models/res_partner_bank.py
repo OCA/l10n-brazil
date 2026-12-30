@@ -94,7 +94,7 @@ class ResPartnerBank(models.Model):
             return self.env._(
                 "The bank account %(account)s has no Pix key. Register one "
                 "under the partner's Pix Keys and link it to this account.",
-                account=self.acc_number,
+                account=self.account_number,
             )
         if not self.partner_id.city:
             return self.env._("Missing Merchant City.")
