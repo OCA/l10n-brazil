@@ -443,6 +443,8 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             previous_icms = self.filtered(
                 lambda line: line.icms_tax_id or line.icmssn_tax_id
             )
+        if "fiscal_tax_ids" in vals:
+            self._clear_stale_imported_withholding_fields(vals)
         res = super().write(vals)
         previous_icms._clear_icms_cst_if_untaxed()
 
@@ -683,6 +685,66 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             lambda tax: tax.tax_group_id.tax_withholding
             and tax.tax_domain not in imported_values
         )
+
+    def _get_fiscal_tax_ids_after_commands(self, commands):
+        self.ensure_one()
+        tax_ids = set(self.fiscal_tax_ids.ids)
+        for command in commands:
+            code = command[0]
+            if code == Command.SET:
+                tax_ids = set(command[2])
+            elif code == Command.CLEAR:
+                tax_ids.clear()
+            elif code in (Command.UNLINK, Command.DELETE):
+                tax_ids.discard(command[1])
+            elif code == Command.LINK:
+                tax_ids.add(command[1])
+        return self.env["l10n_br_fiscal.tax"].browse(tax_ids)
+
+    def _get_stale_imported_withholding_fields(self, remaining_taxes):
+        """Return the per-tax fields to clear on an imported line.
+
+        A withholding tax not declared by the file is selected through
+        fiscal_tax_ids and mirrored into its per-tax field so a recompute of
+        fiscal_tax_ids keeps it. Once removed from fiscal_tax_ids, that mirror
+        would bring the withholding back, so the field must be cleared.
+        """
+        self.ensure_one()
+        imported_values = self._get_imported_tax_values()
+        if imported_values is None:
+            return []
+        stale_fields = []
+        for field in FISCAL_TAX_ID_FIELDS:
+            tax = self[field]
+            if (
+                tax
+                and tax.tax_group_id.tax_withholding
+                and tax not in remaining_taxes
+                and tax.tax_domain not in imported_values
+            ):
+                stale_fields.append(field)
+        return stale_fields
+
+    def _clear_stale_imported_withholding_fields(self, vals):
+        """Clear mirrored withholding fields removed through fiscal_tax_ids.
+
+        Done before the write so the removal sticks even when another field of
+        the same write triggers a recompute of fiscal_tax_ids, which would
+        otherwise rebuild the withholding from its still set tax field.
+        """
+        for line in self.filtered(lambda line: line._is_imported()):
+            remaining_taxes = line._get_fiscal_tax_ids_after_commands(
+                vals["fiscal_tax_ids"]
+            )
+            stale_fields = {
+                field: False
+                for field in line._get_stale_imported_withholding_fields(
+                    remaining_taxes
+                )
+                if field not in vals
+            }
+            if stale_fields:
+                line.write(stale_fields)
 
     def _prepare_imported_tax_fields(self, tax_groups):
         """Return the tax fields an imported line must carry.
