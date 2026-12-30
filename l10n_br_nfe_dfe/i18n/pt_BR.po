@@ -22,6 +22,11 @@ msgid "<span class=\"o_stat_text\">Invoice</span>"
 msgstr "<span class=\"o_stat_text\">Fatura</span>"
 
 #. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "Acknowledgement"
+msgstr ""
+
+#. module: l10n_br_nfe_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.nfe_dfe_document_tree
 msgid "Amount"
 msgstr "Valor"
@@ -65,6 +70,11 @@ msgstr "Empresas"
 #: model:ir.model.fields.selection,name:l10n_br_nfe_dfe.selection__l10n_br_fiscal_dfe_document__manifestation_status__confirmado
 msgid "Confirmada operação"
 msgstr "Confirmada operação"
+
+#. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "Confirmation"
+msgstr ""
 
 #. module: l10n_br_nfe_dfe
 #: model:ir.actions.server,name:l10n_br_nfe_dfe.ir_cron_search_dfe_documents_ir_actions_server
@@ -208,6 +218,11 @@ msgid "Next Query"
 msgstr "Próxima Consulta"
 
 #. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "No Manifestation"
+msgstr ""
+
+#. module: l10n_br_nfe_dfe
 #. odoo-python
 #: code:addons/l10n_br_nfe_dfe/models/dfe_document.py:0
 msgid "No complete DF-e found."
@@ -217,6 +232,11 @@ msgstr "Nenhum DF-e completo encontrado."
 #: model:ir.model.fields.selection,name:l10n_br_nfe_dfe.selection__l10n_br_fiscal_dfe_document__manifestation_status__nao_realizado
 msgid "Não realizado"
 msgstr "Não realizado"
+
+#. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "Operation Not Performed"
+msgstr ""
 
 #. module: l10n_br_nfe_dfe
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.nfe_dfe_document_tree
@@ -269,6 +289,11 @@ msgstr "Sucesso"
 #: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.nfe_dfe_document_tree
 msgid "Type"
 msgstr "Tipo"
+
+#. module: l10n_br_nfe_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_nfe_dfe.l10n_br_fiscal_dfe_document_search_nfe
+msgid "Unknown Operation"
+msgstr ""
 
 #. module: l10n_br_nfe_dfe
 #: model:ir.model,name:l10n_br_nfe_dfe.model_nfe_recipient_manifestation_event_wizard
