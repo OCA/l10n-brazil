@@ -63,7 +63,6 @@ from odoo.addons.spec_driven_model.models import spec_models
 from ..constants.cte import (
     CTE_CST,
     CTE_ENVIRONMENTS,
-    CTE_IBSCBS_IN_VTOTDFE_DATE,
     CTE_ICMS_SELECTION,
     CTE_INDIETOMA,
     CTE_INDIETOMA_DEFAULT,
@@ -910,8 +909,8 @@ class CTe(spec_models.StackedModel):
             .sudo()
             .get_param("l10n_br_cte.ibscbs_in_vtotdfe_date")
         )
-        return self._get_cte_reference_date() >= (
-            fields.Date.to_date(start_date) or CTE_IBSCBS_IN_VTOTDFE_DATE
+        return bool(start_date) and (
+            self._get_cte_reference_date() >= fields.Date.to_date(start_date)
         )
 
     def _get_cte_ibscbs_in_amount_total(self):
