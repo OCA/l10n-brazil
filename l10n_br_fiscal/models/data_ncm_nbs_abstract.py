@@ -190,9 +190,14 @@ class DataNcmNbsAbstract(models.AbstractModel):
 
         for record in not_estimated + record_past_estimated:
             try:
-                record.action_ibpt_inquiry()
+                with self.env.cr.savepoint():
+                    record.action_ibpt_inquiry()
             except Exception:
-                continue
+                _logger.exception(
+                    "Failed IBPT estimate update for %s (id=%s)",
+                    object_name,
+                    record.id,
+                )
 
         _logger.info(
             self.env._(
