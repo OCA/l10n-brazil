@@ -270,3 +270,46 @@ class NFeImportTest(TransactionCase):
         document.fiscal_line_ids[0].product_id = False
         with self.assertRaises(UserError):
             document._check_document_import()
+
+    def test_import_in_nfe_ibs_cbs_unknown_rate(self):
+        """CBS at a rate without fiscal tax: the amount due is still the NF-e
+        total. The IBS of the state and of the city are added up."""
+        file_path = os.path.join(
+            l10n_br_account_nfe.__path__[0],
+            "tests",
+            "nfe",
+            "35231149647316000169550010000661061151600085-nfe.xml",
+        )
+        with open(file_path, encoding="utf-8") as file:
+            xml = file.read()
+        xml = xml.replace("<pCBS>0.90</pCBS>", "<pCBS>10.33</pCBS>")
+        for old, new in (
+            ("<vCBS>36.59</vCBS>", "<vCBS>419.99</vCBS>"),
+            ("<vCBS>30.95</vCBS>", "<vCBS>355.27</vCBS>"),
+            ("<vCBS>24.76</vCBS>", "<vCBS>284.21</vCBS>"),
+            ("<vCBS>15.48</vCBS>", "<vCBS>177.64</vCBS>"),
+            ("<pIBSUF>0.10</pIBSUF>", "<pIBSUF>0.05</pIBSUF>"),
+            ("<vIBSUF>4.07</vIBSUF>", "<vIBSUF>2.04</vIBSUF>"),
+            ("<pIBSMun>0.00</pIBSMun>", "<pIBSMun>0.05</pIBSMun>"),
+            ("<vIBSMun>0.00</vIBSMun>", "<vIBSMun>2.03</vIBSMun>"),
+        ):
+            self.assertIn(old, xml)
+            xml = xml.replace(old, new, 1)
+        # without the installments the amount due comes from the lines
+        xml = xml[: xml.index("<cobr>")] + xml[xml.index("</cobr>") + 7 :]
+
+        wizard = self.env["l10n_br_fiscal.document.import.wizard"].create({})
+        with Form(wizard) as import_form:
+            import_form.file = base64.b64encode(xml.encode())
+            import_form.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
+            import_form.allow_product_creation = True
+        action = wizard.action_import_and_open_move()
+        move = self.env["account.move"].browse(action["res_id"])
+
+        line = move.invoice_line_ids[0]
+        self.assertFalse(line.cbs_tax_id)
+        self.assertAlmostEqual(line.cbs_value, 419.99, places=2)
+        self.assertEqual(line.ibs_tax_id, self.env.ref("l10n_br_fiscal.tax_ibs_0_1"))
+        self.assertAlmostEqual(line.ibs_value, 4.07, places=2)
+        self.assertAlmostEqual(move.amount_total, 12108.10, places=2)
+        self.assertAlmostEqual(sum(move.due_line_ids.mapped("credit")), 12108.10, 2)

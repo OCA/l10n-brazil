@@ -616,6 +616,14 @@ class FiscalDocumentLineMixin(models.AbstractModel):
             tax_group = self[tax_field].tax_group_id or tax_groups.get(
                 tax_domain, empty_group
             )
+            if (
+                tax_domain in (TAX_DOMAIN_IBS, TAX_DOMAIN_CBS)
+                and tax_group.tax_include
+                and not self[tax_field]
+            ):
+                # No tax with the rate of the file: there is no tax line in the
+                # invoice to receive the value, so it stays in the product line.
+                continue
             if tax_group.tax_withholding:
                 amount_withholding += tax_value
             elif tax_group.tax_include:
