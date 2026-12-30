@@ -83,6 +83,7 @@ class TestTaxReplacement(TransactionCase):
             ("2028-02-01", cbs_2028),
         ):
             self.assertEqual(cbs_2026._get_tax_at(date), expected)
+            self.assertEqual(cbs_2028._get_tax_at(date), expected)
 
     def test_replacement_cycle(self):
         with self.assertRaises(ValidationError):

@@ -135,6 +135,12 @@ class FiscalDocumentLine(models.Model):
         origin = self.account_line_ids.move_id.reversed_entry_id[:1]
         return origin.document_date or super()._get_fiscal_reference_date()
 
+    def _write_replaced_taxes(self, vals):
+        # by the invoice line, to update the journal items as well
+        if not self.account_line_ids:
+            return super()._write_replaced_taxes(vals)
+        return self.account_line_ids.write(vals)
+
     def _records_from_account(self):
         account_flag = self._context.get("create_from_account")
         return self.filtered(lambda r: r.account_line_ids or account_flag)

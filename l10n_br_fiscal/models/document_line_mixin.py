@@ -323,20 +323,35 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         """The invoice of an older order has the taxes in force now: change the ones
         replaced since then and leave their amounts to be computed again. A return
         keeps the taxes of the returned document."""
-        self.ensure_one()
-        if "refund" in (self.fiscal_operation_id.fiscal_type or ""):
-            return
-        for tax in self.fiscal_tax_ids:
-            tax_in_force = tax._get_tax_at()
-            if tax_in_force == tax:
-                continue
+        taxes = self.fiscal_tax_ids
+        for tax, tax_in_force in self._get_replaced_taxes():
             prefixes = (f"{tax.tax_domain}_", "amount_")
             for name in [name for name in vals if name.startswith(prefixes)]:
                 del vals[name]
+            taxes = taxes - tax + tax_in_force
             vals[f"{tax.tax_domain}_tax_id"] = tax_in_force.id
-            vals["fiscal_tax_ids"] = [
-                (6, 0, (self.fiscal_tax_ids - tax + tax_in_force).ids)
-            ]
+            vals["fiscal_tax_ids"] = [(6, 0, taxes.ids)]
+
+    def _get_replaced_taxes(self, reference_date=None):
+        """Return the (tax, tax in force) pairs that differ at the date"""
+        self.ensure_one()
+        if "refund" in (self.fiscal_operation_id.fiscal_type or ""):
+            return []
+        pairs = [(tax, tax._get_tax_at(reference_date)) for tax in self.fiscal_tax_ids]
+        return [(tax, in_force) for tax, in_force in pairs if tax != in_force]
+
+    def _refresh_replaced_taxes(self):
+        """The date of the document may only be known, or have changed, on its
+        confirmation: the draft was mapped with another one."""
+        for line in self.filtered(lambda line: not line._is_imported()):
+            taxes = line._get_replaced_taxes(line._get_fiscal_reference_date())
+            if taxes:
+                line._write_replaced_taxes(
+                    {f"{tax.tax_domain}_tax_id": new.id for tax, new in taxes}
+                )
+
+    def _write_replaced_taxes(self, vals):
+        self.write(vals)
 
     @api.depends("fiscal_operation_id", "partner_id", "product_id", "ind_final")
     def _compute_fiscal_operation_line_id(self):

@@ -272,6 +272,11 @@ class Tax(models.Model):
         "this one is configured. It follows the date of the document.",
     )
 
+    replaced_tax_ids = fields.One2many(
+        comodel_name="l10n_br_fiscal.tax",
+        inverse_name="replaced_by_id",
+    )
+
     replaced_on = fields.Datetime(
         string="Replacement Date",
         copy=False,
@@ -312,6 +317,13 @@ class Tax(models.Model):
             tax.replaced_by_id and tax.replaced_on and tax.replaced_on <= reference_date
         ):
             tax = tax.replaced_by_id
+        # and backwards, for a document older than the replacement
+        while (
+            len(tax.replaced_tax_ids) == 1
+            and tax.replaced_tax_ids.replaced_on
+            and tax.replaced_tax_ids.replaced_on > reference_date
+        ):
+            tax = tax.replaced_tax_ids
         return tax
 
     @api.depends("tax_domain")
