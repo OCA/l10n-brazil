@@ -1,8 +1,6 @@
 # Copyright (C) 2024 - TODAY, Marcel Savegnago <marcel.savegnago@escodoo.com.br>
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-from datetime import date
-
 CTE_VERSIONS = [("4.00", "4.00")]
 
 CTE_VERSION_DEFAULT = "4.00"
@@ -105,6 +103,3 @@ CTE_CST = [
     ("90", "90 - ICMS Outra UF"),
     ("01", "01 - Simples Nacional"),
 ]
-
-# NT CT-e 2027.001: vTotDFe adds IBS and CBS from this issue date (dhEmi) on
-CTE_IBSCBS_IN_VTOTDFE_DATE = date(2027, 3, 1)
