@@ -290,9 +290,9 @@ class L10nBrFiscalDfeDocument(models.Model):
         return self.dfe_ids.filtered(lambda d: d.document_type_dfe == "complete")[:1]
 
     def action_download_xml(self):
-        self = self.sudo()
         self.ensure_one()
-        complete_dfe = self._get_complete_dfe()
+        record = self.sudo()
+        complete_dfe = record._get_complete_dfe()
         if not complete_dfe:
             raise UserError(
                 self.env._(
@@ -303,9 +303,9 @@ class L10nBrFiscalDfeDocument(models.Model):
 
     def action_download_xmls_zip(self):
         """Download complete XMLs of selected documents as a zip file."""
-        self = self.sudo()
+        records = self.sudo()
         attachments = self.env["ir.attachment"]
-        for doc in self:
+        for doc in records:
             complete_dfe = doc._get_complete_dfe()
             if complete_dfe and complete_dfe.attachment_id:
                 attachments |= complete_dfe.attachment_id

@@ -129,5 +129,5 @@ class DFe(models.Model):
                     pretty_print=True,
                     encoding="unicode",
                 )
-            except Exception:
+            except (etree.XMLSyntaxError, TypeError, ValueError):
                 _logger.debug("Could not parse XML for DFe %s", rec.id)

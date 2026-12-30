@@ -57,8 +57,8 @@
                             </div>
                             <button
                                 t-if="state.data.log_action_id"
-                                type="button"
                                 class="btn btn-sm btn-outline-primary py-0 px-1"
+                                type="button"
                                 title="View query logs"
                                 t-on-click="() => this.openAction(state.data.log_action_id)"
                             >
@@ -113,8 +113,8 @@
                             </div>
                             <button
                                 t-if="state.data.nsu_action_id"
-                                type="button"
                                 class="btn btn-sm btn-outline-info py-0 px-1"
+                                type="button"
                                 title="View NSU records"
                                 t-on-click="() => this.openAction(state.data.nsu_action_id)"
                             >

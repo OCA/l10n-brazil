@@ -84,11 +84,11 @@ class ResCompany(models.Model):
         Used for the dedup fallback when the NSU is zero (consChNFe in
         homologation). Should be overridden by specific modules.
         """
-        return None
+        return
 
     def _dfe_cron_xmlid(self, fiscal_type):
         """XML id of the ir.cron to sync nextcall with, per fiscal type."""
-        return None
+        return
 
     def _dfe_document_action_xmlid(self, fiscal_type):
         """XML id of the act_window opening the document list, per type."""
@@ -287,7 +287,7 @@ class ResCompany(models.Model):
                     cnpj_cpf=re.sub("[^0-9]", "", self.vat),
                     ultimo_nsu=utils.format_nsu(last_nsu),
                 )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 self._dfe_log(
                     self.env._("Error on searching documents.\n%(error)s", error=exc),
                     log_type="error",
@@ -395,15 +395,15 @@ class ResCompany(models.Model):
         count = len(third_party_docs)
         company = self
         for user in users:
-            self = company.with_context(lang=user.lang or "pt_BR")
+            company_user = company.with_context(lang=user.lang or "pt_BR")
             # Since 17.0, message_notify escapes str bodies: build Markup
             body = Markup(
-                self.env._(
+                company_user.env._(
                     "<p>%(count)s new third-party DF-e document(s) found.</p>"
                     '<p><a href="%(url)s">View documents</a></p>'
                 )
             ) % {"count": count, "url": action_url}
-            self.env["mail.thread"].sudo().message_notify(
+            company_user.env["mail.thread"].sudo().message_notify(
                 partner_ids=user.partner_id.ids,
                 body=body,
                 model="res.company",
