@@ -63,3 +63,26 @@ class L10nBrPurchaseRequestBaseTest(TransactionCase):
         wiz_id.with_context(default_company_id=self.company.id).make_purchase_order()
         purchase_order = request.line_ids[0].purchase_lines[0].order_id
         self.assertEqual(purchase_order.ind_final, "1")
+
+    def test_purchase_request_to_rfq_copies_description_and_cost(self):
+        request = self.purchase_request
+        request_line = request.line_ids
+        request_line.product_id.uot_factor = 2.0
+        request.button_approved()
+        wizard = self.wiz.with_context(
+            active_model="purchase.request.line", active_ids=request_line.ids
+        ).create({"supplier_id": self.supplier.id})
+        wizard.item_ids.write(
+            {
+                "name": "Requested description",
+                "keep_description": True,
+                "keep_estimated_cost": True,
+                "estimated_cost": 500.0,
+            }
+        )
+        wizard.with_context(default_company_id=self.company.id).make_purchase_order()
+
+        po_line = request_line.purchase_lines
+        self.assertEqual(po_line.name, "Requested description")
+        self.assertAlmostEqual(po_line.price_unit, 100.0)
+        self.assertAlmostEqual(po_line.fiscal_price, 50.0)
