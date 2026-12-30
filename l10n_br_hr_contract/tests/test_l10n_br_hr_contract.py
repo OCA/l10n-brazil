@@ -18,14 +18,14 @@ class TestL10nBrContract(TransactionCase):
                 #     self.env["resource.calendar"].search([])[0].id,
                 "admission_type_id": self.env["hr.contract.admission.type"]
                 .search([])[0]
-                .code,
+                .id,
                 "labor_bond_type_id": self.env["hr.contract.labor.bond.type"]
                 .search([])[0]
-                .code,
+                .id,
                 "labor_regime_id": self.env["hr.contract.labor.regime"]
                 .search([])[0]
-                .code,
-                "salary_unit": self.env["hr.contract.salary.unit"].search([])[0].code,
+                .id,
+                "salary_unit": self.env["hr.contract.salary.unit"].search([])[0].id,
                 "union_cnpj": "00.874.955/0001-78",
                 "union_entity_code": "DU",
                 "discount_union_contribution": True,
@@ -34,7 +34,7 @@ class TestL10nBrContract(TransactionCase):
                 "resignation_date": "2016-06-20",
                 "resignation_cause_id": self.env["hr.contract.resignation.cause"]
                 .search([])[0]
-                .code,
+                .id,
                 "notice_of_termination_id": self.env["hr.contract.notice.termination"]
                 .search([])[0]
                 .id,
