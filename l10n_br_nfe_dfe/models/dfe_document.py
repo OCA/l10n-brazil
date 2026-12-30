@@ -48,7 +48,30 @@ class L10nBrFiscalDfeDocument(models.Model):
             ("sem_manifestacao", "Sem manifestação"),
         ],
         compute="_compute_manifestation_status",
+        search="_search_manifestation_status",
     )
+
+    def _latest_done_manifestation_by_key(self, access_keys=None):
+        """Latest registered manifestation of each access key.
+
+        ``access_keys`` limits the query to one batch. ``None`` reads
+        every key, which the search filters need. An empty batch is not
+        sent to PostgreSQL: ``IN ()`` is invalid.
+        """
+        if access_keys is not None and not access_keys:
+            return {}
+        query = """
+            SELECT DISTINCT ON (access_key) access_key, event_type
+            FROM l10n_br_nfe_md_event
+            WHERE state = 'done' AND access_key IS NOT NULL
+        """
+        params = []
+        if access_keys is not None:
+            query += " AND access_key IN %s"
+            params.append(tuple(access_keys))
+        query += " ORDER BY access_key, id DESC"
+        self.env.cr.execute(query, params)
+        return dict(self.env.cr.fetchall())
 
     @api.depends("manifestations_ids.state")
     def _compute_manifestation_status(self):
@@ -59,24 +82,35 @@ class L10nBrFiscalDfeDocument(models.Model):
         # Records without access key (e.g. new records) have no events and
         # would turn the query into "IN (false)", which PostgreSQL rejects
         access_keys = tuple(key for key in self.mapped("access_key") if key)
-        latest_events = {}
-        if access_keys:
-            # Batch query: get latest event per access key in a single query
-            self.env.cr.execute(
-                """
-                SELECT DISTINCT ON (access_key) access_key, event_type
-                FROM l10n_br_nfe_md_event
-                WHERE access_key IN %s AND state = 'done'
-                ORDER BY access_key, id DESC
-                """,
-                (access_keys,),
-            )
-            latest_events = dict(self.env.cr.fetchall())
-
+        latest_events = self._latest_done_manifestation_by_key(access_keys)
         for record in self:
             record.manifestation_status = latest_events.get(
                 record.access_key, "sem_manifestacao"
             )
+
+    def _search_manifestation_status(self, operator, value):
+        """Search the latest registered manifestation of each document."""
+        if operator in ("in", "not in"):
+            wanted = set(value or [])
+            negative = operator == "not in"
+        elif operator in ("=", "!="):
+            wanted = {value}
+            negative = operator == "!="
+        else:
+            return NotImplemented
+        latest = self._latest_done_manifestation_by_key()
+        matched_keys = [key for key, event in latest.items() if event in wanted]
+        if "sem_manifestacao" in wanted:
+            domain = [
+                "|",
+                ("access_key", "not in", list(latest)),
+                ("access_key", "in", matched_keys),
+            ]
+        else:
+            domain = [("access_key", "in", matched_keys)]
+        if negative:
+            return ["!"] + domain
+        return domain
 
     @api.depends("dfe_ids.attachment_id")
     def _compute_nfe_cfop_ids(self):

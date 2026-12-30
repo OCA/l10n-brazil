@@ -177,6 +177,17 @@
                 />
                 <separator />
                 <filter
+                    name="utilization_available"
+                    string="Available"
+                    domain="[('utilization', '=', 'available')]"
+                />
+                <filter
+                    name="utilization_posted"
+                    string="Posted"
+                    domain="[('utilization', '=', 'posted')]"
+                />
+                <separator />
+                <filter
                     name="to_import"
                     string="To import"
                     domain="[('fiscal_document_id', '=', False)]"

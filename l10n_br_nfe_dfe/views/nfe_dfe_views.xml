@@ -149,6 +149,45 @@
         </field>
     </record>
 
+    <record id="l10n_br_fiscal_dfe_document_search_nfe" model="ir.ui.view">
+        <field name="name">l10n_br_fiscal_dfe.document.search.nfe</field>
+        <field name="model">l10n_br_fiscal_dfe.document</field>
+        <field
+            name="inherit_id"
+            ref="l10n_br_fiscal_dfe.l10n_br_fiscal_dfe_document_search"
+        />
+        <field name="arch" type="xml">
+            <filter name="no_partner" position="after">
+                <separator />
+                <filter
+                    name="manifestation_none"
+                    string="No Manifestation"
+                    domain="[('manifestation_status', '=', 'sem_manifestacao')]"
+                />
+                <filter
+                    name="manifestation_aware"
+                    string="Acknowledgement"
+                    domain="[('manifestation_status', '=', 'ciente')]"
+                />
+                <filter
+                    name="manifestation_confirmed"
+                    string="Confirmation"
+                    domain="[('manifestation_status', '=', 'confirmado')]"
+                />
+                <filter
+                    name="manifestation_unknown"
+                    string="Unknown Operation"
+                    domain="[('manifestation_status', '=', 'desconhecido')]"
+                />
+                <filter
+                    name="manifestation_not_performed"
+                    string="Operation Not Performed"
+                    domain="[('manifestation_status', '=', 'nao_realizado')]"
+                />
+            </filter>
+        </field>
+    </record>
+
     <record id="action_nfe_dfe_document" model="ir.actions.act_window">
         <field name="name">NF-e de Terceiros</field>
         <field name="res_model">l10n_br_fiscal_dfe.document</field>

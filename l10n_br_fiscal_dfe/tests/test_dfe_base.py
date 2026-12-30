@@ -121,6 +121,65 @@ class TestDfeBase(TransactionCase):
         doc.document_state = "2"
         self.assertFalse(doc.utilization)
 
+    def test_utilization_filters_follow_the_source_state(self):
+        doc = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": "35200199999999999999550010000000019999999994",
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": "1",
+            }
+        )
+        documents = doc.browse()
+        self.assertIn(doc, documents.search([("utilization", "=", "available")]))
+        self.assertIn(doc, documents.search([("utilization", "in", ["available"])]))
+        self.assertNotIn(doc, documents.search([("utilization", "=", "posted")]))
+
+        doc.document_state = "3"
+        self.assertNotIn(doc, documents.search([("utilization", "=", "available")]))
+        self.assertIn(doc, documents.search([("utilization", "=", False)]))
+
+        arch = self.env.ref(
+            "l10n_br_fiscal_dfe.l10n_br_fiscal_dfe_document_search"
+        ).arch
+        self.assertIn('name="utilization_available"', arch)
+        self.assertIn('name="utilization_posted"', arch)
+
+    def test_utilization_search_covers_negative_and_unsupported_operators(self):
+        available = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": "35200199999999999999550010000000019999999995",
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": "1",
+            }
+        )
+        cancelled = self.env["l10n_br_fiscal_dfe.document"].create(
+            {
+                "access_key": "35200199999999999999550010000000019999999996",
+                "company_id": self.company.id,
+                "fiscal_type": "nfe",
+                "document_state": "3",
+            }
+        )
+        documents = self.env["l10n_br_fiscal_dfe.document"]
+        either = documents.search([("utilization", "in", ["available", "posted"])])
+        self.assertIn(available, either)
+        self.assertNotIn(cancelled, either)
+        self.assertFalse(documents.search([("utilization", "in", [])]))
+        not_available = documents.search([("utilization", "!=", "available")])
+        self.assertNotIn(available, not_available)
+        self.assertIn(cancelled, not_available)
+        empty_utilization = documents.search(
+            [("utilization", "not in", ["available", "posted"])]
+        )
+        self.assertIn(cancelled, empty_utilization)
+        self.assertNotIn(available, empty_utilization)
+        self.assertIs(
+            documents._search_utilization("like", "available"),
+            NotImplemented,
+        )
+
     def test_xml_pretty_formatting(self):
         dfe = self.env["l10n_br_fiscal_dfe.dfe"].create(
             {
