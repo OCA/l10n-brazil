@@ -311,9 +311,30 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         # remove id field to avoid conflicts
         vals.pop("id", None)
 
+        self._update_replaced_taxes(vals)
+
         if default:  # in case you want to use new rather than write later
             return {f"default_{k}": vals[k] for k in vals.keys()}
         return vals
+
+    def _update_replaced_taxes(self, vals):
+        """The invoice of an older order has the taxes in force now: change the ones
+        replaced since then and leave their amounts to be computed again. A return
+        keeps the taxes of the returned document."""
+        self.ensure_one()
+        if "refund" in (self.fiscal_operation_id.fiscal_type or ""):
+            return
+        for tax in self.fiscal_tax_ids:
+            tax_in_force = tax._get_tax_at()
+            if tax_in_force == tax:
+                continue
+            prefixes = (f"{tax.tax_domain}_", "amount_")
+            for name in [name for name in vals if name.startswith(prefixes)]:
+                del vals[name]
+            vals[f"{tax.tax_domain}_tax_id"] = tax_in_force.id
+            vals["fiscal_tax_ids"] = [
+                (6, 0, (self.fiscal_tax_ids - tax + tax_in_force).ids)
+            ]
 
     @api.depends("fiscal_operation_id", "partner_id", "product_id", "ind_final")
     def _compute_fiscal_operation_line_id(self):
