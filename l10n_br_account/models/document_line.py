@@ -2,8 +2,12 @@
 # Copyright (C) 2023 - TODAY Raphaël Valyi - Akretion
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
+from datetime import datetime, time
+
 from odoo import api, fields, models
 from odoo.tools import float_compare
+
+from odoo.addons.l10n_br_fiscal.constants.fiscal import DOCUMENT_ISSUER_PARTNER
 
 
 class FiscalDocumentLine(models.Model):
@@ -132,8 +136,33 @@ class FiscalDocumentLine(models.Model):
 
     def _get_fiscal_reference_date(self):
         # The return of an invoice carries the taxes in force on the invoice
-        origin = self.account_line_ids.move_id.reversed_entry_id[:1]
-        return origin.document_date or super()._get_fiscal_reference_date()
+        move = (self.account_line_ids.move_id or self.document_id.move_ids)[:1]
+        move = move.reversed_entry_id or move
+        if move.issuer == DOCUMENT_ISSUER_PARTNER and move.invoice_date:
+            # only the day is known: noon is on the same day in Brazil, whatever
+            # the timezone of the user is
+            return datetime.combine(move.invoice_date, time(12))
+        return move.document_date or super()._get_fiscal_reference_date()
+
+    def _compute_fiscal_tax_ids(self):
+        """The partner may have issued the returned invoice with a tax already
+        replaced by another one: the return has the same tax."""
+        result = super()._compute_fiscal_tax_ids()
+        for line in self:
+            returned_lines = line.account_line_ids.move_id.reversed_entry_id
+            returned_lines = returned_lines.invoice_line_ids.filtered(
+                lambda returned, line=line: returned.product_id == line.product_id
+            )
+            taxes = line.fiscal_tax_ids
+            for tax in taxes:
+                returned_tax = returned_lines[f"{tax.tax_domain}_tax_id"]
+                if len(returned_tax) == 1 and (
+                    tax._get_tax_at() == returned_tax._get_tax_at()
+                ):
+                    taxes = taxes - tax + returned_tax
+            if taxes != line.fiscal_tax_ids:
+                line.fiscal_tax_ids = taxes
+        return result
 
     def _write_replaced_taxes(self, vals):
         # by the invoice line, to update the journal items as well
