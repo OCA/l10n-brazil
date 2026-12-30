@@ -10,16 +10,14 @@
     >
         <xpath expr="//p[@t-if='o.partner_id']" position="after">
             <t t-if="o.company_id._get_report_option('report_partner_fiscal_data')">
-                <t t-call="l10n_br_fiscal.report_partner_fiscal_data">
-                    <t t-set="partner" t-value="o.partner_id" />
-                </t>
+                <t
+                    t-call="l10n_br_fiscal.report_partner_fiscal_data"
+                    partner="o.partner_id"
+                />
             </t>
         </xpath>
         <xpath expr="//p[@t-if='o.user_id']" position="after">
-            <t t-call="l10n_br_fiscal.report_fiscal_operation">
-                <t t-set="doc" t-value="o" />
-                <t t-set="col_class" t-value="'m-0'" />
-            </t>
+            <t t-call="l10n_br_fiscal.report_fiscal_operation" doc="o" />
         </xpath>
     </template>
 </odoo>
