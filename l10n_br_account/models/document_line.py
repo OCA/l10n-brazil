@@ -88,9 +88,9 @@ class FiscalDocumentLine(models.Model):
         precompute=True,
     )
     product_id = fields.Many2one(
-        related="proxy_product_id",
         comodel_name="product.product",
-        string="Product",
+        compute="_compute_product_id",
+        inverse="_inverse_product_id_to_proxy",
         store=True,
         precompute=True,
         readonly=False,
@@ -103,12 +103,34 @@ class FiscalDocumentLine(models.Model):
         readonly=False,
     )
     quantity = fields.Float(
-        related="proxy_quantity",
-        string="Quantity",
+        compute="_compute_quantity",
+        inverse="_inverse_quantity_to_proxy",
         store=True,
         precompute=True,
         readonly=False,
     )
+
+    # Like a related field, but it writes the proxy only when it differs: a related
+    # one writes it back to each record after creating it from the invoice line.
+    @api.depends("proxy_product_id")
+    def _compute_product_id(self):
+        for line in self:
+            line.product_id = line.proxy_product_id
+
+    def _inverse_product_id_to_proxy(self):
+        for line in self:
+            if line.proxy_product_id != line.product_id:
+                line.proxy_product_id = line.product_id
+
+    @api.depends("proxy_quantity")
+    def _compute_quantity(self):
+        for line in self:
+            line.quantity = line.proxy_quantity
+
+    def _inverse_quantity_to_proxy(self):
+        for line in self:
+            if line.proxy_quantity != line.quantity:
+                line.proxy_quantity = line.quantity
 
     @api.depends("product_id", "proxy_name")
     def _compute_name(self):
