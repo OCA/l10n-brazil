@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <!-- The repair order of Odoo 18 is a technical sheet without prices: the
          values and the fiscal summary are in the quotation. Here the order

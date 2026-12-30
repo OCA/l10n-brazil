@@ -3,8 +3,7 @@
 
 {
     "name": "Brazilian Localization Repair",
-    "summary": """
-        Brazilian Localization Repair""",
+    "summary": "Brazilian Localization Repair",
     "version": "19.0.2.1.0",
     "category": "Localisation",
     "license": "AGPL-3",
