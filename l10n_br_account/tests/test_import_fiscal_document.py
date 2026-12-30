@@ -4,7 +4,7 @@
 import base64
 from unittest.mock import patch
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import Form
 from odoo.tests.common import tagged
@@ -386,3 +386,58 @@ class TestImportFiscalDocument(AccountMoveBRCommon):
         self.assertAlmostEqual(abs(tax_lines.balance), 6.5, places=2)
         self.assertAlmostEqual(move.amount_total, 993.5, places=2)
         self.assertAlmostEqual(move.amount_residual, 993.5, places=2)
+
+    def test_a_withholding_removed_on_an_imported_line_is_cleared(self):
+        """Removing the withholding removes it from the invoice for good."""
+        _document, move = self._import_document_with_taxes_from_a_file(
+            {"quantity": 1, "price_unit": 1000.0}
+        )
+        wh_tax = self.env.ref("l10n_br_fiscal.tax_pis_wh_0_65")
+        line = move.invoice_line_ids
+        line.write(
+            {"fiscal_tax_ids": [Command.set((line.fiscal_tax_ids | wh_tax).ids)]}
+        )
+        self.env.invalidate_all()
+        fiscal_line = line.fiscal_document_line_id
+        self.assertEqual(fiscal_line.amount_tax_withholding, 6.5)
+        self.assertAlmostEqual(move.amount_total, 993.5, places=2)
+
+        line.write({"fiscal_tax_ids": [Command.set([])]})
+        self.env.invalidate_all()
+        self.assertFalse(fiscal_line.pis_wh_tax_id)
+        self.assertEqual(fiscal_line.amount_tax_withholding, 0.0)
+        self.assertAlmostEqual(move.amount_total, 1000.0, places=2)
+        self.assertAlmostEqual(move.amount_residual, 1000.0, places=2)
+
+        # A later fiscal recompute must not bring the withholding back.
+        line.write({"ncm_id": self.env.ref("l10n_br_fiscal.ncm_94013090").id})
+        self.env.invalidate_all()
+        self.assertFalse(fiscal_line.pis_wh_tax_id)
+        self.assertEqual(fiscal_line.amount_tax_withholding, 0.0)
+        self.assertAlmostEqual(move.amount_total, 1000.0, places=2)
+        self.assertAlmostEqual(move.amount_residual, 1000.0, places=2)
+        tax_lines = move.line_ids.filtered(
+            lambda line: line.tax_line_id.tax_group_id.fiscal_tax_group_id.tax_domain
+            == "pis_wh"
+        )
+        self.assertFalse(tax_lines)
+
+    def test_a_withholding_removed_in_the_form_is_cleared(self):
+        _document, move = self._import_document_with_taxes_from_a_file(
+            {"quantity": 1, "price_unit": 1000.0}
+        )
+        wh_tax = self.env.ref("l10n_br_fiscal.tax_pis_wh_0_65")
+        line = move.invoice_line_ids
+        line.write({"fiscal_tax_ids": [Command.set(wh_tax.ids)]})
+
+        with Form(move) as move_form:
+            with move_form.invoice_line_ids.edit(0) as line_form:
+                line_form.fiscal_tax_ids.remove(id=wh_tax.id)
+
+        self.env.invalidate_all()
+        fiscal_line = move.invoice_line_ids.fiscal_document_line_id
+        self.assertFalse(fiscal_line.pis_wh_tax_id)
+        self.assertFalse(fiscal_line.fiscal_tax_ids)
+        self.assertEqual(fiscal_line.amount_tax_withholding, 0.0)
+        self.assertAlmostEqual(move.amount_total, 1000.0, places=2)
+        self.assertAlmostEqual(move.amount_residual, 1000.0, places=2)

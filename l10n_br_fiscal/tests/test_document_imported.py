@@ -279,6 +279,52 @@ class TestImportedDocumentTaxAmounts(TransactionCase):
         line.write({"price_unit": 2000.0})
         self.assertEqual(line.amount_tax_withholding, 13.0)
 
+    def _add_pis_wh_through_fiscal_taxes(self, document):
+        line = document.fiscal_line_ids
+        pis_wh_tax = self.env.ref("l10n_br_fiscal.tax_pis_wh_0_65")
+        line.write({"fiscal_tax_ids": [Command.set(pis_wh_tax.ids)]})
+        self.assertEqual(line.pis_wh_tax_id, pis_wh_tax)
+        self.assertEqual(line.fiscal_tax_ids, pis_wh_tax)
+        self.assertEqual(line.amount_tax_withholding, 6.5)
+        return line
+
+    def test_a_withholding_removed_from_fiscal_taxes_stays_removed(self):
+        """Removing a manual withholding also clears its mirrored tax field."""
+        document = self._create_imported_document({}, price_unit=1000.0)
+        line = self._add_pis_wh_through_fiscal_taxes(document)
+
+        line.write({"fiscal_tax_ids": [Command.set([])]})
+
+        self.assertFalse(line.pis_wh_tax_id)
+        self.assertFalse(line.fiscal_tax_ids)
+        self.assertEqual(line.amount_tax_withholding, 0.0)
+        self.assertAlmostEqual(document.fiscal_amount_total, 1000.0, places=2)
+        # A later recompute must not bring the withholding back.
+        line._compute_fiscal_tax_ids()
+        line.write({"price_unit": 2000.0})
+        self.assertFalse(line.pis_wh_tax_id)
+        self.assertFalse(line.fiscal_tax_ids)
+        self.assertEqual(line.amount_tax_withholding, 0.0)
+        self.assertAlmostEqual(document.fiscal_amount_total, 2000.0, places=2)
+
+    def test_a_withholding_removed_while_changing_operation_stays_removed(self):
+        document = self._create_imported_document({}, price_unit=1000.0)
+        line = self._add_pis_wh_through_fiscal_taxes(document)
+        other_line = self.env.ref("l10n_br_fiscal.fo_compras_compras_uso_consumo")
+
+        line.write(
+            {
+                "fiscal_tax_ids": [Command.set([])],
+                "fiscal_operation_line_id": other_line.id,
+            }
+        )
+
+        self.assertEqual(line.fiscal_operation_line_id, other_line)
+        self.assertFalse(line.pis_wh_tax_id)
+        self.assertFalse(line.fiscal_tax_ids)
+        self.assertEqual(line.amount_tax_withholding, 0.0)
+        self.assertAlmostEqual(document.fiscal_amount_total, 1000.0, places=2)
+
     def test_a_withheld_tax_from_the_file_is_not_recomputed(self):
         """The withholding declared by the file stays authoritative."""
         document = self._create_imported_document(
