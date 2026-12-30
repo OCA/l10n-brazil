@@ -10,6 +10,7 @@ from odoo import Command, _, api, fields, models
 
 from ..constants.fiscal import (
     CFOP_DESTINATION_EXPORT,
+    DOCUMENT_ISSUER_PARTNER,
     FINAL_CUSTOMER,
     FISCAL_COMMENT_LINE,
     FISCAL_IN,
@@ -342,13 +343,34 @@ class FiscalDocumentLineMixin(models.AbstractModel):
 
     def _refresh_replaced_taxes(self):
         """The date of the document may only be known, or have changed, on its
-        confirmation: the draft was mapped with another one."""
-        for line in self.filtered(lambda line: not line._is_imported()):
+        confirmation: the draft was mapped with another one. Only the replaced
+        taxes change, as the other values may have been typed. A document of the
+        partner has the taxes the partner issued it with."""
+        for line in self:
+            if (
+                line._is_imported()
+                or line._get_document().issuer == DOCUMENT_ISSUER_PARTNER
+            ):
+                continue
             taxes = line._get_replaced_taxes(line._get_fiscal_reference_date())
-            if taxes:
-                line._write_replaced_taxes(
-                    {f"{tax.tax_domain}_tax_id": new.id for tax, new in taxes}
-                )
+            if not taxes:
+                continue
+            prefixes = tuple(f"{tax.tax_domain}_" for tax, _new in taxes)
+            kept = {
+                name: line._fields[name].convert_to_write(line[name], line)
+                for name in self._build_null_mask_dict()
+                if name not in FISCAL_TAX_ID_FIELDS and not name.startswith(prefixes)
+            }
+            for tax, _new in taxes:
+                value = line[TAX_VALUE_FIELDS[tax.tax_domain]]
+                kept[tax._get_line_amount_field()] -= value
+            line._write_replaced_taxes(
+                {f"{tax.tax_domain}_tax_id": new.id for tax, new in taxes}
+            )
+            for _tax, new in taxes:
+                value = line[TAX_VALUE_FIELDS[new.tax_domain]]
+                kept[new._get_line_amount_field()] += value
+            line._write_replaced_taxes(kept)
 
     def _write_replaced_taxes(self, vals):
         self.write(vals)

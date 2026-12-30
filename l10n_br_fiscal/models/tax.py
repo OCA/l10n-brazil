@@ -326,6 +326,14 @@ class Tax(models.Model):
             tax = tax.replaced_tax_ids
         return tax
 
+    def _get_line_amount_field(self):
+        """Total of the line this tax is part of"""
+        if self.tax_group_id.tax_withholding:
+            return "amount_tax_withholding"
+        if self.tax_group_id.tax_include:
+            return "amount_tax_included"
+        return "amount_tax_not_included"
+
     @api.depends("tax_domain")
     def _compute_cst_tax_domain(self):
         # ICMS ST doesn't have its own CST records, it reuses the ICMS ones.
