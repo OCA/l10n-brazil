@@ -304,6 +304,72 @@ class TestImportExistingBill(AccountMoveBRCommon):
         if analytic:
             self.assertEqual(product_lines.analytic_distribution, analytic)
 
+    def test_a_swapped_product_does_not_keep_the_other_line_account(self):
+        bill = self._vendor_bill(
+            number="846",
+            serie="1",
+            products=[self.product_a, self.product_b],
+        )
+        line_a = bill._importable_invoice_lines().filtered(
+            lambda line: line.product_id == self.product_a
+        )
+        line_b = bill._importable_invoice_lines() - line_a
+        line_b_id = line_b.id
+        analytic = False
+        analytic_installed = self.env["ir.module.module"].search(
+            [("name", "=", "analytic"), ("state", "=", "installed")]
+        )
+        if "analytic_distribution" in line_b._fields and analytic_installed:
+            analytic_account = self.env["account.analytic.account"].create(
+                {
+                    "name": "Swapped analytic",
+                    "plan_id": self.env["account.analytic.plan"].search([], limit=1).id,
+                }
+            )
+            if analytic_account.plan_id:
+                analytic = {str(analytic_account.id): 100.0}
+                line_b.analytic_distribution = analytic
+        product_c = self.env["product.product"].create(
+            {
+                "name": "Imported product C",
+                "type": "consu",
+            }
+        )
+        specs = [
+            {
+                "product": self.product_a,
+                "quantity": line_a.quantity,
+                "price": line_a.price_unit,
+            },
+            {"product": product_c, "quantity": 1.0, "price": 11.0},
+        ]
+        wizard = self._wizard(bill, number="846", serie="1", key=self._key(15))
+        wizard.confirm_divergence = True
+        self._apply(wizard, specs)
+        product_lines = bill._importable_invoice_lines()
+        self.assertEqual(len(product_lines), 2)
+        self.assertIn(line_a.id, product_lines.ids)
+        self.assertFalse(self.env["account.move.line"].browse(line_b_id).exists())
+        created = product_lines.filtered(lambda line: line.product_id == product_c)
+        self.assertEqual(len(created), 1)
+        if analytic:
+            self.assertNotEqual(created.analytic_distribution, analytic)
+        if "purchase_line_id" in created._fields:
+            self.assertFalse(created.purchase_line_id)
+
+    def test_a_single_line_of_another_product_is_replaced(self):
+        bill = self._vendor_bill(number="847", serie="1")
+        old_line = bill._importable_invoice_lines()
+        old_id = old_line.id
+        specs = [{"product": self.product_b, "quantity": 1.0, "price": 10.0}]
+        wizard = self._wizard(bill, number="847", serie="1", key=self._key(16))
+        wizard.confirm_divergence = True
+        self._apply(wizard, specs)
+        product_lines = bill._importable_invoice_lines()
+        self.assertEqual(len(product_lines), 1)
+        self.assertEqual(product_lines.product_id, self.product_b)
+        self.assertNotEqual(product_lines.id, old_id)
+
     def test_an_extra_bill_line_leaves_when_the_xml_does_not_cover_it(self):
         bill = self._vendor_bill(
             number="843",
@@ -444,6 +510,97 @@ class TestImportExistingBill(AccountMoveBRCommon):
         self.assertNotEqual(bill.fiscal_document_id, other_document)
         self.assertEqual(bill.fiscal_document_id.company_id, self.company)
         self.assertEqual(other_bill.fiscal_document_id, other_document)
+
+    def test_completing_a_bill_creates_the_document_in_the_destination_company(self):
+        other = self._create_company(
+            name="Import destination company",
+            country_id=self.env.ref("base.br").id,
+            currency_id=self.env.ref("base.BRL").id,
+            vat="11.222.333/0001-81",
+        )
+        self.env.user.sudo().company_ids |= other
+        self.env["account.chart.template"].load_fiscal_taxes(companies=[other])
+        document = (
+            self.env["l10n_br_fiscal.document"]
+            .with_company(other)
+            .create(
+                {
+                    "company_id": other.id,
+                    "fiscal_operation_id": self.fiscal_operation.id,
+                    "document_type_id": self.document_type_55.id,
+                    "document_serie": "1",
+                    "document_number": "848",
+                    "document_date": fields.Date.from_string("2026-08-17"),
+                    "issuer": "partner",
+                    "partner_id": self.partner_a.id,
+                    "fiscal_operation_type": "in",
+                }
+            )
+        )
+        self.env["l10n_br_fiscal.document.line"].create(
+            self._fiscal_line_vals(document, self.product_a)
+        )
+        bill = self.env["account.move"].browse(
+            self.env["account.move"]
+            .with_company(other)
+            .import_fiscal_document(document, move_type="in_invoice")
+            .id
+        )
+        self.assertEqual(bill.company_id, other)
+        wizard = self._wizard(bill, number="848", serie="1", key=self._key(17))
+        wizard.destination_cnpj = other.vat
+        seen = {}
+
+        def _create_edoc_from_file(self_wizard):
+            seen["company"] = self_wizard.env.company
+            official = (
+                self_wizard.env["l10n_br_fiscal.document"]
+                .with_company(self_wizard.env.company)
+                .create(
+                    {
+                        "company_id": self_wizard.env.company.id,
+                        "fiscal_operation_id": self.fiscal_operation.id,
+                        "document_type_id": self_wizard.document_type_id.id,
+                        "document_serie": self_wizard.document_serie,
+                        "document_number": self_wizard.document_number,
+                        "document_date": fields.Date.from_string("2026-08-17"),
+                        "issuer": "partner",
+                        "partner_id": self_wizard.partner_id.id,
+                        "fiscal_operation_type": "in",
+                        "document_key": (self_wizard.document_key or "").replace(
+                            " ", ""
+                        ),
+                        "imported_document": True,
+                    }
+                )
+            )
+            self_wizard.env["l10n_br_fiscal.document.line"].create(
+                self._fiscal_line_vals(official, self.product_a)
+            )
+            return None, official
+
+        with mock.patch.object(
+            type(wizard), "_create_edoc_from_file", _create_edoc_from_file
+        ):
+            wizard.with_context(
+                allowed_company_ids=[self.company.id, other.id]
+            ).with_company(self.company).action_import_and_open_move()
+        self.assertEqual(seen["company"], other)
+        self.assertEqual(bill.fiscal_document_id.company_id, other)
+
+    def test_batch_list_includes_a_reused_draft_created_earlier(self):
+        reused = self._vendor_bill(number="971", serie="1")
+        created = self._vendor_bill(number="972", serie="1")
+        batch_done = self._wizard(created, number="972", serie="1", key=self._key(72))
+        batch_done.first_imported_move_id = created.id
+        batch_done.imported_move_ids = str(reused.id)
+        self.env.cr.execute(
+            "UPDATE account_move SET create_uid = %s WHERE id = %s",
+            (self.env.ref("base.user_admin").id, reused.id),
+        )
+        reused.invalidate_recordset(["create_uid"])
+        action = batch_done._finish_move_import(created.id)
+        self.assertEqual(set(action["res_ids"]), {reused.id, created.id})
 
     def test_button_import_does_not_append_imported_lines(self):
         bill = self._vendor_bill(number="870", serie="1")

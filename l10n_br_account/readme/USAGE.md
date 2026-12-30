@@ -42,7 +42,8 @@ Após a conferência, você pode `Confirmar` a fatura para gerar os lançamentos
 ## Completando uma fatura de fornecedor já existente
 
 Quando o XML do fornecedor corresponde a uma fatura em rascunho, a
-importação completa essa fatura. A linha casada permanece e recebe
+importação completa essa fatura. A linha casa pela referência do
+pedido ou pelo mesmo produto. A linha casada permanece e recebe
 quantidade, preço, descrição e impostos do XML. Conta e distribuição
 analítica da linha ficam. Linha da fatura sem par no XML sai. Linha
 do XML sem par entra como linha nova. Uma fatura sem linhas de

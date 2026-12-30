@@ -1269,15 +1269,22 @@ class AccountMove(models.Model):
     def _match_imported_fiscal_lines(self, fiscal_document):
         """Pair draft bill lines with the official fiscal lines.
 
-        One line on each side is a pair. Otherwise the order reference,
-        then a product unique on both sides, then the remaining lines when
-        both sides still have the same count. Other modules can keep extra
-        bill lines that the note still covers, such as a service split.
+        One line on each side is a pair when the products are compatible.
+        Otherwise the order reference, then a product unique on both sides,
+        then remaining lines of the same product. A leftover line of another
+        product is not paired, so it cannot keep the account, the analytic
+        distribution or the purchase link of the previous item. Other modules
+        can keep extra bill lines that the note still covers, such as a
+        service split.
         """
         self.ensure_one()
         bill_lines = self._importable_invoice_lines()
         fiscal_lines = fiscal_document.fiscal_line_ids
-        if len(bill_lines) == 1 and len(fiscal_lines) == 1:
+        if (
+            len(bill_lines) == 1
+            and len(fiscal_lines) == 1
+            and self._imported_products_compatible(bill_lines, fiscal_lines)
+        ):
             return (
                 [(bill_lines, fiscal_lines)],
                 self.env["account.move.line"],
@@ -1311,15 +1318,39 @@ class AccountMove(models.Model):
         matches.extend(product_matches)
         remaining_bill -= product_bill
         remaining_fiscal -= product_fiscal
-        if remaining_bill and len(remaining_bill) == len(remaining_fiscal):
-            remaining_bill = remaining_bill.sorted(
-                key=lambda line: (line.sequence, line.id)
+        remaining_bill = remaining_bill.sorted(
+            key=lambda line: (line.sequence, line.id)
+        )
+        remaining_fiscal = remaining_fiscal.sorted(key=lambda line: line.id)
+        used_fiscal = self.env["l10n_br_fiscal.document.line"]
+        paired_bill = self.env["account.move.line"]
+        for bill_line in remaining_bill:
+            candidates = (remaining_fiscal - used_fiscal).filtered(
+                lambda fiscal_line, product=bill_line.product_id: product
+                and fiscal_line.product_id == product
             )
-            remaining_fiscal = remaining_fiscal.sorted(key=lambda line: line.id)
-            matches.extend(zip(remaining_bill, remaining_fiscal, strict=True))
-            remaining_bill = self.env["account.move.line"]
-            remaining_fiscal = self.env["l10n_br_fiscal.document.line"]
+            if not candidates:
+                continue
+            fiscal_line = candidates[0]
+            matches.append((bill_line, fiscal_line))
+            used_fiscal |= fiscal_line
+            paired_bill |= bill_line
+        remaining_bill -= paired_bill
+        remaining_fiscal -= used_fiscal
         return matches, remaining_bill, remaining_fiscal
+
+    def _imported_products_compatible(self, bill_line, fiscal_line):
+        """True when a one-line pair can keep the bill line.
+
+        A missing product on either side still pairs: the XML, or the
+        purchase order, supplies the product afterwards. Two different
+        products do not pair.
+        """
+        return (
+            not bill_line.product_id
+            or not fiscal_line.product_id
+            or bill_line.product_id == fiscal_line.product_id
+        )
 
     def _imported_bill_line_snapshot(self, line):
         """Accounting data the XML does not carry."""

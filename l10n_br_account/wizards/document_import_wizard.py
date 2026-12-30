@@ -39,6 +39,9 @@ class DocumentImportWizard(models.TransientModel):
     # is to store the id of the 1st imported move and redirect
     # to the next imported account.move from there.
     first_imported_move_id = fields.Integer()
+    imported_move_ids = fields.Char(
+        help="Vendor bills already imported or completed in this batch.",
+    )
 
     def _check_imported_bill_allowed(self):
         """Refuse a vendor bill the inbox or an existing bill already blocks.
@@ -155,8 +158,10 @@ class DocumentImportWizard(models.TransientModel):
                 lambda move: move.state == "draft" and move.move_type == "in_invoice"
             )
         return moves.filtered(
-            lambda move: not move.fiscal_document_id.imported_document
-            or move.fiscal_document_id == self.document_id
+            lambda move: (
+                not move.sudo().fiscal_document_id.imported_document
+                or move.fiscal_document_id.id == self.document_id.id
+            )
         )
 
     def _search_closed_moves(self):
@@ -322,24 +327,26 @@ class DocumentImportWizard(models.TransientModel):
         if not move or move.state != "draft":
             raise UserError(_("Select a draft vendor bill to complete."))
         shell = move.fiscal_document_id
-        with self.env.cr.savepoint():
-            self._find_existing_document()
-            self._validate_target_move_for_import(move, self.document_id)
-            if self.document_id:
-                document = self.document_id
+        self._select_company_from_destination()
+        importer = self.with_company(self.company_id or move.company_id)
+        with importer.env.cr.savepoint():
+            importer._find_existing_document()
+            importer._validate_target_move_for_import(move, importer.document_id)
+            if importer.document_id:
+                document = importer.document_id
             else:
-                self._release_shell_identity(shell)
-                _binding, document = self._create_edoc_from_file()
-                self.document_id = document
-            self._validate_target_move_for_import(move, document)
-            if self.date_in_out and not document.date_in_out:
-                document.date_in_out = self.date_in_out
+                importer._release_shell_identity(shell)
+                _binding, document = importer._create_edoc_from_file()
+                importer.document_id = document
+            importer._validate_target_move_for_import(move, document)
+            if importer.date_in_out and not document.date_in_out:
+                document.date_in_out = importer.date_in_out
             document._check_document_import()
-            move._apply_imported_fiscal_document(
+            move.with_company(importer.company_id)._apply_imported_fiscal_document(
                 document,
-                confirm_divergence=self.confirm_divergence,
+                confirm_divergence=importer.confirm_divergence,
             )
-            self._link_purchase_order_lines(move, document)
+            importer._link_purchase_order_lines(move, document)
         return document
 
     def _link_purchase_order_lines(self, move, fiscal_document):
@@ -488,17 +495,13 @@ class DocumentImportWizard(models.TransientModel):
             attachments[0].res_model = "account.move"
             attachments[0].res_id = move_id
 
+        self._remember_imported_move(move_id)
         if len(attachments) > 1:
             return self._get_importer_action(attachments[1:], move_id=move_id)
-        if not self.first_imported_move_id:
+        move_ids = self._imported_move_id_list()
+        if len(move_ids) <= 1 and not self.first_imported_move_id:
             return self._action_open_move(self.env["account.move"].browse(move_id))
-        moves = self.env["account.move"].search(
-            [
-                ("imported_document", "=", True),
-                ("id", ">=", self.first_imported_move_id),
-                ("create_uid", "=", self._uid),
-            ]
-        )
+        moves = self.env["account.move"].browse(move_ids).exists()
         return {
             "name": self.env._("Imported Invoices"),
             "type": "ir.actions.act_window",
@@ -507,6 +510,23 @@ class DocumentImportWizard(models.TransientModel):
             "res_ids": moves.ids,
             "res_model": "account.move",
         }
+
+    def _imported_move_id_list(self):
+        """Bill ids already processed in this batch, in import order."""
+        self.ensure_one()
+        move_ids = []
+        for value in (self.imported_move_ids or "").split(","):
+            if value.isdigit():
+                move_ids.append(int(value))
+        return move_ids
+
+    def _remember_imported_move(self, move_id):
+        """Keep a completed draft even when another user created it."""
+        self.ensure_one()
+        move_ids = self._imported_move_id_list()
+        if move_id not in move_ids:
+            move_ids.append(move_id)
+        self.imported_move_ids = ",".join(str(item) for item in move_ids)
 
     def _is_xml_attachment(self, attachment):
         if attachment.mimetype in ("application/xml", "text/xml"):
@@ -539,6 +559,7 @@ class DocumentImportWizard(models.TransientModel):
                 "file": xml_attachments[0].datas,
                 "file_name": xml_attachments[0].name,
                 "first_imported_move_id": self.first_imported_move_id or move_id,
+                "imported_move_ids": self.imported_move_ids,
             }
         )
 
