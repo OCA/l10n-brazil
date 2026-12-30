@@ -156,3 +156,11 @@ class TestL10nBrContract(TransactionCase):
                     form.job_id = self.job_2
                 self.assertEqual(contract.job_id, self.job_2)
                 self.assertEqual(self.employee.job_id, self.job_1)
+
+    def test_resignation_cause_10_and_11_distinct(self):
+        cause_10 = self.env.ref("l10n_br_hr_contract.hr_contract_resignation_10")
+        cause_11 = self.env.ref("l10n_br_hr_contract.hr_contract_resignation_11")
+        self.assertEqual(cause_10.fgts_withdraw_code, "00")
+        self.assertEqual(cause_11.fgts_withdraw_code, "01")
+        self.assertNotEqual(cause_10.name, cause_11.name)
+        self.assertIn("sem justa causa", cause_11.name)
