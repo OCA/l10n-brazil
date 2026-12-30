@@ -1,6 +1,6 @@
 [project]
 name = "odoo-addons-oca-l10n-brazil"
-version = "20.0.20261230.0"
+version = "20.0.20261230.1"
 dependencies = [
     "odoo-addon-l10n_br_account==20.0.*",
     "odoo-addon-l10n_br_base==20.0.*",
@@ -12,6 +12,7 @@ dependencies = [
     "odoo-addon-l10n_br_nfe_spec==20.0.*",
     "odoo-addon-l10n_br_purchase==20.0.*",
     "odoo-addon-l10n_br_zip==20.0.*",
+    "odoo-addon-spec_driven_model==20.0.*",
 ]
 classifiers=[
     "Programming Language :: Python",
