@@ -342,3 +342,51 @@ class TestInvoiceRefund(AccountMoveBRCommon):
         self.assertFalse(refund.edoc_refund_credit_type)
         refund.edoc_refund_credit_type = "04"
         self.assertEqual(refund.fiscal_document_id.edoc_refund_credit_type, "04")
+
+    def test_refund_keeps_tax_of_the_invoice_date(self):
+        """The return of an invoice older than the replacement of a tax."""
+        old_tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        old_tax.replaced_on = "2020-01-01"
+        operation = self.env.ref("l10n_br_fiscal.fo_venda")
+        (operation | operation.return_fiscal_operation_id).line_ids.write(
+            {
+                "tax_classification_id": self.env.ref(
+                    "l10n_br_fiscal.tax_classification_000001"
+                ).id
+            }
+        )
+        invoice = self.env["account.move"].create(
+            {
+                "move_type": "out_invoice",
+                "partner_id": self.env.ref("l10n_br_base.res_partner_cliente1_sp").id,
+                "journal_id": self.refund_journal.id,
+                "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+                "document_serie_id": self.empresa_lc_document_55_serie_1.id,
+                "document_date": "2019-12-15",
+                "fiscal_operation_id": operation.id,
+                "invoice_line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product_a.id,
+                            "price_unit": 100.0,
+                            "fiscal_operation_id": operation.id,
+                            "fiscal_operation_line_id": self.env.ref(
+                                "l10n_br_fiscal.fo_venda_revenda"
+                            ).id,
+                        },
+                    )
+                ],
+            }
+        )
+        self.assertEqual(invoice.invoice_line_ids.cbs_tax_id, old_tax)
+        invoice.action_post()
+        reversal = (
+            self.env["account.move.reversal"]
+            .with_context(active_model="account.move", active_ids=invoice.ids)
+            .create({"refund_method": "refund", "journal_id": self.refund_journal.id})
+            .reverse_moves()
+        )
+        refund = self.env["account.move"].browse(reversal["res_id"])
+        self.assertEqual(refund.invoice_line_ids.cbs_tax_id, old_tax)

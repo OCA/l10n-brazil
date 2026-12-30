@@ -130,6 +130,11 @@ class FiscalDocumentLine(models.Model):
         for line in lines_from_account:
             line.price_unit = line.proxy_price_unit
 
+    def _get_fiscal_reference_date(self):
+        # The return of an invoice carries the taxes in force on the invoice
+        origin = self.account_line_ids.move_id.reversed_entry_id[:1]
+        return origin.document_date or super()._get_fiscal_reference_date()
+
     def _records_from_account(self):
         account_flag = self._context.get("create_from_account")
         return self.filtered(lambda r: r.account_line_ids or account_flag)
