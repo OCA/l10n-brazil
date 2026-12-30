@@ -437,13 +437,17 @@ class DocumentImportWizard(models.TransientModel):
         classification = self._nfse_tax_classification(binding.tax_classification_code)
         cst = self._nfse_cst("ibs", binding.ibs_cbs_cst)
         cbs_cst = self._nfse_cst("cbs", binding.ibs_cbs_cst)
-        ibs_tax = classification.tax_ibs_id or self._nfse_match_tax(
+        ibs_tax = classification.tax_ibs_id._get_tax_at(
+            binding.emission_date
+        ) or self._nfse_match_tax(
             "l10n_br_fiscal.tax_group_ibs",
             binding.ibs_percent,
             binding.ibs_reduction,
             cst,
         )
-        cbs_tax = classification.tax_cbs_id or self._nfse_match_tax(
+        cbs_tax = classification.tax_cbs_id._get_tax_at(
+            binding.emission_date
+        ) or self._nfse_match_tax(
             "l10n_br_fiscal.tax_group_cbs",
             binding.cbs_percent,
             binding.cbs_reduction,
