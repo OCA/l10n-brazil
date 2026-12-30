@@ -2,6 +2,7 @@
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.tools import float_compare, float_is_zero
 
 from ..constants.fiscal import (
@@ -262,9 +263,56 @@ class Tax(models.Model):
         string="PFC Value", digits="Fiscal Tax Value", required=True
     )
 
+    replaced_by_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal.tax",
+        string="Replaced by",
+        domain="[('tax_group_id', '=', tax_group_id), ('id', '!=', id)]",
+        copy=False,
+        help="Tax used instead of this one from the replacement date on, wherever "
+        "this one is configured. It follows the date of the document.",
+    )
+
+    replaced_on = fields.Datetime(
+        string="Replacement Date",
+        copy=False,
+    )
+
     _sql_constraints = [
         ("fiscal_tax_code_uniq", "unique (name)", "Tax already exists with this name !")
     ]
+
+    @api.constrains("replaced_by_id")
+    def _check_replaced_by_id(self):
+        if not self._check_recursion(parent="replaced_by_id"):
+            raise ValidationError(_("A tax cannot be replaced by itself."))
+
+    @api.model
+    def _load_records_create(self, vals_list):
+        # The name is unique: a rate the user registered before the data file
+        # had it is taken over, otherwise the module update would fail.
+        if not self.env.context.get("install_module"):
+            return super()._load_records_create(vals_list)
+        taxes = self.browse()
+        for vals in vals_list:
+            tax = self.search([("name", "=", vals.get("name"))], limit=1)
+            if tax:
+                tax._load_records_write(vals)
+            else:
+                tax = super()._load_records_create([vals])
+            taxes += tax
+        return taxes
+
+    def _get_tax_at(self, reference_date=None):
+        """Return the tax in force at the date, following the replacements."""
+        reference_date = fields.Datetime.to_datetime(
+            reference_date or fields.Datetime.now()
+        )
+        tax = self
+        while (
+            tax.replaced_by_id and tax.replaced_on and tax.replaced_on <= reference_date
+        ):
+            tax = tax.replaced_by_id
+        return tax
 
     @api.depends("tax_domain")
     def _compute_cst_tax_domain(self):

@@ -854,8 +854,10 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     @api.onchange("tax_classification_id")
     def _onchange_tax_classification_id(self):
         if self.tax_classification_id:
-            self.ibs_tax_id = self.tax_classification_id.tax_ibs_id
-            self.cbs_tax_id = self.tax_classification_id.tax_cbs_id
+            reference_date = self._get_fiscal_reference_date()
+            classification = self.tax_classification_id
+            self.ibs_tax_id = classification.tax_ibs_id._get_tax_at(reference_date)
+            self.cbs_tax_id = classification.tax_cbs_id._get_tax_at(reference_date)
 
     def _prepare_fields_icmssn(self, tax_dict):
         self.ensure_one()
