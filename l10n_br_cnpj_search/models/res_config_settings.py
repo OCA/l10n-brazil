@@ -11,6 +11,7 @@ class ResConfigSettings(models.TransientModel):
         selection=[
             ("receitaws", "ReceitaWS"),
             ("serpro", "SERPRO"),
+            ("cnpjws", "CNPJ.ws"),
         ],
         string="CNPJ Search Provider",
         required=True,
@@ -36,4 +37,12 @@ class ResConfigSettings(models.TransientModel):
         ],
         string="SERPRO Schema",
         config_parameter="l10n_br_cnpj_search.serpro_schema",
+    )
+
+    cnpjws_token = fields.Char(
+        string="CNPJ.ws Token",
+        help="Optional. Without a token the free CNPJ.ws public API is used, "
+        "limited to 3 requests per minute. With a token the commercial API is "
+        "used.",
+        config_parameter="l10n_br_cnpj_search.cnpjws_token",
     )

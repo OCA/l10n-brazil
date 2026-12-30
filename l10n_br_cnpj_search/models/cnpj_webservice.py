@@ -5,7 +5,7 @@ import csv
 import logging
 from os.path import dirname
 
-from erpbrasil.base.misc import punctuation_rm
+from erpbrasil.base.misc import format_zipcode, punctuation_rm
 
 from odoo import _, api, models
 from odoo.exceptions import UserError, ValidationError
@@ -16,6 +16,12 @@ RECEITAWS_URL = "https://www.receitaws.com.br/v1/cnpj/"
 
 SERPRO_URL = "https://gateway.apiserpro.serpro.gov.br"
 QUALIFICACAO_CSV = dirname(__file__) + "/../data/serpro_qualificacao.csv"
+
+CNPJWS_PUBLIC_URL = "https://publica.cnpj.ws/cnpj/"
+CNPJWS_COMMERCIAL_URL = "https://comercial.cnpj.ws/cnpj/"
+# Wait suggested to the user when the public API rate limit response carries
+# no retry hint (the public API allows 3 requests per minute).
+CNPJWS_DEFAULT_RETRY_SECONDS = 60
 
 
 class CNPJWebservice(models.AbstractModel):
@@ -419,3 +425,182 @@ class CNPJWebservice(models.AbstractModel):
         cnae_main = data.get("cnaePrincipal")
         cnae_code = self.get_data(cnae_main, "codigo")
         return self._get_cnae(cnae_code)
+
+    #
+    # CNPJ.WS
+    #
+
+    @api.model
+    def cnpjws_get_api_url(self, cnpj):
+        """Use the commercial API when a token is configured, otherwise the free
+        public API (limited to 3 requests per minute)."""
+        if self._get_cnpj_param("cnpjws_token"):
+            base_url = CNPJWS_COMMERCIAL_URL
+        else:
+            base_url = CNPJWS_PUBLIC_URL
+        return base_url + punctuation_rm(cnpj)
+
+    @api.model
+    def cnpjws_get_headers(self):
+        headers = {"Accept": "application/json"}
+        token = self._get_cnpj_param("cnpjws_token")
+        if token:
+            headers["x_api_token"] = token
+        return headers
+
+    @api.model
+    def cnpjws_validate(self, response):
+        if response.status_code == 200:
+            return response.json()
+
+        if response.status_code == 429:
+            wait = (
+                response.headers.get("retry-after")
+                or response.headers.get("x-ratelimit-reset")
+                or CNPJWS_DEFAULT_RETRY_SECONDS
+            )
+            _logger.info("CNPJ.ws rate limit reached (retry in %s s)", wait)
+            raise ValidationError(
+                _("CNPJ.ws request limit reached. Please try again in %s seconds.")
+                % wait
+            )
+
+        if response.status_code == 404:
+            raise ValidationError(_("CNPJ not found in CNPJ.ws."))
+
+        detail = False
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        if isinstance(body, dict):
+            detail = body.get("detalhes") or body.get("titulo")
+        raise ValidationError(
+            _("CNPJ.ws request failed: %s")
+            % (detail or response.reason or response.status_code)
+        )
+
+    @api.model
+    def _cnpjws_import_data(self, data):
+        establishment = data.get("estabelecimento") or {}
+        legal_name = self.get_data(data, "razao_social", title=True)
+        fantasy_name = self.get_data(establishment, "nome_fantasia", title=True)
+        state_id, city_id = self._cnpjws_get_state_city(establishment)
+
+        return {
+            "legal_name": legal_name,
+            "name": fantasy_name or legal_name,
+            "email": self.get_data(establishment, "email", lower=True),
+            "street_name": self._cnpjws_get_street(establishment),
+            "street2": self.get_data(establishment, "complemento", title=True),
+            "district": self.get_data(establishment, "bairro", title=True),
+            "street_number": self.get_data(establishment, "numero"),
+            "zip": self._cnpjws_get_zip(establishment),
+            "phone": self._cnpjws_format_phone(
+                establishment.get("ddd1"), establishment.get("telefone1")
+            ),
+            "mobile": self._cnpjws_format_phone(
+                establishment.get("ddd2"), establishment.get("telefone2")
+            ),
+            "state_id": state_id,
+            "city_id": city_id,
+            "country_id": self.env.ref("base.br").id,
+            "inscr_est": self._cnpjws_get_ie(establishment),
+            "legal_nature_id": self._get_legal_nature(
+                (data.get("natureza_juridica") or {}).get("id") or ""
+            ),
+            "equity_capital": self._cnpjws_get_equity_capital(data),
+            "cnae_main_id": self._get_cnae(
+                (establishment.get("atividade_principal") or {}).get("id") or ""
+            ),
+            "cnae_secondary_ids": self._cnpjws_get_secondary_cnae(establishment),
+        }
+
+    @api.model
+    def _cnpjws_get_street(self, establishment):
+        """Join the street type (e.g. AVENIDA) and the street name."""
+        parts = [
+            establishment.get("tipo_logradouro"),
+            establishment.get("logradouro"),
+        ]
+        street = " ".join(p.strip() for p in parts if p and p.strip())
+        return street.title() if street else False
+
+    @api.model
+    def _cnpjws_get_zip(self, establishment):
+        zip_code = establishment.get("cep")
+        return format_zipcode(zip_code, "BR") if zip_code else False
+
+    @api.model
+    def _cnpjws_format_phone(self, ddd, number):
+        """Format area code and number as (51) 9852-9561 or (51) 99852-9561."""
+        if not number:
+            return False
+        number = punctuation_rm(number)
+        if len(number) > 4:
+            number = "{}-{}".format(number[:-4], number[-4:])
+        return "({}) {}".format(ddd, number) if ddd else number
+
+    @api.model
+    def _cnpjws_get_state_city(self, establishment):
+        state = establishment.get("estado") or {}
+        city = establishment.get("cidade") or {}
+
+        state_id = False
+        if state.get("sigla"):
+            state_id = (
+                self.env["res.country.state"]
+                .search(
+                    [("country_id.code", "=", "BR"), ("code", "=", state["sigla"])],
+                    limit=1,
+                )
+                .id
+            )
+
+        city_id = False
+        if city.get("ibge_id"):
+            city_id = (
+                self.env["res.city"]
+                .search([("ibge_code", "=", str(city["ibge_id"]))], limit=1)
+                .id
+            )
+        if not city_id and city.get("nome") and state_id:
+            cities = self.env["res.city"].search(
+                [("name", "=ilike", city["nome"]), ("state_id", "=", state_id)]
+            )
+            if len(cities) == 1:
+                city_id = cities.id
+
+        return state_id, city_id
+
+    @api.model
+    def _cnpjws_get_ie(self, establishment):
+        """Return the active state registration (IE) issued by the state where
+        the establishment is located."""
+        state_code = (establishment.get("estado") or {}).get("sigla")
+        for registration in establishment.get("inscricoes_estaduais") or []:
+            if (
+                registration.get("ativo")
+                and (registration.get("estado") or {}).get("sigla") == state_code
+            ):
+                return registration.get("inscricao_estadual")
+        return False
+
+    @api.model
+    def _cnpjws_get_equity_capital(self, data):
+        capital = data.get("capital_social")
+        if not capital:
+            return False
+        try:
+            return float(capital)
+        except (TypeError, ValueError):
+            return False
+
+    @api.model
+    def _cnpjws_get_secondary_cnae(self, establishment):
+        cnae_ids = []
+        for activity in establishment.get("atividades_secundarias") or []:
+            cnae_id = self._get_cnae(activity.get("id") or "")
+            if cnae_id:
+                cnae_ids.append(cnae_id)
+        return cnae_ids

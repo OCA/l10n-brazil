@@ -397,6 +397,10 @@ Seguem abaixo os campos que podem ser consultados de ambas as APIs utilizadas pa
 <div class="figure align-center">
 <img alt="SERPRO" src="https://raw.githubusercontent.com/OCA/l10n-brazil/14.0/l10n_br_cnpj_search/static/description/serpro1.png" style="width: 80%;" />
 </div>
+</div>
+<div class="section" id="cnpj-ws">
+<h2>CNPJ.ws</h2>
+<p>Importa razão social e nome fantasia, endereço (tipo e nome do logradouro, número, complemento, bairro, CEP, estado e município pelo código IBGE), e-mail, telefones, capital social, natureza jurídica, CNAE principal e secundários e a inscrição estadual ativa no estado do estabelecimento.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
@@ -414,6 +418,7 @@ Seguem abaixo os campos que podem ser consultados de ambas as APIs utilizadas pa
 <div class="section" id="configuration">
 <h3><a class="toc-backref" href="#toc-entry-1">Configuration</a></h3>
 <p>Esta busca de informações a partir do cnpj é realizada com base no provedor configurado na aba de configurações, vale ressaltar que o provedor receitaws permite a realização de três consultas por minuto, enquanto que o SERPRO é pago e permite consultas ilimitadas em seus planos.</p>
+<p>O provedor CNPJ.ws pode ser usado sem token, através da API pública gratuita, limitada a três consultas por minuto; ao atingir o limite, o usuário é avisado de quantos segundos deve aguardar. Informando um token do plano comercial do CNPJ.ws no campo “CNPJ.ws Token”, a API comercial é utilizada.</p>
 </div>
 <div class="section" id="usage">
 <h3><a class="toc-backref" href="#toc-entry-2">Usage</a></h3>
