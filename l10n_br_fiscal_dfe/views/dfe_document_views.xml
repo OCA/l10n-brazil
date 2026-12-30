@@ -15,19 +15,19 @@
                         string="XML"
                         name="action_download_xml"
                         type="object"
-                        icon="fa-file-code-o"
+                        icon="code"
                     />
                     <button
                         string="PDF"
                         name="make_pdf"
                         type="object"
-                        icon="fa-file-pdf-o"
+                        icon="picture_as_pdf"
                     />
                     <button
                         name="import_document"
                         string="Import"
                         type="object"
-                        icon="fa-file-text-o"
+                        icon="description"
                         class="oe_highlight"
                         invisible="import_block_reason"
                     />
@@ -35,7 +35,7 @@
                         string="Match Partner"
                         name="action_match_partner"
                         type="object"
-                        icon="fa-link"
+                        icon="link"
                     />
                 </header>
                 <sheet>
@@ -83,7 +83,7 @@
                                         string="XML"
                                         name="action_download_xml"
                                         type="object"
-                                        icon="fa-download"
+                                        icon="download"
                                     />
                                 </list>
                             </field>
@@ -134,13 +134,13 @@
                     string="XML"
                     name="action_download_xml"
                     type="object"
-                    icon="fa-file-code-o"
+                    icon="code"
                 />
                 <button
                     name="import_document"
                     string="Import"
                     type="object"
-                    icon="fa-file-text-o"
+                    icon="description"
                     invisible="import_block_reason"
                 />
             </list>

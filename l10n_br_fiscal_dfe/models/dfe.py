@@ -1,6 +1,5 @@
 # Copyright 2026 Engenere (<https://engenere.one>).
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import base64
 import logging
 
 from lxml import etree
@@ -96,7 +95,7 @@ class DFe(models.Model):
         self.sudo().attachment_id = self.env["ir.attachment"].create(
             {
                 "name": f"{self.schema_type}_{self.access_key}.xml",
-                "datas": base64.b64encode(xml),
+                "raw": xml,
                 "description": DFE_DESCRIPTION_MAP.get(self.schema_type),
                 "res_model": self._name,
                 "res_id": self.id,
@@ -118,11 +117,11 @@ class DFe(models.Model):
     def _compute_xml_pretty(self):
         for rec in self:
             rec.xml_pretty = False
-            data = rec.attachment_id.with_context(bin_size=False).datas
+            data = rec.attachment_id.raw
             if not data:
                 continue
             try:
-                xml_file = base64.b64decode(data)
+                xml_file = bytes(data)
                 root = etree.fromstring(xml_file)
                 rec.xml_pretty = etree.tostring(
                     root,

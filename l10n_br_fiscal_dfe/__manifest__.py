@@ -4,7 +4,7 @@
 {
     "name": "Monitor de DF-e (Base)",
     "summary": "Monitor incoming electronic fiscal documents via Sefaz DF-e.",
-    "version": "19.0.2.1.0",
+    "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "author": "Engenere, KMEE, Odoo Community Association (OCA)",
     "maintainers": ["felipemotter", "antoniospneto", "rvalyi"],
@@ -12,8 +12,7 @@
     "depends": ["l10n_br_fiscal", "queue_job"],
     "data": [
         # Security
-        "security/dfe_security.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         # Data
         "data/dfe_actions.xml",
         "data/queue_job_data.xml",

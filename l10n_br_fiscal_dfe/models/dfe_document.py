@@ -1,6 +1,5 @@
 # Copyright 2026 Engenere (<https://engenere.one>).
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-import base64
 import re
 import zipfile
 from io import BytesIO
@@ -317,7 +316,7 @@ class L10nBrFiscalDfeDocument(models.Model):
         buf = BytesIO()
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
             for att in attachments:
-                data = base64.b64decode(att.with_context(bin_size=False).datas or b"")
+                data = bytes(att.raw) if att.raw else b""
                 if data:
                     zf.writestr(att.name or "unknown.xml", data)
 
@@ -325,7 +324,7 @@ class L10nBrFiscalDfeDocument(models.Model):
             {
                 "name": "dfe_xmls.zip",
                 "type": "binary",
-                "datas": base64.b64encode(buf.getvalue()),
+                "raw": buf.getvalue(),
                 "mimetype": "application/zip",
             }
         )

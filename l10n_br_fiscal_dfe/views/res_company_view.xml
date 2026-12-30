@@ -15,7 +15,7 @@
                         <button
                             name="%(l10n_br_fiscal_dfe.dfe_distribution_log_action)d"
                             type="action"
-                            icon="fa-list-alt"
+                            icon="list_alt"
                             string="DF-e Logs"
                             context="{'search_default_company_id': id}"
                         />

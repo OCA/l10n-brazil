@@ -13,12 +13,5 @@ class ResUsers(models.Model):
             "Receive Inbox notifications when the DF-e "
             "distribution finds new third-party documents."
         ),
+        user_writeable=True,
     )
-
-    @property
-    def SELF_READABLE_FIELDS(self):
-        return super().SELF_READABLE_FIELDS + ["dfe_notification"]
-
-    @property
-    def SELF_WRITEABLE_FIELDS(self):
-        return super().SELF_WRITEABLE_FIELDS + ["dfe_notification"]

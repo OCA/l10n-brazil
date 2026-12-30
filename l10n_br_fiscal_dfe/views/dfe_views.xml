@@ -55,7 +55,7 @@
                     string="XML"
                     name="action_download_xml"
                     type="object"
-                    icon="fa-download"
+                    icon="download"
                 />
             </list>
         </field>
