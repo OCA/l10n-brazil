@@ -7,7 +7,7 @@ _logger = logging.getLogger(__name__)
 
 
 def set_stock_warehouse_external_ids(env, company_external_id):
-    module, external_id = company_external_id.split(".")
+    _module, external_id = company_external_id.split(".")
     company = env.ref(company_external_id, raise_if_not_found=False)
     if not company:
         return
