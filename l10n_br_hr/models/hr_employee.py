@@ -271,21 +271,28 @@ class HrEmployee(models.Model):
     def _check_cpf(self):
         br_country = self.env.ref("base.br")
         for record in self:
-            company_country = (
-                record.company_id.country_id or self.env.company.country_id
-            )
-            if (
-                not company_country
-                or company_country == br_country
-                or record.country_id == br_country
-            ):
+            if record._l10n_br_vat_is_cpf():
                 check_cnpj_cpf(record.env, record.vat, br_country)
 
-    @api.depends("vat", "country_id")
+    def _l10n_br_vat_is_cpf(self):
+        """The CPF is the mandatory worker identifier in the eSocial and in the
+        CTPS (CLT, art. 16), so the vat of whoever works for a Brazilian company
+        is a CPF, whatever the nationality. Foreign documents go in the
+        passport field."""
+        self.ensure_one()
+        br_country = self.env.ref("base.br")
+        company_country = self.company_id.country_id or self.env.company.country_id
+        return (
+            not company_country
+            or company_country == br_country
+            or self.country_id == br_country
+        )
+
+    @api.depends("vat", "country_id", "company_id.country_id")
     def _compute_vat_formatted_cnpj(self):
         for record in self:
             vat = record.vat
-            if vat and record.country_id.code == "BR" and len(vat) in (11, 14):
+            if vat and len(vat) in (11, 14) and record._l10n_br_vat_is_cpf():
                 record.vat_formatted_cnpj = cnpj_cpf.formata(vat)
             else:
                 # foreign document or legacy punctuated value: show it as stored

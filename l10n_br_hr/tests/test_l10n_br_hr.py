@@ -240,6 +240,37 @@ class TestL10nBr(TransactionCase):
         with self.assertRaises(ValidationError):
             emp_no_country.write({"vat": "123.456.789-00"})
 
+    def test_foreign_employee_of_brazilian_company(self):
+        """The vat of a foreigner working for a Brazilian company is a CPF. It
+        may be left empty, but a foreign document is refused."""
+        us = self.env.ref("base.us")
+        employee = self.env["hr.employee"].create(
+            {"name": "Foreign employee", "country_id": us.id}
+        )
+        self.assertFalse(employee.vat)
+        employee.write({"vat": "780.048.630-35"})
+        self.assertEqual(employee.vat, "78004863035")
+        self.assertEqual(employee.vat_formatted_cnpj, "780.048.630-35")
+        with self.assertRaises(ValidationError):
+            employee.write({"vat": "C01X00T47"})
+
+    def test_foreign_employee_of_foreign_company(self):
+        us = self.env.ref("base.us")
+        company = self.env["res.company"].create(
+            {"name": "US company", "country_id": us.id}
+        )
+        employee = self.env["hr.employee"].create(
+            {
+                "name": "Foreign employee",
+                "country_id": us.id,
+                "company_id": company.id,
+            }
+        )
+        # l10n_br_base validates the vat of the contact by its own country
+        employee.work_contact_id.country_id = us
+        employee.write({"vat": "C01X00T47"})
+        self.assertEqual(employee.vat, "C01X00T47")
+
     def test_no_phantom_reservist_default_and_no_duplicate_marital(self):
         emp = self.env["hr.employee"].create({"name": "Test Defaults"})
         self.assertFalse(emp.cresv_categ)
