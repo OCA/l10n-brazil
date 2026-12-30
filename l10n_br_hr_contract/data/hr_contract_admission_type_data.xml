@@ -22,4 +22,23 @@
         >Transferência por motivo de sucessão, incorporação, cisão ou fusão</field>
         <field name="code">4</field>
     </record>
+
+    <record id="admission_type_5" model="hr.contract.admission.type">
+        <field
+            name="name"
+        >Transferência do empregado doméstico para outro representante da mesma unidade familiar</field>
+        <field name="code">5</field>
+    </record>
+
+    <record id="admission_type_6" model="hr.contract.admission.type">
+        <field name="name">Mudança de CPF</field>
+        <field name="code">6</field>
+    </record>
+
+    <record id="admission_type_7" model="hr.contract.admission.type">
+        <field
+            name="name"
+        >Transferência quando a empresa sucedida é considerada inapta por inexistência de fato</field>
+        <field name="code">7</field>
+    </record>
 </odoo>
