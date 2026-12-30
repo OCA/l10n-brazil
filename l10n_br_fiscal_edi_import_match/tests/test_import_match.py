@@ -42,7 +42,6 @@ class ImportMatchTest(TransactionCase):
             {
                 "name": "Product A",
                 "type": "consu",
-                "is_storable": True,
                 "default_code": "AAA",
             }
         )
@@ -50,7 +49,6 @@ class ImportMatchTest(TransactionCase):
             {
                 "name": "Product B",
                 "type": "consu",
-                "is_storable": True,
                 "default_code": "BBB",
             }
         )
