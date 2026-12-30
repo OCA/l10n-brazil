@@ -1,5 +1,6 @@
 import importlib.util
 
+from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import file_path
@@ -18,7 +19,9 @@ class TestL10nBr(TransactionCase):
                 "company_id": cls.env["res.partner"].search([]).company_id.id,
                 "department_id": cls.env["hr.department"],
                 "civil_certificate_type_id": cls.env["hr.civil.certificate.type"],
-                "deficiency_id": 1,
+                "deficiency_ids": [
+                    Command.link(cls.env.ref("l10n_br_hr.deficiency_1").id)
+                ],
                 "deficiency_description": "Deficiency in index finger",
                 "name": "l10n brazil demo employee",
                 "pis_pasep": "496.85994.95-6",

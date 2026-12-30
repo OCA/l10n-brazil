@@ -124,9 +124,12 @@ class HrEmployee(models.Model):
         groups="hr.group_hr_user",
     )
 
-    deficiency_id = fields.Many2one(
-        string="Deficiency",
+    deficiency_ids = fields.Many2many(
+        string="Deficiencies",
         comodel_name="hr.deficiency",
+        # the archived types of the former table are still shown on the
+        # employees that have them, until they are classified again
+        context={"active_test": False},
         tracking=True,
         groups="hr.group_hr_user",
     )
