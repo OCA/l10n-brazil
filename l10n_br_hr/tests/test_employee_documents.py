@@ -74,3 +74,11 @@ class TestEmployeeDocuments(TransactionCase):
         user = new_test_user(self.env, login="plain_user_br")
         with self.assertRaises(AccessError):
             employee.with_user(user).write({"l10n_br_rg_code": "12.345.678-9"})
+
+    def test_hr_officer_can_choose_cbo(self):
+        """HR officers manage job positions, so they must read the CBO."""
+        cbo = self.env.ref("l10n_br_hr.1")
+        found = (
+            self.env["l10n_br_hr.cbo"].with_user(self.hr_officer).name_search("010105")
+        )
+        self.assertIn(cbo.id, [cbo_id for cbo_id, _name in found])
