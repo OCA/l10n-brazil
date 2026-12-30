@@ -901,6 +901,19 @@ class CTe(spec_models.StackedModel):
             return fields.Datetime.context_timestamp(self, self.document_date).date()
         return fields.Date.context_today(self)
 
+    def _is_cte_ibscbs_in_total(self):
+        """Whether vTotDFe has the IBS and the CBS at the issue date. The start is a
+        system parameter, as the government has already postponed it once."""
+        self.ensure_one()
+        start_date = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("l10n_br_cte.ibscbs_in_vtotdfe_date")
+        )
+        return self._get_cte_reference_date() >= (
+            fields.Date.to_date(start_date) or CTE_IBSCBS_IN_VTOTDFE_DATE
+        )
+
     def _get_cte_ibscbs_in_amount_total(self):
         """IBS/CBS already added to fiscal_amount_total by the fiscal engine.
 
@@ -936,10 +949,7 @@ class CTe(spec_models.StackedModel):
             ) - record._get_cte_ibscbs_in_amount_total()
             ibscbs_amount = record.cte40_vIBS + record.cte40_vCBS
             total = net_amount
-            if (
-                ibscbs_amount
-                and record._get_cte_reference_date() >= CTE_IBSCBS_IN_VTOTDFE_DATE
-            ):
+            if ibscbs_amount and record._is_cte_ibscbs_in_total():
                 total += ibscbs_amount
             if currency:
                 net_amount = currency.round(net_amount)

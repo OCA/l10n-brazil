@@ -82,6 +82,16 @@ class TestCTeVTotDFe(TransactionCase):
         self._set_issue_date("2027-03-01 03:00:00")
         self._assert_totals(net, net + self.ibs_cbs_value)
 
+    def test_start_date_is_a_parameter(self):
+        self._set_ibs_cbs()
+        self._set_issue_date("2027-03-15 12:00:00")
+        net = self.cte.fiscal_amount_total
+        self.env["ir.config_parameter"].set_param(
+            "l10n_br_cte.ibscbs_in_vtotdfe_date", "2027-07-01"
+        )
+        self.cte.invalidate_recordset()
+        self._assert_totals(net, net)
+
     def test_ibs_cbs_already_in_amount_total(self):
         """IBS/CBS already added to fiscal_amount_total are not added again."""
         self._set_ibs_cbs(included_in_total=True)
