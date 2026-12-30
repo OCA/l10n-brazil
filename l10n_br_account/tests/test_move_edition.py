@@ -1118,6 +1118,7 @@ class TestMoveEdition(TransactionCase):
         self._setup_fiscal_user()
         partner = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
         classification = self.env.ref("l10n_br_fiscal.tax_classification_200046")
+        cbs_tax = classification.tax_cbs_id._get_tax_at()
 
         move_form = self._create_fiscal_invoice_form(partner)
         with move_form.invoice_line_ids.new() as line_form:
@@ -1126,16 +1127,16 @@ class TestMoveEdition(TransactionCase):
             line_form.quantity = 1.0
             line_form.tax_classification_id = classification
 
-            self.assertEqual(line_form.cbs_tax_id, classification.tax_cbs_id)
+            self.assertEqual(line_form.cbs_tax_id, cbs_tax)
             self.assertEqual(line_form.ibs_tax_id, classification.tax_ibs_id)
             self.assertEqual(line_form.cbs_reduction, 50.0)
             self.assertEqual(line_form.ibs_reduction, 50.0)
 
         line = move_form.save().invoice_line_ids
         self.assertEqual(line.tax_classification_id, classification)
-        self.assertEqual(line.cbs_tax_id, classification.tax_cbs_id)
+        self.assertEqual(line.cbs_tax_id, cbs_tax)
         self.assertEqual(line.ibs_tax_id, classification.tax_ibs_id)
-        self.assertIn(classification.tax_cbs_id, line.fiscal_tax_ids)
+        self.assertIn(cbs_tax, line.fiscal_tax_ids)
         self.assertIn(classification.tax_ibs_id, line.fiscal_tax_ids)
         self.assertEqual(line.cbs_reduction, 50.0)
         self.assertEqual(line.ibs_reduction, 50.0)
