@@ -1,0 +1,58 @@
+{
+  "razao_social": "EMPRESA EXEMPLO LTDA",
+  "capital_social": "150000.00",
+  "natureza_juridica": {
+    "id": "2062",
+    "descricao": "Sociedade Empresária Limitada"
+  },
+  "estabelecimento": {
+    "cnpj": "11444777000161",
+    "nome_fantasia": null,
+    "tipo_logradouro": "RUA",
+    "logradouro": "DOS ANDRADAS",
+    "numero": "1000",
+    "complemento": "SALA 101",
+    "bairro": "CENTRO HISTORICO",
+    "cep": "90020008",
+    "ddd1": "51",
+    "telefone1": "33334444",
+    "ddd2": "51",
+    "telefone2": "999998888",
+    "email": "CONTATO@EXAMPLE.COM",
+    "atividade_principal": {
+      "id": "4689399"
+    },
+    "atividades_secundarias": [
+      {
+        "id": "0111399"
+      },
+      {
+        "id": "0121101"
+      }
+    ],
+    "estado": {
+      "sigla": "RS",
+      "ibge_id": 43
+    },
+    "cidade": {
+      "nome": "Porto Alegre",
+      "ibge_id": 4314902
+    },
+    "inscricoes_estaduais": [
+      {
+        "inscricao_estadual": "123456789",
+        "ativo": true,
+        "estado": {
+          "sigla": "BA"
+        }
+      },
+      {
+        "inscricao_estadual": "0961234563",
+        "ativo": true,
+        "estado": {
+          "sigla": "RS"
+        }
+      }
+    ]
+  }
+}

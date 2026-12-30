@@ -66,6 +66,11 @@ SERPRO
    :width: 80 %
    :align: center
 
+CNPJ.ws
+-------------------
+
+Importa razão social e nome fantasia, endereço (tipo e nome do logradouro, número, complemento, bairro, CEP, estado e município pelo código IBGE), e-mail, telefones, capital social, natureza jurídica, CNAE principal e secundários e a inscrição estadual ativa no estado do estabelecimento.
+
 **Table of contents**
 
 .. contents::
@@ -75,6 +80,8 @@ Configuration
 =============
 
 Esta busca de informações a partir do cnpj é realizada com base no provedor configurado na aba de configurações, vale ressaltar que o provedor receitaws permite a realização de três consultas por minuto, enquanto que o SERPRO é pago e permite consultas ilimitadas em seus planos.
+
+O provedor CNPJ.ws pode ser usado sem token, através da API pública gratuita, limitada a três consultas por minuto; ao atingir o limite, o usuário é avisado de quantos segundos deve aguardar. Informando um token do plano comercial do CNPJ.ws no campo "CNPJ.ws Token", a API comercial é utilizada.
 
 Usage
 =====

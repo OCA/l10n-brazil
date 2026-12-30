@@ -31,3 +31,8 @@ SERPRO
    :alt: SERPRO
    :width: 80 %
    :align: center
+
+CNPJ.ws
+-------------------
+
+Importa razão social e nome fantasia, endereço (tipo e nome do logradouro, número, complemento, bairro, CEP, estado e município pelo código IBGE), e-mail, telefones, capital social, natureza jurídica, CNAE principal e secundários e a inscrição estadual ativa no estado do estabelecimento.

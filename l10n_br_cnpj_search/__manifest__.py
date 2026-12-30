@@ -4,7 +4,7 @@
 {
     "name": "Brazilian Localization CNPJ Search",
     "summary": """
-        Integração com os Webservices da ReceitaWS e SerPro""",
+        Integração com os Webservices da ReceitaWS, SerPro e CNPJ.ws""",
     "version": "14.0.1.7.5",
     "license": "AGPL-3",
     "author": "KMEE,Odoo Community Association (OCA)",

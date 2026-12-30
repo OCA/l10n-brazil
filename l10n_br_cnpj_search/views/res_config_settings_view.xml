@@ -29,6 +29,16 @@
                         </div>
                         <div
                             class="content-group mt16"
+                            attrs="{'invisible': [('cnpj_provider', '!=', 'cnpjws')]}"
+                        >
+                            <label for="cnpjws_token" class="o_light_label" />
+                            <field name="cnpjws_token" password="True" />
+                            <div class="text-muted">
+                                Without a token the free public API is used (3 requests per minute).
+                            </div>
+                        </div>
+                        <div
+                            class="content-group mt16"
                             attrs="{'invisible': [('cnpj_provider', '!=', 'serpro')]}"
                         >
                             <label for="serpro_token" class="o_light_label" />
