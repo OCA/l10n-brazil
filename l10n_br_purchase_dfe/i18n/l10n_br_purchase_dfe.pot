@@ -305,6 +305,7 @@ msgstr ""
 
 #. module: l10n_br_purchase_dfe
 #: model:ir.model.fields.selection,name:l10n_br_purchase_dfe.selection__l10n_br_fiscal_dfe_document__utilization__linked
+#: model_terms:ir.ui.view,arch_db:l10n_br_purchase_dfe.l10n_br_fiscal_dfe_document_search_purchase
 msgid "Linked"
 msgstr ""
 
