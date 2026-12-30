@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Progression of the CBS rate, which the Senate sets year by year. To add
+         a year, register its taxes and make them replace the ones of the year
+         before.
+         2026: 0,9% (LC 214/2025, art. 346)
+         2027: 10,4%, the 10,5% of the Resolução do Senado 61/2026 less 0,1
+         percentage point (LC 214/2025, art. 347)
+         The dates are in UTC: 03:00 is midnight in Brasilia. -->
+    <record id="tax_cbs_0_9" model="l10n_br_fiscal.tax">
+        <field name="replaced_by_id" ref="tax_cbs_10_4" />
+        <field name="replaced_on">2027-01-01 03:00:00</field>
+    </record>
+    <record id="tax_cbs_0_9_red_30" model="l10n_br_fiscal.tax">
+        <field name="replaced_by_id" ref="tax_cbs_10_4_red_30" />
+        <field name="replaced_on">2027-01-01 03:00:00</field>
+    </record>
+    <record id="tax_cbs_0_9_red_40" model="l10n_br_fiscal.tax">
+        <field name="replaced_by_id" ref="tax_cbs_10_4_red_40" />
+        <field name="replaced_on">2027-01-01 03:00:00</field>
+    </record>
+    <record id="tax_cbs_0_9_red_50" model="l10n_br_fiscal.tax">
+        <field name="replaced_by_id" ref="tax_cbs_10_4_red_50" />
+        <field name="replaced_on">2027-01-01 03:00:00</field>
+    </record>
+    <record id="tax_cbs_0_9_red_60" model="l10n_br_fiscal.tax">
+        <field name="replaced_by_id" ref="tax_cbs_10_4_red_60" />
+        <field name="replaced_on">2027-01-01 03:00:00</field>
+    </record>
+    <record id="tax_cbs_0_9_red_70" model="l10n_br_fiscal.tax">
+        <field name="replaced_by_id" ref="tax_cbs_10_4_red_70" />
+        <field name="replaced_on">2027-01-01 03:00:00</field>
+    </record>
+    <record id="tax_cbs_0_9_red_80" model="l10n_br_fiscal.tax">
+        <field name="replaced_by_id" ref="tax_cbs_10_4_red_80" />
+        <field name="replaced_on">2027-01-01 03:00:00</field>
+    </record>
+    <record id="tax_cbs_0_9_red_100" model="l10n_br_fiscal.tax">
+        <field name="replaced_by_id" ref="tax_cbs_10_4_red_100" />
+        <field name="replaced_on">2027-01-01 03:00:00</field>
+    </record>
+</odoo>

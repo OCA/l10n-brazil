@@ -105,6 +105,15 @@
                             invisible="tax_domain not in ['icms', 'icmssn', 'icmsst', 'ipi', 'pis', 'cofins', 'ibs', 'cbs']"
                             options="{'no_create': True, 'no_create_edit': True}"
                         />
+                        <field
+                            name="replaced_by_id"
+                            options="{'no_create': True, 'no_create_edit': True}"
+                        />
+                        <field
+                            name="replaced_on"
+                            invisible="not replaced_by_id"
+                            required="replaced_by_id"
+                        />
                     </group>
                     <notebook>
                         <page name="help" string="Help">

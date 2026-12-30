@@ -515,6 +515,10 @@ class OperationLine(models.Model):
         ):
             self._build_mapping_result(mapping_result, tax_definition)
 
+        # The sources above may point to a tax already replaced by another one
+        for tax_domain, tax in mapping_result["taxes"].items():
+            mapping_result["taxes"][tax_domain] = tax._get_tax_at(reference_date)
+
         if product.tax_icms_or_issqn == TAX_DOMAIN_ICMS:
             mapping_result["taxes"].pop(TAX_DOMAIN_ISSQN, None)
         elif product.tax_icms_or_issqn == TAX_DOMAIN_ISSQN:
