@@ -4021,7 +4021,12 @@
         <field name="state">approved</field>
     </record>
 
-    <!-- FCP -->
+    <!-- FCP: a definition without NCM, CEST or product reaches every good.
+         Only AL (1%), RJ (2%) and SE (1%) charge the additional on goods in
+         general; the other states charge it on a list of products, so their
+         definition stays in draft until it is bound to those products.
+         AL: Lei 6.558/2004, art. 2-A. RJ: LC 210/2023, art. 2, I.
+         SE: Lei 4.731/2002, art. 2-A. No fund: AC, AP, PA, RR, SC. -->
     <!-- AC -->
     <record id="tax_icmsfcp_nt_regulation_ac_ac" model="l10n_br_fiscal.tax.definition">
         <field name="icms_regulation_id" ref="tax_icms_regulation" />
@@ -4045,7 +4050,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_1" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">draft</field>
+        <field name="state">approved</field>
     </record>
 
     <record id="tax_icmsfcp_2_regulation_al_al" model="l10n_br_fiscal.tax.definition">
@@ -4063,14 +4068,14 @@
     <!-- AP -->
     <record id="tax_icmsfcp_nt_regulation_ap_ap" model="l10n_br_fiscal.tax.definition">
         <field name="icms_regulation_id" ref="tax_icms_regulation" />
-        <field name="state_from_id" ref="base.state_br_al" />
-        <field name="state_to_ids" eval="[Command.set([ref('base.state_br_al')])]" />
+        <field name="state_from_id" ref="base.state_br_ap" />
+        <field name="state_to_ids" eval="[Command.set([ref('base.state_br_ap')])]" />
         <field name="is_taxed" eval="True" />
         <field name="is_debit_credit" eval="False" />
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_nt" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">draft</field>
+        <field name="state">approved</field>
     </record>
 
     <!-- AM -->
@@ -4108,7 +4113,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- CE -->
@@ -4121,7 +4126,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- DF -->
@@ -4134,7 +4139,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- ES -->
@@ -4147,7 +4152,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- GO -->
@@ -4160,7 +4165,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- MA -->
@@ -4173,7 +4178,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- MT -->
@@ -4186,7 +4191,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- MS -->
@@ -4199,7 +4204,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- MG -->
@@ -4212,7 +4217,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- PA -->
@@ -4238,7 +4243,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- PR -->
@@ -4251,7 +4256,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- PE -->
@@ -4264,7 +4269,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- PI -->
@@ -4277,10 +4282,22 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- RJ -->
+    <record id="tax_icmsfcp_2_regulation_rj_rj" model="l10n_br_fiscal.tax.definition">
+        <field name="icms_regulation_id" ref="tax_icms_regulation" />
+        <field name="state_from_id" ref="base.state_br_rj" />
+        <field name="state_to_ids" eval="[Command.set([ref('base.state_br_rj')])]" />
+        <field name="is_taxed" eval="True" />
+        <field name="is_debit_credit" eval="False" />
+        <field name="custom_tax" eval="True" />
+        <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
+        <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
+        <field name="state">approved</field>
+    </record>
+
     <record id="tax_icmsfcp_4_regulation_rj_rj" model="l10n_br_fiscal.tax.definition">
         <field name="icms_regulation_id" ref="tax_icms_regulation" />
         <field name="state_from_id" ref="base.state_br_rj" />
@@ -4290,7 +4307,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_4" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- RN -->
@@ -4303,7 +4320,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- RS -->
@@ -4316,7 +4333,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- RO -->
@@ -4329,7 +4346,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- RR -->
@@ -4342,7 +4359,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- SC -->
@@ -4368,7 +4385,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- SE -->
@@ -4381,7 +4398,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <record id="tax_icmsfcp_1_regulation_se_se" model="l10n_br_fiscal.tax.definition">
@@ -4393,7 +4410,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_1" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">draft</field>
+        <field name="state">approved</field>
     </record>
 
     <!-- TO -->
@@ -4406,7 +4423,7 @@
         <field name="custom_tax" eval="True" />
         <field name="tax_id" ref="l10n_br_fiscal.tax_icmsfcp_2" />
         <field name="tax_group_id" ref="l10n_br_fiscal.tax_group_icmsfcp" />
-        <field name="state">approved</field>
+        <field name="state">draft</field>
     </record>
 
     <!-- ICMS ST -->
