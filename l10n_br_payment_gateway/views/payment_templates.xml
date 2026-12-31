@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Card fields of the inline form, called by each provider's inline form.
+         The provider's script reads them, tokenizes or encrypts them in the
+         browser when its gateway allows, and sends the result. -->
+    <template id="card_form">
+        <div class="o_l10n_br_card_form row g-2">
+            <div class="col-12">
+                <label
+                    class="form-label small"
+                    t-attf-for="o_card_number_{{provider_sudo.id}}"
+                >Card number</label>
+                <input
+                    type="text"
+                    name="card_number"
+                    class="form-control"
+                    inputmode="numeric"
+                    autocomplete="cc-number"
+                    maxlength="23"
+                    t-attf-id="o_card_number_{{provider_sudo.id}}"
+                />
+            </div>
+            <div class="col-12">
+                <label
+                    class="form-label small"
+                    t-attf-for="o_card_holder_{{provider_sudo.id}}"
+                >Name on the card</label>
+                <input
+                    type="text"
+                    name="card_holder"
+                    class="form-control"
+                    autocomplete="cc-name"
+                    t-attf-id="o_card_holder_{{provider_sudo.id}}"
+                />
+            </div>
+            <div class="col-6">
+                <label
+                    class="form-label small"
+                    t-attf-for="o_card_expiry_{{provider_sudo.id}}"
+                >Expiry (MM/YY)</label>
+                <input
+                    type="text"
+                    name="card_expiry"
+                    class="form-control"
+                    inputmode="numeric"
+                    autocomplete="cc-exp"
+                    placeholder="MM/YY"
+                    maxlength="7"
+                    t-attf-id="o_card_expiry_{{provider_sudo.id}}"
+                />
+            </div>
+            <div class="col-6">
+                <label
+                    class="form-label small"
+                    t-attf-for="o_card_cvv_{{provider_sudo.id}}"
+                >Security code</label>
+                <input
+                    type="password"
+                    name="card_cvv"
+                    class="form-control"
+                    inputmode="numeric"
+                    autocomplete="cc-csc"
+                    maxlength="4"
+                    t-attf-id="o_card_cvv_{{provider_sudo.id}}"
+                />
+            </div>
+        </div>
+    </template>
+
+    <!-- How to pay an open Pix or boleto, on the payment status page and on
+         the order portal. -->
+    <template id="state_header" inherit_id="payment.state_header">
+        <xpath expr="//div[@name='o_payment_status_alert']" position="after">
+            <div
+                t-if="tx._l10n_br_shows_payment_instructions()"
+                class="o_l10n_br_payment_instructions card mb-3"
+            >
+                <div class="card-body d-flex flex-column gap-3">
+                    <h6 class="mb-0">How to pay</h6>
+                    <div
+                        t-if="tx.pix_copia_cola"
+                        class="d-flex flex-column align-items-center gap-2"
+                    >
+                        <img
+                            class="img-fluid border rounded p-1"
+                            style="width: 200px;"
+                            alt="Pix QR code"
+                            t-att-src="tx._boleto_pix_qr_url()"
+                        />
+                        <small class="text-muted text-center">
+                            Scan with your bank app, or copy the Pix code
+                        </small>
+                        <button
+                            type="button"
+                            class="btn btn-primary w-100 o_boleto_copy"
+                            t-att-data-copy="tx.pix_copia_cola"
+                        >
+                            <i class="fa fa-copy" />
+                            <span class="o_boleto_copy_label">Copy Pix code</span>
+                        </button>
+                    </div>
+                    <div t-if="tx.digitable_line" class="d-flex flex-column gap-2">
+                        <small class="text-muted">Boleto digitable line</small>
+                        <div
+                            class="font-monospace small text-break"
+                            t-out="tx._boleto_digitable_line_display()"
+                        />
+                        <button
+                            type="button"
+                            class="btn btn-light w-100 o_boleto_copy"
+                            t-att-data-copy="''.join(c for c in tx.digitable_line if c.isdigit())"
+                        >
+                            <i class="fa fa-copy" />
+                            <span class="o_boleto_copy_label">Copy digitable line</span>
+                        </button>
+                    </div>
+                    <div t-if="tx.due_date" class="small text-muted">
+                        Due <span t-field="tx.due_date" />
+                    </div>
+                    <div
+                        t-if="tx.pix_copia_cola and tx.pix_valid_until and tx.pix_valid_until != tx.due_date"
+                        class="small text-muted"
+                    >
+                        Pix code valid until <span t-field="tx.pix_valid_until" />
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>
