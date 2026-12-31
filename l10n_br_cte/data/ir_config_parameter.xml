@@ -6,4 +6,10 @@
         <field name="value">Odoo Brasil OCA</field>
       </record>
 
+    <!-- First issue date with the IBS and the CBS in vTotDFe (NT CT-e 2027.001) -->
+    <record id="ibscbs_in_vtotdfe_date" model="ir.config_parameter" forcecreate="True">
+        <field name="key">l10n_br_cte.ibscbs_in_vtotdfe_date</field>
+        <field name="value">2027-03-01</field>
+    </record>
+
 </odoo>

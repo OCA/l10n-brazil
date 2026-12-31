@@ -68,7 +68,6 @@ from odoo.addons.spec_driven_model.models import spec_models
 from ..constants.cte import (
     CTE_CST,
     CTE_ENVIRONMENTS,
-    CTE_IBSCBS_IN_VTOTDFE_DATE,
     CTE_ICMS_SELECTION,
     CTE_INDIETOMA,
     CTE_INDIETOMA_DEFAULT,
@@ -872,14 +871,27 @@ class CTe(spec_models.StackedModel):
         """Date that decides the yearly rule of the CT-e: the local issue date.
 
         Uses the same timezone as the exported dhEmi (context_timestamp), so a
-        CT-e issued at 22:00 of 2026-12-31 in Sao Paulo (2027-01-01 in UTC)
-        follows the 2026 rule. The server clock is only a fallback for drafts
+        CT-e issued at 22:00 of 2027-02-28 in Sao Paulo (2027-03-01 in UTC)
+        follows the February rule. The server clock is only a fallback for drafts
         without an issue date.
         """
         self.ensure_one()
         if self.document_date:
             return fields.Datetime.context_timestamp(self, self.document_date).date()
         return fields.Date.context_today(self)
+
+    def _is_cte_ibscbs_in_total(self):
+        """Whether vTotDFe has the IBS and the CBS at the issue date. The start is a
+        system parameter, as the government has already postponed it once."""
+        self.ensure_one()
+        start_date = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("l10n_br_cte.ibscbs_in_vtotdfe_date")
+        )
+        return bool(start_date) and (
+            self._get_cte_reference_date() >= fields.Date.to_date(start_date)
+        )
 
     def _get_cte_ibscbs_in_amount_total(self):
         """IBS/CBS already added to fiscal_amount_total by the fiscal engine.
@@ -908,7 +920,7 @@ class CTe(spec_models.StackedModel):
     )
     @api.depends_context("tz")
     def _compute_cte40_vprest_totals(self):
-        """vTPrest without IBS/CBS; vTotDFe adds them from 2027 (NT 2026.004 v1.01)."""
+        """vTPrest without IBS/CBS; vTotDFe adds them from 2027-03-01 (NT 2027.001)."""
         for record in self:
             currency = record.brl_currency_id or record.currency_id
             net_amount = (
@@ -916,10 +928,7 @@ class CTe(spec_models.StackedModel):
             ) - record._get_cte_ibscbs_in_amount_total()
             ibscbs_amount = record.cte40_vIBS + record.cte40_vCBS
             total = net_amount
-            if (
-                ibscbs_amount
-                and record._get_cte_reference_date() >= CTE_IBSCBS_IN_VTOTDFE_DATE
-            ):
+            if ibscbs_amount and record._is_cte_ibscbs_in_total():
                 total += ibscbs_amount
             if currency:
                 net_amount = currency.round(net_amount)
