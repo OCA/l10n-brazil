@@ -609,3 +609,167 @@ class TestSaleStock(TestBrPickingInvoicingCommon):
             "200%% quando a conta do pedido já está presente na distribuição "
             "da linha de venda.",
         )
+
+
+@tagged("post_install", "-at_install")
+class TestSaleStockKit(TestBrPickingInvoicingCommon):
+    """Phantom kit invoiced from the picking.
+
+    A phantom kit explodes its sale line into one move per component, all
+    pointing to the sale line of the kit. The price and the fiscal values of
+    the kit must be split over the components, not copied to each one.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
+        cls.company = cls.env.ref("l10n_br_base.empresa_simples_nacional")
+        cls.env.user.company_ids |= cls.company
+        cls.env.user.company_id = cls.company
+        cls.company.sale_invoicing_policy = "stock_picking"
+        sale_set_journal_in_fiscal_operation(cls.cr)
+        cls.partner = cls.env.ref("l10n_br_base.res_partner_address_ak2")
+        cls.fiscal_operation = cls.env.ref("l10n_br_fiscal.fo_venda")
+        ncm = cls.env["l10n_br_fiscal.ncm"].search([], limit=1)
+        cls.ncm = ncm
+        cls.other_ncm = cls.env["l10n_br_fiscal.ncm"].search(
+            [("id", "!=", ncm.id)], limit=1
+        )
+        if not cls.other_ncm:
+            raise AssertionError("Need at least two NCMs for the kit test.")
+
+    def _create_product(self, name, list_price, ncm=None):
+        return self.env["product.product"].create(
+            {
+                "name": name,
+                "type": "product",
+                "list_price": list_price,
+                "standard_price": list_price,
+                "invoice_policy": "delivery",
+                "ncm_id": (ncm or self.ncm).id,
+            }
+        )
+
+    def _create_kit_sale(self, kit, components, kit_price, discount=0.0):
+        """Sale order of a kit and its picking with the exploded moves.
+
+        :param components: [(product, quantity), ...]
+        """
+        sale_form = Form(self.env["sale.order"])
+        sale_form.partner_id = self.partner
+        sale_form.pricelist_id = self.env.ref("product.list0")
+        sale_form.fiscal_operation_id = self.fiscal_operation
+        with sale_form.order_line.new() as line:
+            line.name = kit.name
+            line.product_id = kit
+            line.fiscal_operation_id = self.fiscal_operation
+            line.product_uom_qty = 1.0
+            line.price_unit = kit_price
+            if discount:
+                line.discount = discount
+        sale_order = sale_form.save()
+        sale_order.action_confirm()
+        picking = sale_order.picking_ids
+        self.assertEqual(len(picking), 1)
+        sale_line = sale_order.order_line.filtered(lambda ln: ln.product_id == kit)
+        kit_moves = picking.move_ids
+        # Simulate the phantom kit explosion done by mrp on confirmation:
+        # one move per component, all linked to the kit sale line.
+        for component, quantity in components:
+            kit_moves.copy(
+                {
+                    "product_id": component.id,
+                    "product_uom": component.uom_id.id,
+                    "name": component.name,
+                    "product_uom_qty": quantity,
+                    "sale_line_id": sale_line.id,
+                }
+            )
+        kit_moves._action_cancel()
+        kit_moves.unlink()
+        picking.set_to_be_invoiced()
+        self.picking_move_state(picking)
+        return sale_order, sale_line, picking
+
+    def test_kit_component_invoice_price_and_fiscal_values(self):
+        """One component of 2 units: each unit is worth half the kit."""
+        component = self._create_product("Componente do Kit", 10.65, ncm=self.other_ncm)
+        kit = self._create_product("Kit Teste", 21.30)
+        sale_order, sale_line, picking = self._create_kit_sale(
+            kit, [(component, 2.0)], 21.30
+        )
+        invoice = self.create_invoice_wizard(picking)
+        self.assertEqual(len(invoice), 1)
+        invoice_line = invoice.invoice_line_ids.filtered(
+            lambda ln: ln.product_id == component
+        )
+        self.assertEqual(len(invoice_line), 1)
+        self.assertAlmostEqual(invoice_line.price_unit, 10.65, places=2)
+        self.assertAlmostEqual(invoice_line.quantity, 2.0, places=2)
+        self.assertAlmostEqual(invoice_line.fiscal_price, 10.65, places=2)
+        self.assertAlmostEqual(invoice_line.fiscal_quantity, 2.0, places=2)
+        self.assertEqual(invoice_line.ncm_id, component.ncm_id)
+        self.assertAlmostEqual(
+            invoice_line.price_unit * invoice_line.quantity, 21.30, places=2
+        )
+        self.assertAlmostEqual(sale_line.qty_invoiced, 1.0, places=2)
+
+    def test_kit_components_split_by_standalone_price(self):
+        """The kit price is split over the components by their own price."""
+        component_a = self._create_product("Componente A", 10.0)
+        component_b = self._create_product("Componente B", 20.0)
+        kit = self._create_product("Kit Dois Componentes", 30.0)
+        sale_order, sale_line, picking = self._create_kit_sale(
+            kit, [(component_a, 1.0), (component_b, 1.0)], 30.0
+        )
+        invoice = self.create_invoice_wizard(picking)
+        self.assertEqual(len(invoice), 1)
+        line_a = invoice.invoice_line_ids.filtered(
+            lambda ln: ln.product_id == component_a
+        )
+        line_b = invoice.invoice_line_ids.filtered(
+            lambda ln: ln.product_id == component_b
+        )
+        self.assertAlmostEqual(line_a.price_unit, 10.0, places=2)
+        self.assertAlmostEqual(line_b.price_unit, 20.0, places=2)
+        self.assertAlmostEqual(
+            sum(ln.price_unit * ln.quantity for ln in invoice.invoice_line_ids),
+            30.0,
+            places=2,
+        )
+        self.assertAlmostEqual(sale_line.qty_invoiced, 1.0, places=2)
+
+    def test_kit_discount_prorated_and_return_matches_invoice(self):
+        """Kit discount is split over the components and the refund matches."""
+        component = self._create_product("Componente com Desconto", 10.65)
+        kit = self._create_product("Kit com Desconto", 21.30)
+        sale_order, sale_line, picking = self._create_kit_sale(
+            kit, [(component, 2.0)], 21.30, discount=10.0
+        )
+        self.assertAlmostEqual(sale_line.discount_value, 2.13, places=2)
+        invoice = self.create_invoice_wizard(picking)
+        invoice_line = invoice.invoice_line_ids.filtered(
+            lambda ln: ln.product_id == component
+        )
+        self.assertEqual(len(invoice_line), 1)
+        self.assertAlmostEqual(invoice_line.price_unit, 10.65, places=2)
+        self.assertAlmostEqual(invoice_line.quantity, 2.0, places=2)
+        self.assertAlmostEqual(invoice_line.discount_value, 2.13, places=2)
+        self.assertAlmostEqual(invoice.amount_untaxed, 19.17, places=2)
+        invoice.action_post()
+
+        picking_devolution = self.return_picking_wizard(picking)
+        self.picking_move_state(picking_devolution)
+        refund = self.create_invoice_wizard(picking_devolution)
+        self.assertEqual(len(refund), 1)
+        refund_line = refund.invoice_line_ids.filtered(
+            lambda ln: ln.product_id == component
+        )
+        self.assertEqual(len(refund_line), 1)
+        self.assertAlmostEqual(refund_line.price_unit, 10.65, places=2)
+        self.assertAlmostEqual(refund_line.quantity, 2.0, places=2)
+        self.assertAlmostEqual(refund_line.discount_value, 2.13, places=2)
+        self.assertAlmostEqual(refund.amount_untaxed, 19.17, places=2)
+        refund.action_post()
+        self.assertAlmostEqual(sale_line.qty_invoiced, 0.0, places=2)
