@@ -379,6 +379,35 @@ class NFeImportWizardTest(TransactionCase):
         self.assertEqual(taxes["vIPI"], 100)
         self.assertEqual(self.wizard.amount_total, 14.00)
 
+    def test_unmapped_product_raises_friendly_message(self):
+        """An unmapped product must raise one friendly, user-facing error
+        naming every pending line, instead of the generic import-policy
+        error (meant for developers) that only reports the first one."""
+        self._prepare_wizard(self.xml_1)
+        first_product = self.wizard.imported_products_ids[0]
+        first_product.product_id = False
+        first_product.product_name = "Unmapped Test Product"
+        first_product.product_code = "UNMAPPED-CODE"
+
+        with self.assertRaises(UserError) as ctx:
+            self.wizard._import_edoc()
+
+        message = str(ctx.exception)
+        self.assertIn("Unmapped Test Product", message)
+        self.assertIn("UNMAPPED-CODE", message)
+        # the raw, developer-oriented message must not leak through
+        self.assertNotIn("Searched using:", message)
+
+    def test_allow_product_creation_skips_the_unmapped_check(self):
+        self._prepare_wizard(self.xml_1)
+        first_product = self.wizard.imported_products_ids[0]
+        first_product.product_id = False
+
+        self.wizard.allow_product_creation = True
+        self.wizard.fiscal_operation_id = self.env.ref("l10n_br_fiscal.fo_compras")
+        # must not raise
+        self.wizard._import_edoc()
+
     def test_cfop_warning(self):
         """The wizard line flags a CFOP whose scope (intra/interstate) is
         inconsistent with the real issuer/company geography."""

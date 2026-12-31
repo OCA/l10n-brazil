@@ -151,6 +151,7 @@ class DocumentImportWizard(models.TransientModel):
         return self.env["res.partner"].search(domain, limit=1)
 
     def _import_edoc(self):
+        self._check_unmapped_products()
         self._find_existing_document()
         if not self.document_id:
             binding, self.document_id = self._create_edoc_from_file()
@@ -159,6 +160,37 @@ class DocumentImportWizard(models.TransientModel):
         if self.date_in_out and not self.document_id.date_in_out:
             self.document_id.date_in_out = self.date_in_out
         return binding, self.document_id
+
+    def _check_unmapped_products(self):
+        """Raise a single, user-friendly error for every unmapped product.
+
+        Without this guard, an unmapped product is only caught deep in the
+        XML parse, by the generic (developer-oriented) import policy error,
+        and only for the first unmapped line found.
+        """
+        if self.allow_product_creation:
+            return
+        unmapped = self.imported_products_ids.filtered(
+            lambda line: not line.product_id
+        )
+        if not unmapped:
+            return
+        items = "\n".join(
+            _("- %(name)s (XML code: %(code)s)")
+            % {"name": line.product_name, "code": line.product_code}
+            for line in unmapped
+        )
+        raise UserError(
+            _(
+                "The following products from the XML were not found in the"
+                " catalog and must be mapped before importing:\n\n%(items)s"
+                "\n\nSelect an existing product in the \"Product\" column of"
+                " the list above for each item, or enable \"Create unmapped"
+                " products\" so they are created automatically during"
+                " import."
+            )
+            % {"items": items}
+        )
 
     def action_import_and_open_document(self):  # TODO used?
         self._import_edoc()
