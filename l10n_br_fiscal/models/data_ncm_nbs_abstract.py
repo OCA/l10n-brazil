@@ -1,12 +1,10 @@
 # Copyright (C) 2019  Renato Lima - Akretion <renato.lima@akretion.com.br>
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-import json
 import logging
 from datetime import timedelta
 
 from erpbrasil.base import misc
-from lxml import etree
 
 from odoo import api, fields, models
 from odoo.tools import config as odooconfig
@@ -202,18 +200,10 @@ class DataNcmNbsAbstract(models.AbstractModel):
         )
 
     @api.model
-    def fields_view_get(
-        self, view_id=None, view_type="form", toolbar=False, submenu=False
-    ):
-        res = super().fields_view_get(view_id, view_type, toolbar, submenu)
+    def _get_view(self, view_id=None, view_type="form", **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
         if view_type == "form":
-            xml = etree.XML(res["arch"])
-            xml_button = xml.xpath("//button[@name='action_ibpt_inquiry']")
+            xml_button = arch.xpath("//button[@name='action_ibpt_inquiry']")
             if xml_button and not self.env.company.ibpt_api:
-                modifiers = json.loads(xml_button[0].get("modifiers", "{}"))
-                modifiers["invisible"] = 1
-                xml_button[0].set("modifiers", json.dumps(modifiers))
-                res["arch"] = etree.tostring(xml, pretty_print=True)
-        if res.get("toolbar") and not self.env.company.ibpt_api:
-            res["toolbar"]["action"] = []
-        return res
+                xml_button[0].set("invisible", "1")
+        return arch, view
