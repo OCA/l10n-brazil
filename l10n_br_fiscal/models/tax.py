@@ -237,6 +237,15 @@ class Tax(models.Model):
         "('tax_domain', '=', cst_tax_domain)]",
     )
 
+    tax_without_credit_id = fields.Many2one(
+        comodel_name="l10n_br_fiscal.tax",
+        string="Tax without Credit",
+        domain="[('tax_group_id', '=', tax_group_id)]",
+        help="Tax of the Simples Nacional that takes the place of this one "
+        "on a sale to a non-contributor of the ICMS, who cannot take the "
+        "credit (LC 123/2006, art. 23, par. 1).",
+    )
+
     # ICMS Fields
     icms_base_type = fields.Selection(
         selection=ICMS_BASE_TYPE,

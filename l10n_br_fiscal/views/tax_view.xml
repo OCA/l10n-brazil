@@ -105,6 +105,11 @@
                             invisible="tax_domain not in ['icms', 'icmssn', 'icmsst', 'ipi', 'pis', 'cofins', 'ibs', 'cbs']"
                             options="{'no_create': True, 'no_create_edit': True}"
                         />
+                        <field
+                            name="tax_without_credit_id"
+                            invisible="tax_domain != 'icmssn'"
+                            options="{'no_create': True, 'no_create_edit': True}"
+                        />
                     </group>
                     <notebook>
                         <page name="help" string="Help">
