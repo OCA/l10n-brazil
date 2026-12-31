@@ -441,6 +441,7 @@ class TaxDefinition(models.Model):
 
         The matching is based on:
         - Current record state (not 'expired').
+        - Date validity (date_start, date_end) against reference_date.
         - Originating state (state_from_id).
         - Destination states (state_to_ids), allowing for no specific destination.
         - NCM, NBM, CEST codes, allowing for no specific code.
