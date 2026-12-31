@@ -1,8 +1,39 @@
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, tagged
 
 
 @tagged("post_install", "-at_install")
 class TestL10nBrContract(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.job_1, cls.job_2 = cls.env["hr.job"].create(
+            [{"name": "Job Sync 1"}, {"name": "Job Sync 2"}]
+        )
+        cls.employee = cls.env["hr.employee"].create(
+            {"name": "Job Sync Employee", "job_id": cls.job_1.id}
+        )
+
+    def _create_contract(self, state, date_start="2025-01-01", date_end=False):
+        return self.env["hr.contract"].create(
+            {
+                "name": "Job Sync Contract",
+                "employee_id": self.employee.id,
+                "wage": 3000,
+                "date_start": date_start,
+                "date_end": date_end,
+                "state": state,
+                "admission_type_id": self.env["hr.contract.admission.type"]
+                .search([], limit=1)
+                .id,
+                "labor_regime_id": self.env["hr.contract.labor.regime"]
+                .search([], limit=1)
+                .id,
+                "salary_unit": self.env["hr.contract.salary.unit"]
+                .search([], limit=1)
+                .id,
+            }
+        )
+
     def test_hr_contract_create(self):
         contract = self.env["hr.contract"]
         contract = contract.create(
@@ -18,14 +49,14 @@ class TestL10nBrContract(TransactionCase):
                 #     self.env["resource.calendar"].search([])[0].id,
                 "admission_type_id": self.env["hr.contract.admission.type"]
                 .search([])[0]
-                .code,
+                .id,
                 "labor_bond_type_id": self.env["hr.contract.labor.bond.type"]
                 .search([])[0]
-                .code,
+                .id,
                 "labor_regime_id": self.env["hr.contract.labor.regime"]
                 .search([])[0]
-                .code,
-                "salary_unit": self.env["hr.contract.salary.unit"].search([])[0].code,
+                .id,
+                "salary_unit": self.env["hr.contract.salary.unit"].search([])[0].id,
                 "union_cnpj": "00.874.955/0001-78",
                 "union_entity_code": "DU",
                 "discount_union_contribution": True,
@@ -34,7 +65,7 @@ class TestL10nBrContract(TransactionCase):
                 "resignation_date": "2016-06-20",
                 "resignation_cause_id": self.env["hr.contract.resignation.cause"]
                 .search([])[0]
-                .code,
+                .id,
                 "notice_of_termination_id": self.env["hr.contract.notice.termination"]
                 .search([])[0]
                 .id,
@@ -97,3 +128,39 @@ class TestL10nBrContract(TransactionCase):
             "The resignation cause name by name_get is not valid,"
             " expected 'code - name'",
         )
+
+    def test_job_change_reaches_employee_only_on_save(self):
+        contract = self._create_contract("open")
+        form = Form(contract)
+        form.job_id = self.job_2
+        self.assertEqual(self.employee.job_id, self.job_1)
+        form.save()
+        self.assertEqual(self.employee.job_id, self.job_2)
+
+    def test_clearing_contract_job_keeps_employee_job(self):
+        contract = self._create_contract("open")
+        with Form(contract) as form:
+            form.job_id = self.env["hr.job"]
+        self.assertFalse(contract.job_id)
+        self.assertEqual(self.employee.job_id, self.job_1)
+
+    def test_job_of_not_running_contract_keeps_employee_job(self):
+        self._create_contract("open")
+        contracts = [
+            self._create_contract("draft"),
+            self._create_contract("close", "2024-01-01", "2024-12-31"),
+        ]
+        for contract in contracts:
+            with self.subTest(state=contract.state):
+                with Form(contract) as form:
+                    form.job_id = self.job_2
+                self.assertEqual(contract.job_id, self.job_2)
+                self.assertEqual(self.employee.job_id, self.job_1)
+
+    def test_resignation_cause_10_and_11_distinct(self):
+        cause_10 = self.env.ref("l10n_br_hr_contract.hr_contract_resignation_10")
+        cause_11 = self.env.ref("l10n_br_hr_contract.hr_contract_resignation_11")
+        self.assertEqual(cause_10.fgts_withdraw_code, "00")
+        self.assertEqual(cause_11.fgts_withdraw_code, "01")
+        self.assertNotEqual(cause_10.name, cause_11.name)
+        self.assertIn("sem justa causa", cause_11.name)
