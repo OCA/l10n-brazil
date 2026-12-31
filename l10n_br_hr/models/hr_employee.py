@@ -64,6 +64,7 @@ class HrEmployee(models.Model):
 
     l10n_br_rg_code = fields.Char(
         related="work_contact_id.l10n_br_rg_code",
+        readonly=False,
         help="National ID number",
         groups="hr.group_hr_user",
     )
@@ -190,20 +191,46 @@ class HrEmployee(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        vals_list = [dict(vals) for vals in vals_list]
+        contact_vals_list = []
         for vals in vals_list:
+            # the form only sends the formatted CPF
+            formatted_vat = vals.pop("vat_formatted_cnpj", None)
+            if formatted_vat and not vals.get("vat"):
+                vals["vat"] = formatted_vat
             self._sanitize_document_fields(vals)
+            contact_vals_list.append(self._pop_work_contact_vals(vals))
         employees = super().create(vals_list)
-        # The hr module auto-creates the work contact only after the
-        # related field inverse has run, so a vat (CPF) given at creation
-        # time would be lost: apply it again on the created work contact.
-        for employee, vals in zip(employees, vals_list, strict=False):
-            if vals.get("vat") and employee.work_contact_id:
-                employee.vat = vals["vat"]
+        # The hr module auto-creates the work contact only at the end of
+        # create: the values stored on it can't be written before that.
+        for employee, contact_vals in zip(employees, contact_vals_list, strict=True):
+            contact_vals = {
+                name: value for name, value in contact_vals.items() if value
+            }
+            if contact_vals and employee.work_contact_id:
+                employee.write(contact_vals)
         return employees
 
     def write(self, vals):
+        vals = dict(vals)
         self._sanitize_document_fields(vals)
-        return super().write(vals)
+        contact_vals = self._pop_work_contact_vals(vals)
+        res = super().write(vals)
+        if contact_vals:
+            self.check_access("write")
+            # sudo as in hr, which also writes the work email and mobile on the
+            # work contact: HR officers may not have the contact rights
+            super(HrEmployee, self.sudo()).write(contact_vals)
+        return res
+
+    @api.model
+    def _pop_work_contact_vals(self, vals):
+        """Take from vals the documents stored on the work contact."""
+        return {
+            fname: vals.pop(fname)
+            for fname in ("vat", "l10n_br_rg_code")
+            if fname in vals
+        }
 
     @api.model
     def _sanitize_document_fields(self, vals):
