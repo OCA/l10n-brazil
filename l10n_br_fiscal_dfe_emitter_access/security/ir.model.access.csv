@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dfe_emitter_access_group_user,dfe.emitter.access.group.user,model_l10n_br_fiscal_dfe_emitter_access_group,base.group_user,1,0,0,0
+access_dfe_emitter_access_group_manager,dfe.emitter.access.group.manager,model_l10n_br_fiscal_dfe_emitter_access_group,l10n_br_fiscal.group_manager,1,1,1,1
+access_dfe_emitter_access_group_system,dfe.emitter.access.group.system,model_l10n_br_fiscal_dfe_emitter_access_group,base.group_system,1,1,1,1
+access_dfe_emitter_access_user,dfe.emitter.access.user,model_l10n_br_fiscal_dfe_emitter_access,base.group_user,1,0,0,0
+access_dfe_emitter_access_manager,dfe.emitter.access.manager,model_l10n_br_fiscal_dfe_emitter_access,l10n_br_fiscal.group_manager,1,1,1,1
+access_dfe_emitter_access_system,dfe.emitter.access.system,model_l10n_br_fiscal_dfe_emitter_access,base.group_system,1,1,1,1

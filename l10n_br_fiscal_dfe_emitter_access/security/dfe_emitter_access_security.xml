@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="group_dfe_emitter_restricted" model="res.groups">
+        <field name="name">DF-e Emitter Restricted</field>
+        <field name="category_id" ref="base.module_category_hidden" />
+    </record>
+
+    <record id="dfe_document_emitter_rule" model="ir.rule">
+        <field name="name">DF-e Document emitter access</field>
+        <field
+            name="model_id"
+            ref="l10n_br_fiscal_dfe.model_l10n_br_fiscal_dfe_document"
+        />
+        <field
+            name="groups"
+            eval="[Command.clear(), Command.link(ref('base.group_user'))]"
+        />
+        <field name="domain_force">
+            ['|',
+             ('emitter_vat_digits', 'not in',
+              user._dfe_restricted_emitter_vat_digits()),
+             ('emitter_vat_digits', 'in',
+              user._dfe_allowed_emitter_vat_digits())]
+        </field>
+    </record>
+
+    <record id="dfe_payload_emitter_rule" model="ir.rule">
+        <field name="name">DF-e payload emitter access</field>
+        <field name="model_id" ref="l10n_br_fiscal_dfe.model_l10n_br_fiscal_dfe_dfe" />
+        <field
+            name="groups"
+            eval="[Command.clear(), Command.link(ref('base.group_user'))]"
+        />
+        <field name="domain_force">
+            ['|',
+             ('dfe_document_id.emitter_vat_digits', 'not in',
+              user._dfe_restricted_emitter_vat_digits()),
+             ('dfe_document_id.emitter_vat_digits', 'in',
+              user._dfe_allowed_emitter_vat_digits())]
+        </field>
+    </record>
+
+    <record id="dfe_emitter_access_group_member_rule" model="ir.rule">
+        <field name="name">DF-e access group: member</field>
+        <field name="model_id" ref="model_l10n_br_fiscal_dfe_emitter_access_group" />
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]" />
+        <field name="domain_force">
+            ['|',
+             ('user_ids', 'in', user.id),
+             ('group_ids', 'in', user.groups_id.ids)]
+        </field>
+    </record>
+
+    <record id="dfe_emitter_access_group_manager_rule" model="ir.rule">
+        <field name="name">DF-e access group: manager</field>
+        <field name="model_id" ref="model_l10n_br_fiscal_dfe_emitter_access_group" />
+        <field
+            name="groups"
+            eval="[Command.link(ref('l10n_br_fiscal.group_manager')),
+            Command.link(ref('base.group_system'))]"
+        />
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="dfe_emitter_access_member_rule" model="ir.rule">
+        <field name="name">DF-e emitter access: member</field>
+        <field name="model_id" ref="model_l10n_br_fiscal_dfe_emitter_access" />
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]" />
+        <field name="domain_force">
+            ['|',
+             ('group_id.user_ids', 'in', user.id),
+             ('group_id.group_ids', 'in', user.groups_id.ids)]
+        </field>
+    </record>
+
+    <record id="dfe_emitter_access_manager_rule" model="ir.rule">
+        <field name="name">DF-e emitter access: manager</field>
+        <field name="model_id" ref="model_l10n_br_fiscal_dfe_emitter_access" />
+        <field
+            name="groups"
+            eval="[Command.link(ref('l10n_br_fiscal.group_manager')),
+            Command.link(ref('base.group_system'))]"
+        />
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>
