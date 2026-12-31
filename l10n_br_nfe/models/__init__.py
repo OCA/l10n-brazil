@@ -11,6 +11,7 @@ from . import document_type
 from . import document_related
 from . import nfe_autxml
 from . import document
+from . import document_event
 from . import document_line
 from . import document_supplement
 from . import nfe_di

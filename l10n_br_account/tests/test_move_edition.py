@@ -829,6 +829,30 @@ class TestMoveEdition(TransactionCase):
         move.document_type_id = self.env.ref("l10n_br_fiscal.document_55")
         self.assertEqual(move.l10n_latam_document_type_id, nfe)
 
+    def test_manual_icms_cst(self):
+        self._setup_fiscal_user()
+        form = self._create_fiscal_invoice_form(
+            self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        )
+        with form.invoice_line_ids.new() as line:
+            line.product_id = self.product_id
+            line.price_unit = 100
+            self.assertTrue(line.icms_tax_id)
+            self.assertTrue(line.icms_cst_id)
+        move = form.save()
+        manual_cst = self.env.ref("l10n_br_fiscal.cst_icms_40")
+        with Form(move) as form:
+            with form.invoice_line_ids.edit(0) as line:
+                line.icms_tax_id = self.env["l10n_br_fiscal.tax"]
+                self.assertFalse(line.icms_cst_id)
+                line.icms_cst_id = manual_cst
+                line.quantity = 2
+                self.assertEqual(line.icms_cst_id, manual_cst)
+        self.assertEqual(move.invoice_line_ids.icms_cst_id, manual_cst)
+        self.assertEqual(
+            move.invoice_line_ids.fiscal_document_line_id.icms_cst_id, manual_cst
+        )
+
     def test_lines_added_after_first_save_book_fiscal_amounts(self):
         self._setup_fiscal_user()
         partner = self.env.ref("l10n_br_base.res_partner_cliente1_sp")
@@ -930,6 +954,99 @@ class TestMoveEdition(TransactionCase):
         )
         for line in tax_lines:
             self.assertEqual(line.amount_currency, tax_amounts[line.id])
+
+    def test_create_maps_fiscal_taxes_from_stored_fiscal_line(self):
+        """Creating an invoice line must map its fiscal taxes from the stored
+        fiscal line: the tax_ids precompute mapped a throwaway copy too."""
+        self._setup_fiscal_user()
+        fiscal_operation = self.env.ref("l10n_br_fiscal.fo_venda")
+        operation_line = self.env.ref("l10n_br_fiscal.fo_venda_venda")
+        operation_line_class = type(self.env["l10n_br_fiscal.operation.line"])
+
+        with mock.patch.object(
+            operation_line_class,
+            "map_fiscal_taxes",
+            side_effect=operation_line_class.map_fiscal_taxes,
+            autospec=True,
+        ) as mocked:
+            move = self.env["account.move"].create(
+                {
+                    "move_type": "out_invoice",
+                    "partner_id": self.env.ref(
+                        "l10n_br_base.res_partner_cliente1_sp"
+                    ).id,
+                    "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+                    "fiscal_operation_id": fiscal_operation.id,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "product_id": self.product_id.id,
+                                "price_unit": 100.0,
+                                "fiscal_operation_id": fiscal_operation.id,
+                                "fiscal_operation_line_id": operation_line.id,
+                            }
+                        )
+                    ],
+                }
+            )
+
+        # One mapping for the fiscal line creation and one for the forced
+        # recompute in account.move.line.create(); the tax_ids precompute
+        # added a third mapping on a throwaway copy of the fiscal line.
+        self.assertEqual(mocked.call_count, 2)
+        self.assertTrue(move.invoice_line_ids.tax_ids)
+
+    def test_fiscal_line_proxies_written_once(self):
+        """The proxies of a new fiscal line are not written again, and they
+        follow the product and the quantity given to the fiscal line itself."""
+        self._setup_fiscal_user()
+        fiscal_line_class = type(self.env["l10n_br_fiscal.document.line"])
+        with mock.patch.object(
+            fiscal_line_class,
+            "write",
+            side_effect=fiscal_line_class.write,
+            autospec=True,
+        ) as mocked:
+            move = self.env["account.move"].create(
+                {
+                    "move_type": "out_invoice",
+                    "partner_id": self.env.ref(
+                        "l10n_br_base.res_partner_cliente1_sp"
+                    ).id,
+                    "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+                    "fiscal_operation_id": self.env.ref("l10n_br_fiscal.fo_venda").id,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "product_id": self.product_id.id,
+                                "quantity": 2,
+                                "price_unit": 100.0,
+                                "fiscal_operation_id": self.env.ref(
+                                    "l10n_br_fiscal.fo_venda"
+                                ).id,
+                                "fiscal_operation_line_id": self.env.ref(
+                                    "l10n_br_fiscal.fo_venda_venda"
+                                ).id,
+                            }
+                        )
+                    ],
+                }
+            )
+        written = {name for call in mocked.call_args_list for name in call.args[1]}
+        self.assertFalse(written & {"proxy_product_id", "proxy_quantity"})
+
+        line = move.invoice_line_ids
+        fiscal_line = line.fiscal_document_line_id
+        self.assertEqual(fiscal_line.product_id, line.product_id)
+        self.assertEqual(fiscal_line.quantity, 2)
+
+        product = self.env.ref("product.product_product_8")
+        fiscal_line.write({"product_id": product.id, "quantity": 4})
+        self.assertEqual(fiscal_line.proxy_product_id, product)
+        self.assertEqual(fiscal_line.proxy_quantity, 4)
+
+        line.write({"quantity": 3})
+        self.assertEqual(fiscal_line.quantity, 3)
 
     def test_payment_term_on_a_saved_draft_without_operation_line(self):
         """Choosing the payment term after saving a line that no operation line

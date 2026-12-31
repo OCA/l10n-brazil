@@ -22,6 +22,7 @@ from ..constants.fiscal import (
     TAX_DOMAIN_ICMS,
     TAX_DOMAIN_ICMS_FCP,
     TAX_DOMAIN_ICMS_ST,
+    TAX_DOMAIN_RTC,
 )
 from ..constants.icms import (
     ICMS_BASE_TYPE,
@@ -510,8 +511,6 @@ class Tax(models.Model):
         cfop = kwargs.get("cfop")
         fiscal_operation_type = self._fiscal_operation_type(operation_line)
         ind_final = kwargs.get("ind_final", FINAL_CUSTOMER_NO)
-        cst = kwargs.get("icms_cst_id", self.env["l10n_br_fiscal.cst"])
-
         # Get Computed IPI Tax
         tax_dict_ipi = taxes_dict.get("ipi", {})
 
@@ -593,9 +592,17 @@ class Tax(models.Model):
                     difal_icms_base / (1 - ((icms_dest_perc + icmsfcp_perc) / 100))
                 )
 
-            # Difal - Value (Conv. ICMS 236/2021, cl. 2, par. 1)
-            difal_value = currency.round(
-                difal_icms_base * ((icms_dest_perc - icms_origin_perc) / 100)
+            # Difal - Value (NT 2020.005, rule NA15-10; Conv. ICMS 236/2021,
+            # cl. 2): the destination ICMS on the possibly grossed up base,
+            # less the interstate ICMS on the operation base. The subtrahend
+            # is the ICMS base times the interstate rate, not the computed
+            # ICMS value (which differs under a reduction or relief). The
+            # result is split by the destination share below; a negative
+            # result is reported as 0.00.
+            difal_value = max(
+                difal_icms_base * (icms_dest_perc / 100)
+                - tax_dict.get("base", 0.0) * (icms_origin_perc / 100),
+                0.00,
             )
 
             # Difal - Sharing Percent
@@ -611,12 +618,12 @@ class Tax(models.Model):
                 else:
                     tax_dict.update(ICMS_DIFAL_PARTITION[2016])
 
-            difal_share_origin = tax_dict.get("difal_origin_perc")
-
             difal_share_dest = tax_dict.get("difal_dest_perc")
 
-            difal_origin_value = currency.round(difal_value * difal_share_origin / 100)
             difal_dest_value = currency.round(difal_value * difal_share_dest / 100)
+            difal_origin_value = currency.round(
+                max(difal_value - difal_dest_value, 0.00)
+            )
 
             tax_dict.update(
                 {
@@ -629,14 +636,15 @@ class Tax(models.Model):
                 }
             )
 
-        if kwargs.get("icms_relief_id") and cst["code"] in ICMS_CST_RELIEF:
+        cst = tax_dict.get("cst_id") or self.env["l10n_br_fiscal.cst"]
+        if kwargs.get("icms_relief_id") and cst.code in ICMS_CST_RELIEF:
             icms_base = kwargs.get("price_unit", 0.00) * kwargs.get("quantity", 0.00)
             icms_percent = tax_dict.get("percent_amount", 0.00) / 100
             icms_reduction = tax_dict.get("percent_reduction", 0.00) / 100
-            if cst["code"] in ["30", "40"]:
+            if cst.code in ["30", "40"]:
                 icms_relief = icms_base * icms_percent
                 tax_dict.update({"icms_relief": icms_relief})
-            elif cst["code"] in ["20", "70"]:
+            elif cst.code in ["20", "70"]:
                 icms_relief = (
                     icms_base
                     * (1 - (icms_percent * (1 - icms_reduction)))
@@ -658,7 +666,11 @@ class Tax(models.Model):
         tax_dict = taxes_dict.get(tax.tax_domain)
         partner = kwargs.get("partner")
         company = kwargs.get("company")
-        icms_cst_id = kwargs.get("icms_cst_id") or self.env["l10n_br_fiscal.cst"]
+        icms_cst = (
+            taxes_dict.get("icms", {}).get("cst_id")
+            or taxes_dict.get("icmssn", {}).get("cst_id")
+            or self.env["l10n_br_fiscal.cst"]
+        )
 
         if taxes_dict.get("icms"):
             if company.state_id != partner.state_id:
@@ -677,7 +689,7 @@ class Tax(models.Model):
         tax_dict["fcpst_base"] = taxes_dict.get("icmsst", {}).get("base", 0.00)
 
         # TODO Improve this condition
-        if icms_cst_id.code in ICSM_CST_CSOSN_ST_BASE:
+        if icms_cst.code in ICSM_CST_CSOSN_ST_BASE:
             tax_dict["fcpst_value"] = tax_dict["fcpst_base"] * (
                 tax_dict["percent_amount"] / 100
             )
@@ -972,7 +984,6 @@ class Tax(models.Model):
         :param cfop: l10n_br_fiscal.cfop record, the determined CFOP for the
             operation.
         :param icms_origin: str, ICMS origin code for the product.
-        :param icms_cst_id: l10n_br_fiscal.cst record, the ICMS CST code.
         :param icms_relief_id: l10n_br_fiscal.icms.relief record, if ICMS relief
             applies.
         :param ind_final: str, indicates if the operation is for a final
@@ -982,6 +993,8 @@ class Tax(models.Model):
             - 'amount_included': float, sum of tax values included in the price.
             - 'amount_not_included': float, sum of tax values not included in
               the price (added on top).
+            - 'amount_rtc_not_included': float, the share of the IBS and
+              the CBS in 'amount_not_included'.
             - 'amount_withholding': float, sum of withholding tax values.
             - 'estimate_tax': float, estimated total tax amount for transparency.
             - 'taxes': dict, where keys are tax domains (e.g., 'icms', 'ipi')
@@ -993,6 +1006,7 @@ class Tax(models.Model):
         result_amounts = {
             "amount_included": 0.00,
             "amount_not_included": 0.00,
+            "amount_rtc_not_included": 0.00,
             "amount_withholding": 0.00,
             "estimate_tax": 0.00,
             "taxes": {},
@@ -1035,6 +1049,8 @@ class Tax(models.Model):
                     result_amounts["amount_included"] += tax_value
                 else:
                     result_amounts["amount_not_included"] += tax_value
+                    if tax.tax_domain in TAX_DOMAIN_RTC:
+                        result_amounts["amount_rtc_not_included"] += tax_value
 
         # Estimate taxes
         result_amounts["estimate_tax"] = self._compute_estimate_taxes(**kwargs)

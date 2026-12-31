@@ -10,6 +10,7 @@ from odoo.addons.l10n_br_stock_account.tests.tools import (
 )
 from odoo.addons.stock_picking_invoicing.tests.tools import (
     create_with_form_inv_onshipping,
+    create_with_form_pck_backorder,
     create_with_form_return_picking,
 )
 
@@ -137,8 +138,7 @@ class L10nBrPurchaseStockTest(TestBRPurchaseStockPckInvCommon):
         self.assertEqual(
             purchase_1.invoice_status,
             "to invoice",
-            "Error in compute field invoice_status,"
-            " before create invoice by Picking.",
+            "Error in compute field invoice_status, before create invoice by Picking.",
         )
 
         purchase_2 = self.purchase_order_br_2
@@ -240,8 +240,7 @@ class L10nBrPurchaseStockTest(TestBRPurchaseStockPckInvCommon):
         self.assertEqual(
             purchase.invoice_status,
             "to invoice",
-            "Error in compute field invoice_status,"
-            " before create invoice by Picking.",
+            "Error in compute field invoice_status, before create invoice by Picking.",
         )
 
         invoice = self.create_purchase_invoice(picking)
@@ -510,3 +509,291 @@ class L10nBrPurchaseStockTest(TestBRPurchaseStockPckInvCommon):
                 "The Invoice Line should use the price of the Purchase Line,"
                 " not the one informed in the Stock Move.",
             )
+
+    TAX_FIELDS = (
+        "icms_base",
+        "icms_value",
+        "icmssn_base",
+        "icmssn_credit_value",
+        "ipi_base",
+        "ipi_value",
+        "pis_base",
+        "pis_value",
+        "cofins_base",
+        "cofins_value",
+        "amount_tax_included",
+        "amount_tax_not_included",
+        "amount_tax_withholding",
+    )
+
+    def _assert_tax_fields_match_recompute(self, invoice_lines):
+        """Assert the stored tax fields match a fresh recompute."""
+        for invoice_line in invoice_lines:
+            fiscal_line = invoice_line.fiscal_document_line_id
+            stored = {name: fiscal_line[name] for name in self.TAX_FIELDS}
+            fiscal_line._compute_tax_fields()
+            for name, value in stored.items():
+                self.assertAlmostEqual(
+                    fiscal_line[name],
+                    value,
+                    2,
+                    f"{name} differs after recompute: stored={value}, "
+                    f"recomputed={fiscal_line[name]}",
+                )
+
+    def _lucro_presumido_company(self):
+        """Lucro Presumido Company set up for the Picking invoicing."""
+        company_lp = self.create_empresa_lucro_presumido()
+        self._change_user_company(company_lp)
+        company_lp.purchase_invoicing_policy = "stock_picking"
+        company_lp.purchase_fiscal_operation_id = self.op_compras
+        create_br_journal_and_set_fiscal_ops(
+            self.env,
+            company_lp,
+            self.op_compras | self.op_devolucao_compras,
+            journal_type="purchase",
+        )
+        return company_lp
+
+    def _receive_half(self, purchase):
+        """Confirm the order and receive half of every line."""
+        purchase.button_confirm()
+        picking = purchase.picking_ids
+        picking.set_to_be_invoiced()
+        picking.action_confirm()
+        picking.action_assign()
+        for move in picking.move_ids:
+            move.quantity = move.product_uom_qty / 2.0
+        create_with_form_pck_backorder(self.env, picking)
+        self.assertEqual(picking.state, "done")
+        return picking
+
+    def test_09_partial_receipt_invoice_from_picking(self):
+        """Invoice a partial receipt: taxes must follow the received quantity.
+
+        The values copied from the purchase order line stay on the ordered
+        quantity, leaving the fiscal amounts and the journal entry tax lines
+        calculated on different quantities, so the entry did not balance.
+        """
+        company_lp = self._lucro_presumido_company()
+        purchase = create_purchase_order(
+            self.env,
+            self.po_vals | {"company_id": company_lp},
+            self.po_line_product_1 + self.po_line_product_2,
+        )
+        picking = self._receive_half(purchase)
+
+        invoice = self.create_purchase_invoice(picking)
+        invoice_lines = invoice.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        )
+        self.assertTrue(invoice_lines, "Invoice must have product lines")
+        for invoice_line in invoice_lines:
+            self.assertLess(
+                invoice_line.quantity,
+                invoice_line.purchase_line_id.product_qty,
+                "The invoice must hold the received quantity, not the ordered one.",
+            )
+        self._assert_tax_fields_match_recompute(invoice_lines)
+        self.assertAlmostEqual(
+            sum(invoice.line_ids.mapped("balance")),
+            0.0,
+            2,
+            "The journal entry must be balanced.",
+        )
+
+        self.post_invoice(invoice, document_number="4321")
+
+    def test_10_partial_receipt_bill_from_purchase_order(self):
+        """Bill on received quantities: taxes must follow the received one."""
+        company_lp = self._lucro_presumido_company()
+        purchase = create_purchase_order(
+            self.env,
+            self.po_vals | {"company_id": company_lp},
+            self.po_line_product_1 + self.po_line_product_2,
+        )
+        purchase.order_line.product_id.purchase_method = "receive"
+        self._receive_half(purchase)
+
+        order_lines = purchase.order_line.filtered(lambda line: not line.display_type)
+        for order_line in order_lines:
+            self.assertLess(
+                order_line.qty_to_invoice,
+                order_line.product_qty,
+                "Only the received quantity should be pending invoicing.",
+            )
+
+        purchase.action_create_invoice()
+        invoice = purchase.invoice_ids
+        invoice_lines = invoice.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        )
+        self.assertTrue(invoice_lines, "Bill must have product lines")
+        self._assert_tax_fields_match_recompute(invoice_lines)
+        self.assertAlmostEqual(
+            sum(invoice.line_ids.mapped("balance")),
+            0.0,
+            2,
+            "The journal entry must be balanced.",
+        )
+
+    def _conversion_purchase(self, factor=10):
+        self._change_user_company(self.env.ref("l10n_br_base.empresa_lucro_presumido"))
+        purchase = self.env.ref(
+            "l10n_br_purchase_stock.lucro_presumido_po_only_products_1"
+        )
+        # Isolate the unit conversion from fixed ancillary costs, which do
+        # not necessarily scale with a partial receipt.
+        purchase.write(
+            {
+                name: 0
+                for name in (
+                    "amount_freight_value",
+                    "amount_insurance_value",
+                    "amount_other_value",
+                )
+                if name in purchase._fields
+            }
+        )
+        lines = purchase.order_line.filtered(lambda line: not line.display_type)
+        lines.write({"freight_value": 0, "insurance_value": 0, "other_value": 0})
+        source = lines.sorted("id")[:1]
+        source.write(
+            {
+                "fiscal_quantity": source.product_qty * factor,
+                "fiscal_price": source.price_unit / factor,
+            }
+        )
+        self.env.flush_all()
+        return purchase, lines, source
+
+    def _bill_with_manual_fiscal_conversion(self, partial):
+        purchase, lines, source = self._conversion_purchase()
+        fiscal_quantity = source.fiscal_quantity
+        fiscal_price = source.fiscal_price
+        icms = source.icms_value
+        self.assertGreater(icms, 0)
+        for line in lines:
+            line.product_id.purchase_method = "receive" if partial else "purchase"
+        if partial:
+            self._receive_half(purchase)
+        else:
+            purchase.button_confirm()
+        purchase.action_create_invoice()
+        invoice = purchase.invoice_ids
+        self.assertEqual(len(invoice), 1)
+        target = invoice.invoice_line_ids.filtered(
+            lambda line: line.purchase_line_id == source
+        )
+        self.assertEqual(len(target), 1)
+        ratio = 0.5 if partial else 1.0
+        self.env.flush_all()
+        with self.subTest(field="fiscal_quantity"):
+            self.assertAlmostEqual(target.fiscal_quantity, fiscal_quantity * ratio)
+        with self.subTest(field="fiscal_price"):
+            self.assertAlmostEqual(target.fiscal_price, fiscal_price)
+        with self.subTest(field="icms"):
+            self.assertAlmostEqual(target.icms_value, icms * ratio, 2)
+        with self.subTest(field="balanced"):
+            self.assertAlmostEqual(sum(invoice.line_ids.mapped("balance")), 0, 2)
+
+    def test_full_bill_keeps_manual_fiscal_conversion(self):
+        self._bill_with_manual_fiscal_conversion(partial=False)
+
+    def test_partial_bill_scales_manual_fiscal_conversion(self):
+        self._bill_with_manual_fiscal_conversion(partial=True)
+
+    def test_second_partial_bill_finishes_source_conversion(self):
+        purchase, lines, source = self._conversion_purchase()
+        expected_quantity = source.fiscal_quantity
+        expected_price = source.fiscal_price
+        expected_icms = source.icms_value
+        lines.product_id.purchase_method = "receive"
+        self._receive_half(purchase)
+        purchase.action_create_invoice()
+        first = purchase.invoice_ids
+        backorder = purchase.picking_ids.filtered(
+            lambda picking: picking.state not in ("done", "cancel")
+        )
+        self.assertTrue(backorder)
+        self.picking_move_state(backorder)
+        purchase.action_create_invoice()
+        second = purchase.invoice_ids - first
+        self.assertEqual(len(second), 1)
+        targets = (first | second).invoice_line_ids.filtered(
+            lambda line: line.purchase_line_id == source
+        )
+        self.env.flush_all()
+        self.assertEqual(len(targets), 2)
+        for target in targets:
+            self.assertAlmostEqual(target.fiscal_quantity, expected_quantity / 2)
+            self.assertAlmostEqual(target.fiscal_price, expected_price)
+            self.assertLessEqual(
+                abs(target.icms_value - expected_icms / 2),
+                purchase.currency_id.rounding,
+            )
+        self.assertAlmostEqual(
+            sum(targets.mapped("fiscal_quantity")), expected_quantity
+        )
+        self.assertAlmostEqual(source.qty_invoiced, source.product_qty)
+        self.assertAlmostEqual(source.qty_to_invoice, 0)
+        self._assert_tax_fields_match_recompute(targets)
+        for invoice in first | second:
+            self.assertAlmostEqual(sum(invoice.line_ids.mapped("balance")), 0, 2)
+
+    def test_zero_source_fiscal_quantity_keeps_received_bill_values(self):
+        purchase, lines, source = self._conversion_purchase(factor=1)
+        expected_base = source.icms_base / 2
+        expected_icms = source.icms_value / 2
+        expected_price = source.price_unit
+        lines.product_id.purchase_method = "receive"
+        source.fiscal_quantity = 0
+        self.env.flush_all()
+        self._receive_half(purchase)
+        purchase.action_create_invoice()
+        target = purchase.invoice_ids.invoice_line_ids.filtered(
+            lambda line: line.purchase_line_id == source
+        )
+        self.env.flush_all()
+        self.assertEqual(source.fiscal_quantity, 0)
+        self.assertAlmostEqual(target.fiscal_quantity, source.product_qty / 2)
+        self.assertAlmostEqual(target.fiscal_price, expected_price)
+        self.assertAlmostEqual(target.icms_base, expected_base, 2)
+        self.assertAlmostEqual(target.icms_value, expected_icms, 2)
+        self.assertGreater(target.fiscal_amount_total, 0)
+        self.assertAlmostEqual(sum(target.move_id.line_ids.mapped("balance")), 0, 2)
+
+    def test_different_fiscal_uom_categories_keep_prepared_bill_values(self):
+        purchase, lines, source = self._conversion_purchase()
+        unit = self.env.ref("uom.product_uom_unit")
+        kg = self.env.ref("uom.product_uom_kgm")
+        source.uot_id = kg
+        self.env.flush_all()
+        expected_quantity = source.fiscal_quantity / 2
+        expected_base = source.icms_base / 2
+        expected_icms = source.icms_value / 2
+        purchase.button_confirm()
+        values = source._prepare_account_move_line()
+        values.update(
+            quantity=source.product_qty / 2,
+            uot_id=unit.id,
+            fiscal_quantity=expected_quantity,
+        )
+        header = purchase._prepare_invoice()
+        header["invoice_line_ids"] = [(0, 0, values)]
+        invoice = (
+            self.env["account.move"]
+            .with_context(l10n_br_fiscal_active=True, default_move_type="in_invoice")
+            .create(header)
+        )
+        target = invoice.invoice_line_ids.filtered(
+            lambda line: line.purchase_line_id == source
+        )
+        self.env.flush_all()
+        self.assertEqual(source.uot_id, kg)
+        self.assertEqual(target.uot_id, unit)
+        self.assertAlmostEqual(target.fiscal_quantity, expected_quantity)
+        self.assertAlmostEqual(target.icms_base, expected_base, 2)
+        self.assertAlmostEqual(target.icms_value, expected_icms, 2)
+        self.assertGreater(target.fiscal_amount_total, 0)
+        self.assertAlmostEqual(sum(invoice.line_ids.mapped("balance")), 0, 2)

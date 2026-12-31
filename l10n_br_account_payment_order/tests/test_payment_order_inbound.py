@@ -89,12 +89,12 @@ class TestPaymentOrderInbound(CNABTestCommon):
         for line in self.invoice_cef_240.line_ids.filtered(
             lambda line: line.own_number
         ):
-            assert (
-                line.own_number
-            ), "own_number field is not filled in created Move Line."
-            assert (
-                line.instruction_move_code_id
-            ), "instruction_move_code_id field is not filled in created Move Line."
+            assert line.own_number, (
+                "own_number field is not filled in created Move Line."
+            )
+            assert line.instruction_move_code_id, (
+                "instruction_move_code_id field is not filled in created Move Line."
+            )
             # testar com a parcela 700
             if line.debit == 700.0:
                 test_balance_value = line.get_balance()
@@ -340,6 +340,39 @@ class TestPaymentOrderInbound(CNABTestCommon):
         pay_order = self._get_draft_payment_order(self.invoice_cef_240)
         self._run_payment_order_workflow(pay_order)
         self.invoice_cef_240.unlink()
+
+    def test_change_installments_with_cnab_return_event(self):
+        """Change the installments of an invoice whose boleto was written off.
+        The CNAB return event must not block the removal of the old due line and
+        must be kept, since it is the history of the bank return.
+        """
+        invoice = self.invoice_cef_240
+        self._run_invoice_and_order_workflow(invoice)
+        self.assertEqual(len(invoice.due_line_ids), 2)
+        old_line = invoice.due_line_ids[0]
+        own_number = old_line.own_number
+        self.assertTrue(own_number)
+        event = self.env["l10n_br_cnab.return.event"].create(
+            {
+                "move_line_id": old_line.id,
+                "invoice_id": invoice.id,
+                "own_number": own_number,
+                "occurrences": "Baixa",
+            }
+        )
+
+        invoice.button_draft()
+        invoice.invoice_payment_term_id = self.env.ref(
+            "account.account_payment_term_immediate"
+        )
+        invoice.action_post()
+
+        self.assertFalse(old_line.exists())
+        self.assertEqual(len(invoice.due_line_ids), 1)
+        self.assertTrue(event.exists())
+        self.assertFalse(event.move_line_id)
+        self.assertEqual(event.invoice_id, invoice)
+        self.assertEqual(event.own_number, own_number)
 
     def test_cancel_invoice_no_payment_mode_pay(self):
         """Test Pay Invoice without payment mode in cash"""

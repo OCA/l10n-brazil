@@ -12,6 +12,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     DOCUMENT_ISSUER_PARTNER,
     FISCAL_IN,
     FISCAL_OUT,
+    NCM_FOR_SERVICE_REF,
     NFE_IND_IE_DEST_9,
     PRODUCT_FISCAL_TYPE_SERVICE,
     TAX_BASE_TYPE_PERCENT,
@@ -242,6 +243,13 @@ class DocumentImportWizard(models.TransientModel):
             "name": binding.description or _("NFS-e Imported Service"),
             "type": "service",
             "fiscal_type": PRODUCT_FISCAL_TYPE_SERVICE,
+            # fiscal_type is company_dependent and not yet persisted when
+            # _compute_tax_icms_or_issqn/_compute_ncm_id run during create(),
+            # so they would otherwise fall back to their own ICMS/empty
+            # defaults instead of deriving the service values: set them
+            # explicitly.
+            "tax_icms_or_issqn": TAX_DOMAIN_ISSQN,
+            "ncm_id": self.env.ref(NCM_FOR_SERVICE_REF).id,
         }
         vals.update(
             {field: record.id for field, record in classification.items() if record}
@@ -512,6 +520,12 @@ class DocumentImportWizard(models.TransientModel):
             )
         )
         if binding.pis_withheld:
+            pis_wh_tax = self._nfse_match_tax(
+                "l10n_br_fiscal.tax_group_pis_wh",
+                binding.pis_percent,
+                0.0,
+                pis_cst,
+            )
             vals.update(
                 self._nfse_amount_vals(
                     "pis_wh",
@@ -520,10 +534,18 @@ class DocumentImportWizard(models.TransientModel):
                     binding.pis_value,
                     0.0,
                     False,
-                    self.env["l10n_br_fiscal.tax"].browse(),
+                    pis_wh_tax,
                 )
             )
+            if pis_wh_tax:
+                tax_ids.append(pis_wh_tax.id)
         if binding.cofins_withheld:
+            cofins_wh_tax = self._nfse_match_tax(
+                "l10n_br_fiscal.tax_group_cofins_wh",
+                binding.cofins_percent,
+                0.0,
+                cofins_cst,
+            )
             vals.update(
                 self._nfse_amount_vals(
                     "cofins_wh",
@@ -532,9 +554,11 @@ class DocumentImportWizard(models.TransientModel):
                     binding.cofins_value,
                     0.0,
                     False,
-                    self.env["l10n_br_fiscal.tax"].browse(),
+                    cofins_wh_tax,
                 )
             )
+            if cofins_wh_tax:
+                tax_ids.append(cofins_wh_tax.id)
         for tax in (pis_tax, cofins_tax):
             if tax:
                 tax_ids.append(tax.id)

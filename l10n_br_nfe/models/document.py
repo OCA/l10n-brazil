@@ -709,7 +709,16 @@ class NFe(spec_models.StackedModel):
         related="amount_other_value",
     )
 
-    nfe40_vNF = fields.Monetary(related="fiscal_amount_total")
+    # vNF has no IBS nor CBS (NT 2025.002, rule W16-10); the total with the
+    # ones charged on top of the price goes in vNFTot (NT 2026.008).
+    # The withholdings go in the retTrib group and do not reduce vNF (MOC,
+    # grupo W, vNF), so they are added back to the net fiscal total.
+    nfe40_vNF = fields.Monetary(compute="_compute_nfe40_vNF")
+
+    @api.depends("fiscal_total_without_rtc", "amount_tax_withholding")
+    def _compute_nfe40_vNF(self):
+        for doc in self:
+            doc.nfe40_vNF = doc.fiscal_total_without_rtc + doc.amount_tax_withholding
 
     nfe40_vTotTrib = fields.Monetary(related="amount_estimate_tax")
 
@@ -1058,7 +1067,9 @@ class NFe(spec_models.StackedModel):
         # total automatically, with no code change.
         if not self._nfe_export_ibscbs_totals():
             return False
-        return f"{self.fiscal_amount_total:.2f}"
+        # Withholdings do not reduce the total either (retTrib).
+        amount = self.fiscal_amount_total + self.amount_tax_withholding
+        return f"{amount:.2f}"
 
     def _export_m2o_nfe40_ISSQNtot(self, xsd_required, class_obj):
         if not any(
@@ -1107,6 +1118,14 @@ class NFe(spec_models.StackedModel):
         for field_data in relational_data:
             i += 1
             field_data.nItem = i
+        return relational_data
+
+    def _export_o2m_nfe40_NFref(self, relational_data, class_obj):
+        if self.edoc_purpose == EDOC_PURPOSE_DEVOLUCAO:
+            # Return NF-e reference the original documents per item in
+            # det/DFeReferenciado and NFref is forbidden (NT 2025.002,
+            # VC02-14 and VC02-05). The related documents are kept.
+            return []
         return relational_data
 
     @api.model
@@ -1240,8 +1259,27 @@ class NFe(spec_models.StackedModel):
             # module l10n_br_account_nfe
             # stacked m2o
             vals.update(new_value)
+        elif comodel._name == "res.partner" and not self._has_partner_identity(
+            new_value
+        ):
+            # Some issuers emit an empty self-closing tag (e.g. <transporta/>
+            # with no CNPJ/CPF/xNome at all) instead of omitting the element.
+            # There is no data to create or match a partner from, so leave
+            # the many2one unset rather than failing on the mandatory name.
+            return
         else:
             super()._build_many2one(comodel, vals, new_value, key, value, path)
+
+    @api.model
+    def _has_partner_identity(self, new_value):
+        """Whether new_value carries any data a res.partner could be built from."""
+        return bool(
+            new_value.get("nfe40_CNPJ")
+            or new_value.get("nfe40_CPF")
+            or new_value.get("nfe40_xNome")
+            or new_value.get("name")
+            or new_value.get("legal_name")
+        )
 
     ################################
     # Business Model Methods
@@ -1316,6 +1354,7 @@ class NFe(spec_models.StackedModel):
         result = super()._document_check()
         for record in self.filtered(filter_processador_edoc_nfe):
             record._check_nfe_credit_debit_note()
+            record._check_nfe_item_references()
         return result
 
     def _nfe_note_forbidden_tax_groups(self):
@@ -1475,6 +1514,64 @@ class NFe(spec_models.StackedModel):
                     )
                 )
         return errors
+
+    def _check_nfe_item_references(self):
+        """Check the item references (det/DFeReferenciado) of a return NF-e.
+
+        SEFAZ does not check the item number against the original document,
+        so a wrong reference is authorized: block it before sending.
+        """
+        self.ensure_one()
+        if (
+            self.edoc_purpose != EDOC_PURPOSE_DEVOLUCAO
+            or self.issuer != DOCUMENT_ISSUER_COMPANY
+        ):
+            return
+        errors = []
+        references = set()
+        issuers = set()
+        for line in self.fiscal_line_ids:
+            label = line.name or line.product_id.display_name
+            related = line._get_ref_document_related()
+            if not related:
+                errors.append(_("%(line)s: set the referenced document.", line=label))
+                continue
+            key = related.document_key
+            if not key:
+                errors.append(
+                    _(
+                        "%(line)s: the referenced document has no access key.",
+                        line=label,
+                    )
+                )
+                continue
+            item = line.ref_document_item
+            if not 1 <= item <= 990:
+                errors.append(
+                    _(
+                        "%(line)s: set the referenced item number (1 to 990).",
+                        line=label,
+                    )
+                )
+            elif (key, item) in references:
+                errors.append(
+                    _(
+                        "%(line)s: item %(item)s of document %(key)s is already "
+                        "referenced by another line.",
+                        line=label,
+                        item=item,
+                        key=key,
+                    )
+                )
+            references.add((key, item))
+            # CNPJ/CPF of the issuer (VC02-40)
+            issuers.add(key[6:20])
+        if len(issuers) > 1:
+            errors.append(_("All the referenced documents must have the same issuer."))
+        if errors:
+            raise UserError(
+                _("Return NF-e item references:\n%(errors)s", errors="\n".join(errors))
+            )
 
     def _serialize(self, edocs):
         edocs = super()._serialize(edocs)
@@ -2402,7 +2499,12 @@ class NFe(spec_models.StackedModel):
                         retevento.infEvento.dhRegEvento
                     ),
                     protocol_number=retevento.infEvento.nProt,
-                    file_response_xml=processo.retorno.content.decode("utf-8"),
+                    file_response_xml=(
+                        self.cancel_event_id._nfe_build_proc_evento(
+                            processo.retorno.content, retevento.infEvento.nProt
+                        )
+                        or processo.retorno.content.decode("utf-8")
+                    ),
                 )
 
     def _document_correction(self, justificative):
@@ -2472,12 +2574,19 @@ class NFe(spec_models.StackedModel):
             protocol_number = info.nProt or False
             protocol_date = tax_authority_date_to_utc(info.dhRegEvento)
 
+        proc_evento = (
+            status_code in EVENTO_RECEBIDO
+            and event_id._nfe_build_proc_evento(
+                processo.retorno.content, protocol_number
+            )
+        )
         event_id.set_done(
             status_code=status_code,
             response=response,
             protocol_date=protocol_date,
             protocol_number=protocol_number,
-            file_response_xml=file_response_xml,
+            # a registered letter is stored as the procEventoNFe
+            file_response_xml=proc_evento or file_response_xml,
         )
 
         if retevento is not None and status_code in EVENTO_RECEBIDO:

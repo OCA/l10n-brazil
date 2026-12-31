@@ -196,10 +196,11 @@ class SaleOrder(models.Model):
                 fiscal_values["partner_id"] = result.get("partner_id")
             result.update(fiscal_values)
 
-            document_type_id = self._context.get("document_type_id")
-            if not document_type_id:
-                # Quando ocorre esse caso? Os Testes não estão passando aqui
-                document_type_id = self.company_id.document_type_id.id
+            document_type_id = (
+                self._context.get("document_type_id")
+                or self.document_type_id.id
+                or self.company_id.document_type_id.id
+            )
 
             document_type = self.env["l10n_br_fiscal.document.type"].browse(
                 document_type_id
