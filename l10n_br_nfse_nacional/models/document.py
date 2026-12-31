@@ -8,6 +8,7 @@ import logging
 import os
 import re
 import tempfile
+import unicodedata
 
 import pytz
 from nfelib import CommonMixin
@@ -44,12 +45,47 @@ from ..constants.nfse_nacional import (
     DANFSE_NACIONAL_TEMPLATE,
     NFSE_NACIONAL_CANCEL_EVENT,
     NFSE_NACIONAL_CANCEL_OFICIO_EVENT,
+    NFSE_NACIONAL_CANCEL_REASON_MAX,
+    NFSE_NACIONAL_CANCEL_REASON_MIN,
     NFSE_NACIONAL_REPLACE_MOTIVES,
     PROVEDOR_NFSE_NACIONAL,
 )
 from ..transport.adn_rest import AdnRestClient
 
 BRAZIL_TZ = pytz.timezone("America/Sao_Paulo")
+
+# TSDescInfCompl (infoCompl/xInfComp) derives from TSString, whose pattern is
+# [!-ÿ]{1}[ -ÿ]{0,}[!-ÿ]{1}|[!-ÿ]{1}: Latin-1 only, no line break, no tab, and
+# no leading/trailing space. A single printable character is valid (minLength 1).
+# Look-alikes are transliterated, the rest is dropped.
+XINFCOMP_MAX_LENGTH = 2000
+_INFO_COMPL_INVALID = re.compile(r"[^ -~\u00a1-\u00ff]")
+_INFO_COMPL_TRANSLATE = str.maketrans(
+    {
+        "\u2013": "-",  # en dash
+        "\u2014": "-",  # em dash
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+    }
+)
+
+
+def _info_compl_char(char):
+    """Keep a valid char, else its NFKD form without marks, else nothing."""
+    if not _INFO_COMPL_INVALID.match(char):
+        return char
+    decomposed = unicodedata.normalize("NFKD", char)
+    decomposed = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return "".join(c for c in decomposed if not _INFO_COMPL_INVALID.match(c))
+
+
+def clean_info_compl(text):
+    """Make free text fit the xInfComp pattern: one line, Latin-1 printable."""
+    text = re.sub(r"\s+", " ", text or "").translate(_INFO_COMPL_TRANSLATE)
+    return "".join(_info_compl_char(c) for c in text).strip()
+
 
 _logger = logging.getLogger(__name__)
 
@@ -577,6 +613,21 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             ),
         )
 
+    def _export_tag_nfse_10_infocompl(self, xsd_fields, class_obj, export_dict):
+        """Export serv/infoCompl: the additional data of the document.
+
+        The fiscal and the customer additional data are joined in xInfComp.
+        The group is left out when there is no text the schema accepts.
+        """
+        self.ensure_one()
+        parts = [
+            clean_info_compl(text)
+            for text in (self.fiscal_additional_data, self.customer_additional_data)
+        ]
+        text = " - ".join(part for part in parts if part)[:XINFCOMP_MAX_LENGTH].strip()
+        if text:
+            export_dict.update(xInfComp=text)
+
     def _export_tag_nfse_10_subst(self, xsd_fields, class_obj, export_dict):
         """Export the subst group of the DPS: the NFS-e this one replaces.
 
@@ -895,14 +946,78 @@ class L10nBrFiscalDocument(spec_models.StackedModel):
             return gzip.decompress(base64.b64decode(raw)).decode("utf-8")
         return body.get("nfseXml") or ""
 
+    @api.model
+    def _nfse10_clean_cancel_reason(self, justificative):
+        """Clean the justification and check it against the xMotivo length.
+
+        The ADN refuses a reason with leading/trailing spaces (E1235), and
+        TSMotivo inherits the TSString pattern (single line, Latin-1), so the
+        text goes through the same cleaning as xInfComp. The schema wants 15
+        to 255 characters, counted after the cleaning.
+        """
+        text = clean_info_compl(justificative)
+        if (
+            not NFSE_NACIONAL_CANCEL_REASON_MIN
+            <= len(text)
+            <= NFSE_NACIONAL_CANCEL_REASON_MAX
+        ):
+            raise UserError(
+                _(
+                    "The cancellation justification must have between %(min)s "
+                    "and %(max)s characters, not counting leading and trailing "
+                    "spaces (it has %(size)s).",
+                    min=NFSE_NACIONAL_CANCEL_REASON_MIN,
+                    max=NFSE_NACIONAL_CANCEL_REASON_MAX,
+                    size=len(text),
+                )
+            )
+        return text
+
+    def _nfse10_raise_no_correction(self):
+        raise UserError(
+            _(
+                "The NFS-e Nacional has no correction letter (CC-e): the ADN "
+                "does not accept such an event. To fix an issued note, cancel "
+                "it and issue a new one."
+            )
+        )
+
+    def action_document_correction(self):
+        if self.filtered(filter_nfse_nacional):
+            self._nfse10_raise_no_correction()
+        return super().action_document_correction()
+
+    def _document_correction(self, justificative):
+        if self.filtered(filter_nfse_nacional):
+            # The base implementation only records the text and transmits
+            # nothing, which looks like a correction that never happened.
+            self._nfse10_raise_no_correction()
+        return super()._document_correction(justificative)
+
     def _document_cancel(self, justificative):
-        for record in self.filtered(filter_nfse_nacional):
-            if self.env.context.get("nfse_replaced_xml"):
-                # replaced: the provider registered the event on the new NFS-e
-                continue
-            motive = self.env.context.get("nfse_cancel_motive", "1")
-            record._adn_cancel(justificative, motive)
-        return super()._document_cancel(justificative)
+        """Strip and validate the justification of the NFS-e Nacional only.
+
+        The recordset can mix documents: the others (and a note replaced
+        through the subst group, for which no event is sent) are untouched.
+        """
+        result = True
+        replaced = self.env.context.get("nfse_replaced_xml")
+        # validate everything before anything is sent to the ADN
+        reasons = {
+            record.id: (
+                record._nfse10_clean_cancel_reason(justificative)
+                if filter_nfse_nacional(record) and not replaced
+                else justificative
+            )
+            for record in self
+        }
+        for record in self:
+            reason = reasons[record.id]
+            if filter_nfse_nacional(record) and not replaced:
+                motive = self.env.context.get("nfse_cancel_motive", "1")
+                record._adn_cancel(reason, motive)
+            result = super(L10nBrFiscalDocument, record)._document_cancel(reason)
+        return result
 
     def _adn_cancel(self, justificative, motive):
         self.ensure_one()

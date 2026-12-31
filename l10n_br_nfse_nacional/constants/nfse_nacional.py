@@ -25,6 +25,10 @@ NFSE_NACIONAL_CANCEL_MOTIVES = [
     ("9", "Outros"),
 ]
 
+# xMotivo of the cancellation event (TSMotivo): 15 to 255 characters.
+NFSE_NACIONAL_CANCEL_REASON_MIN = 15
+NFSE_NACIONAL_CANCEL_REASON_MAX = 255
+
 # cMotivo of the subst group of the DPS (TSCodJustSubst)
 NFSE_NACIONAL_REPLACE_MOTIVES = [
     ("01", "Desenquadramento de NFS-e do Simples Nacional"),
