@@ -16,6 +16,7 @@ class StockPicking(models.Model):
     )
 
     def _add_delivery_cost_to_so(self):
-        # disable this function since, if called, adds a delivery line to
-        # order -> strategy no longer used, view amount_freight
-        return
+        order = self.sale_id
+        if order and order._l10n_br_freight_order():
+            return
+        return super()._add_delivery_cost_to_so()
