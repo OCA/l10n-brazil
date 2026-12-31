@@ -71,6 +71,8 @@ class TestCTeSerialize(TransactionCase):
         cte.document_date = datetime.strptime(
             "2020-01-01T11:00:00", "%Y-%m-%dT%H:%M:%S"
         )
+        # the CTe was confirmed with the rate of today
+        cte.fiscal_line_ids.cbs_tax_id = cte.env.ref("l10n_br_fiscal.tax_cbs_0_9")
         cte.cte40_cCT = "57000111"
 
         if cte.cte40_modal == "01":

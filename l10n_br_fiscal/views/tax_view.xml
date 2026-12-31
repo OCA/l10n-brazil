@@ -108,6 +108,14 @@
                             attrs="{'invisible': [('tax_domain', 'not in', ['icms', 'icmssn', 'icmsst', 'ipi', 'pis', 'cofins', 'ibs', 'cbs'])]}"
                             options="{'no_create': True, 'no_create_edit': True}"
                         />
+                        <field
+                            name="replaced_by_id"
+                            options="{'no_create': True, 'no_create_edit': True}"
+                        />
+                        <field
+                            name="replaced_on"
+                            attrs="{'invisible': [('replaced_by_id', '=', False)], 'required': [('replaced_by_id', '!=', False)]}"
+                        />
                     </group>
                     <notebook>
                         <page name="help" string="Help">

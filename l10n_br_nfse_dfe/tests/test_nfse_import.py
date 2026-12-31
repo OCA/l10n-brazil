@@ -193,6 +193,9 @@ class TestNfseImport(TransactionCase):
         self.assertEqual(parsed["issqn_wh_value"], 0.0)
         self.assertEqual(parsed["issqn_city_ibge"], "3205200")
 
+        # the issuer still used the rate already replaced
+        classification = self.env.ref("l10n_br_fiscal.tax_classification_200052")
+        classification.tax_cbs_id.replaced_on = "2020-01-01"
         wizard = self.env["l10n_br_fiscal.document.import.wizard"].create(
             {
                 "company_id": self.company.id,
