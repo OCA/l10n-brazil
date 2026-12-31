@@ -114,7 +114,60 @@ class ContractContract(models.Model):
             )
         return invoice_vals
 
+    def write(self, vals):
+        """Fill in the lines that existed before the fiscal operation."""
+        if vals.get("fiscal_operation_id"):
+            self.contract_line_ids.filtered(
+                lambda line: not line.display_type and not line.fiscal_operation_id
+            ).write({"fiscal_operation_id": vals["fiscal_operation_id"]})
+        return super().write(vals)
+
+    @api.constrains("fiscal_operation_id", "contract_line_ids")
+    def _check_fiscal_operation_line(self):
+        self.contract_line_ids._check_fiscal_operation_line()
+
+    def _get_lines_missing_fiscal_operation(self, date_ref):
+        """Lines to invoice on the date that would block the invoicing."""
+        self.ensure_one()
+        if not self.fiscal_operation_id:
+            return self.env["contract.line"]
+        lines = self._get_lines_to_invoice(date_ref)
+        if self.contract_recalculate_taxes_before_invoice:
+            lines._compute_fiscal_operation_line_id()
+        return lines._filter_missing_fiscal_operation()
+
+    def _schedule_missing_fiscal_operation(self, lines):
+        """Tell the responsible once, as the cron finds the contract every day."""
+        self.ensure_one()
+        user = self.user_id or self.env.user
+        self = self.with_context(lang=user.lang)
+        activity_type = self.env.ref("mail.mail_activity_data_warning")
+        summary = _("Contract not invoiced: fiscal operation missing")
+        if self.activity_ids.filtered(
+            lambda activity: activity.activity_type_id == activity_type
+            and activity.summary == summary
+        ):
+            return
+        self.activity_schedule(
+            "mail.mail_activity_data_warning",
+            summary=summary,
+            note=lines.with_env(self.env)._get_missing_fiscal_operation_message(),
+            user_id=user.id,
+        )
+
+    @api.model
+    def _cron_recurring_create(self, date_ref=False, create_type="invoice"):
+        self = self.with_context(skip_missing_fiscal_operation=True)
+        return super()._cron_recurring_create(date_ref, create_type=create_type)
+
     def _recurring_create_invoice(self, date_ref=False):
+        if date_ref and self.env.context.get("skip_missing_fiscal_operation"):
+            # a contract that cannot be invoiced must not block the other ones
+            for contract in self:
+                lines = contract._get_lines_missing_fiscal_operation(date_ref)
+                if lines:
+                    contract._schedule_missing_fiscal_operation(lines)
+                    self -= contract
         moves = super()._recurring_create_invoice(date_ref)
 
         for move in moves:
@@ -170,6 +223,13 @@ class ContractContract(models.Model):
         the Fiscal Operation of each contract line
         :return: list of dictionaries (inv_ids)
         """
+        non_fiscal = self.filtered(lambda contract: not contract.fiscal_operation_id)
+        if non_fiscal and non_fiscal != self:
+            fiscal = self - non_fiscal
+            return fiscal._prepare_recurring_invoices_values(
+                date_ref=date_ref
+            ) + non_fiscal._prepare_recurring_invoices_values(date_ref=date_ref)
+
         super_inv_vals = super()._prepare_recurring_invoices_values(date_ref=date_ref)
         # TODO adapt for multi-countries
 
@@ -211,7 +271,9 @@ class ContractContract(models.Model):
                     line_vals.get("fiscal_operation_line_id")
                 )
                 if not operation_line_id:
-                    raise UserError(_("The contract has no fiscal operation defined!"))
+                    raise UserError(
+                        contract_line_id._get_missing_fiscal_operation_message()
+                    )
 
                 fiscal_document_type = operation_line_id.get_document_type(
                     self.company_id

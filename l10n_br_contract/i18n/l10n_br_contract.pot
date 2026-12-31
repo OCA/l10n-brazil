@@ -1640,8 +1640,16 @@ msgstr ""
 
 #. module: l10n_br_contract
 #. odoo-python
+#: code:addons/l10n_br_contract/models/contract_line.py:0
+msgid ""
+"The contract %(contract)s has a fiscal operation, but no fiscal operation line "
+"was found for: %(lines)s."
+msgstr ""
+
+#. module: l10n_br_contract
+#. odoo-python
 #: code:addons/l10n_br_contract/models/contract_contract.py:0
-msgid "The contract has no fiscal operation defined!"
+msgid "Contract not invoiced: fiscal operation missing"
 msgstr ""
 
 #. module: l10n_br_contract

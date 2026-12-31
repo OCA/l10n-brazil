@@ -1,7 +1,8 @@
 # Copyright 2020 KMEE INFORMATICA LTDA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import FISCAL_TAX_ID_FIELDS
 
@@ -63,6 +64,29 @@ class ContractLine(models.Model):
     def _get_document(self):
         self.ensure_one()
         return self.contract_id
+
+    def _filter_missing_fiscal_operation(self):
+        return self.filtered(
+            lambda line: line.contract_id.fiscal_operation_id
+            and not line.display_type
+            and not line.is_canceled
+            and not line.fiscal_operation_line_id
+        )
+
+    def _get_missing_fiscal_operation_message(self):
+        return _(
+            "The contract %(contract)s has a fiscal operation, but no fiscal "
+            "operation line was found for: %(lines)s.",
+            contract=", ".join(self.contract_id.mapped("display_name")),
+            lines=", ".join(line.name or line.display_name for line in self),
+        )
+
+    @api.constrains("contract_id", "fiscal_operation_id", "fiscal_operation_line_id")
+    def _check_fiscal_operation_line(self):
+        """Without it the contract cannot be invoiced."""
+        lines = self._filter_missing_fiscal_operation()
+        if lines:
+            raise ValidationError(lines._get_missing_fiscal_operation_message())
 
     def _setup_complete(self):
         # Same approach as l10n_br_purchase: mixin fields use precompute=True but
