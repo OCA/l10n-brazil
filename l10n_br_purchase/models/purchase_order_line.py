@@ -70,6 +70,12 @@ class PurchaseOrderLine(models.Model):
         self.ensure_one()
         return self.order_id
 
+    def _get_fiscal_reference_date(self):
+        reference_date = super()._get_fiscal_reference_date()
+        if not reference_date and self.order_id.date_order:
+            return self.order_id.date_order
+        return reference_date
+
     @api.depends("product_id", "fiscal_operation_id")
     def _compute_price_unit_fiscal(self):
         # The core purchase module already computes price_unit from seller

@@ -150,6 +150,12 @@ class FiscalDocumentLine(models.Model):
             ):
                 line.document_id = line.move_id.fiscal_document_id
 
+    def _get_fiscal_reference_date(self):
+        reference_date = super()._get_fiscal_reference_date()
+        if not reference_date and self.move_id and self.move_id.invoice_date:
+            return self.move_id.invoice_date
+        return reference_date
+
     @api.onchange("product_id")
     def _inverse_product_id(self):
         for line in self:
