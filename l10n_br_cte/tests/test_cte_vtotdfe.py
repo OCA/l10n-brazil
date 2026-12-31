@@ -9,7 +9,7 @@ from odoo.tests import TransactionCase, tagged
 
 @tagged("post_install", "-at_install")
 class TestCTeVTotDFe(TransactionCase):
-    """vTPrest without IBS/CBS; vTotDFe adds them from 2027 (NT 2026.004 v1.01)."""
+    """vTPrest without IBS/CBS; vTotDFe adds them from 2027-03-01 (NT 2027.001)."""
 
     @classmethod
     def setUpClass(cls):
@@ -52,10 +52,10 @@ class TestCTeVTotDFe(TransactionCase):
         self.assertAlmostEqual(cte.cte40_vTotDFe, total, places=2)
 
     @freeze_time("2027-03-01 12:00:00")
-    def test_2026_issue_date_without_ibs_cbs_in_vtotdfe(self):
-        """CT-e issued in 2026, processed with the clock in 2027."""
+    def test_issue_date_until_february_without_ibs_cbs_in_vtotdfe(self):
+        """CT-e issued until 2027-02-28, processed with the clock in March."""
         self._set_ibs_cbs()
-        self._set_issue_date("2026-12-31 15:00:00")
+        self._set_issue_date("2027-01-15 15:00:00")
         net = self.cte.fiscal_amount_total
         self.assertAlmostEqual(
             self.cte.cte40_vIBS + self.cte.cte40_vCBS, self.ibs_cbs_value, places=2
@@ -63,33 +63,43 @@ class TestCTeVTotDFe(TransactionCase):
         self._assert_totals(net, net)
 
     @freeze_time("2026-10-13 12:00:00")
-    def test_2027_issue_date_ibs_cbs_in_vtotdfe_once(self):
-        """CT-e issued in 2027, processed with the clock in 2026."""
+    def test_issue_date_from_march_ibs_cbs_in_vtotdfe_once(self):
+        """CT-e issued from 2027-03-01 on, processed with the clock in 2026."""
         self._set_ibs_cbs()
-        self._set_issue_date("2027-01-01 15:00:00")
+        self._set_issue_date("2027-03-01 15:00:00")
         net = self.cte.fiscal_amount_total
         self._assert_totals(net, net + self.ibs_cbs_value)
 
-    @freeze_time("2027-01-01 01:00:00")
+    @freeze_time("2027-03-01 01:00:00")
     def test_issue_date_uses_local_timezone(self):
-        """22h of 31/12/2026 in Sao Paulo is 01:00 of 01/01/2027 in UTC:
-        the 2026 rule applies, as the dhEmi says."""
+        """22h of 28/02/2027 in Sao Paulo is 01:00 of 01/03/2027 in UTC:
+        the February rule applies, as the dhEmi says."""
         self._set_ibs_cbs()
-        self._set_issue_date("2027-01-01 01:00:00")
+        self._set_issue_date("2027-03-01 01:00:00")
         net = self.cte.fiscal_amount_total
         self._assert_totals(net, net)
-        # one hour later it is 2027 in Sao Paulo too
-        self._set_issue_date("2027-01-01 03:00:00")
+        # two hours later it is March in Sao Paulo too
+        self._set_issue_date("2027-03-01 03:00:00")
         self._assert_totals(net, net + self.ibs_cbs_value)
 
-    def test_2027_ibs_cbs_already_in_amount_total(self):
+    def test_start_date_is_a_parameter(self):
+        self._set_ibs_cbs()
+        self._set_issue_date("2027-03-15 12:00:00")
+        net = self.cte.fiscal_amount_total
+        self.env["ir.config_parameter"].set_param(
+            "l10n_br_cte.ibscbs_in_vtotdfe_date", "2027-07-01"
+        )
+        self.cte.invalidate_recordset()
+        self._assert_totals(net, net)
+
+    def test_ibs_cbs_already_in_amount_total(self):
         """IBS/CBS already added to fiscal_amount_total are not added again."""
         self._set_ibs_cbs(included_in_total=True)
-        self._set_issue_date("2027-02-01 12:00:00")
+        self._set_issue_date("2027-03-15 12:00:00")
         total = self.cte.fiscal_amount_total
         self._assert_totals(total - self.ibs_cbs_value, total)
-        # in 2026 they stay out of vTotDFe
-        self._set_issue_date("2026-11-20 12:00:00")
+        # until 2027-02-28 they stay out of vTotDFe
+        self._set_issue_date("2027-02-20 12:00:00")
         self._assert_totals(total - self.ibs_cbs_value, total - self.ibs_cbs_value)
 
     def test_without_ibs_cbs(self):
@@ -97,7 +107,7 @@ class TestCTeVTotDFe(TransactionCase):
         self.line.write(
             {"ibs_value": 0.0, "cbs_value": 0.0, "ibs_percent": 0.0, "cbs_percent": 0.0}
         )
-        self._set_issue_date("2027-02-01 12:00:00")
+        self._set_issue_date("2027-03-15 12:00:00")
         net = self.cte.fiscal_amount_total
         self.assertAlmostEqual(self.cte.cte40_vTPrest, net, places=2)
         self.assertAlmostEqual(self.cte.cte40_vTPrestLiq, net, places=2)
