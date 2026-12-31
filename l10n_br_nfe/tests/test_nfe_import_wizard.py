@@ -355,6 +355,18 @@ class NFeImportWizardTest(TransactionCase):
                 line.product_id.uom_id,
                 "product created during import must get the XML unit",
             )
+            # The product's own uom (used later to validate purchase order
+            # lines) must be the actual unit matched from the XML, not just
+            # any non-empty default: a mismatched category (e.g. the
+            # product left in "Units" while the line is in "L") is only
+            # caught here, not by the truthiness checks above.
+            self.assertEqual(
+                line.product_id.uom_id,
+                line.uom_id,
+                "product created during import must carry the same uom as "
+                "its own fiscal line, or a later purchase/invoice line in "
+                "that unit will fail the category-match constraint",
+            )
 
     def test__parse_xml(self):
         self._prepare_wizard(self.xml_1)
