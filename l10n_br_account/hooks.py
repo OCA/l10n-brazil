@@ -46,3 +46,23 @@ def post_init_hook(env):
             main_company.country_id = env.ref("base.br").id
             main_company.state_id = env.ref("base.state_br_sp").id
             env["account.chart.template"].load_fiscal_taxes([main_company])
+            # The taxes created earlier by the generic chart of accounts (and
+            # their tax groups) still have the country the company had then.
+            # Move them to Brazil as well, or any demo entry using them, such
+            # as the expenses of project_hr_expense, breaks
+            # account.move._validate_taxes_country (#5831).
+            brazil = env.ref("base.br")
+            foreign_taxes = (
+                env["account.tax"]
+                .with_context(active_test=False)
+                .search(
+                    [
+                        ("company_id", "=", main_company.id),
+                        ("country_id", "!=", brazil.id),
+                    ]
+                )
+            )
+            foreign_taxes.tax_group_id.filtered(
+                lambda group: group.country_id != brazil
+            ).country_id = brazil
+            foreign_taxes.country_id = brazil
