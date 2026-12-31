@@ -333,7 +333,9 @@ class Document(models.Model):
         )
         document_number = json_data.get("numero", "")
 
-        record.write(
+        # The provider answer fills protocol data on an already transmitted
+        # document, which the fiscal lock protects from user edits.
+        record.with_context(skip_edoc_lock=True).write(
             {
                 "verify_code": verify_code,
                 "document_number": document_number,

@@ -12,6 +12,7 @@ from odoo.exceptions import UserError, ValidationError
 from ..constants.fiscal import (
     COMMENT_TYPE_COMMERCIAL,
     COMMENT_TYPE_FISCAL,
+    DOCUMENT_EDOC_LOCKED_FIELDS,
     DOCUMENT_ISSUER_COMPANY,
     DOCUMENT_ISSUER_DICT,
     DOCUMENT_ISSUER_PARTNER,
@@ -33,6 +34,7 @@ from ..constants.fiscal import (
     PUBLIC_ENTIRY_TYPE,
     SITUACAO_EDOC_AUTORIZADA,
     SITUACAO_EDOC_DENEGADA,
+    SITUACAO_EDOC_DICT,
     SITUACAO_EDOC_INUTILIZADA,
     SITUACAO_FISCAL,
 )
@@ -90,6 +92,28 @@ class Document(models.Model):
         # tracking=True,
         index=True,
     )
+
+    edoc_is_locked = fields.Boolean(
+        compute="_compute_edoc_is_locked",
+        help="Technical field: True when fiscal header and line data must "
+        "stay immutable in the views and through ORM writes.",
+    )
+
+    @api.depends("state_edoc", "issuer")
+    def _compute_edoc_is_locked(self):
+        for doc in self:
+            if doc.issuer == DOCUMENT_ISSUER_COMPANY:
+                # A document waiting to be sent can still be corrected. Once
+                # transmitted, rejected, authorized or cancelled, its fiscal
+                # data is immutable unless the workflow returns it to draft.
+                doc.edoc_is_locked = doc.state_edoc not in (
+                    DOCUMENT_STATE_DRAFT,
+                    DOCUMENT_STATE_OPEN,
+                )
+            else:
+                # Partner-issued documents are local records of a third-party
+                # document and remain editable except once cancelled.
+                doc.edoc_is_locked = doc.state_edoc == DOCUMENT_STATE_CANCEL
 
     state_fiscal = fields.Selection(
         selection=SITUACAO_FISCAL,
@@ -495,6 +519,66 @@ class Document(models.Model):
             )
         return serie
 
+    def _get_edoc_changed_fields(self, locked_fields, vals):
+        """Return protected fields whose normalized value really changes."""
+        changed = set()
+        for name in locked_fields:
+            field = self._fields[name]
+            if field.type in ("one2many", "many2many"):
+                changed.add(name)
+                continue
+            current = field.convert_to_cache(self[name], self, validate=False)
+            new = field.convert_to_cache(vals[name], self, validate=False)
+            if current != new:
+                changed.add(name)
+        return changed
+
+    def _check_edoc_locked(self, locked_fields=(), vals=None):
+        """Reject fiscal changes after transmission or cancellation.
+
+        ``locked_fields`` is empty when a caller protects a whole fiscal line
+        (create, write or unlink). The context bypass is reserved for workflow
+        callbacks that must persist protocol data on a transmitted document.
+        """
+        if self.env.context.get("skip_edoc_lock"):
+            return
+        for record in self.filtered("edoc_is_locked"):
+            if record.id != record._origin.id:
+                # Initialization writes on a new historical/imported document
+                # are not edits of an already transmitted record.
+                continue
+            changed_fields = set(locked_fields)
+            if locked_fields:
+                changed_fields = record._get_edoc_changed_fields(
+                    locked_fields, vals or {}
+                )
+                if not changed_fields:
+                    continue
+            labels = ""
+            if changed_fields:
+                labels = ", ".join(
+                    sorted(
+                        field["string"]
+                        for field in record.fields_get(list(changed_fields)).values()
+                    )
+                )
+            raise UserError(
+                _(
+                    "Fiscal document %(number)s is locked in status %(state)s. "
+                    "Its fiscal header and lines cannot be changed. Reset it "
+                    "to draft or use the proper SEFAZ event.%(fields)s",
+                    number=record.document_number or record.display_name,
+                    state=SITUACAO_EDOC_DICT.get(record.state_edoc, record.state_edoc),
+                    fields=_("\nFields: %s", labels) if labels else "",
+                )
+            )
+
+    def write(self, vals):
+        locked_fields = DOCUMENT_EDOC_LOCKED_FIELDS.intersection(vals)
+        if locked_fields:
+            self._check_edoc_locked(locked_fields, vals=vals)
+        return super().write(vals)
+
     def unlink(self):
         forbidden_states_unlink = [
             DOCUMENT_STATE_OPEN,
@@ -600,6 +684,43 @@ class Document(models.Model):
         can call it without crashing.
         """
         pass
+
+    def _edoc_needs_sefaz_action(self):
+        """True when cancelling/resetting the e-doc requires a SEFAZ
+        round-trip, so the driving account.move flow must NOT touch it.
+
+        Base fiscal documents have no SEFAZ lifecycle, so they never do.
+        Overridden in l10n_br_fiscal_edi for authorized/in-transit docs.
+        """
+        self.ensure_one()
+        return False
+
+    def action_document_cancel_from_move(self):
+        """Best-effort cancel triggered by cancelling the linked move.
+
+        Cancels only e-docs that do not need a SEFAZ event; SEFAZ-locked
+        ones are left untouched so the accounting user can still cancel or
+        adjust the move without being blocked.
+        """
+        for doc in self:
+            if doc.state_edoc == DOCUMENT_STATE_CANCEL:
+                continue
+            if doc._edoc_needs_sefaz_action():
+                continue
+            doc.action_document_cancel()
+
+    def action_document_back2draft_from_move(self):
+        """Best-effort reset-to-draft triggered by resetting the move.
+
+        Resets only e-docs that do not need a SEFAZ event; SEFAZ-locked
+        ones are left untouched so the move can still be reset to draft.
+        """
+        for doc in self:
+            if doc.state_edoc == DOCUMENT_STATE_DRAFT:
+                continue
+            if doc._edoc_needs_sefaz_action():
+                continue
+            doc.action_document_back2draft()
 
     @api.depends("fiscal_operation_id")
     def _compute_edoc_purpose(self):

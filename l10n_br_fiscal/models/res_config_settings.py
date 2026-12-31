@@ -91,3 +91,8 @@ class ResConfigSettings(models.TransientModel):
     report_included_taxes = fields.Boolean(
         related="company_id.report_included_taxes", readonly=False
     )
+
+    edoc_require_send_before_post = fields.Boolean(
+        related="company_id.edoc_require_send_before_post",
+        readonly=False,
+    )

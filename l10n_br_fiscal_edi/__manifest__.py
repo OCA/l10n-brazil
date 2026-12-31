@@ -8,7 +8,7 @@
     "author": "Akretion, KMEE, Odoo Community Association (OCA)",
     "maintainers": ["renatonlima", "rvalyi", "mileo"],
     "website": "https://github.com/OCA/l10n-brazil",
-    "development_status": "Beta",
+    "development_status": "Production/Stable",
     "version": "16.0.4.0.0",
     "depends": [
         "l10n_br_fiscal",
