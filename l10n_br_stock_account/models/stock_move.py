@@ -2,6 +2,11 @@
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 from odoo import api, fields, models
+from odoo.tools.float_utils import float_compare, float_is_zero
+
+from odoo.addons.l10n_br_fiscal.models.tax_creditability_mixin import (
+    CREDITABLE_TAX_DOMAINS,
+)
 
 USER_TYPE_MAP = {
     ("outgoing", "customer"): ["sale"],
@@ -12,10 +17,19 @@ USER_TYPE_MAP = {
     ("incoming", "transit"): ["purchase", "sale"],
 }
 
+# The boxes a user can tick or untick on the move: a decision of the user.
+CREDITABLE_BOX_FIELDS = tuple(
+    f"{domain}_tax_is_creditable" for domain in CREDITABLE_TAX_DOMAINS
+)
+
 
 class StockMove(models.Model):
     _name = "stock.move"
-    _inherit = [_name, "l10n_br_fiscal.document.line.mixin"]
+    _inherit = [
+        _name,
+        "l10n_br_fiscal.document.line.mixin",
+        "l10n_br_fiscal.stock.price.mixin",
+    ]
 
     @api.model
     def _default_fiscal_operation(self):
@@ -92,7 +106,21 @@ class StockMove(models.Model):
             StockMove, self.with_context(skip_compute_fiscal_tax_ids=True)
         ).create(vals_list)
 
+    @api.onchange(*CREDITABLE_BOX_FIELDS)
+    def _onchange_tax_is_creditable(self):
+        """Ticking or unticking a box is a decision of the user: the form
+        shows it as such, and asks for the reason."""
+        for move in self:
+            if move.creditability_origin != "manual":
+                move.creditability_origin = "manual"
+
     def write(self, vals):
+        if "creditability_origin" not in vals and any(
+            field in vals for field in CREDITABLE_BOX_FIELDS
+        ):
+            # What the user edits is not derived again: the origin follows the
+            # box, and the reason, required for a manual decision, is checked.
+            vals = dict(vals, creditability_origin="manual")
         result = super().write(vals)
         if vals.get("picking_id"):
             for move in self.filtered(
@@ -315,8 +343,50 @@ class StockMove(models.Model):
                     self.company_id
                 ).standard_price
             }
+        elif (
+            self.fiscal_operation_id.fiscal_operation_type == "in"
+            and self.valuation_via_stock_price
+            and self._net_cost_applies(result)
+        ):
+            # Opt-in: net acquisition cost (art. 301 RIR/2018, CPC 16).
+            result = dict.fromkeys(result, self.cost_unit)
 
         return result
+
+    def _net_cost_applies(self, core_prices):
+        """Whether the net cost may replace what the core priced this move at.
+
+        The core wins whenever it priced the move from something other than
+        the purchase price (returns, receipts invoiced ahead of delivery),
+        which is detected by comparing it with ``price_unit``. The net cost
+        also abstains on a zero cost and where no entry is posted on receipt
+        (periodic inventory), so the layer and the ledger keep the same value.
+        """
+        self.ensure_one()
+        precision = self.env["decimal.precision"].precision_get("Product Price")
+        if float_is_zero(self.cost_unit, precision_digits=precision):
+            return False
+        if self.product_id.with_company(self.company_id).valuation != "real_time":
+            return False
+        return all(
+            float_compare(price, self.price_unit, precision_digits=precision) == 0
+            for price in core_prices.values()
+        )
+
+    def _action_done(self, cancel_backorder=False):
+        """Freeze the net cost of incoming moves before they are valued.
+
+        On the move and not on the picking, because the core also calls it
+        for inventory adjustments, scrap and unbuild orders.
+        """
+        incoming = self.filtered(
+            lambda move: move.state not in ("done", "cancel")
+            and move.fiscal_operation_id.fiscal_operation_type == "in"
+            and move.valuation_via_stock_price
+        )
+        if incoming:
+            incoming._compute_cost_unit()
+        return super()._action_done(cancel_backorder=cancel_backorder)
 
     def _split(self, qty, restrict_partner_id=False):
         new_moves_vals = super()._split(qty, restrict_partner_id)
