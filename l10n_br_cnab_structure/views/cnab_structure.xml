@@ -246,6 +246,25 @@
                                             readonly="state != 'draft'"
                                         />
                                     </div>
+                                    <label
+                                        for="conf_optional_record_start_pos"
+                                        string="Optional Record"
+                                        invisible="cnab_format != '240'"
+                                    />
+                                    <div>
+                                        <field
+                                            name="conf_optional_record_start_pos"
+                                            style="width: 50%"
+                                            invisible="cnab_format != '240'"
+                                            readonly="state != 'draft'"
+                                        />
+                                        <field
+                                            name="conf_optional_record_end_pos"
+                                            style="width: 50%"
+                                            invisible="cnab_format != '240'"
+                                            readonly="state != 'draft'"
+                                        />
+                                    </div>
                                 </group>
                                 <group
                                     name="record_type_ids"
