@@ -62,6 +62,16 @@
         </xpath>
         <!-- Each Brazilian tax once, one per row as the sale report does,
              instead of one name per account tax (normal and deductible pairs) -->
+        <xpath expr="//th[@name='th_taxes']" position="attributes">
+            <attribute
+                name="t-if"
+            >o.company_id._report_shows_line_taxes(o.partner_id)</attribute>
+        </xpath>
+        <xpath expr="//td[@name='td_taxes']" position="attributes">
+            <attribute
+                name="t-if"
+            >o.company_id._report_shows_line_taxes(o.partner_id)</attribute>
+        </xpath>
         <xpath expr="//span[@id='line_tax_ids']" position="replace">
             <span id="line_tax_ids">
                 <t

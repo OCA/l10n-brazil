@@ -27,3 +27,17 @@ class TestPurchaseReport(TransactionCase):
         ).mapped("name")
         self.assertTrue(names)
         self.assertFalse(set(names) - set(fiscal_names), names)
+
+    def test_report_line_taxes_option(self):
+        """Without the taxes of the lines the order has no taxes column."""
+        order = self.env.ref("l10n_br_purchase.lp_po_only_products")
+        order.company_id.report_line_taxes = "none"
+        content = self.env["ir.actions.report"]._render_qweb_html(
+            "purchase.report_purchaseorder", order.ids
+        )[0]
+        page = html.fromstring(content)
+        self.assertFalse(page.xpath("//th[@name='th_taxes']"))
+        self.assertFalse(
+            page.xpath("//table[contains(@class, 'o_main_table')]//small"),
+            "no fiscal tax is listed on the lines",
+        )
