@@ -134,6 +134,12 @@ class TestIcmsDifal(TransactionCase):
         self.assertAlmostEqual(taxes["icms"]["icms_dest_base"], 121.95, places=2)
         self.assertAlmostEqual(taxes["icms"]["icms_dest_value"], 7.32, places=2)
 
+    def test_difal_inside_base_is_set_on_the_state(self):
+        """The state tells whether its DIFAL base is grossed up."""
+        self.mg_non_taxpayer.state_id.icms_difal_inside_base = False
+        taxes = self._compute(self.tax_icms_12, self.mg_non_taxpayer)
+        self.assertAlmostEqual(taxes["icms"]["icms_dest_base"], 100.00, places=2)
+
     def test_difal_non_taxpayer_simple_base(self):
         """Non-taxpayer in PE: the operation value is the base.
 

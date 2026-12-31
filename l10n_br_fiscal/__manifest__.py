@@ -66,6 +66,7 @@
         "data/l10n_br_fiscal.nbs.csv",
         "data/l10n_br_fiscal.cest.csv",
         "data/l10n_br_fiscal_icms_tax_definition_data.xml",
+        "data/res_country_state_data.xml",
         # Views
         "views/data_abstract.xml",
         "views/tax_classification.xml",
@@ -102,6 +103,7 @@
         "views/product_product_view.xml",
         "views/tax_estimate_view.xml",
         "views/partner_profile_view.xml",
+        "views/res_country_state_view.xml",
         "views/res_partner_view.xml",
         "views/res_company_view.xml",
         "views/document_view.xml",

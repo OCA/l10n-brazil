@@ -113,15 +113,6 @@ ICMS_DIFAL_PARTITION = {
 }
 
 
-# Non-taxpayer DIFAL: states that gross up the single base with the
-# destination internal rate and FCP (LC 87/1996, art. 13, par. 7).
-# MG: Lei 6.763/1975, art. 13, par. 1-C. CE: SEFAZ-CE guidance.
-ICMS_DIFAL_INSIDE_BASE = [
-    "CE",
-    "MG",
-]
-
-
 ICSM_CST_CSOSN_ST_BASE = ["10", "30", "70", "90", "201", "202", "203", "900"]
 
 ICMS_CST_RELIEF = ["20", "30", "40", "41", "50", "70", "90"]
