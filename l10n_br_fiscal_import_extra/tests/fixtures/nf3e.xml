@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<NF3e xmlns="http://www.portalfiscal.inf.br/nf3e">
+  <infNF3e versao="1.00" Id="NF3e41241142124473000199661230000000011098765432">
+    <ide>
+      <cUF>41</cUF>
+      <tpAmb>2</tpAmb>
+      <mod>66</mod>
+      <serie>123</serie>
+      <nNF>1</nNF>
+      <cNF>1489657</cNF>
+      <cDV>5</cDV>
+      <dhEmi>2025-03-17T15:48:20-03:00</dhEmi>
+      <tpEmis>1</tpEmis>
+      <nSiteAutoriz>0</nSiteAutoriz>
+      <cMunFG>4109401</cMunFG>
+      <finNF3e>1</finNF3e>
+      <verProc>verProc1</verProc>
+    </ide>
+    <emit>
+      <CNPJ>42124473000199</CNPJ>
+      <IE>9023456780</IE>
+      <xNome>Distribuidora Lumina de Energia S.A.</xNome>
+      <xFant>Lumina Energia</xFant>
+      <enderEmit>
+        <xLgr>Avenida das Araucárias</xLgr>
+        <nro>1420</nro>
+        <xBairro>Distrito Industrial</xBairro>
+        <cMun>4109401</cMun>
+        <xMun>Municipio</xMun>
+        <CEP>85015000</CEP>
+        <UF>PR</UF>
+      </enderEmit>
+    </emit>
+    <dest>
+      <xNome>Comercial Aurora de Minas LTDA</xNome>
+      <CNPJ>98765432000188</CNPJ>
+      <indIEDest>9</indIEDest>
+      <enderDest>
+        <xLgr>Rua Rio Grande do Norte</xLgr>
+        <nro>1</nro>
+        <xBairro>Centro</xBairro>
+        <cMun>4109401</cMun>
+        <xMun>Outro</xMun>
+        <CEP>85015020</CEP>
+        <UF>PR</UF>
+      </enderDest>
+    </dest>
+    <acessante>
+      <idAcesso>1</idAcesso>
+      <tpAcesso>1</tpAcesso>
+      <xNomeUC>José da Silva Costa</xNomeUC>
+      <tpClasse>02</tpClasse>
+      <tpSubClasse>01</tpSubClasse>
+      <tpFase>1</tpFase>
+      <tpGrpTensao>01</tpGrpTensao>
+      <tpModTar>07</tpModTar>
+    </acessante>
+    <NFdet>
+      <det nItem="1">
+        <detItemAnt nItemAnt="12">
+          <vItem>123456.12</vItem>
+          <qFaturada>123.4000</qFaturada>
+          <vProd>1.02</vProd>
+          <cClass>4109401</cClass>
+          <indDevolucao>1</indDevolucao>
+        </detItemAnt>
+      </det>
+      <det nItem="2">
+        <detItem nItemAnt="1">
+          <prod>
+            <indOrigemQtd>2</indOrigemQtd>
+            <cProd>CONSUMO</cProd>
+            <xProd>produto teste</xProd>
+            <cClass>4109401</cClass>
+            <CFOP>5101</CFOP>
+            <uMed>1</uMed>
+            <qFaturada>2345.3330</qFaturada>
+            <vItem>123.45</vItem>
+            <vProd>23</vProd>
+            <indDevolucao>1</indDevolucao>
+          </prod>
+          <imposto>
+            <ICMS00>
+              <CST>00</CST>
+              <vBC>123.00</vBC>
+              <pICMS>12.13</pICMS>
+              <vICMS>23.33</vICMS>
+              <pFCP>22.3330</pFCP>
+              <vFCP>33.40</vFCP>
+            </ICMS00>
+            <PIS>
+              <CST>01</CST>
+              <vBC>22.22</vBC>
+              <pPIS>3.0000</pPIS>
+              <vPIS>4.44</vPIS>
+            </PIS>
+            <COFINS>
+              <CST>01</CST>
+              <vBC>22.22</vBC>
+              <pCOFINS>5.5500</pCOFINS>
+              <vCOFINS>33.00</vCOFINS>
+            </COFINS>
+          </imposto>
+        </detItem>
+      </det>
+    </NFdet>
+    <total>
+      <vProd>23.00</vProd>
+      <ICMSTot>
+        <vBC>123.00</vBC>
+        <vICMS>23.33</vICMS>
+        <vICMSDeson>0.00</vICMSDeson>
+        <vFCP>33.40</vFCP>
+        <vBCST>0.00</vBCST>
+        <vST>0.00</vST>
+        <vFCPST>0.00</vFCPST>
+      </ICMSTot>
+      <vRetTribTot>
+        <vRetPIS>0.00</vRetPIS>
+        <vRetCofins>0.00</vRetCofins>
+        <vRetCSLL>0.00</vRetCSLL>
+        <vIRRF>0.00</vIRRF>
+      </vRetTribTot>
+      <vCOFINS>33.00</vCOFINS>
+      <vPIS>4.44</vPIS>
+      <vNF>23.00</vNF>
+    </total>
+    <gFat>
+      <CompetFat>202503</CompetFat>
+      <dVencFat>2025-03-17</dVencFat>
+      <dApresFat>2025-03-17</dApresFat>
+      <dProxLeitura>2025-03-17</dProxLeitura>
+    </gFat>
+  </infNF3e>
+</NF3e>
