@@ -4,6 +4,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .. import tools
 from ..constants.fiscal import (
     CFOP_DESTINATION_EXPORT,
     FINAL_CUSTOMER,
@@ -272,6 +273,23 @@ class OperationLine(models.Model):
             tax_definition.filtered(lambda t: t.tax_domain == TAX_DOMAIN_IPI),
         )
 
+    def _build_mapping_result_piscofins(
+        self, mapping_result, company, ncm, reference_date=None
+    ):
+        # e.g. the LC 214/2025 sunset is a date_end on the PIS/COFINS setup
+        valid_piscofins_ids = ncm.piscofins_ids.filtered_domain(
+            tools.date_validity_domain(
+                tools.fiscal_reference_date(company, reference_date)
+            )
+        )
+
+        # The company rules were already mapped with their own applicability
+        # and validity. Only a unique, valid NCM setup overrides them.
+        if len(valid_piscofins_ids) == 1:
+            piscofins = valid_piscofins_ids
+            for tax in piscofins.tax_pis_id | piscofins.tax_cofins_id:
+                mapping_result["taxes"][tax.tax_domain] = tax
+
     def map_fiscal_taxes(
         self,
         company,
@@ -402,13 +420,9 @@ class OperationLine(models.Model):
             tax_ii = ncm.tax_ii_id
             mapping_result["taxes"][TAX_DOMAIN_IPI] = tax_ipi
 
-            if len(ncm.piscofins_ids) == 1:
-                mapping_result["taxes"][
-                    ncm.piscofins_ids[0].tax_pis_id.tax_domain
-                ] = ncm.piscofins_ids[0].tax_pis_id
-                mapping_result["taxes"][
-                    ncm.piscofins_ids[0].tax_cofins_id.tax_domain
-                ] = ncm.piscofins_ids[0].tax_cofins_id
+            self._build_mapping_result_piscofins(
+                mapping_result, company, ncm, reference_date=reference_date
+            )
 
             if (
                 mapping_result["cfop"].destination == CFOP_DESTINATION_EXPORT

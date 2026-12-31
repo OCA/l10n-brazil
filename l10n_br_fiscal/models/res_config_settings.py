@@ -64,6 +64,10 @@ class ResConfigSettings(models.TransientModel):
         related="company_id.report_partner_fiscal_data", readonly=False
     )
 
+    pis_cofins_sunset_block = fields.Boolean(
+        related="company_id.pis_cofins_sunset_block", readonly=False
+    )
+
     report_fiscal_operation = fields.Boolean(
         related="company_id.report_fiscal_operation", readonly=False
     )
