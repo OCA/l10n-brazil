@@ -9,6 +9,7 @@ from enum import Enum
 from xsdata.models.datatype import XmlPeriod
 
 from odoo import _, api, fields
+from odoo.exceptions import UserError
 
 from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     CFOP_DESTINATION_EXTERNAL,
@@ -427,6 +428,11 @@ class NFeLine(spec_models.StackedModel):
         for tag in self.document_id._nfe_note_forbidden_tax_groups():
             if tag in xsd_fields:
                 xsd_fields.remove(tag)
+
+        if self._nfe_omit_pis_cofins():
+            for tag in ("nfe40_PIS", "nfe40_COFINS"):
+                if tag in xsd_fields:
+                    xsd_fields.remove(tag)
 
     ##################################################
     # NF-e tag: ICMS
@@ -854,7 +860,45 @@ class NFeLine(spec_models.StackedModel):
             if tag_to_remove in xsd_fields:
                 xsd_fields.remove(tag_to_remove)
 
+    def _nfe_omit_pis_cofins(self):
+        """PIS and COFINS are not informed: NF-e issued from 2027 on, with no
+        CST of either tax (NT 2025.002 v1.60, rules Q01-20 and S01-20,
+        exception 2). Whether an item gets a CST (e.g. "no incidence") or not is
+        data: the company definitions."""
+        self.ensure_one()
+        document = self.document_id
+        if document.document_type != "55" or not document.document_date:
+            return False
+        local_date = fields.Datetime.context_timestamp(document, document.document_date)
+        return (
+            local_date.year >= 2027 and not self.pis_cst_id and not self.cofins_cst_id
+        )
+
+    def _nfe_missing_pis_cofins_cst(self):
+        """Names of the taxes (PIS, COFINS) of the item that have no CST."""
+        self.ensure_one()
+        if self._nfe_omit_pis_cofins():
+            return []
+        missing = []
+        if not self.pis_cst_id:
+            missing.append("PIS")
+        if not self.cofins_cst_id:
+            missing.append("COFINS")
+        return missing
+
+    def _nfe_raise_no_cst(self, tax_name):
+        raise UserError(
+            _(
+                "%(item)s: %(tax)s has no CST. The item cannot be exported to"
+                " the NF-e without it.",
+                item=self.name or self.product_id.display_name,
+                tax=tax_name,
+            )
+        )
+
     def _export_fields_pis(self, xsd_fields, class_obj, export_dict):
+        if not self.pis_cst_id:
+            self._nfe_raise_no_cst("PIS")
         export_dict["CST"] = self.pis_cst_id.code
         export_dict["vBC"] = self.pis_base
 
@@ -987,6 +1031,8 @@ class NFeLine(spec_models.StackedModel):
                 xsd_fields.remove(tag_to_remove)
 
     def _export_fields_cofins(self, xsd_fields, class_obj, export_dict):
+        if not self.cofins_cst_id:
+            self._nfe_raise_no_cst("COFINS")
         export_dict["CST"] = self.cofins_cst_id.code
         export_dict["vBC"] = self.cofins_base
         export_dict["vCOFINS"] = self.cofins_value

@@ -30,3 +30,4 @@ from . import test_uom_match
 from . import test_nfe_import_datetime
 from . import test_nfe_simples_activity
 from . import test_document_form_view
+from . import test_nfe_pis_cofins_empty_cst
