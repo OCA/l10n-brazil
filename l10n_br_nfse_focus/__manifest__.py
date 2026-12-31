@@ -4,7 +4,7 @@
 {
     "name": "NFS-e (FocusNFE)",
     "summary": "NFS-e (FocusNFE)",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "author": "KMEE, Escodoo, Odoo Community Association (OCA)",
     "maintainers": [

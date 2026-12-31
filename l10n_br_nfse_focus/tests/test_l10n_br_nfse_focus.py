@@ -4,7 +4,7 @@
 
 import os
 from collections import namedtuple
-from datetime import datetime
+from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch
 
 from requests import HTTPError
@@ -249,10 +249,8 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         Tests generic HTTP request for Focus NFSe operations with mocked responses.
         """
         # Configuring mock to simulate different HTTP responses based on the method
-        mock_request.side_effect = (
-            lambda method, url, data, params, auth: mock_response_based_on_method(
-                method, data
-            )
+        mock_request.side_effect = lambda method, url, data, params, auth: (
+            mock_response_based_on_method(method, data)
         )
 
         # Auxiliary function to simulate responses based on the HTTP method
@@ -529,11 +527,15 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         document.document_type_id.code = (
             MODELO_FISCAL_NFSE  # Setting document type to NFSe
         )
-        document.document_date = datetime.strptime(
-            "2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S"
+        document.document_date = (
+            datetime.strptime("2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S")
+            .replace(tzinfo=UTC)
+            .replace(tzinfo=None)
         )  # Setting document date
-        document.date_in_out = datetime.strptime(
-            "2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S"
+        document.date_in_out = (
+            datetime.strptime("2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S")
+            .replace(tzinfo=UTC)
+            .replace(tzinfo=None)
         )  # Setting date in/out
 
         # Simulating response: Unable to retrieve the document status.
@@ -561,11 +563,15 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         )
         document.company_id.provedor_nfse = "focusnfe"  # Setting provider
         document.company_id.focusnfe_nfse_type = "nfse"  # Setting to municipal
-        document.document_date = datetime.strptime(
-            "2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S"
+        document.document_date = (
+            datetime.strptime("2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S")
+            .replace(tzinfo=UTC)
+            .replace(tzinfo=None)
         )  # Setting document date
-        document.date_in_out = datetime.strptime(
-            "2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S"
+        document.date_in_out = (
+            datetime.strptime("2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S")
+            .replace(tzinfo=UTC)
+            .replace(tzinfo=None)
         )  # Setting date in/out
         document.cancel_reason = "Teste de cancelamento"
 
@@ -611,11 +617,15 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         document.document_type_id.code = (
             MODELO_FISCAL_NFSE  # Setting document type to NFSe
         )
-        document.document_date = datetime.strptime(
-            "2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S"
+        document.document_date = (
+            datetime.strptime("2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S")
+            .replace(tzinfo=UTC)
+            .replace(tzinfo=None)
         )  # Setting document date
-        document.date_in_out = datetime.strptime(
-            "2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S"
+        document.date_in_out = (
+            datetime.strptime("2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S")
+            .replace(tzinfo=UTC)
+            .replace(tzinfo=None)
         )  # Setting date in/out
 
         document.action_document_confirm()
@@ -1310,11 +1320,15 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         document.document_type_id.code = MODELO_FISCAL_NFSE
         document.company_id.provedor_nfse = "focusnfe"
         document.company_id.focusnfe_nfse_type = "nfse_nacional"
-        document.document_date = datetime.strptime(
-            "2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S"
+        document.document_date = (
+            datetime.strptime("2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S")
+            .replace(tzinfo=UTC)
+            .replace(tzinfo=None)
         )
-        document.date_in_out = datetime.strptime(
-            "2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S"
+        document.date_in_out = (
+            datetime.strptime("2024-01-01T05:10:12", "%Y-%m-%dT%H:%M:%S")
+            .replace(tzinfo=UTC)
+            .replace(tzinfo=None)
         )
 
         document.action_document_confirm()
@@ -1345,8 +1359,8 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         document.company_id.provedor_nfse = "focusnfe"
         document.company_id.focusnfe_nfse_type = "nfse_nacional"
         document.state_edoc = SITUACAO_EDOC_ENVIADA
-        document.document_date = datetime.now()
-        document.date_in_out = datetime.now()
+        document.document_date = datetime.now(UTC).replace(tzinfo=None)
+        document.date_in_out = datetime.now(UTC).replace(tzinfo=None)
 
         with patch(
             "odoo.addons.l10n_br_nfse_focus.models.document.requests.get"
@@ -1937,8 +1951,8 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         document.company_id.provedor_nfse = "focusnfe"
         document.company_id.focusnfe_nfse_type = "nfse_nacional"
         document.company_id.focusnfe_nfse_nacional_concat_lines_discriminacao = True
-        document.document_date = datetime.now()
-        document.date_in_out = datetime.now()
+        document.document_date = datetime.now(UTC).replace(tzinfo=None)
+        document.date_in_out = datetime.now(UTC).replace(tzinfo=None)
 
         first_line = document.fiscal_line_ids[0]
         first_line.name = "Linha 1 descricao"
@@ -1961,8 +1975,8 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         document.company_id.provedor_nfse = "focusnfe"
         document.company_id.focusnfe_nfse_type = "nfse_nacional"
         document.company_id.focusnfe_nfse_nacional_concat_lines_discriminacao = False
-        document.document_date = datetime.now()
-        document.date_in_out = datetime.now()
+        document.document_date = datetime.now(UTC).replace(tzinfo=None)
+        document.date_in_out = datetime.now(UTC).replace(tzinfo=None)
 
         first_line = document.fiscal_line_ids[0]
         first_line.name = "Linha 1 descricao"
@@ -2183,8 +2197,8 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         document.company_id.provedor_nfse = "focusnfe"
         document.company_id.focusnfe_nfse_type = "nfse_nacional"
         document.state_edoc = SITUACAO_EDOC_ENVIADA
-        document.document_date = datetime.now()
-        document.date_in_out = datetime.now()
+        document.document_date = datetime.now(UTC).replace(tzinfo=None)
+        document.date_in_out = datetime.now(UTC).replace(tzinfo=None)
 
         with patch(
             "odoo.addons.l10n_br_nfse_focus.models.document.Document._document_status"
@@ -2213,8 +2227,8 @@ class TestL10nBrNfseFocus(common.TransactionCase):
         document.company_id.provedor_nfse = "focusnfe"
         document.company_id.focusnfe_nfse_type = "nfse"
         document.state_edoc = SITUACAO_EDOC_ENVIADA
-        document.document_date = datetime.now()
-        document.date_in_out = datetime.now()
+        document.document_date = datetime.now(UTC).replace(tzinfo=None)
+        document.date_in_out = datetime.now(UTC).replace(tzinfo=None)
 
         with patch(
             "odoo.addons.l10n_br_nfse_focus.models.document.Document._document_status"

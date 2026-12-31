@@ -258,22 +258,7 @@ msgstr "Processado com sucesso"
 msgid "status"
 msgstr "situação"
 
-#, python-format
-#~ msgid "Error communicating with NFSe service: %s"
-#~ msgstr "Erro na comunicação com o serviço NFSe: %s"
 
-#, python-format
-#~ msgid "HTTP status is 200 or 400 but unable to read error code"
-#~ msgstr "O status HTTP é 200 ou 400, mas não é possível ler o código de erro"
 
-#, python-format
-#~ msgid "HTTP status is 200 or 400 but unable to read json['codigo']"
-#~ msgstr "O status HTTP é 200 ou 400, mas não é possível ler json['codigo']"
 
-#, python-format
-#~ msgid "HTTP status is 200 or 400 but unable to read json['status']"
-#~ msgstr "O status HTTP é 200 ou 400, mas não é possível ler json['status']"
 
-#, python-format
-#~ msgid "Processado com Sucesso"
-#~ msgstr "Processado com Sucesso"

@@ -4,11 +4,9 @@
 
 """Document model for FocusNFE NFSe integration."""
 
-import base64
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 
-import pytz
 import requests
 
 from odoo import api, fields, models
@@ -106,7 +104,7 @@ class Document(models.Model):
                 "name": filename,
                 "res_model": self._name,
                 "res_id": self.id,
-                "datas": base64.b64encode(content),
+                "raw": content,
                 "mimetype": "application/pdf",
                 "type": "binary",
             }
@@ -192,7 +190,7 @@ class Document(models.Model):
         aware_datetime = datetime.strptime(
             json_data["data_emissao"], "%Y-%m-%dT%H:%M:%S%z"
         )
-        utc_datetime = aware_datetime.astimezone(pytz.utc)
+        utc_datetime = aware_datetime.astimezone(UTC)
         return utc_datetime.replace(tzinfo=None)
 
     def _fetch_xml_from_path(self, record, xml_path):
@@ -213,7 +211,7 @@ class Document(models.Model):
                 timeout=TIMEOUT,
                 verify=record.company_id.nfse_ssl_verify,
             ).content.decode("utf-8")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _logger.warning("Failed to fetch XML from %s: %s", xml_path, e)
             return ""
 
@@ -244,7 +242,7 @@ class Document(models.Model):
                     ).content
                     if _is_valid_pdf(pdf_content):
                         return pdf_content
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     _logger.warning("Failed to fetch PDF from %s: %s", pdf_url, e)
 
         pdf_url = json_data.get("url_danfse", "")
@@ -257,7 +255,7 @@ class Document(models.Model):
                 ).content
                 if _is_valid_pdf(pdf_content):
                     return pdf_content
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _logger.warning("Failed to fetch PDF from %s: %s", pdf_url, e)
 
         return None
@@ -581,11 +579,7 @@ class Document(models.Model):
         status_json = status_response.json()
 
         if status_response.status_code == 200:
-            status = (
-                status_json.get("status", "")
-                if isinstance(status_json, dict)
-                else status_json.get("status", "")
-            )
+            status = status_json.get("status", "")
             if (
                 status == STATUS_CANCELADO
                 and record.state_edoc != SITUACAO_EDOC_CANCELADA
