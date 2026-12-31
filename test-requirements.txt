@@ -11,3 +11,9 @@ xmldiff
 # cryptography 3.4.8, and installing a newer cryptography there breaks
 # pyOpenSSL (oca_install_addons can no longer probe the addons path).
 requests_pkcs12<1.23
+# Not yet in PyPI: pending pull requests, from the branches of their stacks:
+# OCA/sale-workflow#4862 (sale_payment_installment) and OCA/account-payment#1017
+# (payment_installment) and #1018 (account_payment_installment).
+odoo-addon-sale_payment_installment @ git+https://github.com/kmee/sale-workflow@18.0-add-sale_payment_installment#subdirectory=sale_payment_installment
+odoo-addon-payment_installment @ git+https://github.com/kmee/account-payment@18.0-add-payment_installment-v2#subdirectory=payment_installment
+odoo-addon-account_payment_installment @ git+https://github.com/kmee/account-payment@18.0-add-account_payment_installment#subdirectory=account_payment_installment
