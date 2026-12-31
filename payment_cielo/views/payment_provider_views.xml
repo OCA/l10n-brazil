@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">Cielo Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form" />
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'cielo'">
+                    <field
+                        name="cielo_merchant_id"
+                        password="True"
+                        required="code == 'cielo' and state != 'disabled'"
+                    />
+                    <field
+                        name="cielo_merchant_key"
+                        password="True"
+                        required="code == 'cielo' and state != 'disabled'"
+                    />
+                    <field name="cielo_soft_descriptor" />
+                </group>
+            </group>
+            <xpath expr="//notebook" position="inside">
+                <page string="Cielo" name="cielo" invisible="code != 'cielo'">
+                    <group string="3DS Authentication" name="cielo_3ds">
+                        <field name="cielo_3ds_mode" />
+                        <field
+                            name="cielo_3ds_client_id"
+                            password="True"
+                            invisible="cielo_3ds_mode == 'disabled'"
+                        />
+                        <field
+                            name="cielo_3ds_client_secret"
+                            password="True"
+                            invisible="cielo_3ds_mode == 'disabled'"
+                        />
+                        <field
+                            name="cielo_establishment_code"
+                            invisible="cielo_3ds_mode == 'disabled'"
+                        />
+                        <field
+                            name="cielo_merchant_name"
+                            invisible="cielo_3ds_mode == 'disabled'"
+                        />
+                        <field
+                            name="cielo_mcc"
+                            invisible="cielo_3ds_mode == 'disabled'"
+                        />
+                    </group>
+                    <group string="Pix" name="cielo_pix">
+                        <field name="cielo_pix_provider" />
+                        <field name="cielo_pix_expiration" />
+                    </group>
+                    <group string="Boleto" name="cielo_boleto">
+                        <field name="cielo_boleto_provider" />
+                        <field name="cielo_boleto_days" />
+                        <field name="cielo_boleto_instructions" />
+                    </group>
+                    <group string="Invoices" name="cielo_invoice">
+                        <field name="cielo_invoice_charge" />
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="payment_token_form" model="ir.ui.view">
+        <field name="name">Cielo Token Form</field>
+        <field name="model">payment.token</field>
+        <field name="inherit_id" ref="payment.payment_token_form" />
+        <field name="arch" type="xml">
+            <field name="provider_ref" position="after">
+                <field name="cielo_card_brand" invisible="not cielo_card_brand" />
+            </field>
+        </field>
+    </record>
+</odoo>
