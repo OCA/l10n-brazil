@@ -27,3 +27,4 @@ from . import test_nfe_icms_relief
 from . import test_uom_match
 from . import test_nfe_import_datetime
 from . import test_document_form_view
+from . import test_nfe_duplicate
