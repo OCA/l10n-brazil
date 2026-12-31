@@ -8,3 +8,10 @@ frete, seguro e outras despesas entram na base de cálculo. Com "Defined In Tax"
 configuração de cada grupo de imposto. Com "Include" ou "Do not Include" a escolha vale
 para todos os impostos da linha: com "Do not Include" esses valores saem também da base
 do ICMS e do IBS/CBS, e com "Include" entram também na base do ISSQN e das retenções.
+
+Ao trocar o regime tributário ou um imposto padrão da empresa (aba Fiscal),
+as definições tributárias genéricas da empresa acompanham a troca: a
+definição antiga fica Expirada, com a data de fim, e a nova começa na data
+da gravação. As definições com condição (NCM, produto, estado de destino
+etc.) não mudam. O antes e o depois ficam registrados numa nota no contato
+da empresa.
