@@ -10,6 +10,7 @@ from odoo import Command, api, fields, models
 
 from ..constants.fiscal import (
     CFOP_DESTINATION_EXPORT,
+    DOCUMENT_ISSUER_PARTNER,
     FINAL_CUSTOMER,
     FISCAL_COMMENT_LINE,
     FISCAL_IN,
@@ -311,9 +312,66 @@ class FiscalDocumentLineMixin(models.AbstractModel):
         # remove id field to avoid conflicts
         vals.pop("id", None)
 
+        self._update_replaced_taxes(vals)
+
         if default:  # in case you want to use new rather than write later
             return {f"default_{k}": vals[k] for k in vals.keys()}
         return vals
+
+    def _update_replaced_taxes(self, vals):
+        """The invoice of an older order has the taxes in force now: change the ones
+        replaced since then and leave their amounts to be computed again. A return
+        keeps the taxes of the returned document."""
+        taxes = self.fiscal_tax_ids
+        for tax, tax_in_force in self._get_replaced_taxes():
+            prefixes = (f"{tax.tax_domain}_", "amount_")
+            for name in [name for name in vals if name.startswith(prefixes)]:
+                del vals[name]
+            taxes = taxes - tax + tax_in_force
+            vals[f"{tax.tax_domain}_tax_id"] = tax_in_force.id
+            vals["fiscal_tax_ids"] = [(6, 0, taxes.ids)]
+
+    def _get_replaced_taxes(self, reference_date=None):
+        """Return the (tax, tax in force) pairs that differ at the date"""
+        self.ensure_one()
+        if "refund" in (self.fiscal_operation_id.fiscal_type or ""):
+            return []
+        pairs = [(tax, tax._get_tax_at(reference_date)) for tax in self.fiscal_tax_ids]
+        return [(tax, in_force) for tax, in_force in pairs if tax != in_force]
+
+    def _refresh_replaced_taxes(self):
+        """The date of the document may only be known, or have changed, on its
+        confirmation: the draft was mapped with another one. Only the replaced
+        taxes change, as the other values may have been typed. A document of the
+        partner has the taxes the partner issued it with."""
+        for line in self:
+            if (
+                line._is_imported()
+                or line._get_document().issuer == DOCUMENT_ISSUER_PARTNER
+            ):
+                continue
+            taxes = line._get_replaced_taxes(line._get_fiscal_reference_date())
+            if not taxes:
+                continue
+            prefixes = tuple(f"{tax.tax_domain}_" for tax, _new in taxes)
+            kept = {
+                name: line._fields[name].convert_to_write(line[name], line)
+                for name in self._build_null_mask_dict()
+                if name not in FISCAL_TAX_ID_FIELDS and not name.startswith(prefixes)
+            }
+            for tax, _new in taxes:
+                value = line[TAX_VALUE_FIELDS[tax.tax_domain]]
+                kept[tax._get_line_amount_field()] -= value
+            line._write_replaced_taxes(
+                {f"{tax.tax_domain}_tax_id": new.id for tax, new in taxes}
+            )
+            for _tax, new in taxes:
+                value = line[TAX_VALUE_FIELDS[new.tax_domain]]
+                kept[new._get_line_amount_field()] += value
+            line._write_replaced_taxes(kept)
+
+    def _write_replaced_taxes(self, vals):
+        self.write(vals)
 
     @api.depends("fiscal_operation_id", "partner_id", "product_id", "ind_final")
     def _compute_fiscal_operation_line_id(self):
@@ -834,8 +892,10 @@ class FiscalDocumentLineMixin(models.AbstractModel):
     @api.onchange("tax_classification_id")
     def _onchange_tax_classification_id(self):
         if self.tax_classification_id:
-            self.ibs_tax_id = self.tax_classification_id.tax_ibs_id
-            self.cbs_tax_id = self.tax_classification_id.tax_cbs_id
+            reference_date = self._get_fiscal_reference_date()
+            classification = self.tax_classification_id
+            self.ibs_tax_id = classification.tax_ibs_id._get_tax_at(reference_date)
+            self.cbs_tax_id = classification.tax_cbs_id._get_tax_at(reference_date)
 
     def _prepare_fields_icmssn(self, tax_dict):
         self.ensure_one()

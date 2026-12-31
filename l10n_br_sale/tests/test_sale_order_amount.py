@@ -136,3 +136,50 @@ class TestSaleOrderAmount(TransactionCase):
         new_order = order.copy()
         self.assertEqual(new_order.amount_untaxed, 2000.0)
         self.assertEqual(new_order.amount_total, 2000.0)
+
+    def test_invoice_with_the_tax_that_replaced_the_one_of_the_order(self):
+        """An order confirmed before the change of a rate and invoiced after it"""
+        old_tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        old_tax.replaced_on = "2099-01-01"
+        old_ibs = self.env.ref("l10n_br_fiscal.tax_ibs_0_1")
+        new_ibs = old_ibs.copy({"name": "IBS 9%", "percent_amount": 9})
+        order = self.env["sale.order"].create(
+            {
+                "company_id": self.company.id,
+                "partner_id": self.partner.id,
+                "fiscal_operation_id": self.fiscal_operation.id,
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product.id,
+                            "product_uom_qty": 2.0,
+                            "price_unit": 100.0,
+                            "fiscal_operation_id": self.fiscal_operation.id,
+                        },
+                    )
+                ],
+            }
+        )
+        line = order.order_line
+        line.cbs_tax_id = old_tax
+        line.ibs_tax_id = old_ibs
+        order.action_confirm()
+        line.qty_delivered = 2.0
+        cbs_base = line.cbs_base
+        self.assertAlmostEqual(line.cbs_value, cbs_base * 0.009, 2)
+        old_tax.replaced_on = "2020-01-01"
+        old_ibs.write({"replaced_by_id": new_ibs.id, "replaced_on": "2020-01-01"})
+        invoice_line = order._create_invoices().invoice_line_ids
+        self.assertEqual(invoice_line.cbs_tax_id, old_tax.replaced_by_id)
+        self.assertEqual(invoice_line.ibs_tax_id, new_ibs)
+        self.assertLessEqual(
+            old_tax.replaced_by_id | new_ibs, invoice_line.fiscal_tax_ids
+        )
+        self.assertAlmostEqual(invoice_line.cbs_base, cbs_base, 2)
+        self.assertAlmostEqual(invoice_line.cbs_value, cbs_base * 0.104, 2)
+        self.assertEqual(invoice_line.icms_value, line.icms_value)
+        self.assertEqual(invoice_line.price_total, line.price_total)
+        # the order keeps what was agreed
+        self.assertEqual(line.cbs_tax_id, old_tax)

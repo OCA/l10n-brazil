@@ -14,6 +14,11 @@ class TestTaxClassification(TransactionCase):
         cls.partner = cls.env.ref("l10n_br_base.res_partner_cliente1_sp")
         cls.product = cls.env.ref("product.product_product_6")
 
+        # The replacement of the taxes by date has its own tests
+        cls.env["l10n_br_fiscal.tax"].search([("replaced_by_id", "!=", False)]).write(
+            {"replaced_by_id": False}
+        )
+
         # Use a stable operation line already referenced in existing test suites.
         cls.operation_line = cls.env.ref("l10n_br_fiscal.fo_venda_venda")
 

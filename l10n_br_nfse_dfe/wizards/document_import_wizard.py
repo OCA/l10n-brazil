@@ -433,17 +433,28 @@ class DocumentImportWizard(models.TransientModel):
             tax_ids.append(wh_tax.id)
         return vals
 
+    def _nfse_classification_tax(self, tax, date, percent):
+        """Tax of the classification, unless the XML has another rate"""
+        tax = tax._get_tax_at(date)
+        if percent and tax.percent_amount and tax.percent_amount != percent:
+            return tax.browse()
+        return tax
+
     def _nfse_ibs_cbs_vals(self, binding, tax_ids):
         classification = self._nfse_tax_classification(binding.tax_classification_code)
         cst = self._nfse_cst("ibs", binding.ibs_cbs_cst)
         cbs_cst = self._nfse_cst("cbs", binding.ibs_cbs_cst)
-        ibs_tax = classification.tax_ibs_id or self._nfse_match_tax(
+        ibs_tax = self._nfse_classification_tax(
+            classification.tax_ibs_id, binding.emission_date, binding.ibs_percent
+        ) or self._nfse_match_tax(
             "l10n_br_fiscal.tax_group_ibs",
             binding.ibs_percent,
             binding.ibs_reduction,
             cst,
         )
-        cbs_tax = classification.tax_cbs_id or self._nfse_match_tax(
+        cbs_tax = self._nfse_classification_tax(
+            classification.tax_cbs_id, binding.emission_date, binding.cbs_percent
+        ) or self._nfse_match_tax(
             "l10n_br_fiscal.tax_group_cbs",
             binding.cbs_percent,
             binding.cbs_reduction,

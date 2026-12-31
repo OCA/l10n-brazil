@@ -386,3 +386,156 @@ class TestInvoiceRefund(AccountMoveBRCommon):
         self.assertFalse(refund.edoc_refund_credit_type)
         refund.edoc_refund_credit_type = "04"
         self.assertEqual(refund.fiscal_document_id.edoc_refund_credit_type, "04")
+
+    def _create_invoice_with_replaced_tax(self, document_date=False):
+        operation = self.env.ref("l10n_br_fiscal.fo_venda")
+        (operation | operation.return_fiscal_operation_id).line_ids.write(
+            {
+                "tax_classification_id": self.env.ref(
+                    "l10n_br_fiscal.tax_classification_000001"
+                ).id
+            }
+        )
+        return self.env["account.move"].create(
+            {
+                "move_type": "out_invoice",
+                "partner_id": self.env.ref("l10n_br_base.res_partner_cliente1_sp").id,
+                "journal_id": self.refund_journal.id,
+                "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+                "document_serie_id": self.empresa_lc_document_55_serie_1.id,
+                "document_date": document_date,
+                "fiscal_operation_id": operation.id,
+                "invoice_line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product_a.id,
+                            "price_unit": 100.0,
+                            "fiscal_operation_id": operation.id,
+                            "fiscal_operation_line_id": self.env.ref(
+                                "l10n_br_fiscal.fo_venda_revenda"
+                            ).id,
+                        },
+                    )
+                ],
+            }
+        )
+
+    def test_refund_keeps_tax_of_the_invoice_date(self):
+        """The return of an invoice older than the replacement of a tax."""
+        old_tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        old_tax.replaced_on = "2020-01-01"
+        invoice = self._create_invoice_with_replaced_tax("2019-12-15")
+        self.assertEqual(invoice.invoice_line_ids.cbs_tax_id, old_tax)
+        invoice.action_post()
+        reversal = (
+            self.env["account.move.reversal"]
+            .with_context(active_model="account.move", active_ids=invoice.ids)
+            .create({"journal_id": self.refund_journal.id})
+            .reverse_moves()
+        )
+        refund = self.env["account.move"].browse(reversal["res_id"])
+        self.assertEqual(refund.invoice_line_ids.cbs_tax_id, old_tax)
+
+    def test_draft_confirmed_after_the_replacement(self):
+        """The date of the document is only set on the confirmation."""
+        old_tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        old_tax.replaced_on = "2099-01-01"
+        invoice = self._create_invoice_with_replaced_tax()
+        line = invoice.invoice_line_ids
+        self.assertEqual(line.cbs_tax_id, old_tax)
+        total = invoice.amount_total
+        old_tax.replaced_on = "2020-01-01"
+        invoice.action_post()
+        self.assertEqual(line.cbs_tax_id, old_tax.replaced_by_id)
+        self.assertAlmostEqual(line.cbs_value, line.cbs_base * 0.104, 2)
+        cbs_items = invoice.line_ids.filtered(lambda item: "CBS" in (item.name or ""))
+        self.assertAlmostEqual(abs(sum(cbs_items.mapped("balance"))), line.cbs_value, 2)
+        self.assertEqual(invoice.amount_total, total)
+
+    def test_draft_refresh_keeps_typed_values(self):
+        """Only the replaced tax changes on the confirmation."""
+        old_tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        old_tax.replaced_on = "2099-01-01"
+        invoice = self._create_invoice_with_replaced_tax()
+        line = invoice.invoice_line_ids
+        line.write({"icms_base": 90.0, "icms_value": 10.8})
+        line.write({"ipi_base": 100.0, "ipi_value": 3.0, "pis_value": 1.0})
+
+        def get_values():
+            values = {
+                name: line[name]
+                for name in line.fiscal_document_line_id._build_null_mask_dict()
+                if not name.startswith(("cbs_", "amount_tax_included"))
+            }
+            values["items"] = sorted(
+                (item.account_id.code, item.balance)
+                for item in invoice.line_ids - line
+                if "CBS" not in (item.name or "")
+            )
+            return values
+
+        values = get_values()
+        included = line.amount_tax_included - line.cbs_value
+        old_tax.replaced_on = "2020-01-01"
+        invoice.action_post()
+        self.assertEqual(line.cbs_tax_id, old_tax.replaced_by_id)
+        self.assertEqual(get_values(), values)
+        self.assertAlmostEqual(line.amount_tax_included - line.cbs_value, included, 2)
+
+    def test_vendor_bill_keeps_the_rate_of_the_partner(self):
+        """The partner may still issue it with the replaced tax: the bill, and
+        its return, keep the rate that was typed."""
+        old_tax = self.env.ref("l10n_br_fiscal.tax_cbs_0_9")
+        new_tax = old_tax.replaced_by_id
+        operation = self.env.ref("l10n_br_fiscal.fo_compras")
+        (operation | operation.return_fiscal_operation_id).line_ids.write(
+            {
+                "tax_classification_id": self.env.ref(
+                    "l10n_br_fiscal.tax_classification_000001"
+                ).id
+            }
+        )
+        # 2027-01-01 at midnight UTC is still 2026 in Brazil
+        self.env.user.tz = "UTC"
+        bill = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": self.env.ref("l10n_br_base.res_partner_cliente1_sp").id,
+                "document_type_id": self.env.ref("l10n_br_fiscal.document_55").id,
+                "issuer": "partner",
+                "document_number": "123",
+                "document_serie": "1",
+                "invoice_date": "2027-01-01",
+                "fiscal_operation_id": operation.id,
+                "invoice_line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product_a.id,
+                            "price_unit": 100.0,
+                            "fiscal_operation_id": operation.id,
+                            "fiscal_operation_line_id": self.env.ref(
+                                "l10n_br_fiscal.fo_compras_compras"
+                            ).id,
+                        },
+                    )
+                ],
+            }
+        )
+        line = bill.invoice_line_ids
+        self.assertEqual(line.cbs_tax_id, new_tax)
+        line.cbs_tax_id = old_tax
+        bill.action_post()
+        self.assertEqual(line.cbs_tax_id, old_tax)
+        reversal = (
+            self.env["account.move.reversal"]
+            .with_context(active_model="account.move", active_ids=bill.ids)
+            .create({"journal_id": bill.journal_id.id})
+            .reverse_moves()
+        )
+        refund = self.env["account.move"].browse(reversal["res_id"])
+        self.assertEqual(refund.invoice_line_ids.cbs_tax_id, old_tax)
+        self.assertEqual(refund.invoice_line_ids.cbs_value, line.cbs_value)
