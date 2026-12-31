@@ -29,12 +29,6 @@ msgstr "(-) Retenção de impostos"
 
 #. module: l10n_br_account
 #. odoo-python
-#: code:addons/l10n_br_account/models/account_move_line.py:0
-msgid "(Discount)"
-msgstr "(Desconto)"
-
-#. module: l10n_br_account
-#. odoo-python
 #: code:addons/l10n_br_account/models/document.py:0
 msgid "- %s: no product matched."
 msgstr "- %s: nenhum produto correspondente."
@@ -2820,6 +2814,9 @@ msgstr ""
 "indDeduzDeson (NT 2023.004): indica se o valor da desoneração do ICMS "
 "(vICMSDeson) é deduzido do valor do item (vProd) e do total do documento "
 "(vNF)."
+
+#~ msgid "(Discount)"
+#~ msgstr "(Desconto)"
 
 #~ msgid "Issqn Value"
 #~ msgstr "Valor do ISSQN"
