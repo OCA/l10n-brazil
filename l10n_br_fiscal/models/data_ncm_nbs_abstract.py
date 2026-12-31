@@ -160,10 +160,8 @@ class DataNcmNbsAbstract(models.AbstractModel):
         today = fields.date.today()
         data_max = today - timedelta(days=config_date)
 
-        all_records = self.env[self._name].search([])
-
-        not_estimated = all_records.filtered(
-            lambda r: r.product_tmpl_qty > 0 and not r.tax_estimate_ids
+        not_estimated = self.env[self._name].search(
+            [("product_tmpl_ids", "!=", False), ("tax_estimate_ids", "=", False)]
         )
 
         query = f"""
@@ -190,9 +188,14 @@ class DataNcmNbsAbstract(models.AbstractModel):
 
         for record in not_estimated + record_past_estimated:
             try:
-                record.action_ibpt_inquiry()
+                with self.env.cr.savepoint():
+                    record.action_ibpt_inquiry()
             except Exception:
-                continue
+                _logger.exception(
+                    "Failed IBPT estimate update for %s (id=%s)",
+                    object_name,
+                    record.id,
+                )
 
         _logger.info(
             self.env._(
