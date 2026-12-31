@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_correios_service_user,correios.service user,model_correios_service,base.group_user,1,0,0,0
+access_correios_service_manager,correios.service manager,model_correios_service,stock.group_stock_manager,1,1,1,1
+access_correios_prepostagem_wizard,correios.prepostagem.wizard,model_correios_prepostagem_wizard,stock.group_stock_user,1,1,1,1
+access_correios_prepostagem_wizard_line,correios.prepostagem.wizard.line,model_correios_prepostagem_wizard_line,stock.group_stock_user,1,1,1,1
