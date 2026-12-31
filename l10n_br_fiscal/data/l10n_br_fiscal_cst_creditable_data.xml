@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl-3.0.html). -->
+<odoo noupdate="1">
+    <!-- The CSTs that grant an input tax credit by their own nature. Kept apart
+         from l10n_br_fiscal.cst.csv, which is updated on every module upgrade,
+         and loaded with noupdate: what the fiscal manager changes survives the
+         upgrade. Any other CST stays at the field default (False), so a rule
+         fails closed. -->
+    <record id="cst_icms_00" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_icms_10" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_icms_20" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_icms_70" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_icmssn_101" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_icmssn_201" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ipi_00" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_50" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_51" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_52" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_53" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_54" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_55" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_56" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_60" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_61" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_62" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_63" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_64" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_65" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_66" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_pis_67" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_50" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_51" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_52" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_53" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_54" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_55" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_56" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_60" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_61" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_62" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_63" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_64" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_65" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_66" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cofins_67" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_000" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_010" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_011" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_200" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_220" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_222" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_221" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_510" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_515" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_550" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_800" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_820" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_ibs_830" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_000" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_010" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_011" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_200" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_220" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_222" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_221" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_510" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_515" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_550" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_800" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_820" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+    <record id="cst_cbs_830" model="l10n_br_fiscal.cst">
+        <field name="default_creditable_tax" eval="True" />
+    </record>
+</odoo>
