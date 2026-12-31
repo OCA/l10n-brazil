@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Portal: list each Brazilian tax once, as the quotation report does,
+         instead of one name per account tax (normal and deductible pairs). -->
+    <template
+        id="sale_order_portal_content_l10n_br_sale"
+        inherit_id="sale.sale_order_portal_content"
+        priority="100"
+    >
+        <xpath expr="//span[contains(@t-out, 'line.tax_id')]" position="replace">
+            <t t-if="sale_order.company_id.country_id.code == 'BR'">
+                <t
+                    t-foreach="line.fiscal_tax_ids.filtered(lambda x: x.percent_amount or x.value_amount)"
+                    t-as="fiscal_tax"
+                >
+                    <span t-out="fiscal_tax.name" />
+                    <br t-if="not fiscal_tax_last" />
+                </t>
+            </t>
+            <span
+                t-else=""
+                t-out="', '.join(map(lambda x: (x.description or x.name), line.tax_ids))"
+            />
+        </xpath>
+        <!-- Odoo 20.0 splits the portal taxes into a plain text cell on small
+             screens (the span replaced above) and the badge column of the
+             order table on large screens. -->
+        <xpath expr="//td[@name='td_product_taxes']" position="replace">
+            <td
+                t-if="display_taxes"
+                class="text-end d-none d-md-table-cell"
+                name="td_product_taxes"
+            >
+                <t t-if="sale_order.company_id.country_id.code == 'BR'">
+                    <t
+                        t-foreach="line.fiscal_tax_ids.filtered(lambda x: x.percent_amount or x.value_amount)"
+                        t-as="fiscal_tax"
+                    >
+                        <span
+                            class="badge text-bg-secondary me-1"
+                            t-out="fiscal_tax.name"
+                        />
+                    </t>
+                </t>
+                <t t-else="">
+                    <t t-foreach="line.tax_ids" t-as="tax">
+                        <span class="badge text-bg-secondary me-1" t-out="tax.name" />
+                    </t>
+                </t>
+            </td>
+        </xpath>
+    </template>
+</odoo>
