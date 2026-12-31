@@ -1,0 +1,268 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_br_account_dfe
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 03:57+0000\n"
+"PO-Revision-Date: 2026-12-23 03:57+0000\n"
+"Last-Translator: Marcel Savegnago <marcel.savegnago@escodoo.com.br>\n"
+"Language-Team: Portuguese (Brazil)\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: l10n_br_account_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.account_move_form_dfe
+msgid "<span>DF-e documents from this supplier.</span>"
+msgstr "<span>Documentos DF-e deste fornecedor.</span>"
+
+#. module: l10n_br_account_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.l10n_br_fiscal_dfe_document_move_candidate_list
+msgid "Amount"
+msgstr "Valor"
+
+#. module: l10n_br_account_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.account_move_form_dfe
+msgid "Choose DF-e"
+msgstr "Selecione o DF-e"
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/account_move.py:0
+msgid "Choose a DF-e document to import this vendor bill."
+msgstr "Escolha um documento DF-e para importar esta fatura do fornecedor."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/account_move.py:0
+msgid "Choose a DF-e document to open the PDF."
+msgstr "Escolha um documento DF-e para abrir o PDF."
+
+#. module: l10n_br_account_dfe
+#: model:ir.model,name:l10n_br_account_dfe.model_res_company
+msgid "Companies"
+msgstr "Empresas"
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/account_move.py:0
+msgid ""
+"Completing this vendor bill from the DF-e requires the existing bill import."
+msgstr ""
+"Completar esta fatura de fornecedor a partir do DF-e exige a importação da "
+"fatura já existente."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/account_move.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.account_move_form_dfe
+msgid "DF-e"
+msgstr "DF-e"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_preselected_amount
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_preselected_amount
+msgid "DF-e Amount"
+msgstr "Valor do DF-e"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_candidate_count
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_candidate_count
+msgid "DF-e Count"
+msgstr "Quantidade de DF-e"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_preselected_date
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_preselected_date
+msgid "DF-e Date"
+msgstr "Data do DF-e"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_candidate_ids
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_candidate_ids
+msgid "DF-e Documents"
+msgstr "Documentos DF-e"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_preselected_number
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_preselected_number
+msgid "DF-e Number"
+msgstr "Número do DF-e"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_preselected_serie
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_preselected_serie
+msgid "DF-e Series"
+msgstr "Série do DF-e"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_preselected_type
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_preselected_type
+msgid "DF-e Type"
+msgstr "Tipo de DF-e"
+
+#. module: l10n_br_account_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.l10n_br_fiscal_dfe_document_move_candidate_list
+msgid "Date"
+msgstr "Data"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_l10n_br_fiscal_dfe_document__dfe_move_block_reason
+msgid "Dfe Move Block Reason"
+msgstr "Motivo de bloqueio do DF-e na fatura"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_l10n_br_fiscal_dfe_document__dfe_move_is_preselected
+msgid "Dfe Move Is Preselected"
+msgstr "DF-e pré-selecionado na fatura"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_l10n_br_fiscal_dfe_document__dfe_move_show_import
+msgid "Dfe Move Show Import"
+msgstr "Mostrar importação do DF-e na fatura"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_preselected_currency_id
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_preselected_currency_id
+msgid "Dfe Preselected Currency"
+msgstr "Moeda do DF-e pré-selecionado"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_eligible_count
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_eligible_count
+msgid "Eligible DF-e Count"
+msgstr "Quantidade de DF-e elegíveis"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model,name:l10n_br_account_dfe.model_l10n_br_fiscal_dfe_document
+msgid "Fiscal document from distribution service"
+msgstr "Documento fiscal do serviço de distribuição"
+
+#. module: l10n_br_account_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.account_move_form_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.l10n_br_fiscal_dfe_document_move_candidate_list
+msgid "Import DF-e"
+msgstr "Importar DF-e"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model,name:l10n_br_account_dfe.model_l10n_br_fiscal_document_import_wizard
+msgid "Import Document Wizard"
+msgstr "Assistente de importação de documento"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model,name:l10n_br_account_dfe.model_account_move
+msgid "Journal Entry"
+msgstr "Lançamento de diário"
+
+#. module: l10n_br_account_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.l10n_br_fiscal_dfe_document_move_candidate_list
+msgid "Number"
+msgstr "Número"
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/account_move.py:0
+msgid "Only a draft vendor bill can receive the DF-e."
+msgstr "Somente uma fatura de fornecedor em rascunho pode receber o DF-e."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/dfe_document.py:0
+msgid "Only an authorized document can be imported."
+msgstr "Somente um documento autorizado pode ser importado."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/dfe_document.py:0
+msgid "Open the vendor bill to import this DF-e."
+msgstr "Abra a fatura do fornecedor para importar este DF-e."
+
+#. module: l10n_br_account_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.account_move_form_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.l10n_br_fiscal_dfe_document_move_candidate_list
+msgid "PDF"
+msgstr "PDF"
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_bank_statement_line__dfe_preselected_id
+#: model:ir.model.fields,field_description:l10n_br_account_dfe.field_account_move__dfe_preselected_id
+msgid "Preselected DF-e"
+msgstr "DF-e pré-selecionado"
+
+#. module: l10n_br_account_dfe
+#: model_terms:ir.ui.view,arch_db:l10n_br_account_dfe.l10n_br_fiscal_dfe_document_move_candidate_list
+msgid "Reason"
+msgstr "Motivo"
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/dfe_document.py:0
+msgid "This document cannot be imported because the recipient rejected it."
+msgstr "Este documento não pode ser importado porque o destinatário o rejeitou."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/dfe_document.py:0
+msgid "This document is already linked to %(bill)s."
+msgstr "Este documento já está vinculado a %(bill)s."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/dfe_document.py:0
+msgid "This document is already posted on a vendor bill."
+msgstr "Este documento já foi contabilizado em uma fatura de fornecedor."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/dfe_document.py:0
+msgid "This document was cancelled at the source."
+msgstr "Este documento foi cancelado na origem."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/dfe_document.py:0
+msgid "This document was denied at the source."
+msgstr "Este documento foi denegado na origem."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/account_move.py:0
+msgid "This vendor bill already has the imported XML."
+msgstr "Esta fatura de fornecedor já tem o XML importado."
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,help:l10n_br_account_dfe.field_l10n_br_fiscal_dfe_document__dfe_move_show_import
+msgid ""
+"True when the open vendor bill is a draft and this document can complete it."
+msgstr ""
+"Verdadeiro quando a fatura de fornecedor aberta está em rascunho e este "
+"documento pode completá-la."
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,help:l10n_br_account_dfe.field_l10n_br_fiscal_dfe_document__dfe_move_is_preselected
+msgid "True when this document is the one preselected on the vendor bill."
+msgstr ""
+"Verdadeiro quando este documento é o pré-selecionado na fatura de fornecedor."
+
+#. module: l10n_br_account_dfe
+#: model:ir.model.fields,help:l10n_br_account_dfe.field_l10n_br_fiscal_dfe_document__dfe_move_block_reason
+msgid ""
+"Why this document cannot complete the vendor bill on screen. Empty when the "
+"import can proceed."
+msgstr ""
+"Por que este documento não pode completar a fatura de fornecedor na tela. "
+"Vazio quando a importação pode seguir."
+
+#. module: l10n_br_account_dfe
+#. odoo-python
+#: code:addons/l10n_br_account_dfe/models/account_move.py:0
+#: code:addons/l10n_br_account_dfe/models/dfe_document.py:0
+msgid "You can only import a vendor bill when the DF-e is completed."
+msgstr ""
+"Você só pode importar uma fatura de fornecedor quando o DF-e estiver "
+"completo."
