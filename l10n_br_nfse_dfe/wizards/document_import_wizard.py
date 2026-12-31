@@ -186,6 +186,7 @@ class DocumentImportWizard(models.TransientModel):
                 key: line_vals[key]
                 for key in (
                     "name",
+                    "service_type_id",
                     "tax_classification_id",
                     "national_taxation_code_id",
                     "operation_indicator_id",
