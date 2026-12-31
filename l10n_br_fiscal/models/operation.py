@@ -253,21 +253,18 @@ class Operation(models.Model):
 
         domain += [
             "|",
-            ("product_type", "=", product.fiscal_type),
-            ("product_type", "=", False),
-        ]
-
-        domain += [
-            "|",
             ("tax_icms_or_issqn", "=", product.tax_icms_or_issqn),
             ("tax_icms_or_issqn", "=", False),
         ]
 
-        domain += [
-            "|",
-            ("icms_origin", "=", product.icms_origin),
-            ("icms_origin", "=", False),
-        ]
+        for field, code in (
+            ("product_types", product.fiscal_type),
+            ("icms_origins", product.icms_origin),
+        ):
+            if code:
+                domain += ["|", (field, "like", code), (field, "=", False)]
+            else:
+                domain += [(field, "=", False)]
 
         if ind_final:
             domain += [
@@ -316,24 +313,25 @@ class Operation(models.Model):
 
         return self._select_best_line(lines)
 
+    def _line_score_fields(self):
+        return [
+            "company_tax_framework",
+            "ind_ie_dest",
+            "partner_tax_framework",
+            "product_types",
+            "tax_icms_or_issqn",
+            "icms_origins",
+            "ind_final",
+        ]
+
     def _select_best_line(self, lines):
-        if not lines:
-            return self.env["l10n_br_fiscal.operation.line"]
-
-        def score(line):
-            fields = [
-                "company_tax_framework",
-                "ind_ie_dest",
-                "partner_tax_framework",
-                "product_type",
-                "tax_icms_or_issqn",
-                "icms_origin",
-                "ind_final",
-            ]
-            return sum(1 for field in fields if getattr(line, field))
-
-        best_line = max(lines, key=score)
-        return best_line
+        score_fields = self._line_score_fields()
+        # max() keeps the first line on a tie, and lines come ordered by sequence
+        return max(
+            lines,
+            key=lambda line: sum(1 for field in score_fields if line[field]),
+            default=lines,
+        )
 
     def copy(self, default=None):
         """
