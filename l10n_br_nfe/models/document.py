@@ -74,14 +74,15 @@ from ..constants.nfe import (
     NFE_CREDIT_NOTE_TYPES_WITH_TAXES,
     NFE_DANFE_LAYOUTS,
     NFE_DEBIT_NOTE_ADVANCE_PAYMENT,
+    NFE_DEBIT_NOTE_ADVANCE_PAYMENT_PIS_COFINS_GROUPS,
     NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS,
-    NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS_2026,
     NFE_DEBIT_NOTE_TAX_CLASSIFICATION,
     NFE_DEBIT_NOTE_TYPES_WITH_TAXES,
     NFE_ENVIRONMENTS,
     NFE_IBSCBS_GROUP_DEFAULT,
     NFE_PAYMENT_INDICATOR_CASH,
     NFE_PAYMENT_TYPE_NO_PAYMENT,
+    NFE_PIS_COFINS_SUNSET_DATE,
     NFE_TAX_GROUP_DOMAINS,
     NFE_TRANSMISSIONS,
     NFE_VERSIONS,
@@ -1330,8 +1331,18 @@ class NFe(spec_models.StackedModel):
         groups = set(NFE_TAX_GROUP_DOMAINS)
         if self.edoc_refund_debit_type == NFE_DEBIT_NOTE_ADVANCE_PAYMENT:
             groups -= set(NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS)
-            if (self.document_date or fields.Datetime.now()).year == 2026:
-                groups -= set(NFE_DEBIT_NOTE_ADVANCE_PAYMENT_TAX_GROUPS_2026)
+            issue_date = fields.Datetime.context_timestamp(
+                self, self.document_date or fields.Datetime.now()
+            ).date()
+            sunset_date = (
+                self.env["ir.config_parameter"]
+                .sudo()
+                .get_param(
+                    "l10n_br_fiscal.pis_cofins_sunset_date", NFE_PIS_COFINS_SUNSET_DATE
+                )
+            )
+            if issue_date < fields.Date.to_date(sunset_date):
+                groups -= set(NFE_DEBIT_NOTE_ADVANCE_PAYMENT_PIS_COFINS_GROUPS)
         return groups
 
     def _check_nfe_credit_debit_note(self):
