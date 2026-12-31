@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <template id="inline_form">
+        <div name="o_rede_form">
+            <p t-if="pm_sudo.code == 'pix'" class="small text-muted mb-0">
+                The Pix QR code is shown after you confirm the payment.
+            </p>
+            <t t-else="" t-call="l10n_br_payment_gateway.card_form" />
+        </div>
+    </template>
+</odoo>
