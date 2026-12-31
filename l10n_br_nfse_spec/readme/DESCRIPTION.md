@@ -1,6 +1,6 @@
 Este módulo é a fundação para a emissão da Nota Fiscal de Serviços Eletrônica
 de padrão nacional (`NFS-e`, Sistema Nacional NFS-e) no Odoo, fornecendo uma
-estrutura de dados completa e fiel ao leiaute oficial 1.01.
+estrutura de dados completa e fiel ao leiaute oficial 1.02.
 
 É importante entender que este módulo atua como uma biblioteca de modelos
 abstratos (mixins) e não realiza a emissão da NFS-e por si só. Sua finalidade é
@@ -58,7 +58,7 @@ Links:
   using xsdata](https://github.com/akretion/xsdata-odoo)
 - [GitHub - akretion/nfelib](https://github.com/akretion/nfelib)
 
-O comando utilizado para gerar os modelos da versão 1.01 da NFS-e foi:
+O comando utilizado para gerar os modelos da versão 1.02 da NFS-e foi:
 
 ```bash
 git clone https://github.com/akretion/nfelib

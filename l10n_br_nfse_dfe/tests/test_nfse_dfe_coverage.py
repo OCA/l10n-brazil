@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509.oid import NameOID
 from nfelib.nfe.bindings.v4_0.proc_nfe_v4_00 import NfeProc
-from nfelib.nfse.bindings.v1_0.nfse_v1_01 import Nfse
+from nfelib.nfse.bindings.v1_0.nfse_v1_02 import Nfse
 
 from odoo import fields
 from odoo.exceptions import UserError, ValidationError
