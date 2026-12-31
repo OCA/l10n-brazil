@@ -62,10 +62,17 @@
                         nolabel="1"
                         invisible="not show_l10n_br"
                     />
+                    <field
+                        name="cnpj_search_trigger"
+                        widget="boolean_icon"
+                        options="{'icon': 'fa-search'}"
+                        nolabel="1"
+                        invisible="id or not show_l10n_br"
+                    />
                     <button
                         name="action_open_cnpj_search_wizard"
                         type="object"
-                        invisible="not show_l10n_br"
+                        invisible="not id or not show_l10n_br"
                         class="btn-sm btn-link mb4 fa fa-search oe_edit_only oe_inline"
                         aria-label="Pesquisar CNPJ"
                         title="Pesquisar CNPJ"

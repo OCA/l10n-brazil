@@ -3,6 +3,8 @@
 # Copyright (C) 2024-Today - Engenere (<https://engenere.one>).
 # @author Cristiano Mafra Junior
 
+from erpbrasil.base.misc import punctuation_rm
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
@@ -74,8 +76,11 @@ class PartyMixin(models.AbstractModel):
         readonly=True,
     )
 
-    def action_open_cnpj_search_wizard(self):
-        if not self.vat:
+    # Search button of unsaved records: it fills the form through the onchange
+    cnpj_search_trigger = fields.Boolean(string="Search CNPJ", store=False)
+
+    def _check_cnpj_search(self, vat):
+        if not vat:
             raise UserError(self.env._("Please enter your CNPJ"))
         if self.cnpj_validation_disabled():
             raise UserError(
@@ -84,6 +89,9 @@ class PartyMixin(models.AbstractModel):
                     " this functionality."
                 )
             )
+
+    def action_open_cnpj_search_wizard(self):
+        self._check_cnpj_search(self.vat)
         context = {
             "active_model": self._name,
         }
@@ -102,6 +110,26 @@ class PartyMixin(models.AbstractModel):
             "view_mode": "form",
             "context": context,
             "target": "new",
+        }
+
+    @api.onchange("cnpj_search_trigger")
+    def _onchange_cnpj_search_trigger(self):
+        if not self.cnpj_search_trigger:
+            return
+        self.cnpj_search_trigger = False
+        # On new records the inverse of vat_formatted_cnpj has not run yet
+        vat = punctuation_rm(self.vat_formatted_cnpj or self.vat or "")
+        self._check_cnpj_search(vat)
+        values = self.env["partner.search.wizard"]._get_partner_values(vat)
+        self.update(self._prepare_cnpj_search_values(values))
+
+    def _prepare_cnpj_search_values(self, values):
+        values = dict(values, company_type="company")
+        ignored = ("provider_name", "cnpj_card_pdf")
+        return {
+            key: value
+            for key, value in values.items()
+            if value and key in self._fields and key not in ignored
         }
 
     @api.model

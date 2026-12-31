@@ -15,10 +15,17 @@
                         nolabel="1"
                         invisible="not show_l10n_br"
                     />
+                    <field
+                        name="cnpj_search_trigger"
+                        widget="boolean_icon"
+                        options="{'icon': 'fa-search'}"
+                        nolabel="1"
+                        invisible="id or country_id != %(base.br)d"
+                    />
                     <button
                         name="action_open_cnpj_search_wizard"
                         type="object"
-                        invisible="country_id != %(base.br)d"
+                        invisible="not id or country_id != %(base.br)d"
                         class="btn-sm btn-link mb4 fa fa-search oe_edit_only oe_inline"
                         aria-label="Pesquisar CNPJ"
                         title="Pesquisar CNPJ"
@@ -41,10 +48,17 @@
                         nolabel="1"
                         invisible="not show_l10n_br"
                     />
+                    <field
+                        name="cnpj_search_trigger"
+                        widget="boolean_icon"
+                        options="{'icon': 'fa-search'}"
+                        nolabel="1"
+                        invisible="id or country_id != %(base.br)d"
+                    />
                     <button
                         name="action_open_cnpj_search_wizard"
                         type="object"
-                        invisible="country_id != %(base.br)d"
+                        invisible="not id or country_id != %(base.br)d"
                         class="btn-sm btn-link mb4 fa fa-search oe_edit_only oe_inline"
                         aria-label="Pesquisar CNPJ"
                         title="Pesquisar CNPJ"
