@@ -1,6 +1,7 @@
 # Copyright (C) 2009 - TODAY Renato Lima - Akretion
 # Copyright (C) 2019 - TODAY Raphaël Valyi - Akretion
 # Copyright (C) 2020 - TODAY Luis Felipe Mileo - KMEE
+# Copyright 2026 - TODAY Escodoo - Marcel Savegnago <marcel.savegnago@escodoo.com.br>
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
 from contextlib import contextmanager
@@ -74,6 +75,11 @@ class AccountMove(models.Model):
         help="""In some rare cases (NFS-e, CT-e...) a single account.move
         may have several different fiscal documents related to its account.move.lines.
         """,
+    )
+
+    fiscal_document_import_pending = fields.Boolean(
+        compute="_compute_fiscal_document_import_pending",
+        help="The fiscal document was imported and its lines are not on this bill yet.",
     )
 
     fiscal_operation_type = fields.Selection(
@@ -1128,6 +1134,43 @@ class AccountMove(models.Model):
             AccountMove, self.with_context(in_button_cancel=True)
         ).button_cancel()
 
+    def _importable_invoice_lines(self):
+        """Product lines that can be paired with an imported fiscal line."""
+        return self.invoice_line_ids.filtered(
+            lambda line: line.display_type == "product"
+        )
+
+    def _fiscal_lines_already_applied(self):
+        """True when the bill has exactly the document's fiscal lines."""
+        self.ensure_one()
+        if not self.imported_document or not self.fiscal_document_id:
+            return False
+        lines = self._importable_invoice_lines()
+        fiscal_lines = self.fiscal_document_id.fiscal_line_ids
+        # An extra product line without a fiscal line is outside the ID set,
+        # so the comparison alone would still look complete.
+        return (
+            bool(lines)
+            and len(lines) == len(fiscal_lines)
+            and set(lines.fiscal_document_line_id.ids) == set(fiscal_lines.ids)
+        )
+
+    @api.depends(
+        "imported_document",
+        "fiscal_document_id",
+        "fiscal_document_id.fiscal_line_ids",
+        "invoice_line_ids",
+        "invoice_line_ids.fiscal_document_line_id",
+        "invoice_line_ids.display_type",
+    )
+    def _compute_fiscal_document_import_pending(self):
+        for move in self:
+            move.fiscal_document_import_pending = bool(
+                move.imported_document
+                and move.fiscal_document_id
+                and not move._fiscal_lines_already_applied()
+            )
+
     def button_import_fiscal_document(self):
         """
         Import move fields and invoice lines from
@@ -1136,21 +1179,37 @@ class AccountMove(models.Model):
         You can typically set fiscal_document_id to some l10n_br_fiscal.document
         record that was imported previously and import its lines into the
         current move.
+
+        An official imported document replaces the current product lines.
+        ``import_fiscal_document`` would append a second set of lines.
         """
         for move in self:
             if move.state != "draft":
                 raise UserError(self.env._("Cannot import in non draft Account Move!"))
-            elif (
+            if move.imported_document:
+                if move._fiscal_lines_already_applied():
+                    raise UserError(
+                        self.env._(
+                            "The imported fiscal document is already applied "
+                            "to this bill."
+                        )
+                    )
+                move._apply_imported_fiscal_document(
+                    move.fiscal_document_id,
+                    confirm_divergence=False,
+                )
+                continue
+            if (
                 move.partner_id
                 and move.partner_id != move.fiscal_document_id.partner_id
             ):
                 raise UserError(self.env._("Partner mismatch!"))
-            elif (
+            if (
                 MOVE_TO_OPERATION[move.move_type]
                 != move.fiscal_document_id.fiscal_operation_type
             ):
                 raise UserError(self.env._("Fiscal Operation Type mismatch!"))
-            elif move.company_id != move.fiscal_document_id.company_id:
+            if move.company_id != move.fiscal_document_id.company_id:
                 raise UserError(self.env._("Company mismatch!"))
 
             move_fiscal_lines = set(
@@ -1162,7 +1221,413 @@ class AccountMove(models.Model):
 
             self.import_fiscal_document(move.fiscal_document_id, move_id=move.id)
 
-    @api.model
+    def _product_lines_amount(self, lines):
+        return sum((line.quantity or 0.0) * (line.price_unit or 0.0) for line in lines)
+
+    def _imported_line_ref(self, line):
+        """Order reference and item stored on a bill line or a fiscal line."""
+        order = ""
+        item = ""
+        if "partner_order" in line._fields:
+            order = (line.partner_order or "").strip()
+            item = (line.partner_order_line or "").strip()
+        return order, item
+
+    def _same_imported_item(self, left, right):
+        left = (left or "").strip()
+        right = (right or "").strip()
+        if not left or not right:
+            return False
+        if left == right:
+            return True
+        if left.isdigit() and right.isdigit():
+            return int(left) == int(right)
+        return False
+
+    def _pair_imported_lines(self, bill_lines, fiscal_lines, predicate):
+        """Pair each remaining bill line with at most one fiscal line."""
+        matches = []
+        used_bill = self.env["account.move.line"]
+        used_fiscal = self.env["l10n_br_fiscal.document.line"]
+        for bill_line in bill_lines:
+            candidates = fiscal_lines.filtered(
+                lambda fiscal, bill_line=bill_line: predicate(bill_line, fiscal)
+            )
+            if len(candidates) != 1:
+                continue
+            fiscal_line = candidates[0]
+            same_bill = bill_lines.filtered(
+                lambda line, fiscal_line=fiscal_line: predicate(line, fiscal_line)
+            )
+            if len(same_bill) != 1:
+                continue
+            matches.append((bill_line, fiscal_line))
+            used_bill |= bill_line
+            used_fiscal |= fiscal_line
+        return matches, used_bill, used_fiscal
+
+    def _match_imported_fiscal_lines(self, fiscal_document):
+        """Pair draft bill lines with the official fiscal lines.
+
+        One line on each side is a pair when the products are compatible.
+        Otherwise the order reference, then a product unique on both sides,
+        then remaining lines of the same product. A leftover line of another
+        product is not paired, so it cannot keep the account, the analytic
+        distribution or the purchase link of the previous item. Other modules
+        can keep extra bill lines that the note still covers, such as a
+        service split.
+        """
+        self.ensure_one()
+        bill_lines = self._importable_invoice_lines()
+        fiscal_lines = fiscal_document.fiscal_line_ids
+        if (
+            len(bill_lines) == 1
+            and len(fiscal_lines) == 1
+            and self._imported_products_compatible(bill_lines, fiscal_lines)
+        ):
+            return (
+                [(bill_lines, fiscal_lines)],
+                self.env["account.move.line"],
+                self.env["l10n_br_fiscal.document.line"],
+            )
+
+        def referenced(bill_line, fiscal_line):
+            bill_order, bill_item = self._imported_line_ref(bill_line)
+            fiscal_order, fiscal_item = self._imported_line_ref(fiscal_line)
+            return (
+                bill_order
+                and fiscal_order
+                and bill_order == fiscal_order
+                and self._same_imported_item(bill_item, fiscal_item)
+            )
+
+        matches, used_bill, used_fiscal = self._pair_imported_lines(
+            bill_lines, fiscal_lines, referenced
+        )
+        remaining_bill = bill_lines - used_bill
+        remaining_fiscal = fiscal_lines - used_fiscal
+
+        def same_product(bill_line, fiscal_line):
+            return (
+                bill_line.product_id and bill_line.product_id == fiscal_line.product_id
+            )
+
+        product_matches, product_bill, product_fiscal = self._pair_imported_lines(
+            remaining_bill, remaining_fiscal, same_product
+        )
+        matches.extend(product_matches)
+        remaining_bill -= product_bill
+        remaining_fiscal -= product_fiscal
+        remaining_bill = remaining_bill.sorted(
+            key=lambda line: (line.sequence, line.id)
+        )
+        remaining_fiscal = remaining_fiscal.sorted(key=lambda line: line.id)
+        used_fiscal = self.env["l10n_br_fiscal.document.line"]
+        paired_bill = self.env["account.move.line"]
+        for bill_line in remaining_bill:
+            candidates = (remaining_fiscal - used_fiscal).filtered(
+                lambda fiscal_line, product=bill_line.product_id: product
+                and fiscal_line.product_id == product
+            )
+            if not candidates:
+                continue
+            fiscal_line = candidates[0]
+            matches.append((bill_line, fiscal_line))
+            used_fiscal |= fiscal_line
+            paired_bill |= bill_line
+        remaining_bill -= paired_bill
+        remaining_fiscal -= used_fiscal
+        return matches, remaining_bill, remaining_fiscal
+
+    def _imported_products_compatible(self, bill_line, fiscal_line):
+        """True when a one-line pair can keep the bill line.
+
+        A missing product on either side still pairs: the XML, or the
+        purchase order, supplies the product afterwards. Two different
+        products do not pair.
+        """
+        return (
+            not bill_line.product_id
+            or not fiscal_line.product_id
+            or bill_line.product_id == fiscal_line.product_id
+        )
+
+    def _imported_bill_line_snapshot(self, line):
+        """Accounting data the XML does not carry."""
+        snapshot = {
+            "account_id": line.account_id.id,
+            "name": line.name,
+            "price_unit": line.price_unit,
+        }
+        if "analytic_distribution" in line._fields:
+            snapshot["analytic_distribution"] = line.analytic_distribution
+        if "purchase_line_id" in line._fields and line.purchase_line_id:
+            snapshot["purchase_line_id"] = line.purchase_line_id.id
+        return snapshot
+
+    def _restore_imported_bill_line(self, line, snapshot, fiscal_line):
+        """Put back the account, the analytic plan and the purchase link."""
+        restore = {}
+        if snapshot.get("account_id") and line.account_id.id != snapshot["account_id"]:
+            restore["account_id"] = snapshot["account_id"]
+        if snapshot.get("analytic_distribution"):
+            restore["analytic_distribution"] = snapshot["analytic_distribution"]
+        if snapshot.get("purchase_line_id") and "purchase_line_id" in line._fields:
+            restore["purchase_line_id"] = snapshot["purchase_line_id"]
+        if restore:
+            line.with_context(check_move_validity=False).write(restore)
+        values = {}
+        name = fiscal_line.name or snapshot.get("name")
+        if name and line.name != name:
+            values["name"] = name
+        price = fiscal_line.price_unit
+        if price and line.price_unit != price:
+            values["price_unit"] = price
+        if values:
+            line.with_context(check_move_validity=False).write(values)
+
+    def _imported_fiscal_tax_amounts(self, fiscal_line):
+        """Tax amounts included and excluded from the XML unit price."""
+        amt_inc = (
+            (fiscal_line.icms_value or 0.0)
+            + (fiscal_line.pis_value or 0.0)
+            + (fiscal_line.cofins_value or 0.0)
+            + (fiscal_line.issqn_value or 0.0)
+            + (fiscal_line.icmsfcp_value or 0.0)
+            + (fiscal_line.ibs_value or 0.0)
+            + (fiscal_line.cbs_value or 0.0)
+        )
+        amt_not_inc = (
+            (fiscal_line.icmsst_value or 0.0)
+            + (fiscal_line.ipi_value or 0.0)
+            + (fiscal_line.ii_value or 0.0)
+            + (fiscal_line.icmsfcpst_value or 0.0)
+        )
+        return amt_inc, amt_not_inc
+
+    def _write_imported_fiscal_line(self, bill_line, fiscal_line, fiscal_document):
+        """Write the official fiscal line onto an existing bill line."""
+        amt_inc, amt_not_inc = self._imported_fiscal_tax_amounts(fiscal_line)
+        fiscal_line.write(
+            {
+                "amount_tax_included": amt_inc,
+                "amount_tax_not_included": amt_not_inc,
+            }
+        )
+        values = {
+            "product_id": fiscal_line.product_id.id,
+            "quantity": fiscal_line.quantity,
+            "name": fiscal_line.name,
+            "price_unit": fiscal_line.price_unit,
+            "fiscal_document_line_id": fiscal_line.id,
+            "cfop_id": fiscal_line.cfop_id.id,
+            "fiscal_operation_id": (
+                fiscal_line.fiscal_operation_id.id
+                or fiscal_document.fiscal_operation_id.id
+            ),
+        }
+        uom = fiscal_line.uot_id or fiscal_line.uom_id
+        if uom:
+            values["product_uom_id"] = uom.id
+        bill_line.with_context(check_move_validity=False).write(values)
+
+    def _create_imported_bill_line(self, fiscal_line, fiscal_document):
+        """Create the bill line of a fiscal line that had no pair."""
+        values = {
+            "move_id": self.id,
+            "display_type": "product",
+            "product_id": fiscal_line.product_id.id,
+            "name": fiscal_line.name or fiscal_line.product_id.display_name,
+            "quantity": fiscal_line.quantity,
+            "price_unit": fiscal_line.price_unit,
+            "fiscal_document_line_id": fiscal_line.id,
+        }
+        uom = fiscal_line.uot_id or fiscal_line.uom_id
+        if uom:
+            values["product_uom_id"] = uom.id
+        return (
+            self.env["account.move.line"]
+            .with_context(check_move_validity=False)
+            .create(values)
+        )
+
+    def _apply_imported_fiscal_header(self, fiscal_document):
+        """Copy the official document identity onto this draft bill."""
+        from odoo.tests import Form
+
+        move_form = Form(
+            self.with_context(
+                default_move_type=self.move_type,
+                account_predictive_bills_disable_prediction=True,
+                force_fiscal_amount_recompute=True,
+                check_move_validity=False,
+            )
+        )
+        move_form.partner_id = fiscal_document.partner_id
+        move_form.invoice_date = fiscal_document.document_date
+        move_form.document_type_id = fiscal_document.document_type_id
+        move_form.fiscal_document_id = fiscal_document
+        move_form.fiscal_operation_id = fiscal_document.fiscal_operation_id
+        for field_name, value in (
+            ("date", fiscal_document.document_date),
+            ("document_serie", fiscal_document.document_serie),
+        ):
+            if not move_form._get_modifier(field_name, "invisible"):
+                setattr(move_form, field_name, value)
+        if not move_form._get_modifier("document_serie_id", "invisible"):
+            move_form.document_serie_id = fiscal_document._import_document_serie()
+        if (
+            "l10n_latam.document.type" in self.env
+            and move_form.l10n_latam_use_documents
+        ):
+            latam_doc_type = self._find_latam_document_type(
+                fiscal_document.document_type_id, fiscal_document.company_id
+            )
+            if latam_doc_type:
+                move_form.l10n_latam_document_type_id = latam_doc_type
+            if move_form.l10n_latam_manual_document_number:
+                move_form.l10n_latam_document_number = fiscal_document.document_number
+        move_form.save()
+
+    def _unlink_empty_previous_fiscal_document(self, previous, fiscal_document):
+        if (
+            previous
+            and previous != fiscal_document
+            and previous.exists()
+            and not previous.move_ids
+        ):
+            previous.sudo().unlink()
+
+    def _offer_imported_bill_matching(self):
+        automation = getattr(self, "_auto_match_on_bill_import", None)
+        if (
+            automation
+            and self.state == "draft"
+            and not getattr(self, "need_validation", False)
+        ):
+            automation()
+
+    def _apply_imported_fiscal_document(
+        self, fiscal_document, confirm_divergence=False
+    ):
+        """Write the official document onto this draft bill.
+
+        A difference above 0.01 between the shell total and the XML total
+        requires ``confirm_divergence``. A draft with no product lines has
+        nothing to compare, so it is completed without that confirmation.
+        Matched product lines stay and receive the XML quantity, price,
+        description and taxes. A bill line with no pair is removed. A
+        fiscal line with no pair becomes a new bill line. An empty draft
+        still uses ``import_fiscal_document``, the same path as a new
+        vendor bill, so the taxes match the XML.
+        """
+        self.ensure_one()
+        if self.state != "draft":
+            raise UserError(self.env._("Cannot import in non draft Account Move!"))
+        already_applied = (
+            self._fiscal_lines_already_applied()
+            and self.fiscal_document_id == fiscal_document
+        )
+        if already_applied:
+            raise UserError(
+                self.env._(
+                    "The imported fiscal document is already applied to this bill."
+                )
+            )
+        previous = self.fiscal_document_id
+        if previous and previous.imported_document and previous != fiscal_document:
+            raise UserError(
+                self.env._(
+                    "Vendor bill %(bill)s is already linked to another imported "
+                    "fiscal document and cannot be replaced.",
+                    bill=self.display_name,
+                )
+            )
+        other_bill = fiscal_document.move_ids.filtered(
+            lambda move: move != self
+            and move.state != "cancel"
+            and move.move_type in ("in_invoice", "in_refund")
+        )[:1]
+        if other_bill:
+            raise UserError(
+                self.env._(
+                    "This fiscal document is already linked to vendor bill "
+                    "%(bill)s and cannot be applied to %(target)s.",
+                    bill=other_bill.display_name,
+                    target=self.display_name,
+                )
+            )
+        bill_lines = self._importable_invoice_lines()
+        bill_amount = self._product_lines_amount(bill_lines)
+        xml_amount = self._product_lines_amount(fiscal_document.fiscal_line_ids)
+        differs = bill_lines and (
+            self.currency_id.compare_amounts(abs(bill_amount - xml_amount), 0.01) > 0
+        )
+        if differs and not confirm_divergence:
+            raise UserError(
+                self.env._(
+                    "Confirm the quantity or amount difference before "
+                    "applying the XML.\n"
+                    "Bill total %(bill)s, XML total %(xml)s.",
+                    bill=bill_amount,
+                    xml=xml_amount,
+                )
+            )
+        bill_lines = self._importable_invoice_lines()
+        if not bill_lines:
+            product_lines = self.invoice_line_ids
+            if product_lines:
+                if previous == fiscal_document:
+                    # _inherits deletes the parent fiscal line together with the
+                    # accounting line. Detach an already imported line first so
+                    # rebuilding the bill cannot remove it from the official XML.
+                    product_lines.with_context(check_move_validity=False).write(
+                        {"fiscal_document_line_id": False}
+                    )
+                product_lines.with_context(check_move_validity=False).unlink()
+            if previous and previous != fiscal_document:
+                self.with_context(check_move_validity=False).write(
+                    {"fiscal_document_id": False}
+                )
+            self.import_fiscal_document(fiscal_document, move_id=self.id)
+            self._unlink_empty_previous_fiscal_document(previous, fiscal_document)
+            return self
+
+        matches, unmatched_bill, unmatched_fiscal = self._match_imported_fiscal_lines(
+            fiscal_document
+        )
+        snapshots = {
+            bill_line.id: self._imported_bill_line_snapshot(bill_line)
+            for bill_line, _fiscal_line in matches
+        }
+        if previous == fiscal_document:
+            official_lines = fiscal_document.fiscal_line_ids
+            unmatched_bill.filtered(
+                lambda line: line.fiscal_document_line_id in official_lines
+            ).with_context(check_move_validity=False).write(
+                {"fiscal_document_line_id": False}
+            )
+        if previous and previous != fiscal_document:
+            self.with_context(check_move_validity=False).write(
+                {"fiscal_document_id": False}
+            )
+        self._apply_imported_fiscal_header(fiscal_document)
+        for bill_line, fiscal_line in matches:
+            self._write_imported_fiscal_line(bill_line, fiscal_line, fiscal_document)
+            self._restore_imported_bill_line(
+                bill_line, snapshots[bill_line.id], fiscal_line
+            )
+        for fiscal_line in unmatched_fiscal:
+            created = self._create_imported_bill_line(fiscal_line, fiscal_document)
+            self._write_imported_fiscal_line(created, fiscal_line, fiscal_document)
+        if unmatched_bill:
+            unmatched_bill.with_context(check_move_validity=False).unlink()
+        self._post_import_move_link(fiscal_document)
+        self._propagate_match_source_analytic_distribution()
+        self._offer_imported_bill_matching()
+        self._unlink_empty_previous_fiscal_document(previous, fiscal_document)
+        return self
+
     def import_fiscal_document(
         self,
         fiscal_document,
@@ -1425,3 +1890,62 @@ class AccountMove(models.Model):
                 if candidate.analytic_distribution:
                     line.analytic_distribution = candidate.analytic_distribution
                     break
+
+    def _l10n_br_import_bill_label(self):
+        """Identify a draft vendor bill in the XML import wizard.
+
+        A draft without a journal number is shown as Draft Bill, which
+        does not tell one candidate from another. The purchase origin,
+        fiscal number, supplier and amount do.
+        """
+        self.ensure_one()
+        parts = []
+        if self.invoice_origin:
+            parts.append(self.invoice_origin)
+        if self.document_number:
+            if self.document_serie:
+                parts.append(f"{self.document_serie}/{self.document_number}")
+            else:
+                parts.append(self.document_number)
+        if self.partner_id:
+            parts.append(self.partner_id.display_name)
+        if self.currency_id:
+            parts.append(self.currency_id.format(self.amount_total))
+        return " · ".join(parts) or self._get_move_display_name()
+
+    @api.depends(
+        "partner_id",
+        "date",
+        "state",
+        "move_type",
+        "invoice_origin",
+        "document_serie",
+        "document_number",
+        "amount_total",
+        "currency_id",
+    )
+    @api.depends_context("input_full_display_name", "l10n_br_import_bill_label")
+    def _compute_display_name(self):
+        if not self.env.context.get("l10n_br_import_bill_label"):
+            return super()._compute_display_name()
+        for move in self:
+            move.display_name = move._l10n_br_import_bill_label()
+
+    @api.model
+    def name_search(self, name="", args=None, operator="ilike", limit=100):
+        """Search candidate bills by origin, supplier, number or reference."""
+        if not self.env.context.get("l10n_br_import_bill_label") or not name:
+            return super().name_search(
+                name=name, args=args, operator=operator, limit=limit
+            )
+        domain = [
+            "|",
+            "|",
+            "|",
+            ("invoice_origin", operator, name),
+            ("partner_id", operator, name),
+            ("document_number", operator, name),
+            ("ref", operator, name),
+        ]
+        moves = self.search((args or []) + domain, limit=limit)
+        return [(move.id, move.display_name) for move in moves]
