@@ -136,7 +136,7 @@
         <field name="blood_type">a-</field>
         <field name="registration">EMP006</field>
         <field name="employee_relationship_type">funcionario</field>
-        <field name="deficiency_id" ref="deficiency_1" />
+        <field name="deficiency_ids" eval="[(6, 0, [ref('deficiency_1')])]" />
         <field
             name="deficiency_description"
         >Deficiência física - membro inferior</field>

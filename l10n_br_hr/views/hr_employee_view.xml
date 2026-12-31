@@ -114,7 +114,11 @@
                 >
                     <group>
                         <field name="blood_type" />
-                        <field name="deficiency_id" />
+                        <field
+                            name="deficiency_ids"
+                            widget="many2many_tags"
+                            options="{'no_create': True}"
+                        />
                         <field name="deficiency_description" />
                     </group>
                 </page>
