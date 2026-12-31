@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">payment.provider.form - payment_asaas</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form" />
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'asaas'">
+                    <field
+                        name="asaas_api_key"
+                        password="True"
+                        required="code == 'asaas' and state != 'disabled'"
+                    />
+                    <field
+                        name="asaas_webhook_token"
+                        password="True"
+                        required="code == 'asaas' and state != 'disabled'"
+                    />
+                    <field name="asaas_webhook_url" widget="CopyClipboardChar" />
+                    <field name="asaas_three_ds" />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>

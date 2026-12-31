@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="payment_transaction_form" model="ir.ui.view">
+        <field name="name">payment.transaction.form - payment_asaas</field>
+        <field name="model">payment.transaction</field>
+        <field name="inherit_id" ref="payment.payment_transaction_form" />
+        <field name="arch" type="xml">
+            <field name="provider_reference" position="after">
+                <field
+                    name="asaas_installment_id"
+                    invisible="not asaas_installment_id"
+                />
+                <field name="card_brand_id" invisible="provider_code != 'asaas'" />
+                <field name="acquirer_reference" invisible="not acquirer_reference" />
+                <field name="authorization_code" invisible="not authorization_code" />
+                <field name="asaas_net_value" invisible="not asaas_net_value" />
+                <field name="asaas_credit_date" invisible="not asaas_credit_date" />
+                <field
+                    name="asaas_estimated_credit_date"
+                    invisible="not asaas_estimated_credit_date"
+                />
+            </field>
+        </field>
+    </record>
+</odoo>
