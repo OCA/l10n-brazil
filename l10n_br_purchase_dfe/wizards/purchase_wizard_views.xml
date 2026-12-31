@@ -11,13 +11,24 @@
             <form string="Purchase Order">
                 <group>
                     <group>
-                        <field name="dfe_document_id" />
+                        <field name="dfe_document_id" invisible="1" />
+                        <field
+                            name="dfe_access_key"
+                            readonly="1"
+                            widget="CopyClipboardChar"
+                            class="text-nowrap"
+                        />
+                        <field
+                            name="purchase_order_id"
+                            invisible="not purchase_order_id"
+                        />
                         <field name="partner_id" />
                         <field name="fiscal_operation_id" />
                     </group>
                     <group>
                         <field name="company_id" groups="base.group_multi_company" />
                         <field name="currency_id" invisible="1" />
+                        <field name="replace_order_lines" invisible="1" />
                         <field name="amount_total" />
                     </group>
                 </group>
@@ -31,6 +42,12 @@
                         <field name="quantity" />
                         <field name="uom_id" />
                         <field name="currency_id" column_invisible="1" />
+                        <field name="allowed_purchase_line_ids" column_invisible="1" />
+                        <field
+                            name="purchase_line_id"
+                            invisible="not parent.purchase_order_id"
+                            options="{'no_create': True}"
+                        />
                         <field name="price_unit" />
                     </list>
                 </field>
@@ -40,6 +57,22 @@
                         string="Create Purchase Order"
                         type="object"
                         class="btn-primary"
+                        invisible="purchase_order_id"
+                    />
+                    <button
+                        name="action_confirm"
+                        string="Fill Purchase Order"
+                        type="object"
+                        class="btn-primary"
+                        invisible="not purchase_order_id or replace_order_lines"
+                    />
+                    <button
+                        name="action_confirm"
+                        string="Fill Purchase Order"
+                        type="object"
+                        class="btn-primary"
+                        invisible="not replace_order_lines"
+                        confirm="This replaces the current purchase order lines. Continue?"
                     />
                     <button string="Cancel" special="cancel" />
                 </footer>

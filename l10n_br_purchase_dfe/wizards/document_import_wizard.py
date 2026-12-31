@@ -123,7 +123,7 @@ class DocumentImportWizard(models.TransientModel):
                     "company_id": move.company_id.id,
                     "currency_id": move.currency_id.id,
                     "fiscal_operation_id": operation.id,
-                    "dfe_document_id": inbox.id,
+                    "dfe_document_ids": [Command.link(inbox.id)] if inbox else False,
                     "partner_ref": fiscal_document.document_number
                     or fiscal_document.document_key,
                     "origin": fiscal_document.document_key,
@@ -276,14 +276,26 @@ class DocumentImportWizard(models.TransientModel):
         """
         if not move or not fiscal_document:
             return move
+        linked = self.env["purchase.order"]
+        if "purchase_line_id" in move.invoice_line_ids._fields:
+            linked = move.invoice_line_ids.purchase_line_id.order_id
+        if len(linked) == 1:
+            linked._apply_dfe_purchase_products(move)
+            linked._split_dfe_allocation(move)
+            linked._link_dfe_bill_lines(move)
+            return move
         cited = self._purchase_orders_cited_by_document(move, fiscal_document)
         if len(cited) == 1:
+            cited._apply_dfe_purchase_products(move)
+            cited._split_dfe_allocation(move)
             cited._link_dfe_bill_lines(move)
             return move
         if cited:
             return move
         order = self._sole_open_purchase_order(move)
         if order:
+            order._apply_dfe_purchase_products(move)
+            order._split_dfe_allocation(move)
             order._link_dfe_bill_lines(move)
             self._link_single_open_service_line(move, order)
         return move
@@ -351,7 +363,7 @@ class DocumentImportWizard(models.TransientModel):
         return self.env["purchase.order"]
 
     def _link_single_open_service_line(self, move, order):
-        """NFS-e without a product: the single open line supplies it.
+        """The single open line supplies the product of the bill line.
 
         The XML price and description stay. Two open lines do not guess.
         """
@@ -359,20 +371,18 @@ class DocumentImportWizard(models.TransientModel):
             lambda line: line.display_type not in ("line_section", "line_note")
             and not line.purchase_line_id
         )
-        purchase_lines = order.order_line.filtered(order._open_product_line)
+        document = order._dfe_document_for_fiscal(move.fiscal_document_id)
+        purchase_lines = order._dfe_open_lines_for_document(document)
         if len(invoice_lines) != 1 or len(purchase_lines) != 1:
             return
         invoice_line = invoice_lines
         purchase_line = purchase_lines
-        same_product = invoice_line.product_id == purchase_line.product_id
-        if invoice_line.product_id and not same_product:
-            return
         price = invoice_line.price_unit
         name = invoice_line.name
         invoice_line.purchase_line_id = purchase_line
-        if not invoice_line.product_id:
+        if invoice_line.product_id != purchase_line.product_id:
             invoice_line.product_id = purchase_line.product_id
-            if purchase_line.product_uom and not invoice_line.product_uom_id:
+            if purchase_line.product_uom:
                 invoice_line.product_uom_id = purchase_line.product_uom
         restore = {}
         if name and invoice_line.name != name:
