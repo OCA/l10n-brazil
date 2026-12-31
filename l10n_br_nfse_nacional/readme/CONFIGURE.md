@@ -13,6 +13,11 @@
 - **Cadastro da empresa**: CNPJ ou CPF, município (com código IBGE) e regime
   tributário (MEI, Simples Nacional ou regime normal), pois a DPS informa o
   município emissor e o regime do prestador.
+- **NFS-e Nacional: exigir tomador identificado** (`nfse_nacional_require_taker`,
+  desligado por padrão): bloqueia a confirmação e o envio de uma nota emitida pela
+  empresa cujo cliente não tem CNPJ/CPF (nem, para cliente estrangeiro, o NIF ou o
+  motivo da ausência do NIF). Desligado, a nota sai sem o grupo `toma`, como o leiaute
+  permite.
 
 **Série e numeração.** A série e o número do documento vêm do documento fiscal
 (a série na linha de numeração da empresa). O número informado é o `nDPS`, e não
