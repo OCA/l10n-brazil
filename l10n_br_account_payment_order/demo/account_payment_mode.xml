@@ -241,4 +241,17 @@
         <field name="group_lines">True</field>
     </record>
 
+    <!-- Modo de Pagamento cobrança Cresol 240 -->
+    <record id="payment_mode_cobranca_cresol240" model="account.payment.mode">
+        <field name="name">Cobrança Cresol240</field>
+        <field name="company_id" ref="base.main_company" />
+        <field name="bank_account_link">fixed</field>
+        <field name="fixed_journal_id" ref="cresol_journal" />
+        <field name="payment_order_ok">True</field>
+        <field name="auto_create_payment_order">True</field>
+        <field name="payment_method_id" ref="payment_mode_type_cnab240" />
+        <field name="group_lines">False</field>
+        <field name="cnab_config_id" ref="cnab_config_cresol_240" />
+    </record>
+
 </odoo>
