@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import UTC, datetime
 
 from erpbrasil.base import misc
 from nfselib.paulistana.v03.PedidoEnvioLoteRPS_v02 import (
@@ -37,17 +37,14 @@ NFSE_PAULISTANA_BENS_IMOVEIS_SUBITENS = ("25.05", "15.09", "17.12", "10.05")
 
 
 def filter_oca_nfse(record):
-    if record.processador_edoc == PROCESSADOR_OCA and record.document_type_id.code in [
-        MODELO_FISCAL_NFSE,
-    ]:
-        return True
-    return False
+    return (
+        record.processador_edoc == PROCESSADOR_OCA
+        and record.document_type_id.code == MODELO_FISCAL_NFSE
+    )
 
 
 def filter_paulistana(record):
-    if record.company_id.provedor_nfse == "paulistana":
-        return True
-    return False
+    return record.company_id.provedor_nfse == "paulistana"
 
 
 class Document(models.Model):
@@ -389,7 +386,7 @@ class Document(models.Model):
 
         dt_emissao = datetime.strptime(
             dados_lote_rps["data_emissao"], "%Y-%m-%dT%H:%M:%S"
-        )
+        ).replace(tzinfo=UTC)
         assinatura += dt_emissao.strftime("%Y%m%d")
         assinatura += self._map_taxation_rps(dados_lote_rps["natureza_operacao"])
 
@@ -474,12 +471,12 @@ class Document(models.Model):
         return dict_retencao_pis_cofins_csll[(pis_retido, cofins_retido, csll_retido)]
 
     def _eletronic_document_send(self):
-        super()._eletronic_document_send()
+        result = super()._eletronic_document_send()
         for record in self.filtered(filter_oca_nfse).filtered(filter_paulistana):
             processador = record._processador_erpbrasil_nfse()
 
             protocolo = record.authorization_protocol
-            vals = dict()
+            vals = {}
 
             if not protocolo:
                 for edoc in record.serialize():
@@ -531,7 +528,7 @@ class Document(models.Model):
                                     vals["status_code"] = 3
                                     record._change_state(SITUACAO_EDOC_REJEITADA)
                 record.write(vals)
-        return
+        return result
 
     def _document_status(self):
         status = super()._document_status()

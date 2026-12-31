@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!--
     Copyright (C) 2023 Antônio S. P. Neto <neto@engene.one> - Engenere LTDA (https://engenere.one).
     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
@@ -23,7 +23,7 @@
                     string="Visualizar NFSe Paulistana"
                     type="object"
                     class="btn-primary"
-                    icon="fa-file-text"
+                    icon="description"
                     invisible="not is_nfse_paulistana or state_edoc not in ('autorizada', 'cancelada')"
                 />
             </button>

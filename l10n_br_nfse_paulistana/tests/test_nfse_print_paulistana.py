@@ -9,19 +9,23 @@ from odoo.addons.base.tests.common import BaseCommon
 
 @tagged("post_install", "-at_install")
 class TestNFSePaulistana(BaseCommon):
+    _test_user_groups = (
+        "base.group_user",
+        "base.group_erp_manager",
+        "l10n_br_fiscal.group_manager",
+    )
+
     def setUp(self):
         super().setUp()
-        self.Document = self.env["l10n_br_fiscal.document"]
-
-        # Create a test company
-        self.company = self.env["res.company"].create(
+        self.company = self.env.company
+        self.company.write(
             {
-                "name": "Test Company",
                 "city_id": self.env.ref("l10n_br_base.city_3550308").id,
                 "l10n_br_im_code": "1234567890",
                 "nfse_use_city_pdf": True,
             }
         )
+        self.Document = self.env["l10n_br_fiscal.document"]
 
         # Create a test document
         self.document = self.Document.create(
