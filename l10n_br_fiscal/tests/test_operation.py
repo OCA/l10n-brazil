@@ -155,6 +155,30 @@ class TestOperation(TransactionCase):
         self.assertTrue(line, "bonificação ficou sem linha de operação")
         self.assertEqual(line.cfop_internal_id.code, "5910")
 
+    def test_line_definition_tie_follows_sequence(self):
+        operation = self.env["l10n_br_fiscal.operation"].create(
+            {
+                "code": "TESTSEQ",
+                "name": "Test Operation Sequence",
+                "fiscal_operation_type": "out",
+                "fiscal_type": "sale",
+                "state": "approved",
+            }
+        )
+        first, second = self.env["l10n_br_fiscal.operation.line"].create(
+            [
+                {"fiscal_operation_id": operation.id, "name": name, "state": "approved"}
+                for name in ("First", "Second")
+            ]
+        )
+        partner = self.env.ref("l10n_br_base.res_partner_akretion")
+        product = self.env.ref("product.product_product_1")
+        definition = operation.line_definition(self.env.company, partner, product)
+        self.assertEqual(definition, first)
+        second.sequence = 1
+        definition = operation.line_definition(self.env.company, partner, product)
+        self.assertEqual(definition, second)
+
     def _create_line_with_tax_definition(
         self, operation, require, with_product=False, ncm_ids=None
     ):
