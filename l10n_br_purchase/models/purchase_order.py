@@ -4,8 +4,9 @@
 
 from functools import partial
 
-from odoo import api, fields, models
-from odoo.tools import float_is_zero
+from odoo import Command, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import float_compare, float_is_zero
 from odoo.tools.misc import formatLang
 
 
@@ -87,6 +88,67 @@ class PurchaseOrder(models.Model):
     @api.model
     def _get_fiscal_lines_field_name(self):
         return "order_line"
+
+    def _create_simple_billing(self, operation):
+        """Simple billing of a purchase for future delivery: one bill, under
+        the given fiscal operation (CFOP x.922, with financial and without
+        stock), with the goods ordered and not billed yet. The goods are
+        billed later by the delivery, under the operation of the order, and
+        only the delivery counts as billed (see
+        purchase.order.line#_compute_qty_invoiced)."""
+        self.ensure_one()
+        precision = self.env["decimal.precision"].precision_get(
+            "Product Unit of Measure"
+        )
+        to_bill = []
+        for line in self.order_line:
+            if line.display_type:
+                continue
+            qty = line.product_qty - line._get_simple_billing_qty()
+            if float_compare(qty, 0.0, precision_digits=precision) > 0:
+                to_bill.append((line, qty))
+        if not to_bill:
+            raise UserError(
+                self.env._(
+                    "Every product of the order %(order)s has already been "
+                    "billed in advance.",
+                    order=self.display_name,
+                )
+            )
+        lines_values = [
+            line._prepare_simple_billing_move_line(operation, qty)
+            for line, qty in to_bill
+        ]
+        operation_line = self.env["l10n_br_fiscal.operation.line"].browse(
+            lines_values[0]["fiscal_operation_line_id"]
+        )
+        invoice_vals = self._prepare_invoice()
+        invoice_vals.update(
+            {
+                "fiscal_operation_id": operation.id,
+                "document_type_id": operation_line.get_document_type(
+                    self.company_id
+                ).id,
+                "invoice_line_ids": [
+                    Command.create({**values, "sequence": sequence})
+                    for sequence, values in enumerate(lines_values, start=1)
+                ],
+            }
+        )
+        if operation.journal_id:
+            invoice_vals["journal_id"] = operation.journal_id.id
+        bill = (
+            self.env["account.move"]
+            .with_company(self.company_id)
+            .with_context(default_move_type="in_invoice")
+            .create(invoice_vals)
+        )
+        bill.message_post_with_source(
+            "mail.message_origin_link",
+            render_values={"self": bill, "origin": self},
+            subtype_xmlid="mail.mt_note",
+        )
+        return bill
 
     def _prepare_invoice(self):
         self.ensure_one()
