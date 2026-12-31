@@ -16,7 +16,18 @@ class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
     def _default_country(self):
-        return self.env["res.country"].search([("code", "=", "BR")])
+        return self.env.company.country_id or self.env.ref(
+            "base.br", raise_if_not_found=False
+        )
+
+    country_of_birth = fields.Many2one(
+        comodel_name="res.country", default=_default_country
+    )
+
+    @api.onchange("country_of_birth")
+    def _onchange_country_of_birth(self):
+        if self.country_of_birth and self.country_of_birth.code != "BR":
+            self.birth_city_id = False
 
     birth_city_id = fields.Many2one(comodel_name="res.city", groups="hr.group_hr_user")
 
@@ -44,6 +55,7 @@ class HrEmployee(models.Model):
     ctps_uf_id = fields.Many2one(
         string="CTPS district",
         comodel_name="res.country.state",
+        domain=[("country_id.code", "=", "BR")],
         groups="hr.group_hr_user",
     )
 
@@ -58,7 +70,6 @@ class HrEmployee(models.Model):
             ("2", "Second Category"),
             ("3", "Third Category"),
         ],
-        default="3",
         groups="hr.group_hr_user",
     )
 
@@ -144,6 +155,7 @@ class HrEmployee(models.Model):
     identity_uf_id = fields.Many2one(
         string="ID expedition district",
         comodel_name="res.country.state",
+        domain=[("country_id.code", "=", "BR")],
         groups="hr.group_hr_user",
     )
 
@@ -255,16 +267,32 @@ class HrEmployee(models.Model):
                     )
                 )
 
-    @api.constrains("vat")
+    @api.constrains("vat", "country_id", "company_id")
     def _check_cpf(self):
+        br_country = self.env.ref("base.br")
         for record in self:
-            check_cnpj_cpf(record.env, record.vat, record.country_id)
+            if record._l10n_br_vat_is_cpf():
+                check_cnpj_cpf(record.env, record.vat, br_country)
 
-    @api.depends("vat", "country_id")
+    def _l10n_br_vat_is_cpf(self):
+        """The CPF is the mandatory worker identifier in the eSocial and in the
+        CTPS (CLT, art. 16), so the vat of whoever works for a Brazilian company
+        is a CPF, whatever the nationality. Foreign documents go in the
+        passport field."""
+        self.ensure_one()
+        br_country = self.env.ref("base.br")
+        company_country = self.company_id.country_id or self.env.company.country_id
+        return (
+            not company_country
+            or company_country == br_country
+            or self.country_id == br_country
+        )
+
+    @api.depends("vat", "country_id", "company_id.country_id")
     def _compute_vat_formatted_cnpj(self):
         for record in self:
             vat = record.vat
-            if vat and record.country_id.code == "BR" and len(vat) in (11, 14):
+            if vat and len(vat) in (11, 14) and record._l10n_br_vat_is_cpf():
                 record.vat_formatted_cnpj = cnpj_cpf.formata(vat)
             else:
                 # foreign document or legacy punctuated value: show it as stored
@@ -280,6 +308,5 @@ class HrEmployee(models.Model):
     @api.model
     def _get_marital_status_selection(self):
         return super()._get_marital_status_selection() + [
-            ("common_law_marriage", _("Common law marriage")),
             ("separated", _("Separated")),
         ]
