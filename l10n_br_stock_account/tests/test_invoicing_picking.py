@@ -823,3 +823,34 @@ class InvoicingPickingTest(TestBrPickingInvoicingCommon):
         picking_devolution = self.run_picking_devolution(picking)
         for move in picking_devolution.move_ids:
             self.assertEqual(move.tax_classification_id, classification)
+
+    def test_21_return_move_tax_classification_from_cfop(self):
+        """The return wizard gives the CFOP classification priority over the
+        return operation line one, on the return move and on its invoice
+        line, which the NF-e cClassTrib comes from (OCA/l10n-brazil#6021)."""
+        picking = self.picking_out_br_1
+        self.picking_move_state(picking)
+        move = picking.move_ids[0]
+        return_ops = move.fiscal_operation_id.return_fiscal_operation_id
+        classification_line = self.env.ref("l10n_br_fiscal.tax_classification_410002")
+        classification_cfop = self.env.ref("l10n_br_fiscal.tax_classification_200046")
+        return_ops.line_ids.tax_classification_id = classification_line
+        return_line = return_ops.line_definition(
+            move.company_id, move.partner_id, move.product_id
+        )
+        cfop = return_line._get_cfop(move.company_id, move._get_fiscal_partner())
+        cfop.sudo().tax_classification_id = classification_cfop
+
+        picking_devolution = self.run_picking_devolution(picking)
+        return_move = picking_devolution.move_ids.filtered(
+            lambda m: m.product_id == move.product_id
+        )
+        self.assertEqual(return_move.cfop_id, cfop)
+        self.assertEqual(return_move.tax_classification_id, classification_cfop)
+
+        invoice = self.invoice_pickings(picking_devolution)
+        invoice_line = invoice.invoice_line_ids.filtered(
+            lambda ln: ln.product_id == move.product_id
+        )
+        self.assertEqual(invoice_line.cfop_id, cfop)
+        self.assertEqual(invoice_line.tax_classification_id, classification_cfop)
