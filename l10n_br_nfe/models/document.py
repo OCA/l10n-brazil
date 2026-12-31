@@ -1476,12 +1476,21 @@ class NFe(spec_models.StackedModel):
                 )
         return errors
 
+    def _build_inf_nfe(self):
+        """Build the infNFe of the document.
+
+        Hook to export the NF-e from other data without overriding _build_binding,
+        which is shared with the other electronic documents.
+        """
+        self.ensure_one()
+        return self._build_binding("nfe", "40")
+
     def _serialize(self, edocs):
         edocs = super()._serialize(edocs)
         for record in self.filtered(filter_processador_edoc_nfe):
             record.flush_model()
             self.env.invalidate_all()
-            inf_nfe = record._build_binding("nfe", "40")
+            inf_nfe = record._build_inf_nfe()
 
             if (
                 record.document_type == MODELO_FISCAL_NFCE

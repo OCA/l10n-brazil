@@ -420,6 +420,14 @@ Pagamento da NF: Invoicing &gt; Configuration &gt; Management &gt; Payment Modes
 dados das Tags de Pagamento e Duplicatas serão criados automaticamente.</p>
 <p><strong>English</strong> When Confirming a NFe or NFCe Fiscal Document, the Payment
 Tags and Duplicates data will be created automatically.</p>
+<p><strong>Português</strong> A NF-e de uma fatura em moeda estrangeira sai em reais,
+pela taxa da própria fatura. Os impostos são recalculados sobre a base
+em reais, e um imposto alterado na linha é apenas convertido. A fatura e
+o documento fiscal continuam na moeda da fatura.</p>
+<p><strong>English</strong> The NF-e of an invoice in a foreign currency is issued in
+BRL, at the rate of the invoice. The taxes are computed again on the BRL
+base, and a tax changed on the line is only converted. The invoice and
+the fiscal document stay in the currency of the invoice.</p>
 </div>
 <div class="section" id="known-issues-roadmap">
 <h2><a class="toc-backref" href="#toc-entry-3">Known issues / Roadmap</a></h2>
@@ -427,6 +435,9 @@ Tags and Duplicates data will be created automatically.</p>
 <li>Existe a possibilidade de criar uma Nota Fiscal com múltiplos
 Modos/Meio de Pagamentos RFC
 <a class="reference external" href="https://github.com/OCA/l10n-brazil/issues/1850">https://github.com/OCA/l10n-brazil/issues/1850</a></li>
+<li>Em fatura em moeda estrangeira, o documento fiscal guarda os valores
+na moeda da fatura. A conversão para reais acontece na emissão da
+NF-e: a escrituração (SPED) ainda precisa converter.</li>
 </ul>
 </div>
 <div class="section" id="changelog">
