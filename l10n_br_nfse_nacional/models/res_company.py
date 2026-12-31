@@ -2,7 +2,10 @@
 # Copyright 2026 KMEE INFORMATICA LTDA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import api, fields
+import re
+
+from odoo import _, api, fields
+from odoo.exceptions import ValidationError
 
 from odoo.addons.spec_driven_model.models import spec_models
 
@@ -42,6 +45,13 @@ class ResCompany(spec_models.SpecModel):
         "information registered in the CNC NFS-e: otherwise the ADN rejects "
         "the DPS with E0120.",
     )
+    nfse_suspension_process = fields.Char(
+        string="ISSQN Suspension Process",
+        size=30,
+        help="Number of the judicial or administrative process that suspends "
+        "the ISSQN, declared in the DPS when the ISSQN eligibility of the "
+        "service is suspended: 30 digits, without mask.",
+    )
 
     nfse_nacional_concat_lines = fields.Boolean(
         string="Declare all lines in the DPS",
@@ -55,6 +65,16 @@ class ResCompany(spec_models.SpecModel):
     nfse10_opSimpNac = fields.Selection(compute="_compute_nfse10_reg_trib")
     nfse10_regApTribSN = fields.Selection(compute="_compute_nfse10_reg_trib")
     nfse10_regEspTrib = fields.Selection(compute="_compute_nfse10_reg_trib")
+
+    @api.constrains("nfse_suspension_process")
+    def _check_nfse_suspension_process(self):
+        for rec in self:
+            process = rec.nfse_suspension_process
+            # nProcesso is TSNumProcExigSuspensa, [0-9]{30} in the XSD
+            if process and not re.fullmatch(r"[0-9]{30}", process):
+                raise ValidationError(
+                    _("The ISSQN suspension process must have 30 digits.")
+                )
 
     @api.depends("tax_framework")
     def _compute_nfse10_reg_trib(self):
