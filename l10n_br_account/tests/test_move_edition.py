@@ -1139,3 +1139,66 @@ class TestMoveEdition(TransactionCase):
         self.assertIn(classification.tax_ibs_id, line.fiscal_tax_ids)
         self.assertEqual(line.cbs_reduction, 50.0)
         self.assertEqual(line.ibs_reduction, 50.0)
+
+    def test_remap_fiscal_lines_on_the_issue_date(self):
+        self._setup_fiscal_user()
+        today = fields.Datetime.now()
+        tax_ipi_nt = self.env.ref("l10n_br_fiscal.tax_ipi_nt")
+        self.env.ref("l10n_br_fiscal.fo_venda_revenda_ipi_nt").sudo().write(
+            {
+                "date_start": fields.Datetime.subtract(today, days=90),
+                "date_end": fields.Datetime.subtract(today, days=30),
+            }
+        )
+        move_form = self._create_fiscal_invoice_form(
+            self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        )
+        with move_form.invoice_line_ids.new() as line_form:
+            line_form.product_id = self.env.ref("product.product_product_6")
+        move = move_form.save()
+        self.assertNotIn(tax_ipi_nt, move.invoice_line_ids.fiscal_tax_ids)
+
+        wizard = self.env["l10n_br_account.fiscal.remap.wizard"].with_context(
+            active_ids=move.ids
+        )
+        backdated = fields.Datetime.subtract(today, days=60)
+        wizard.create({"document_date": backdated}).action_remap()
+        self.assertIn(tax_ipi_nt, move.invoice_line_ids.fiscal_tax_ids)
+        wizard.create({"document_date": today}).action_remap()
+        self.assertNotIn(tax_ipi_nt, move.invoice_line_ids.fiscal_tax_ids)
+
+        move.action_post()
+        with self.assertRaises(UserError):
+            wizard.create({}).action_remap()
+
+    def test_update_fiscal_operation_lines(self):
+        """Changing the operation of the invoice does not change the lines that
+        have one; the Update Lines button gives it to all of them."""
+        self._setup_fiscal_user()
+        venda = self.env.ref("l10n_br_fiscal.fo_venda")
+        bonificacao = self.env.ref("l10n_br_fiscal.fo_bonificacao")
+        move_form = self._create_fiscal_invoice_form(
+            self.env.ref("l10n_br_base.res_partner_cliente1_sp")
+        )
+        with move_form.invoice_line_ids.new() as line_form:
+            line_form.product_id = self.env.ref("product.product_product_6")
+        move = move_form.save()
+        line = move.invoice_line_ids
+        self.assertEqual(line.fiscal_operation_id, venda)
+        cfop_venda = line.cfop_id
+
+        move_form = Form(move)
+        move_form.fiscal_operation_id = bonificacao
+        self.assertTrue(move_form.show_update_fiscal_operation)
+        move_form.save()
+        self.assertEqual(line.fiscal_operation_id, venda)
+
+        move.action_update_fiscal_operation_lines()
+        self.assertEqual(line.fiscal_operation_id, bonificacao)
+        self.assertEqual(line.fiscal_operation_line_id.fiscal_operation_id, bonificacao)
+        self.assertNotEqual(line.cfop_id, cfop_venda)
+        self.assertAlmostEqual(
+            sum(move.line_ids.mapped("debit")),
+            sum(move.line_ids.mapped("credit")),
+            places=2,
+        )

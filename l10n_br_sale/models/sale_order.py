@@ -45,6 +45,13 @@ class SaleOrder(models.Model):
 
     company_country_id = fields.Many2one(related="company_id.country_id")
 
+    show_update_fiscal_operation = fields.Boolean(
+        string="Fiscal Operation Changed",
+        store=False,
+        help="Technical field: the fiscal operation of the order was changed "
+        "and some lines keep another one.",
+    )
+
     fiscal_operation_id = fields.Many2one(
         comodel_name="l10n_br_fiscal.operation",
         readonly=True,
@@ -113,6 +120,39 @@ class SaleOrder(models.Model):
                 sub_tree_node.attrib["editable"] = ""
 
         return arch, view
+
+    def _get_lines_to_update_fiscal_operation(self):
+        return self.order_line.filtered(
+            lambda line: not line.display_type and not line.is_downpayment
+        )
+
+    @api.onchange("fiscal_operation_id")
+    def _onchange_fiscal_operation_id_show_update(self):
+        """Offer to give the new operation of the order to the lines that keep
+        another one (they are not changed silently)."""
+        self.show_update_fiscal_operation = bool(
+            self.fiscal_operation_id
+            and self._origin.fiscal_operation_id != self.fiscal_operation_id
+            and self._get_lines_to_update_fiscal_operation().filtered(
+                lambda line: line.fiscal_operation_id
+                and line.fiscal_operation_id != self.fiscal_operation_id
+            )
+        )
+
+    def action_update_fiscal_operation_lines(self):
+        """Give the fiscal operation of the order to all its lines: their
+        operation line, CFOP and taxes are computed again."""
+        for order in self:
+            lines = order._get_lines_to_update_fiscal_operation()
+            lines.write({"fiscal_operation_id": order.fiscal_operation_id.id})
+            order.show_update_fiscal_operation = False
+            order.message_post(
+                body=self.env._(
+                    "The lines got the fiscal operation %(operation)s and their "
+                    "taxes were computed again.",
+                    operation=order.fiscal_operation_id.display_name,
+                )
+            )
 
     @api.onchange("fiscal_operation_id")
     def _onchange_fiscal_operation_id(self):
