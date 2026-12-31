@@ -3,8 +3,7 @@
 
 {
     "name": "NFS-e (Nota Paulistana)",
-    "summary": """
-        NFS-e (Nota Paulistana)""",
+    "summary": "NFS-e (Nota Paulistana)",
     "version": "19.0.1.1.0",
     "license": "AGPL-3",
     "author": "KMEE, Odoo Community Association (OCA)",
