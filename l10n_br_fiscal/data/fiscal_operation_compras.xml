@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<!--
+  Compra de mercadoria para utilização na prestação de serviço (1126 e 1128).
+  Operações próprias, fora de fo_compras: a destinação não é atributo do produto, e
+  uma linha em fo_compras venceria no _select_best_line as linhas do core. A matriz
+  de crédito por destinação fica fora, para não sobrescrever o imposto que vem do
+  produto e do regime da empresa.
+-->
+<odoo noupdate="1">
+
+    <record id="fo_compras_prestacao_servico_icms" model="l10n_br_fiscal.operation">
+        <field name="code">CP-SERV-ICMS</field>
+        <field
+            name="name"
+        >Compra para utilização na prestação de serviço sujeita ao ICMS</field>
+        <field name="fiscal_operation_type">in</field>
+        <field name="fiscal_type">purchase</field>
+        <field name="default_price_unit">cost_price</field>
+        <field
+            name="return_fiscal_operation_id"
+            ref="l10n_br_fiscal.fo_devolucao_compras_prestacao_servico"
+        />
+        <field name="state">approved</field>
+    </record>
+
+    <record id="fo_compras_servico_icms" model="l10n_br_fiscal.operation.line">
+        <field
+            name="fiscal_operation_id"
+            ref="l10n_br_fiscal.fo_compras_prestacao_servico_icms"
+        />
+        <field name="name">Compra para prestação de serviço (ICMS)</field>
+        <field name="ind_ie_dest">1</field>
+        <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1126" />
+        <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2126" />
+        <field name="tax_icms_or_issqn">icms</field>
+        <field name="state">approved</field>
+    </record>
+
+    <record id="fo_compras_prestacao_servico_iss" model="l10n_br_fiscal.operation">
+        <field name="code">CP-SERV-ISS</field>
+        <field
+            name="name"
+        >Compra para utilização na prestação de serviço sujeita ao ISSQN</field>
+        <field name="fiscal_operation_type">in</field>
+        <field name="fiscal_type">purchase</field>
+        <field name="default_price_unit">cost_price</field>
+        <field
+            name="return_fiscal_operation_id"
+            ref="l10n_br_fiscal.fo_devolucao_compras_prestacao_servico"
+        />
+        <field name="state">approved</field>
+    </record>
+
+    <record id="fo_compras_servico_iss" model="l10n_br_fiscal.operation.line">
+        <field
+            name="fiscal_operation_id"
+            ref="l10n_br_fiscal.fo_compras_prestacao_servico_iss"
+        />
+        <field name="name">Compra para prestação de serviço (ISS)</field>
+        <field name="ind_ie_dest">1</field>
+        <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_1128" />
+        <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_2128" />
+        <field name="tax_icms_or_issqn">icms</field>
+        <field name="state">approved</field>
+    </record>
+
+</odoo>

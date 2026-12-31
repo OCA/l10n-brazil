@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KMEE
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<!--
+  Devolução de compra para utilização na prestação de serviço (1126/1128 -> 5210),
+  operação própria que fecha o par das compras de fiscal_operation_compras.xml
+  (carregado depois deste arquivo). O espelhamento dos impostos da origem é feito
+  em runtime via return_fiscal_operation_id.
+-->
+<odoo noupdate="1">
+
+    <record
+        id="fo_devolucao_compras_prestacao_servico"
+        model="l10n_br_fiscal.operation"
+    >
+        <field name="code">DVC-SERV</field>
+        <field
+            name="name"
+        >Devolução de compra para utilização na prestação de serviço</field>
+        <field name="fiscal_operation_type">out</field>
+        <field name="fiscal_type">purchase_refund</field>
+        <field name="default_price_unit">cost_price</field>
+        <field name="edoc_purpose">4</field>
+        <field name="state">approved</field>
+    </record>
+
+    <record id="fo_devolucao_compras_servico" model="l10n_br_fiscal.operation.line">
+        <field
+            name="fiscal_operation_id"
+            ref="l10n_br_fiscal.fo_devolucao_compras_prestacao_servico"
+        />
+        <field name="name">Devolução de compra para prestação de serviço</field>
+        <field name="ind_ie_dest">1</field>
+        <field name="cfop_internal_id" ref="l10n_br_fiscal.cfop_5210" />
+        <field name="cfop_external_id" ref="l10n_br_fiscal.cfop_6210" />
+        <field name="tax_icms_or_issqn">icms</field>
+        <field name="state">approved</field>
+    </record>
+
+</odoo>
