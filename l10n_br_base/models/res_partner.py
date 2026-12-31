@@ -79,20 +79,32 @@ class Partner(models.Model):
 
     def _commercial_sync_to_children(self, fields_to_sync=None):
         """
-        Overriden to avoid copying the CNPJ (vat field) to parent partners
-        """
-        if not self.is_br_partner:
-            return super()._commercial_sync_to_children(fields_to_sync)
+        Overriden to avoid copying the CNPJ (vat field) to child partners.
 
-        commercial_partner = self.commercial_partner_id
-        sync_vals = commercial_partner._update_fields_values(
-            [field for field in self._commercial_fields() if field != "vat"]
-        )
-        sync_children = self.child_ids.filtered(lambda c: not c.is_company)
-        for child in sync_children:
-            child._commercial_sync_to_children(fields_to_sync)
-        res = sync_children.write(sync_vals)
-        sync_children._compute_commercial_partner()
+        It must work on several partners at once: other modules call it on a
+        recordset (e.g. partner_rank_commercial_entity syncs the rank of a
+        contact and of its company together). It also honours
+        ``fields_to_sync``, like the core method.
+        """
+        br_partners = self.filtered("is_br_partner")
+        other_partners = self - br_partners
+        res = True
+        if other_partners:
+            res = super(Partner, other_partners)._commercial_sync_to_children(
+                fields_to_sync
+            )
+        for partner in br_partners:
+            fields_list = fields_to_sync
+            if fields_list is None:
+                fields_list = partner._commercial_fields()
+            sync_vals = partner.commercial_partner_id._update_fields_values(
+                [field for field in fields_list if field != "vat"]
+            )
+            sync_children = partner.child_ids.filtered(lambda c: not c.is_company)
+            for child in sync_children:
+                child._commercial_sync_to_children(fields_to_sync)
+            res = sync_children.write(sync_vals) and res
+            sync_children._compute_commercial_partner()
         return res
 
     @api.constrains("vat", "l10n_br_ie_code")
