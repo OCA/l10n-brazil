@@ -581,6 +581,23 @@ class AccountMove(models.Model):
             yield
         self.update_payment_term_number()
 
+    def _get_rounded_base_and_tax_lines(self, round_from_tax_lines=True):
+        """Recompute the taxes when the currency rate of the invoice changes.
+
+        On a rate change the core keeps the tax lines in foreign currency and
+        only applies the new rate to them. A fiscal invoice has more than one
+        tax line for the same base (the tax and its deductible counterpart, the
+        withholdings), and spreading the existing lines over the new tax
+        details halves some of them on every change: the entry no longer
+        matches the fiscal document and the receivable takes the difference.
+        The fiscal taxes do not depend on the rate, so compute them again.
+        """
+        if round_from_tax_lines == "reapply_currency_rate" and self.fiscal_operation_id:
+            round_from_tax_lines = False
+        return super()._get_rounded_base_and_tax_lines(
+            round_from_tax_lines=round_from_tax_lines
+        )
+
     @contextmanager
     def _sync_tax_lines(self, container):
         with super()._sync_tax_lines(container):
