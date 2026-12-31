@@ -10,7 +10,7 @@
             <nMDF>3</nMDF>
             <cMDF>20801844</cMDF>
             <modal>1</modal>
-            <dhEmi>2020-01-01T12:00:00+01:00</dhEmi>
+            <dhEmi>2020-01-01T08:00:00-03:00</dhEmi>
             <tpEmis>1</tpEmis>
             <procEmi>0</procEmi>
             <verProc>Odoo Brasil OCA v14</verProc>

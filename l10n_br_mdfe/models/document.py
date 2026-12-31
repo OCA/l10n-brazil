@@ -23,6 +23,7 @@ from odoo.addons.l10n_br_fiscal.constants.fiscal import (
     MODELO_FISCAL_MDFE,
     PROCESSADOR_OCA,
 )
+from odoo.addons.l10n_br_fiscal.tools import company_datetime
 from odoo.addons.l10n_br_mdfe_spec.models.v3_0.mdfe_modal_aquaviario_v3_00 import (
     AQUAV_TPNAV,
 )
@@ -538,6 +539,14 @@ class MDFe(spec_models.StackedModel):
         for record in self.filtered(filtered_processador_edoc_mdfe):
             record.mdfe30_UF = record.rodo_vehicle_state_id.code
 
+    def _export_value_mdfe30_dhEmi(self, class_obj, member_spec, export_value=None):
+        """dhEmi with the offset of the time zone of the company, the same one
+        the month of the access key is taken in."""
+        self.ensure_one()
+        if self.mdfe30_dhEmi and self.company_id:
+            return company_datetime(self.company_id, self.mdfe30_dhEmi).isoformat("T")
+        return None
+
     def _export_fields_mdfe_30_infmodal(self, xsd_fields, class_obj, export_dict):
         if self.mdfe_modal == "1":
             export_dict["any_element"] = self._export_mdfe_modal_rodoviario()
@@ -1052,7 +1061,7 @@ class MDFe(spec_models.StackedModel):
                     )
                 )
 
-            date = fields.Datetime.context_timestamp(record, record.document_date)
+            date = company_datetime(record.company_id, record.document_date)
 
             forma_emissao = int(record.mdfe_transmission or 1)
             fields_to_validate = {
