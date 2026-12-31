@@ -632,11 +632,21 @@ class TaxDefinition(models.Model):
     def _check_cfop_id(self):
         for record in self:
             if record.cfop_id:
+                # unique within its owner: another operation line, a copy of
+                # the operation included, may pin the same tax to the CFOP
                 domain = [
                     ("id", "!=", record.id),
                     ("cfop_id", "=", record.cfop_id.id),
                     ("tax_group_id", "=", record.tax_group_id.id),
                     ("tax_id", "=", record.tax_id.id),
+                    (
+                        "fiscal_operation_line_id",
+                        "=",
+                        record.fiscal_operation_line_id.id,
+                    ),
+                    ("company_id", "=", record.company_id.id),
+                    ("fiscal_profile_id", "=", record.fiscal_profile_id.id),
+                    ("icms_regulation_id", "=", record.icms_regulation_id.id),
                 ]
 
                 if record.env["l10n_br_fiscal.tax.definition"].search_count(domain):
