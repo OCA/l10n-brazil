@@ -32,4 +32,5 @@ from . import (
     test_catalog_importacao,
     test_catalog_importacao_especiais,
     test_document_form_view,
+    test_trigger_tree,
 )
