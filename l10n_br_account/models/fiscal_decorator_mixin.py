@@ -44,6 +44,25 @@ class FiscalDecoratorMixin(models.AbstractModel):
             field.required = False  # unset the required = True assignement
         return res
 
+    def _new_fiscal_decorated_record(self):
+        """New (in memory) fiscal record of a record in a form that has none.
+
+        The ORM gives a new parent to a record that is not saved yet, with the
+        values of its inherited fields (see Many2one.__get__). A saved record
+        without fiscal record (an invoice saved without document type) does
+        not get one, and then nothing fiscal can be computed in the form. This
+        does the same as the ORM for it; the save creates the real record.
+        """
+        self.ensure_one()
+        delegate_fname = self._inherits[self._fiscal_decorator_model]
+        values = {
+            fname: value
+            for fname, value in self._cache.items()
+            if self._fields[fname].inherited
+            and self._fields[fname].related.split(".")[0] == delegate_fname
+        }
+        return self.env[self._fiscal_decorator_model].new(values)
+
     @api.model_create_multi
     def create(self, vals_list):
         return super(

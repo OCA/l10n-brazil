@@ -12,12 +12,11 @@ def post_init_hook(env):
 
         for order in sale_orders:
             defaults = order.with_user(user=order.user_id.id).default_get(order._fields)
-            defaults.update(
-                {
-                    "name": order.name,
-                    "fiscal_operation_id": order.fiscal_operation_id.id,
-                }
-            )
+            # Keep the operation of the order out of the write: writing it, even
+            # with the same value, makes the lines map their operation line
+            # again and drops the one given in the demo data.
+            defaults.pop("fiscal_operation_id", None)
+            defaults["name"] = order.name
             order.write(defaults)
 
         # Load COA Fiscal Operation properties

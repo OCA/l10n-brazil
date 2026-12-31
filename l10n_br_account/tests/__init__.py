@@ -20,3 +20,5 @@ from . import test_dfe_utilization
 from . import test_search_filters
 from . import test_document_correction_message
 from . import test_bill_matching_reference
+from . import test_move_line_fiscal_operation
+from . import test_move_fiscal_operation_form
