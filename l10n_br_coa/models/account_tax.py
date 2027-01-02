@@ -1,12 +1,74 @@
 # Copyright (C) 2020 - TODAY Renato Lima - Akretion
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import api, models
+from odoo import _, api, models
+from odoo.exceptions import ValidationError
+from odoo.tools import float_compare
 
 
 class AccountTax(models.Model):
     _name = "account.tax"
     _inherit = ["account.tax.mixin", "account.tax"]
+
+    @api.constrains(
+        "invoice_repartition_line_ids",
+        "refund_repartition_line_ids",
+        "repartition_line_ids",
+    )
+    def _validate_repartition_lines(self):
+        # Core always requires the positive-factor tax repartition lines to
+        # sum to 100%, even when a negative-factor line already covers the
+        # whole base. A withholding/deductible tax has no positive line by
+        # design (it only ever carries the negative -100 line), so it can
+        # never satisfy that rule: validate those separately instead.
+        withholding_taxes = self.filtered(
+            lambda tax: (tax.deductible or tax.withholdable)
+            and not tax.invoice_repartition_line_ids.filtered(
+                lambda line: line.repartition_type == "tax" and line.factor > 0.0
+            )
+        )
+        super(AccountTax, self - withholding_taxes)._validate_repartition_lines()
+        for tax in withholding_taxes:
+            tax._validate_withholding_repartition_lines()
+        return None
+
+    def _validate_withholding_repartition_lines(self):
+        self.ensure_one()
+        invoice_lines = self.invoice_repartition_line_ids.sorted(
+            lambda line: (line.sequence, line.id)
+        )
+        refund_lines = self.refund_repartition_line_ids.sorted(
+            lambda line: (line.sequence, line.id)
+        )
+        self._check_repartition_lines(invoice_lines)
+        self._check_repartition_lines(refund_lines)
+        if len(invoice_lines) != len(refund_lines):
+            raise ValidationError(
+                _(
+                    "Invoice and credit note distribution should have the "
+                    "same number of lines."
+                )
+            )
+        for inv_line, ref_line in zip(invoice_lines, refund_lines, strict=False):
+            if (
+                inv_line.repartition_type != ref_line.repartition_type
+                or inv_line.factor_percent != ref_line.factor_percent
+            ):
+                raise ValidationError(
+                    _(
+                        "Invoice and credit note distribution should match "
+                        "(same percentages, in the same order)."
+                    )
+                )
+        tax_reps = invoice_lines.filtered(lambda line: line.repartition_type == "tax")
+        total_neg_factor = sum(tax_reps.mapped("factor"))
+        if float_compare(total_neg_factor, -1.0, precision_digits=2):
+            raise ValidationError(
+                _(
+                    "Invoice and credit note distribution should have a "
+                    "total factor (-) equals to 100."
+                )
+            )
 
     @api.model
     def _distribute_delta_amount_smoothly(

@@ -26,13 +26,14 @@ class TestTaxRepartition(TransactionCase):
         )
 
     def _check_core_accepts(self, tax):
-        """Core 18.0 also requires the positive tax-repartition factors to sum
-        to 100, which a lone -100 line cannot satisfy: the assertion here is the
-        symmetry of the invoice and refund distributions, which is what the
-        Factur-X validation of the invoice PDF trips on.
+        """Deductible/withholdable taxes are validated through the
+        AccountTax._validate_withholding_repartition_lines override, which
+        accepts a negative-only distribution instead of requiring the
+        positive tax-repartition factors to sum to 100.
         """
         invoice, refund = self._factors(tax)
         self.assertEqual(invoice, refund)
+        tax._validate_repartition_lines()
 
     def test_deductible_without_refund_account(self):
         tax = self._tax(deductible=True)
