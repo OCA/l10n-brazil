@@ -1,2 +1,9 @@
 # l10n_br_nfe_spec tests: sample documents and xsdata bindings from nfelib
 nfelib
+# l10n_br_nfse_nacional tests compare serialized XML with xmldiff
+xmldiff
+# [DON'T MERGE] Temporary references to the 20.0 migration PRs of the modules
+# l10n_br_nfse_nacional depends on and which are not merged on 20.0 yet.
+odoo-addon-l10n_br_nfse @ git+https://github.com/OCA/l10n-brazil.git@refs/pull/6118/head#subdirectory=l10n_br_nfse
+odoo-addon-l10n_br_nfse_spec @ git+https://github.com/OCA/l10n-brazil.git@refs/pull/6092/head#subdirectory=l10n_br_nfse_spec
+odoo-addon-spec_driven_model @ git+https://github.com/OCA/l10n-brazil.git@refs/pull/6087/head#subdirectory=spec_driven_model
